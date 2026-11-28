@@ -16,6 +16,7 @@ import {
 import { Dialog } from '@openhome-ui/components/dialog/Dialog'
 import { useDisplayError, useTitledErrorDisplay } from '@openhome-ui/hooks/displayError'
 import { useMonDisplay } from '@openhome-ui/hooks/monDisplay'
+import useMultiSelect from '@openhome-ui/state/drag-and-drop/useMultiSelect'
 import { useOhpkmStore } from '@openhome-ui/state/ohpkm'
 import { MonLocation, useSaves } from '@openhome-ui/state/saves'
 import { FilterableMon, filterApplies } from '@openhome-ui/util/filter'
@@ -80,6 +81,7 @@ function BoxCell(props: BoxCellProps) {
   const [renameValue, setRenameValue] = useState('')
   const monDisplayState = useMonDisplay()
   const { showBackgroundColor } = monDisplayState
+  const { selectContiguousLocationsInBox } = useMultiSelect()
 
   const isFilteredOut = useMemo(() => {
     return (
@@ -207,12 +209,16 @@ function BoxCell(props: BoxCellProps) {
       const shouldSelect = !e.altKey && (multiSelectEnabled || e.shiftKey)
 
       if (shouldSelect) {
-        onToggleSelect()
+        if (e.shiftKey) {
+          selectContiguousLocationsInBox(location)
+        } else {
+          onToggleSelect()
+        }
       } else {
         onClick()
       }
     },
-    [multiSelectEnabled, mon, onClick, onToggleSelect]
+    [multiSelectEnabled, mon, onClick, onToggleSelect, location, selectContiguousLocationsInBox]
   )
 
   const handleMouseEnter = useCallback(

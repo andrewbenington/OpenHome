@@ -1,24 +1,55 @@
 import { O, PromisedOptionBox } from './option'
 import { isThenable } from './promise'
 
+export type PartitionedItems<T> = { matching: T[]; nonmatching: T[] }
+export type Selector<T> = (item: T) => boolean
+
+export function partition<T>(items: T[], matches: Selector<T>): PartitionedItems<T> {
+  const initial: PartitionedItems<T> = {
+    matching: [],
+    nonmatching: [],
+  }
+
+  return items.reduce(
+    (accumulator: PartitionedItems<T>, next: T) => partitionRecursive(accumulator, next, matches),
+    initial
+  )
+}
+
+function partitionRecursive<T>(
+  accumulator: PartitionedItems<T>,
+  item: T,
+  matches: Selector<T>
+): PartitionedItems<T> {
+  if (matches(item)) {
+    accumulator.matching.push(item)
+  } else {
+    accumulator.nonmatching.push(item)
+  }
+  return accumulator
+}
+
 type PartitionedResults<A, E> = { successes: A[]; failures: E[] }
 
 export function partitionResults<A, E>(results: Result<A, E>[]) {
-  const acc: PartitionedResults<A, E> = {
+  const accumulator: PartitionedResults<A, E> = {
     failures: [],
     successes: [],
   }
 
-  return results.reduce(partitionResultsRecursive, acc)
+  return results.reduce(partitionResultsRecursive, accumulator)
 }
 
-function partitionResultsRecursive<A, E>(acc: PartitionedResults<A, E>, result: Result<A, E>) {
+function partitionResultsRecursive<A, E>(
+  accumulator: PartitionedResults<A, E>,
+  result: Result<A, E>
+) {
   if (isErr(result)) {
-    acc.failures.push(result.error)
+    accumulator.failures.push(result.error)
   } else {
-    acc.successes.push(result.data)
+    accumulator.successes.push(result.data)
   }
-  return acc
+  return accumulator
 }
 
 export function range(startOrSize: number, end?: number) {
