@@ -6,7 +6,6 @@ import { R } from '@openhome-core/util/functional'
 import AppTabs from '@openhome-ui/AppTabs'
 import useIsDarkMode from '@openhome-ui/hooks/darkMode'
 import { useTitledErrorDisplay } from '@openhome-ui/hooks/displayError'
-import { MouseContext, mouseReducer } from '@openhome-ui/state-zustand/control'
 import { AppStateProvider } from '@openhome-ui/state/app-state'
 import { AppInfoContext, appInfoInitialState, appInfoReducer } from '@openhome-ui/state/appInfo'
 import PokemonDndContext from '@openhome-ui/state/drag-and-drop/PokemonDndContext'
@@ -64,7 +63,6 @@ export default function App() {
 }
 
 function AppWithBackend() {
-  const [mouseState, mouseDispatch] = useReducer(mouseReducer, { shift: false })
   const [multiSelectState, setMultiSelectState] =
     useState<MultiSelectState>(defaultMultiSelectState())
   const [appInfoState, appInfoDispatch] = useReducer(appInfoReducer, appInfoInitialState)
@@ -169,29 +167,27 @@ function AppWithBackend() {
     <AppInfoContext value={[appInfoState, appInfoDispatch, getEnabledSaveTypes]}>
       <PluginsProvider>
         <AppStateProvider>
-          <MouseContext value={[mouseState, mouseDispatch]}>
-            <LookupsProvider>
-              <ConvertStrategiesProvider>
-                <ItemBagProvider>
-                  <SavesProvider>
-                    <MultiSelectContext value={[multiSelectState, setMultiSelectState]}>
-                      <PokemonDndContext>
-                        {settingsLoading ? (
-                          <Flex width="100%" height="100vh" align="center" justify="center">
-                            <Text size="9" weight="bold">
-                              OpenHome
-                            </Text>
-                          </Flex>
-                        ) : (
-                          <AppTabs />
-                        )}
-                      </PokemonDndContext>
-                    </MultiSelectContext>
-                  </SavesProvider>
-                </ItemBagProvider>
-              </ConvertStrategiesProvider>
-            </LookupsProvider>
-          </MouseContext>
+          <LookupsProvider>
+            <ConvertStrategiesProvider>
+              <ItemBagProvider>
+                <SavesProvider>
+                  <MultiSelectContext value={[multiSelectState, setMultiSelectState]}>
+                    <PokemonDndContext>
+                      {settingsLoading ? (
+                        <Flex width="100%" height="100vh" align="center" justify="center">
+                          <Text size="9" weight="bold">
+                            OpenHome
+                          </Text>
+                        </Flex>
+                      ) : (
+                        <AppTabs />
+                      )}
+                    </PokemonDndContext>
+                  </MultiSelectContext>
+                </SavesProvider>
+              </ItemBagProvider>
+            </ConvertStrategiesProvider>
+          </LookupsProvider>
         </AppStateProvider>
       </PluginsProvider>
     </AppInfoContext>
