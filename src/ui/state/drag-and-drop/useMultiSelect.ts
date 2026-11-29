@@ -1,4 +1,4 @@
-import { partition, range } from '@openhome-core/util/functional'
+import { Option, partition, range } from '@openhome-core/util/functional'
 import { createContext, Dispatch, SetStateAction, useMemo } from 'react'
 import { create } from 'zustand'
 import { locationKey } from '.'
@@ -52,20 +52,23 @@ export default function useMultiSelect() {
         (other) => locationsInSameBox(location, other)
       )
 
-      if (boxSelections.length === 0) {
+      const anchor = getAnchorForLocation(prev, location)
+
+      if (!anchor) {
         return {
+          ...prev,
           selectedLocations: [...selectionsOutsideBox, location],
           multiSelectEnabled: true,
+          anchorSelections: [...prev.anchorSelections, location],
         }
       }
-
-      const anchor = boxSelections[0]
 
       if (location.boxSlot < anchor.boxSlot) {
         const updatedBoxSelections: MonLocation[] = range(location.boxSlot, anchor.boxSlot + 1).map(
           (boxSlot) => ({ ...anchor, boxSlot })
         )
         return {
+          ...prev,
           selectedLocations: [...selectionsOutsideBox, ...updatedBoxSelections],
           multiSelectEnabled: true,
         }
@@ -74,6 +77,7 @@ export default function useMultiSelect() {
           (boxSlot) => ({ ...anchor, boxSlot })
         )
         return {
+          ...prev,
           selectedLocations: [...selectionsOutsideBox, ...updatedBoxSelections],
           multiSelectEnabled: true,
         }
@@ -93,6 +97,7 @@ export default function useMultiSelect() {
 export type MultiSelectState = {
   multiSelectEnabled: boolean
   selectedLocations: MonLocation[]
+  anchorSelections: MonLocation[]
 }
 
 export type MultiSelectController = ReturnType<typeof useMultiSelect>
@@ -101,6 +106,7 @@ export function defaultMultiSelectState(): MultiSelectState {
   return {
     multiSelectEnabled: false,
     selectedLocations: [],
+    anchorSelections: [],
   }
 }
 
@@ -110,4 +116,8 @@ export const MultiSelectContext = createContext<
 
 function locationsInSameBox(a: MonLocation, b: MonLocation): boolean {
   return a.isHome === b.isHome && a.bank === b.bank && a.box === b.box
+}
+
+function getAnchorForLocation(state: MultiSelectState, location: MonLocation): Option<MonLocation> {
+  return state.anchorSelections.find((anchor) => locationsInSameBox(anchor, location))
 }
