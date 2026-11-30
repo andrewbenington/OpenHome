@@ -1,7 +1,7 @@
 import { getMoveMaxPP } from '@openhome-core/pkm'
 import { PkmConverter } from '@openhome-core/pkm/conversion/converter'
 import { PluginPKMInterface, RomHackFormat } from '@openhome-core/pkm/interfaces'
-import { PkmConstructorOptions } from '@openhome-core/pkm/types'
+import { PkmBuildOptions, PkmFromBytesOptions } from '@openhome-core/pkm/types'
 import { modernStatCalc } from '@openhome-core/pkm/util'
 import { PluginIdentifier } from '@openhome-core/tauri/spectaCommands'
 import {
@@ -131,7 +131,7 @@ export default abstract class PK3CFRU implements PluginPKMInterface {
 
   abstract getMonFormat(): PkmFormat
 
-  constructor(arg: ArrayBuffer | OHPKM, options: PkmConstructorOptions) {
+  constructor(arg: ArrayBuffer | OHPKM, options: PkmBuildOptions) {
     if (arg instanceof ArrayBuffer) {
       const buffer = arg
       this.originalBytes = buffer
@@ -320,15 +320,15 @@ export default abstract class PK3CFRU implements PluginPKMInterface {
   }
 
   static fromBytes<T extends PK3CFRU>(
-    this: new (buffer: ArrayBuffer, options: PkmConstructorOptions) => T,
+    this: new (buffer: ArrayBuffer, options: PkmBuildOptions) => T,
     buffer: ArrayBuffer,
-    encrypted?: boolean
+    options: PkmFromBytesOptions = {}
   ): T {
-    return new this(buffer, { encrypted })
+    return new this(buffer, options)
   }
 
   static fromOhpkm<T extends PK3CFRU>(
-    this: new (ohpkm: OHPKM, options: PkmConstructorOptions) => T,
+    this: new (ohpkm: OHPKM, options: PkmBuildOptions) => T,
     ohpkm: OHPKM,
     strategy: ConvertStrategy
   ): Errorable<T> {

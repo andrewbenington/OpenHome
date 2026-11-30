@@ -23,7 +23,7 @@ import * as types from '../util/types'
 import { MoveFilter } from '../util/util'
 import * as conversion from './conversion'
 import { PkmConverter } from './conversion/converter'
-import { PkmConstructorOptions } from './types'
+import { PkmBuildOptions, PkmFromBytesOptions } from './types'
 
 const BOX_SIZE_WESTERN = 69
 const BOX_SIZE_JAPAN = 59
@@ -56,13 +56,13 @@ export default class PK1 {
   nickname: string
   originalBytes?: ArrayBuffer
 
-  constructor(arg: ArrayBuffer | OHPKM, options: PkmConstructorOptions) {
+  constructor(arg: ArrayBuffer | OHPKM, options: PkmBuildOptions) {
     if (arg instanceof ArrayBuffer) {
       const buffer = new Uint8Array(arg)[2] === 0xff ? arg.slice(3) : arg
       this.originalBytes = buffer
       const dataView = new DataView(buffer)
       this.gameOfOrigin = 0
-      this.language = 0
+      this.language = options.languageOverride ?? 0
       this.nationalDex = conversion.fromGen1PokemonIndex(dataView.getUint8(0x0))
       this.currentHP = dataView.getUint16(0x1, false)
       this.level = dataView.getUint8(0x3)
@@ -161,8 +161,8 @@ export default class PK1 {
     this.currentHP = this.getStats().hp
   }
 
-  static fromBytes(buffer: ArrayBuffer): PK1 {
-    return new PK1(buffer, { encrypted: false })
+  static fromBytes(buffer: ArrayBuffer, options: PkmFromBytesOptions = {}): PK1 {
+    return new PK1(buffer, { ...options, encrypted: false })
   }
 
   static fromOhpkm(ohpkm: OHPKM, strategy: ConvertStrategy): Errorable<PK1> {

@@ -59,7 +59,7 @@ export class SwordShieldSave extends WasmOfficialSave<Pk8Wasm, PK8, SwordShieldS
   }
 
   monConstructor(buffer: ArrayBuffer, encrypted: boolean): PK8 {
-    return PK8.fromBytes(buffer, encrypted)
+    return PK8.fromBytes(buffer, { encrypted })
   }
 
   isEmptySlot(bytes: ArrayBuffer): boolean {

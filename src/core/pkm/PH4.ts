@@ -22,14 +22,14 @@ import {
 } from '@pkm-rs/pkg'
 import { PKMInterface } from './interfaces'
 import { OHPKM } from './OHPKM'
-import { PkmConstructorOptions } from './types'
+import { PkmBuildOptions } from './types'
 import { convertPokeDate, convertPokeDateOptional } from './wasm/convert'
 
 export default class PH4 implements PKMInterface {
   format = 'PH4' as const
   inner: PkhWasm
 
-  constructor(arg: OHPKM | PkhWasm, options: PkmConstructorOptions) {
+  constructor(arg: OHPKM | PkhWasm, options: PkmBuildOptions) {
     if (arg instanceof PkhWasm) {
       this.inner = arg
     } else {

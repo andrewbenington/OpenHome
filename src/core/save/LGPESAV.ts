@@ -183,7 +183,7 @@ export class LGPESAV extends OfficialSAV<PB7> {
     const startByte = PC_OFFSET + MON_BYTE_SIZE * monIndex
     const endByte = PC_OFFSET + MON_BYTE_SIZE * (monIndex + 1)
     const monBytes = this.bytes.slice(startByte, endByte)
-    const mon = PB7.fromBytes(monBytes.buffer, true)
+    const mon = PB7.fromBytes(monBytes.buffer, { encrypted: true })
 
     if (
       mon.nationalDex === 0 ||

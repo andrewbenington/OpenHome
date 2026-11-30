@@ -7,9 +7,9 @@ import { G1SAV } from '../G1SAV'
 import { G1SAVJP } from '../G1SAVJP'
 import { G2SAV } from '../G2SAV'
 import { G2SAVJP } from '../G2SAVJP'
+import { areGen2JapanCrystalChecksumsValid } from '../util/gbJapanChecksums'
 import { buildUnknownSaveFile } from '../util/load'
 import { emptyPathData } from '../util/path'
-import { areGen2JapanCrystalChecksumsValid } from '../util/gbJapanChecksums'
 import { initializeWasm } from './init'
 
 let jpCrystalSaveFile: G2SAVJP
@@ -55,7 +55,7 @@ test('all 9 stored boxes are read, active box from live copy', () => {
 test('active box decoded from live copy correctly', () => {
   expect(jpCrystalSaveFile.boxes[0].boxSlots[0]?.nickname).toEqual('ワニノコ')
   expect(jpCrystalSaveFile.boxes[0].boxSlots[1]?.nickname).toEqual('ピカチュウ')
-  expect(jpCrystalSaveFile.boxes[6].boxSlots[0]?.nickname).toEqual('チコりータ')
+  expect(jpCrystalSaveFile.boxes[6].boxSlots[0]?.nickname).toEqual('チコリータ')
   expect(jpCrystalSaveFile.boxes[0].boxSlots[0]?.trainerName).toEqual('テスト')
 })
 

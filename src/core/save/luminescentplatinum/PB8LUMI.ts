@@ -1,6 +1,6 @@
 import { PB8 } from '@openhome-core/pkm'
 import { PluginPKMInterface } from '@openhome-core/pkm/interfaces'
-import { PkmConstructorOptions } from '@openhome-core/pkm/types'
+import { PkmBuildOptions, PkmFromBytesOptions } from '@openhome-core/pkm/types'
 import { PluginIdentifier } from '@openhome-core/tauri/spectaCommands'
 import { Errorable, Option, R } from '@openhome-core/util/functional'
 import {
@@ -42,7 +42,7 @@ export default class PB8LUMI extends PB8 implements PluginPKMInterface {
 
   public extraFormIndex: Option<ExtraFormIndex>
 
-  constructor(arg: ArrayBuffer | OHPKM, options: PkmConstructorOptions) {
+  constructor(arg: ArrayBuffer | OHPKM, options: PkmBuildOptions) {
     super(arg, options)
     this.lumiFormIndex = this.formIndex
 
@@ -65,8 +65,8 @@ export default class PB8LUMI extends PB8 implements PluginPKMInterface {
     }
   }
 
-  static fromBytes(buffer: ArrayBuffer, encrypted?: boolean): PB8LUMI {
-    return new PB8LUMI(buffer, { encrypted })
+  static fromBytes(buffer: ArrayBuffer, options: PkmFromBytesOptions = {}): PB8LUMI {
+    return new PB8LUMI(buffer, options)
   }
 
   static fromOhpkm(ohpkm: OHPKM, strategy: ConvertStrategy): Errorable<PB8LUMI> {
