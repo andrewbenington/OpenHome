@@ -149,7 +149,7 @@ export const GBStringDictJpn: { [key: number]: string } = (() => {
   const katakana =
     'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフホマミムメモヤユヨラルレロワヲンッャュョィ'
   const hiragana =
-    'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんっゃゅょ'
+    'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらリるれろわをんっゃゅょ'
 
   Array.from(katakana).forEach((char, i) => {
     dict[0x80 + i] = char
