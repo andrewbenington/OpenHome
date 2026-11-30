@@ -1,11 +1,20 @@
-import { ConvertStrategy } from '@pkm-rs/pkg'
+import { ConvertStrategy, Language } from '@pkm-rs/pkg'
 
-export type PkmConstructorOptions =
-  | {
-      encrypted?: boolean
-      strategy?: never
-    }
-  | {
-      encrypted?: never
-      strategy: ConvertStrategy
-    }
+export type PkmBuildOptions = (PkmBuildOptionsFromBytesOnly | PkmBuildOptionsConvertOnly) &
+  UniversalPkmBuildOptions
+
+type UniversalPkmBuildOptions = {
+  languageOverride?: Language
+}
+
+export type PkmFromBytesOptions = PkmBuildOptionsFromBytesOnly & UniversalPkmBuildOptions
+
+type PkmBuildOptionsFromBytesOnly = {
+  encrypted?: boolean
+  strategy?: never
+}
+
+type PkmBuildOptionsConvertOnly = {
+  encrypted?: never
+  strategy: ConvertStrategy
+}

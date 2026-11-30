@@ -47,8 +47,8 @@ describe('gen 7 save files', () => {
     const bulbasaurBytes = ultraSunSave.getMonAt(0, 0)?.toPCBytes()
     assert(bulbasaurBytes !== undefined)
 
-    const firstPull = PK7.fromBytes(bulbasaurBytes, true)
-    const secondPull = PK7.fromBytes(bulbasaurBytes, true)
+    const firstPull = PK7.fromBytes(bulbasaurBytes, { encrypted: true })
+    const secondPull = PK7.fromBytes(bulbasaurBytes, { encrypted: true })
 
     expect(firstPull.calculateChecksum()).toBe(secondPull.calculateChecksum())
   })

@@ -2,7 +2,7 @@ import { PluginPKMInterface } from '@openhome-core/pkm/interfaces'
 import { OHPKM } from '@openhome-core/pkm/OHPKM'
 import PK9 from '@openhome-core/pkm/PK9'
 import { WasmPkmInterface } from '@openhome-core/pkm/PKM'
-import { PkmConstructorOptions } from '@openhome-core/pkm/types'
+import { PkmBuildOptions, PkmFromBytesOptions } from '@openhome-core/pkm/types'
 import { modernStatCalc } from '@openhome-core/pkm/util'
 import { PluginIdentifier } from '@openhome-core/tauri/spectaCommands'
 import { Errorable, R } from '@openhome-core/util/functional'
@@ -27,7 +27,7 @@ export default class PK9Compass extends PK9 implements PluginPKMInterface, WasmP
     return OriginGames.pluginColor(COMPASS_PLUGIN_ID)
   }
 
-  constructor(arg: Pk9Wasm | OHPKM, options: PkmConstructorOptions) {
+  constructor(arg: Pk9Wasm | OHPKM, options: PkmBuildOptions) {
     super(arg, options)
 
     if (arg instanceof Pk9Wasm) {
@@ -39,10 +39,10 @@ export default class PK9Compass extends PK9 implements PluginPKMInterface, WasmP
     }
   }
 
-  static fromBytes(buffer: ArrayBuffer, encrypted?: boolean): PK9Compass {
+  static fromBytes(buffer: ArrayBuffer, options: PkmFromBytesOptions = {}): PK9Compass {
     const byteArray = new Uint8Array(buffer)
     return PK9Compass.fromWasm(
-      encrypted ? Pk9Wasm.fromEncryptedBytes(byteArray) : Pk9Wasm.fromBytes(byteArray)
+      options.encrypted ? Pk9Wasm.fromEncryptedBytes(byteArray) : Pk9Wasm.fromBytes(byteArray)
     )
   }
 

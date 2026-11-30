@@ -19,7 +19,7 @@ import * as stringLogic from '../util/stringConversion'
 import * as types from '../util/types'
 import { MoveFilter } from '../util/util'
 import { PkmConverter } from './conversion/converter'
-import { PkmConstructorOptions } from './types'
+import { PkmBuildOptions } from './types'
 
 export default class PK2 {
   static getFormat() {
@@ -53,7 +53,7 @@ export default class PK2 {
   trainerGender: BinaryGender
   originalBytes?: ArrayBuffer
 
-  constructor(arg: ArrayBuffer | OHPKM, options: PkmConstructorOptions) {
+  constructor(arg: ArrayBuffer | OHPKM, options: PkmBuildOptions) {
     if (arg instanceof ArrayBuffer) {
       const buffer = new Uint8Array(arg)[2] === 0xff ? arg.slice(3) : arg
       this.originalBytes = buffer

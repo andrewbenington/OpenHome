@@ -17,7 +17,7 @@ import {
   Pokerus,
   SpeciesLookup,
 } from '@pkm-rs/pkg'
-import { PkmConstructorOptions } from './types'
+import { PkmBuildOptions, PkmFromBytesOptions } from './types'
 import { modernStatCalc } from './util'
 import {
   decryptByteArrayGen67,
@@ -37,7 +37,7 @@ export default class PK7 {
   }
   inner: Pk7Wasm
 
-  constructor(arg: OHPKM | Pk7Wasm, options: PkmConstructorOptions) {
+  constructor(arg: OHPKM | Pk7Wasm, options: PkmBuildOptions) {
     if (arg instanceof Pk7Wasm) {
       this.inner = arg
     } else {
@@ -57,9 +57,9 @@ export default class PK7 {
     this.inner.encryption_constant = value
   }
 
-  static fromBytes(buffer: ArrayBuffer, encrypted?: boolean): PK7 {
+  static fromBytes(buffer: ArrayBuffer, options: PkmFromBytesOptions = {}): PK7 {
     return PK7.fromWasm(
-      encrypted
+      options.encrypted
         ? Pk7Wasm.fromEncryptedBytes(new Uint8Array(buffer))
         : Pk7Wasm.fromDecryptedBytes(new Uint8Array(buffer))
     )

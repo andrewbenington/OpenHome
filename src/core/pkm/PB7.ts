@@ -20,7 +20,7 @@ import * as types from '../util/types'
 import { FourMoves } from '../util/types'
 import { getHeightCalculated, getWeightCalculated, MoveFilter } from '../util/util'
 import { PkmConverter } from './conversion/converter'
-import { PkmConstructorOptions } from './types'
+import { PkmBuildOptions, PkmFromBytesOptions } from './types'
 import { modernStatCalc } from './util'
 import * as encryption from './util/encryption'
 
@@ -100,7 +100,7 @@ export default class PB7 {
   trainerGender: BinaryGender
   originalBytes?: ArrayBuffer
 
-  constructor(arg: ArrayBuffer | OHPKM, options: PkmConstructorOptions) {
+  constructor(arg: ArrayBuffer | OHPKM, options: PkmBuildOptions) {
     const { encrypted, strategy } = options
 
     if (arg instanceof ArrayBuffer) {
@@ -293,8 +293,8 @@ export default class PB7 {
     this.checksum = this.calculateChecksum() // MUST GO AFTER ALL FIELDS ARE INITIALIZED
   }
 
-  static fromBytes(buffer: ArrayBuffer, encrypted?: boolean): PB7 {
-    return new PB7(buffer, { encrypted })
+  static fromBytes(buffer: ArrayBuffer, options: PkmFromBytesOptions = {}): PB7 {
+    return new PB7(buffer, options)
   }
 
   static fromOhpkm(ohpkm: OHPKM, strategy: ConvertStrategy): Errorable<PB7> {

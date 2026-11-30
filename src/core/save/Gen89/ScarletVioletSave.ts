@@ -51,7 +51,7 @@ export class ScarletVioletSave extends WasmOfficialSave<Pk9Wasm, PK9, ScarletVio
   }
 
   monConstructor(buffer: ArrayBuffer, encrypted: boolean): PK9 {
-    return PK9.fromBytes(buffer, encrypted)
+    return PK9.fromBytes(buffer, { encrypted })
   }
 
   isEmptySlot(bytes: ArrayBuffer): boolean {
