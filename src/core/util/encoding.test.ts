@@ -4,7 +4,6 @@ import { GBStringDictInt, GBStringDictJpn } from './stringConversion'
 test('GBStringDictJpn snapshot remains identical', () => {
   expect(GBStringDictJpn).toMatchSnapshot('GBStringDictJpn')
 })
-
 test('GBStringDictJpn-reverse snapshot remains identical', () => {
   const reversed: Record<string, string> = {}
   for (const [key, value] of Object.entries(GBStringDictJpn)) {
@@ -13,14 +12,32 @@ test('GBStringDictJpn-reverse snapshot remains identical', () => {
   expect(reversed).toMatchSnapshot('GBStringDictJpn-reversed')
 })
 
-test('GBStringDictJpn snapshot remains identical', () => {
+test('GBStringDictInt snapshot remains identical', () => {
   expect(GBStringDictInt).toMatchSnapshot('GBStringDictInt')
 })
 
-test('GBStringDictJpn-reverse snapshot remains identical', () => {
+test('GBStringDictInt-reverse snapshot remains identical', () => {
   const reversed: Record<string, string> = {}
   for (const [key, value] of Object.entries(GBStringDictInt)) {
     reversed[value] = key
   }
   expect(reversed).toMatchSnapshot('GBStringDictInt-reversed')
 })
+
+// test('GBStringDictInt snapshot remains identical - rust', () => {
+//   const rustDict: Record<string, string> = {}
+//   for (const [key, value] of Object.entries(GBStringDictInt)) {
+//     const decoded = decodeGbStringInternational(parseInt(key, 16))
+//     if (decoded !== undefined) rustDict[value] = decoded
+//   }
+//   expect(GBStringDictInt).toMatchSnapshot('GBStringDictInt')
+// })
+
+// test('GBStringDictInt-reversed snapshot remains identical - rust', () => {
+//   const rustDict: Record<string, string> = {}
+//   for (const [key, value] of Object.entries(GBStringDictInt)) {
+//     const encoded = encodeGbStringInternational(value)
+//     if (encoded !== undefined) rustDict[key] = encoded.toString()
+//   }
+//   expect(GBStringDictInt).toMatchSnapshot('GBStringDictInt-reversed')
+// })

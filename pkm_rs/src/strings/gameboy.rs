@@ -1,7 +1,7 @@
 use serde::Serialize;
 use std::fmt::Display;
 
-use crate::conversion::gameboy_string_encoding;
+use super::gameboy_string_encoding;
 
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
@@ -68,11 +68,11 @@ impl<const N: usize> Serialize for GbString<N> {
 }
 
 impl<const N: usize> GbString<N> {
-    pub fn from_bytes(bytes: [u8; N]) -> Self {
+    pub const fn from_bytes(bytes: [u8; N]) -> Self {
         GbString { raw: bytes }
     }
 
-    pub fn bytes(&self) -> [u8; N] {
+    pub const fn bytes(&self) -> [u8; N] {
         self.raw
     }
 }
