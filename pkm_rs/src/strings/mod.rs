@@ -1,4 +1,7 @@
+// #[cfg(feature = "wasm")]
 // mod gameboy;
+#[cfg(feature = "wasm")]
+mod gameboy_string_encoding;
 
 #[cfg(feature = "wasm")]
 mod gen3;
