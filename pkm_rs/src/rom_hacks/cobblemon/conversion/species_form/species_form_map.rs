@@ -1,4 +1,7 @@
 use bimap::BiHashMap;
+use pkm_rs_resources::species::SpeciesForm;
+#[cfg(feature = "randomize")]
+use pkm_rs_types::randomize::Randomize;
 use serde::Serialize;
 use std::{num::NonZeroU16, sync::LazyLock};
 

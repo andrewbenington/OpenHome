@@ -1,4 +1,5 @@
 use super::conversion::ball::ball_map::CobblemonBall;
+use crate::traits::ModernEvs;
 
 use pkm_rs_resources::abilities::AbilityIndexWasm;
 use pkm_rs_resources::moves::{MoveIndex, MoveSlots};
@@ -35,7 +36,9 @@ pub struct PkCblmn {
     pub ride_boosts: [u8; 5],
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
     pub ribbons: CobblemonRibbonSet<14>,
+    #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
     pub affixed_ribbon: Option<CobblemonRibbon>,
+    #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
     pub markings: MarkingsSixShapesColors,
     //pub scale: ,
     pub nickname: SizedUtf16String<26>, // max 19 characters
@@ -43,14 +46,17 @@ pub struct PkCblmn {
     pub benched_moves: Option<Vec<MoveIndex>>,
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
     pub ivs: Ivs,
+    #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
     pub hyper_training: Ivs,
     pub fullness: u8,
     pub dynamax_level: Option<u8>,
     pub can_gigantamax: Option<bool>,
+    #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
     pub tera_type: Option<TeraType>,
     pub is_shiny: bool,
     pub trainer_is_player: bool,
-    pub trainer_uuid: Optional<MinecraftPlayerUUID>,
+    #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
+    pub trainer_uuid: Option<MinecraftPlayerUUID>,
     pub trainer_name: SizedUtf16String<26>, // max 16 characters
     pub trainer_friendship: u8,
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
