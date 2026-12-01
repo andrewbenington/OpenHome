@@ -10,7 +10,7 @@ checksum = "fe438c63458706e03479442743baae6c88256498e6431708f6dfc520a26515d3"
 
 [[package]]
 name = "OpenHome"
-version = "1.18.1"
+version = "1.19.2"
 dependencies = [
  "base64 0.23.1",
  "bytes",
@@ -1754,6 +1754,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
+name = "hematite-nbt"
+version = "0.5.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "670d0784ee67cfb57393dc1837867d2951f9a59ca7db99a653499c854f745739"
+dependencies = [
+ "byteorder",
+ "cesu8",
+ "flate2",
+ "serde",
+]
+
+[[package]]
 name = "hex"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2996,7 +3008,7 @@ dependencies = [
 
 [[package]]
 name = "openhome_core"
-version = "1.18.1"
+version = "1.19.2"
 dependencies = [
  "arbitrary-int",
  "base64 0.23.1",
@@ -3197,7 +3209,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
 name = "pkm_rs"
-version = "1.18.1"
+version = "1.19.2"
 dependencies = [
  "aes",
  "arbitrary-int",
@@ -3206,6 +3218,7 @@ dependencies = [
  "bimap",
  "console_error_panic_hook",
  "getrandom 0.4.3",
+ "hematite-nbt",
  "hex",
  "js-sys",
  "num",
@@ -3236,7 +3249,7 @@ dependencies = [
 
 [[package]]
 name = "pkm_rs_derive"
-version = "1.18.1"
+version = "1.19.2"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -3245,7 +3258,7 @@ dependencies = [
 
 [[package]]
 name = "pkm_rs_resources"
-version = "1.18.1"
+version = "1.19.2"
 dependencies = [
  "arbitrary-int",
  "bimap",
@@ -3270,7 +3283,7 @@ dependencies = [
 
 [[package]]
 name = "pkm_rs_types"
-version = "1.18.1"
+version = "1.19.2"
 dependencies = [
  "arbitrary-int",
  "chrono",
@@ -3672,9 +3685,9 @@ dependencies = [
 
 [[package]]
 name = "rfd"
-version = "0.16.1"
+version = "0.17.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f4fe518b6db89699d59862e4d1e3a0226316090f4e4ec09f7dd686be25634c7c"
+checksum = "20dafead71c16a34e1ff357ddefc8afc11e7d51d6d2b9fbd07eaa48e3e540220"
 dependencies = [
  "block2",
  "dispatch2",
@@ -3682,16 +3695,18 @@ dependencies = [
  "gobject-sys 0.18.0",
  "gtk-sys",
  "js-sys",
+ "libc",
  "log",
  "objc2",
  "objc2-app-kit",
  "objc2-core-foundation",
  "objc2-foundation",
+ "percent-encoding",
  "raw-window-handle",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",
- "windows-sys 0.60.2",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -4754,9 +4769,9 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-dialog"
-version = "2.8.3"
+version = "2.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b7461aaacf1901915ea7b9f5cd74f8224a351ed96af0a62c07fce934003cb34b"
+checksum = "ce0fb9c2b6d34a9720627ed930ebc8af26f61e648695aecaeb03d5c33c5896f5"
 dependencies = [
  "log",
  "raw-window-handle",

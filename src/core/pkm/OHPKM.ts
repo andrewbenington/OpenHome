@@ -1,6 +1,6 @@
 import { PKMInterface } from '@openhome-core/pkm/interfaces'
 import { isWasmFormat, WasmPkmFormat } from '@openhome-core/pkm/PKM'
-import { Gen34ContestRibbons, Gen34TowerRibbons } from '@openhome-core/resources'
+import { Gen34ContestRibbons, Gen34TowerRibbons, Moves } from '@openhome-core/resources'
 import { NationalDex } from '@openhome-core/resources/consts/NationalDex'
 import {
   LZA_BASE_TM_BYTES,
@@ -173,7 +173,7 @@ export class OHPKM extends OhpkmWasm implements PKMInterface {
         this.nature = other.nature ?? NatureIndex.newFromModulo(other.exp)
 
         this.personalityValue = generatePk3CompatiblePid(
-          PidGenerationParametersJs.new(
+          PidGenerationParametersJs.seeded_random_pid(
             other.nationalDex,
             other.formIndex,
             other.nature,
@@ -181,7 +181,10 @@ export class OHPKM extends OhpkmWasm implements PKMInterface {
             other.isShiny(),
             other.formIndex,
             other.trainerID,
-            other.secretID
+            other.secretID,
+            other.dvs
+              ? (other.dvs.atk << 12) | (other.dvs.def << 8) | (other.dvs.spc << 4) | other.dvs.spe // hp is derived from other dvs, and this needs to fit in a u32
+              : other.exp & 0xffffffff
           ),
           new PkmConverter(other.format, getDefaultConvertStrategy()).pidModificationStrategy(
             'Odds8192'
@@ -354,10 +357,6 @@ export class OHPKM extends OhpkmWasm implements PKMInterface {
       this.flag2LA = other.flag2LA
       this.unknownA0 = other.unknownA0
       this.unknownF3 = other.unknownF3
-
-      this.tmFlagsLzaBase = other.tmFlagsLzaBase
-      this.tmFlagsLzaDlc = other.tmFlagsLzaDlc
-      this.plusMoveFlags = other.plusMoveFlags?.clone()
 
       if (other.heightScalar !== undefined && other.weightScalar !== undefined) {
         this.heightScalar = other.heightScalar
@@ -595,7 +594,7 @@ export class OHPKM extends OhpkmWasm implements PKMInterface {
   }
 
   get plusMovesLza() {
-    return this.plusMoveFlags?.getMoveIds() ?? []
+    return Array.from(this.plusMoveFlags?.getMoveIds() ?? []).map((id) => Moves[id])
   }
 
   unionPlusFlagsLza(otherPlusFlags: PlusMoveFlags) {

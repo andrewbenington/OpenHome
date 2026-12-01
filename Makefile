@@ -1,4 +1,4 @@
-VERSION=1.18.1
+VERSION=1.19.2
 
 .PHONY: help
 help: # Display this help.
@@ -148,6 +148,7 @@ gen-wasm:
 	@node generate/gen_items.ts
 	@node generate/gen_moves.ts
 	@node generate/gen_species_data.ts
+	@node generate/gen_megas.ts
 	@cd pkm_rs_resources && cargo fmt
 
 .PHONY: gen-tauri-commands
@@ -187,7 +188,7 @@ git-fix-pnpm:
 
 .PHONY: run-ui-test-build
 run-ui-test-build:
-	@UI_TEST_DATA_FOLDER='ui-tests/ui-tests-data-dir' ./target/release/OpenHomeUiTesting
+	@UI_TEST_DATA_FOLDER='ui-tests/sample-data-dir' ./target/release/OpenHomeUiTesting
 
 rust_files = $(shell find src -type f -name '*.rs')
 ts_files = $(shell find src -type f -name '*.ts')

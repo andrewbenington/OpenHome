@@ -153,8 +153,8 @@ export default class PK1 {
 
       this.dvs = other.dvs
 
-      this.trainerName = other.trainerName
-      this.nickname = converter.nickname(other)
+      this.trainerName = other.trainerName.slice(0, 7)
+      this.nickname = converter.nickname(other, 10)
     }
 
     this.level = this.getLevel()

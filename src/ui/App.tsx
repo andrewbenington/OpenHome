@@ -1,20 +1,18 @@
 import { BackendContext } from '@openhome-core/backend'
+import { AppBackend } from '@openhome-core/backend/appBackend'
 import BackendInterface from '@openhome-core/backend/backendInterface'
 import useBackend from '@openhome-core/backend/useBackend'
-import { TauriBackend } from '@openhome-core/tauri/backend'
 import { R } from '@openhome-core/util/functional'
 import AppTabs from '@openhome-ui/AppTabs'
 import useIsDarkMode from '@openhome-ui/hooks/darkMode'
 import { useTitledErrorDisplay } from '@openhome-ui/hooks/displayError'
-import { TransactionStateProvider } from '@openhome-ui/state/app-state'
+import { AppStateProvider } from '@openhome-ui/state/app-state'
 import { AppInfoContext, appInfoInitialState, appInfoReducer } from '@openhome-ui/state/appInfo'
 import PokemonDndContext from '@openhome-ui/state/drag-and-drop/PokemonDndContext'
 import { ErrorContext, errorReducer } from '@openhome-ui/state/error'
 import { LookupsProvider } from '@openhome-ui/state/lookups'
 import { MouseContext, mouseReducer } from '@openhome-ui/state/mouse'
 import { SavesProvider } from '@openhome-ui/state/saves'
-import ErrorMessageModal from '@openhome-ui/top-level/ErrorMessageModal'
-import UpdateMessageModal from '@openhome-ui/top-level/UpdateMessageModal'
 import { Flex, Text, Theme } from '@radix-ui/themes'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useCallback, useEffect, useEffectEvent, useReducer, useState } from 'react'
@@ -27,7 +25,7 @@ import {
   MultiSelectContext,
   MultiSelectState,
 } from './state/drag-and-drop/useMultiSelect'
-import { ItemBagProvider } from './state/items/provider'
+import { ItemBagProvider } from './state/items/ItemBagProvider'
 import PluginsProvider from './state/plugin/PluginProvider'
 
 const ZOOM_CHANGE_PCT = 5
@@ -51,7 +49,7 @@ export default function App() {
       radius="small"
     >
       <div id="app-container" className="root">
-        <BackendContext value={TauriBackend}>
+        <BackendContext value={AppBackend}>
           <ErrorContext value={[errorState, errorDispatch]}>
             <QueryClientProvider client={queryClient}>
               <BanksAndBoxesProvider>
@@ -170,7 +168,7 @@ function AppWithBackend() {
   return (
     <AppInfoContext value={[appInfoState, appInfoDispatch, getEnabledSaveTypes]}>
       <PluginsProvider>
-        <TransactionStateProvider>
+        <AppStateProvider>
           <MouseContext value={[mouseState, mouseDispatch]}>
             <LookupsProvider>
               <ConvertStrategiesProvider>
@@ -187,8 +185,6 @@ function AppWithBackend() {
                         ) : (
                           <AppTabs />
                         )}
-                        <ErrorMessageModal />
-                        <UpdateMessageModal />
                       </PokemonDndContext>
                     </MultiSelectContext>
                   </SavesProvider>
@@ -196,7 +192,7 @@ function AppWithBackend() {
               </ConvertStrategiesProvider>
             </LookupsProvider>
           </MouseContext>
-        </TransactionStateProvider>
+        </AppStateProvider>
       </PluginsProvider>
     </AppInfoContext>
   )

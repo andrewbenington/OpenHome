@@ -4,6 +4,7 @@ import { Dialog } from '@openhome-ui/components/dialog/Dialog'
 import Fallback from '@openhome-ui/components/Fallback'
 import { ArrowUpIcon, RegisteredIcon } from '@openhome-ui/components/Icons'
 import LabelledInput from '@openhome-ui/components/input/LabelledInput'
+import MessageRibbon from '@openhome-ui/components/MessageRibbon'
 import OhoButton from '@openhome-ui/components/OhoButton'
 import OhoFlex from '@openhome-ui/components/OhoFlex'
 import { Item } from '@pkm-rs/pkg'
@@ -36,7 +37,6 @@ export function ItemTransfer(props: ItemTransferProps) {
     selectedSourceId === 'source2' ? source1Controller : source2Controller
 
   const selectedItem = selectedSourceController.selectedItem
-
   return (
     <div className="save-items-display">
       <OhoFlex.RowEqualSized ref={parentRef} gridColumn="1 / span 2" gap="1" mx="1" mt="1">
@@ -64,14 +64,17 @@ export function ItemTransfer(props: ItemTransferProps) {
       <div className="item-transfer-card">
         <OhoFlex.ColFullWidth gap="1">
           {selectedItem?.index &&
-          selectedSourceController.database.maxAllowed(selectedItem.index) === 1 ? (
-            <KeyItemRegisterControls
+          (selectedSourceController.database.maxAllowed(selectedItem.index) === 1 ||
+            unselectedSourceController.database.maxAllowed(selectedItem.index) === 1) ? (
+            <SingletonItemControls
+              key={selectedItem?.index}
               sourceController={selectedSourceController}
               destController={unselectedSourceController}
               side={selectedSourceId === 'source1' ? 'right' : 'left'}
             />
           ) : (
             <ItemTransferControls
+              key={selectedItem?.index}
               sourceController={selectedSourceController}
               destController={unselectedSourceController}
               side={selectedSourceId === 'source1' ? 'right' : 'left'}
@@ -183,9 +186,21 @@ function ItemTransferControls(props: ItemTransferControlsProps) {
             autoFocus
           />
           <code>/</code>
-          <code style={{ width: '3rem' }}>
+          <OhoButton
+            className="item-transfer-max-button"
+            variant="ghost"
+            size="1"
+            style={{
+              marginLeft: props.side === 'right' ? '0.25rem' : undefined,
+              marginRight: props.side === 'left' ? '0.25rem' : undefined,
+            }}
+            onClick={() =>
+              props.sourceController?.selectedItem?.count &&
+              setMoveCount(props.sourceController?.selectedItem?.count)
+            }
+          >
             {props.sourceController?.selectedItem?.count ?? '--'}
-          </code>
+          </OhoButton>
         </OhoFlex.Row>
       </div>
       {props.side === 'right' && button}
@@ -193,7 +208,7 @@ function ItemTransferControls(props: ItemTransferControlsProps) {
   )
 }
 
-function KeyItemRegisterControls(props: ItemTransferControlsProps) {
+function SingletonItemControls(props: ItemTransferControlsProps) {
   const itemDataForSource = props.sourceController.selectedItem
   const itemDataForDest = itemDataForSource
     ? props.destController.getItemData(itemDataForSource.index)
@@ -206,11 +221,18 @@ function KeyItemRegisterControls(props: ItemTransferControlsProps) {
   const registeredIcon = registeredForDest ? <RegisteredIcon /> : null
 
   return (
-    <OhoFlex.Row gap="1" direction={props.side === 'left' ? 'row' : 'row-reverse'}>
-      <OhoFlex.RowCentered width="50%" height="2.6rem" mt="var(--padding-radius-xs-sm)">
-        {sourceItem && props.destController.database.maxAllowed(sourceItem.index) === 1 && (
+    <OhoFlex.Row
+      gap="1"
+      direction={props.side === 'left' ? 'row' : 'row-reverse'}
+      height="2.6rem"
+      mt="var(--padding-radius-xs-sm)"
+    >
+      {props.destController.source.sourceType === 'OpenHome' &&
+      sourceItem &&
+      props.destController.database.maxAllowed(sourceItem.index) === 1 ? (
+        <OhoFlex.RowCentered width="50%" mt="0">
           <OhoButton
-            size="3"
+            size="2"
             color="red"
             variant="classic"
             style={{ fontWeight: 'bold', width: 'fit-content' }}
@@ -228,8 +250,15 @@ function KeyItemRegisterControls(props: ItemTransferControlsProps) {
             )}
             {props.side === 'left' ? null : registeredForDest ? registeredIcon : <ArrowUpIcon />}
           </OhoButton>
-        )}
-      </OhoFlex.RowCentered>
+        </OhoFlex.RowCentered>
+      ) : (
+        <MessageRibbon
+          style={{ padding: '0.5rem', marginLeft: 'auto', marginRight: 'auto' }}
+          type="warning"
+        >
+          {sourceItem?.name} is a singleton in this game and cannot be transferred in.
+        </MessageRibbon>
+      )}
     </OhoFlex.Row>
   )
 }
