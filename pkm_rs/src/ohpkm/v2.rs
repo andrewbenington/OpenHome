@@ -1902,7 +1902,7 @@ impl OhpkmV2 {
         learned_moves.add_from_slots(
             self.moves()
                 .into_iter()
-                .map(|move_data| move_data.move_index),
+                .map(|move_data| move_data.move_slot),
         );
 
         if let Some(swsh_data) = self.swsh_data {

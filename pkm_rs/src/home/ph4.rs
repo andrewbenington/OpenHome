@@ -709,7 +709,7 @@ mod tests {
 
         if let Some(data) = mon.pb7_data {
             for lgpe_move in data.moves {
-                if let Some(index) = lgpe_move.move_index.index() {
+                if let Some(index) = lgpe_move.move_slot.index() {
                     assert!(
                         ohpkm.get_learned_moves().contains(&index),
                         "LGPE move is preserved"
@@ -719,7 +719,7 @@ mod tests {
         }
         if let Some(data) = mon.pk8_data {
             for pk8_move in data.moves {
-                if let Some(index) = pk8_move.move_index.index() {
+                if let Some(index) = pk8_move.move_slot.index() {
                     assert!(
                         ohpkm.get_learned_moves().contains(&index),
                         "PK8 move is preserved"
@@ -729,7 +729,7 @@ mod tests {
         }
         if let Some(data) = mon.pa8_data {
             for pa8_move in data.moves {
-                if let Some(index) = pa8_move.move_index.index() {
+                if let Some(index) = pa8_move.move_slot.index() {
                     assert!(
                         ohpkm.get_learned_moves().contains(&index),
                         "PLA move is preserved"
@@ -739,7 +739,7 @@ mod tests {
         }
         if let Some(data) = mon.pb8_data {
             for pb8_move in data.moves {
-                if let Some(index) = pb8_move.move_index.index() {
+                if let Some(index) = pb8_move.move_slot.index() {
                     assert!(
                         ohpkm.get_learned_moves().contains(&index),
                         "BDSP move is preserved"
@@ -749,7 +749,7 @@ mod tests {
         }
         if let Some(data) = mon.pk9_data {
             for pk9_move in data.moves {
-                if let Some(index) = pk9_move.move_index.index() {
+                if let Some(index) = pk9_move.move_slot.index() {
                     assert!(
                         ohpkm.get_learned_moves().contains(&index),
                         "SV move is preserved"

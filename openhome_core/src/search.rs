@@ -102,10 +102,10 @@ impl Filter {
             Self::Level(level) => ohpkm.calculate_level() == *level,
             Self::Move(index, move_id) => {
                 let u2_index = arbitrary_int::u2::extract_u8(*index, 0);
-                *index <= 3 && ohpkm.moves().at(u2_index).move_index == *move_id
+                *index <= 3 && ohpkm.moves().at(u2_index).move_slot == *move_id
             }
             Self::MoveTextPrefixEng(prefix) => ohpkm.moves().into_iter().any(|move_slot| {
-                move_slot.move_index.get_metadata().is_some_and(|metadata| {
+                move_slot.move_slot.get_metadata().is_some_and(|metadata| {
                     metadata
                         .name
                         .to_lowercase()

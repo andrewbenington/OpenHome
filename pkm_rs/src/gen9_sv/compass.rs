@@ -199,7 +199,7 @@ mod tests {
         for (index, (pk9_move, ohpkm_move)) in mon.moves.into_iter().zip(ohpkm.moves()).enumerate()
         {
             assert_eq!(
-                pk9_move.move_index, ohpkm_move.move_index,
+                pk9_move.move_slot, ohpkm_move.move_slot,
                 "Move in slot {index} is preserved"
             );
         }

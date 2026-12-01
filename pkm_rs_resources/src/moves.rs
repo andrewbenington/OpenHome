@@ -24,15 +24,15 @@ pub use max_pp::get_base_max_pp;
 #[cfg_attr(feature = "randomize", derive(Randomize))]
 #[derive(Debug, Default, Clone, Copy, Serialize, PartialEq, Eq)]
 pub struct MoveSlotWithPp {
-    pub move_index: MoveSlot,
+    pub move_slot: MoveSlot,
     pub pp: u8,
     pub pp_ups: u8,
 }
 
 impl MoveSlotWithPp {
-    pub const fn new(move_index: MoveSlot, pp: u8, pp_ups: u8) -> Self {
+    pub const fn new(move_slot: MoveSlot, pp: u8, pp_ups: u8) -> Self {
         Self {
-            move_index,
+            move_slot,
             pp,
             pp_ups,
         }
@@ -48,7 +48,7 @@ impl MoveSlotWithPp {
         let pp_offset = offsets.pp.into() + index;
 
         Self {
-            move_index: MoveSlot::from_u16(read_u16_le!(bytes, move_offset)),
+            move_slot: MoveSlot::from_u16(read_u16_le!(bytes, move_offset)),
             pp: bytes[pp_offset],
             pp_ups: pp_up_storage.get_pp_ups(bytes, offsets, index),
         }
@@ -63,7 +63,7 @@ impl MoveSlotWithPp {
         let move_offset = offsets.moves.into() + (2 * index);
         let pp_offset = offsets.pp.into() + index;
 
-        bytes[move_offset..move_offset + 2].copy_from_slice(&self.move_index.to_le_bytes());
+        bytes[move_offset..move_offset + 2].copy_from_slice(&self.move_slot.to_le_bytes());
         bytes[pp_offset] = self.pp;
     }
 
@@ -98,6 +98,15 @@ impl MoveSlotWithPp {
 pub struct MoveSlots([MoveSlotWithPp; 4]);
 
 impl MoveSlots {
+    pub const fn new(
+        slot1: MoveSlotWithPp,
+        slot2: MoveSlotWithPp,
+        slot3: MoveSlotWithPp,
+        slot4: MoveSlotWithPp,
+    ) -> Self {
+        Self([slot1, slot2, slot3, slot4])
+    }
+
     pub fn from_bytes<T: Into<usize> + Copy>(
         bytes: &[u8],
         offsets: MoveDataOffsets<T>,
@@ -143,7 +152,7 @@ impl MoveSlots {
     // returns 0, 1, 2, or 3 (or None)
     fn first_empty_index(&self) -> Option<usize> {
         self.0.iter().enumerate().find_map(|(index, slot)| {
-            if slot.move_index.is_empty() {
+            if slot.move_slot.is_empty() {
                 Some(index)
             } else {
                 None
@@ -172,7 +181,7 @@ impl MoveSlots {
     #[wasm_bindgen(getter)]
     pub fn indices(&self) -> Vec<u16> {
         self.into_iter()
-            .map(|slot| u16::from(slot.move_index))
+            .map(|slot| u16::from(slot.move_slot))
             .collect()
     }
 
@@ -180,7 +189,7 @@ impl MoveSlots {
     pub fn set_indices(&mut self, value: &[u16]) {
         self.iter_mut()
             .enumerate()
-            .for_each(|(i, slot)| slot.move_index = MoveSlot::from_u16(value[i]));
+            .for_each(|(i, slot)| slot.move_slot = MoveSlot::from_u16(value[i]));
     }
 
     #[wasm_bindgen(getter)]
@@ -331,6 +340,10 @@ impl MoveIndex {
         ALL_MOVES[(self.0.get() - 1) as usize]
     }
 
+    pub const fn from_inner(value: NonZeroU16) -> Self {
+        Self(value)
+    }
+
     pub const fn from_u16(value: u16) -> Option<Self> {
         match NonZeroU16::new(value) {
             Some(index) => Some(Self(index)),
@@ -360,7 +373,7 @@ impl Serialize for MoveIndex {
 #[cfg_attr(feature = "specta", derive(specta::Type))]
 #[cfg_attr(feature = "randomize", derive(Randomize))]
 #[derive(Debug, PartialOrd, Ord, Default, PartialEq, Eq, Clone, Copy, Deserialize)]
-pub struct MoveSlot(Option<MoveIndex>);
+pub struct MoveSlot(pub Option<MoveIndex>);
 
 impl MoveSlot {
     pub fn get_metadata(&self) -> Option<&'static MoveMetadata> {
@@ -369,6 +382,10 @@ impl MoveSlot {
 
     pub const fn from_u16(value: u16) -> Self {
         Self(MoveIndex::from_u16(value))
+    }
+
+    pub const fn from_inner(value: Option<MoveIndex>) -> Self {
+        Self(value)
     }
 
     pub const fn from_le_bytes(bytes: [u8; 2]) -> Self {

@@ -1,6 +1,8 @@
-use crate::gen1::gen1_pokemon_index::SpeciesGen1;
+use crate::gen1::gen1_zerocopy::MoveSlotZcpy;
+use crate::gen1::{gen1_pokemon_index::SpeciesGen1, gen1_zerocopy::MovePpData};
 
-use super::gen1_zerocopy_structures::{BigEndianU16, BigEndianU24, StatsU16Zcpy, TypeGen1Zcpy};
+use super::gen1_zerocopy::{BigEndianU16, BigEndianU24, StatsU16Zcpy, TypeGen1Zcpy};
+use pkm_rs_resources::moves::MoveSlots;
 use pkm_rs_types::{Dvs, StatsPreSplit};
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -14,12 +16,12 @@ pub struct Pk1IntlBoxBuffer {
     pub(crate) type1: TypeGen1Zcpy,
     pub(crate) type2: TypeGen1Zcpy,
     pub(crate) held_item: Option<NonZeroU8>,
-    pub(crate) moves: [u8; 4],
+    pub(crate) moves: [MoveSlotZcpy; 4],
     pub(crate) trainer_id: BigEndianU16,
     pub(crate) exp: BigEndianU24,
     pub(crate) evs: StatsU16Zcpy,
     pub(crate) dv_16: BigEndianU16,
-    pub(crate) move_pp_data: [u8; 4],
+    pub(crate) move_pp_data: [MovePpData; 4],
 }
 
 impl Pk1IntlBoxBuffer {
@@ -45,6 +47,15 @@ impl Pk1IntlBoxBuffer {
 
     pub const fn set_dvs(&mut self, v: Dvs) {
         self.dv_16 = BigEndianU16::new(v.into_stored_u16())
+    }
+
+    pub const fn move_slots(&self) -> MoveSlots {
+        MoveSlots::new(
+            self.moves[0].with_pp(self.move_pp_data[0]),
+            self.moves[1].with_pp(self.move_pp_data[1]),
+            self.moves[2].with_pp(self.move_pp_data[2]),
+            self.moves[3].with_pp(self.move_pp_data[3]),
+        )
     }
 }
 
@@ -93,7 +104,7 @@ mod tests {
     use crate::tests::TestResult;
 
     #[test]
-    fn is_shiny() -> TestResult<()> {
+    fn read_exp() -> TestResult<()> {
         let path = Path::new("test-files")
             .join("pkm-files")
             .join("pk1")

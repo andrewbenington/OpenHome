@@ -208,23 +208,23 @@ impl OhpkmConvert for Ph4 {
         let mut learned_moves = LearnedMoves::new();
 
         if let Some(data) = self.pb7_data {
-            learned_moves.add_from_slots(data.moves.into_iter().map(|slot| slot.move_index));
+            learned_moves.add_from_slots(data.moves.into_iter().map(|slot| slot.move_slot));
         }
 
         if let Some(data) = self.pk8_data {
-            learned_moves.add_from_slots(data.moves.into_iter().map(|slot| slot.move_index));
+            learned_moves.add_from_slots(data.moves.into_iter().map(|slot| slot.move_slot));
         }
 
         if let Some(data) = self.pa8_data {
-            learned_moves.add_from_slots(data.moves.into_iter().map(|slot| slot.move_index));
+            learned_moves.add_from_slots(data.moves.into_iter().map(|slot| slot.move_slot));
         }
 
         if let Some(data) = self.pb8_data {
-            learned_moves.add_from_slots(data.moves.into_iter().map(|slot| slot.move_index));
+            learned_moves.add_from_slots(data.moves.into_iter().map(|slot| slot.move_slot));
         }
 
         if let Some(data) = self.pk9_data {
-            learned_moves.add_from_slots(data.moves.into_iter().map(|slot| slot.move_index));
+            learned_moves.add_from_slots(data.moves.into_iter().map(|slot| slot.move_slot));
         }
 
         if let Some(data) = self.pa9_data {
