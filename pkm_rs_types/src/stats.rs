@@ -619,6 +619,14 @@ impl Dvs {
         self.0 = (atk & 0x0f) << 12 | (def & 0x0f) << 8 | (spe & 0x0f) << 4 | (spc & 0x0f)
     }
 
+    pub const fn from_stored_u16(v: u16) -> Self {
+        Self(v)
+    }
+
+    pub const fn into_stored_u16(self) -> u16 {
+        self.0
+    }
+
     pub const fn from_all(atk: u16, def: u16, spe: u16, spc: u16) -> Self {
         let mut dvs = Self(0);
         dvs.set_all(atk, def, spe, spc);

@@ -1,5 +1,5 @@
-use std::fmt::Debug;
 use std::num::NonZeroU16;
+use std::{fmt::Debug, num::NonZeroU8};
 
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
@@ -190,33 +190,26 @@ impl ItemMetadataPastGen {
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 // There are no held items in gen 1, but this represents what they become
 // when traded to gen 2
-pub struct ItemGen1(NonZeroU16);
+pub struct ItemGen1(NonZeroU8);
 
 impl ItemGen1 {
-    pub fn new(index: u16) -> Option<ItemGen1> {
+    pub fn new(index: u8) -> Option<ItemGen1> {
         if (index as usize) > gen1::ALL_ITEMS_GEN1.len() {
             return None;
         }
-        NonZeroU16::new(index).map(ItemGen1)
+        NonZeroU8::new(index).map(ItemGen1)
     }
 
-    /// # Safety
-    ///
-    /// - `index` must be greater than zero and at most the maximum item index supported by this version of the library.
-    pub const unsafe fn new_unchecked(index: u16) -> ItemGen1 {
-        unsafe { ItemGen1(NonZeroU16::new_unchecked(index)) }
+    pub const fn from_nonzero(v: NonZeroU8) -> Self {
+        Self(v)
     }
 
-    pub const fn get(&self) -> u16 {
+    pub const fn get(&self) -> u8 {
         self.0.get()
     }
 
     pub const fn get_metadata(&self) -> &ItemMetadataPastGen {
         gen1::ALL_ITEMS_GEN1[(self.get() - 1) as usize]
-    }
-
-    pub const fn to_le_bytes(self) -> [u8; 2] {
-        self.get().to_le_bytes()
     }
 }
 
@@ -224,12 +217,12 @@ impl ItemGen1 {
 #[allow(clippy::missing_const_for_fn)]
 impl ItemGen1 {
     #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = fromIndex))]
-    pub fn from_index(val: u16) -> Option<Self> {
+    pub fn from_index(val: u8) -> Option<Self> {
         Self::new(val)
     }
 
     #[cfg_attr(feature = "wasm", wasm_bindgen(getter))]
-    pub fn index(&self) -> u16 {
+    pub fn index(&self) -> u8 {
         self.get()
     }
 

@@ -7,7 +7,7 @@ use serde::Serialize;
 use crate::result::Result;
 use crate::traits::IsShiny;
 
-pub trait Pkm: PkmBytes + Serialize + IsShiny + Sized {}
+pub trait Pkm: PkmBytes + IsShiny + Sized {}
 
 impl<T: PkmBytes + Serialize + IsShiny + Sized> Pkm for T {}
 

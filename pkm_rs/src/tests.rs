@@ -5,7 +5,7 @@ use serde::Serialize;
 use crate::convert_strategy::ConvertStrategy;
 use crate::ohpkm::{OhpkmConvert, OhpkmV2};
 use crate::result::Error;
-use crate::traits::Pkm;
+use crate::traits::{Pkm, PkmBytes};
 use pretty_assertions::assert_eq;
 use pretty_hex::pretty_hex;
 use std::fmt::{Debug, Display};
@@ -40,7 +40,7 @@ fn pkm_path() -> PathBuf {
     Path::new("test-files").join("pkm-files")
 }
 
-pub fn pkm_from_file<PKM: Pkm>(filename: &Path) -> crate::result::Result<(PKM, Vec<u8>)> {
+pub fn pkm_from_file<PKM: PkmBytes>(filename: &Path) -> crate::result::Result<(PKM, Vec<u8>)> {
     let mut filename = filename.to_path_buf();
 
     if !filename.starts_with(pkm_path()) {
