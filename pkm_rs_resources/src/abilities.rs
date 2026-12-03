@@ -1556,7 +1556,7 @@ pub static ALL_ABILITIES: [&AbilityMetadata; ABILITY_MAX] = [
     },
     &AbilityMetadata {
         id: 314,
-        name: "(Ability 314)",
+        name: "Special Order",
     },
     &AbilityMetadata {
         id: 315,
