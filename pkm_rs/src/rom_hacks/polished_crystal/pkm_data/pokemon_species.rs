@@ -1,7 +1,6 @@
-use enumn::N;
 use strum_macros::{Display, EnumString};
 
-#[derive(EnumString, Display, PartialEq, N)]
+#[derive(EnumString, Display, PartialEq)]
 #[derive(Hash, Eq)]
 pub enum PolishedCrystalPokemonSpecies {
   None,

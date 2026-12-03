@@ -137,7 +137,7 @@ impl PK2PolishedCrystal {
             evs: buf.evs(),
             ivs: buf.ivs(),
             shininess: buf.shininess(),
-            ability: PolishedCrystalAbility::n(buf.ability_index_raw()).unwrap(),
+            ability: PolishedCrystalAbility::try_from(buf.ability_index_raw()).unwrap(),
             nature: buf.nature()?,
             gender: buf.gender(),
             is_egg: buf.is_egg(),

@@ -1,4 +1,3 @@
-use enumn::N;
 use serde::Serialize;
 
 #[cfg(feature = "randomize")]

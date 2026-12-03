@@ -1,3 +1,5 @@
+
+
 use crate::moves::{MoveDataOffsets, MoveSlot, MoveSlotWithPp, MoveSlots, PpUpStorage};
 use arbitrary_int::u2;
 
@@ -50,7 +52,7 @@ impl MoveSlotsWithoutUsedPp {
         }
 
     fn convert_to_ohpkm_pp(move_slot_1: MoveSlotWithoutUsedPp) -> u8 {
-        PolishedCrystalMove::n(move_slot_1.move_index).get_int("polishedPP")
+        PolishedCrystalMove::try_from(move_slot_1.move_index).get_int("polishedPP")
     }
 
     pub const fn new(jobs: [MoveSlotWithoutUsedPp; 4]) -> Self {

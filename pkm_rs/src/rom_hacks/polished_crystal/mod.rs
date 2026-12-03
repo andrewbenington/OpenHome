@@ -43,7 +43,7 @@ pub struct PK2PolishedCrystalSpeciesAndForm(SpeciesForm);
 impl PK2PolishedCrystalSpeciesAndForm {
   pub(crate) fn get_form_id(&self) -> PolishedCrystalPokemonForm {
     let mon_nat_dex: PolishedCrystalPokemonSpecies =
-      PolishedCrystalPokemonSpecies::n(self.0.get_ndex() as u32).unwrap();
+      PolishedCrystalPokemonSpecies::try_from(self.0.get_ndex() as u32).unwrap();
 
 
     let mon_forms = &GAMEBOY_SPECIES_FORM_MAPPING[&mon_nat_dex];

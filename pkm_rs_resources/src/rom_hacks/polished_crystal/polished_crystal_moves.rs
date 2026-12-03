@@ -1,7 +1,6 @@
-use enumn::N;
 use strum_macros;
 
-#[derive(Eq, PartialEq, strum_macros::EnumProperty, Debug, N, Hash)]
+#[derive(Eq, PartialEq, strum_macros::EnumProperty, Debug, Hash)]
 pub enum PolishedCrystalMove {
   #[strum(props(polishedPP = 00, faithfulPP = 00))] None = 0,
   #[strum(props(polishedPP = 15, faithfulPP = 15))] Acrobatics = 1,
