@@ -27,6 +27,7 @@ specta = { version = "=2.0.0-rc.22", features = ["serde_json", "derive"], option
 enum-iterator = "2.3.0"
 zerocopy = { version = "0.8.63", features = ["derive"] }
 thiserror = "2.0.21"
+bounded_types = "0.2.1"
 
 [lib]
 name = "pkm_rs_types"

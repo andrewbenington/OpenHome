@@ -1,5 +1,4 @@
 use std::collections::HashSet;
-
 use arbitrary_int::{u3, u4};
 use chrono::Datelike;
 use serde::{Deserialize, Serialize, Serializer};
@@ -12,6 +11,7 @@ use crate::{OriginGame, strings::SizedUtf16String, util};
 
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
+
 #[cfg(feature = "randomize")]
 use rand::{RngExt, random_range};
 
@@ -19,6 +19,7 @@ use rand::{RngExt, random_range};
 use tsify::{Ts, Tsify};
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
+use crate::PlayerNonBinaryGender::{Female, Male, NonBinary};
 
 const MASK_BITS_1_2: u8 = 0b00000110;
 const MASK_BITS_1_2_INVERTED: u8 = 0b11111001;
@@ -125,11 +126,46 @@ pub enum BinaryGender {
     Female,
 }
 
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
+#[cfg_attr(feature = "randomize", derive(Randomize))]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
+#[derive(
+  Debug, EnumString, Display, Default, Serialize, Deserialize, Clone, Copy, Eq, PartialEq,
+)]
+pub enum PlayerNonBinaryGender {
+  Male,
+  Female,
+
+  #[default]
+  NonBinary
+}
+
+impl PlayerNonBinaryGender {
+
+  pub fn parse(gender_byte : u8) -> Self {
+    match gender_byte {
+      0 => Male,
+      1 => Female,
+      2 => NonBinary,
+      _ => panic!("invalid gender: {gender_byte}"),
+    }
+  }
+
+}
+
 impl BinaryGender {
     pub const fn to_byte(&self) -> u8 {
         match self {
             BinaryGender::Male => 0,
             BinaryGender::Female => 1,
+        }
+    }
+
+    pub fn from_byte(byte : u8) -> Self {
+        match byte {
+            0=>BinaryGender::Male,
+            1=>BinaryGender::Female,
+            _ => panic!("This gender value was not in the system: {byte}"),
         }
     }
 }

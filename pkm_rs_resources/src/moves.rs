@@ -98,6 +98,12 @@ impl MoveSlotWithPp {
 pub struct MoveSlots([MoveSlotWithPp; 4]);
 
 impl MoveSlots {
+    pub(crate) fn new(move_slots_with_pp: [MoveSlotWithPp; 4]) -> MoveSlots {
+        MoveSlots(move_slots_with_pp)
+    }
+}
+
+impl MoveSlots {
     pub fn from_bytes<T: Into<usize> + Copy>(
         bytes: &[u8],
         offsets: MoveDataOffsets<T>,
@@ -299,7 +305,7 @@ impl PpUpStorage {
         bytes[pp_ups_offset] = (current_byte & mask) | (value << shift_val);
     }
 
-    fn write_pp_ups(
+    pub fn write_pp_ups(
         &self,
         bytes: &mut [u8],
         offsets: MoveDataOffsets<impl Into<usize>>,
