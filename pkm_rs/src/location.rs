@@ -1,6 +1,7 @@
 pub mod gen2;
 pub mod gen3_gba;
 pub mod gen4;
+pub mod gen2_polished_crystal;
 
 use pkm_rs_types::OriginGame;
 
@@ -348,6 +349,56 @@ pub enum Location {
     PowerPlant,
     GameCorner,
     RotomsRoom,
+
+    // Johto - Polished Crystal
+    CherrygroveBay,
+    VioletOutskirts,
+    FarawayIsland,
+    NavelRock,
+    ValenciaIsland,
+    Route49,
+    LightningIsland,
+    IceIsland,
+    FireIsland,
+    ShamoutiCoast,
+    WarmBeach,
+    ShamoutiTunnel,
+    ShrineRuins,
+    NoisyForest,
+    RockyBeach,
+    BeautifulBeach,
+    ShamoutiIsland,
+    PokemonLab,
+    PokemonLeagueGate,
+    CinnabarVolcano,
+    ScaryCave,
+    UragaChannel,
+    LuckyIsland,
+    CeladonUniversity,
+    HouseofSouls,
+    DimCave,
+    Underground,
+    CeruleanCape,
+    MystriStage,
+    SinjohRuins,
+    FastShip,
+    SilverCave,
+    QuietCave,
+    YellowForest,
+    CliffCave,
+    CliffEdgeGate,
+    SnowtopMountain,
+    RuggedRoad,
+    BellchimeTrail,
+    Route35Coast,
+    MagnetTunnel,
+    GoldenrodHarbor,
+    MurkySwamp,
+    StormyBeach,
+    Route34Coast,
+    Route32Coast,
+    RuinsofAlph,
+    LavRadioTower,
 }
 
 pub const CANT_TELL_GEN2: u16 = 126;

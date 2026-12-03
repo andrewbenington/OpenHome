@@ -3,6 +3,7 @@ mod pk7;
 mod pk7_buffer;
 use pk7_buffer::Pk7Buffer;
 
+
 mod save;
 use pkm_rs_resources::metadata_source::MetadataSource;
 pub use save::Gen7AlolaSave;
@@ -11,8 +12,8 @@ pub use pk7::*;
 use pkm_rs_resources;
 use pkm_rs_resources::abilities::AbilityIndexBounded;
 use pkm_rs_resources::ribbons::ModernRibbon;
-use pkm_rs_resources::species::SpeciesForm;
 use pkm_rs_resources::species::metadata_table::source_has_form_metadata;
+use pkm_rs_resources::species::SpeciesForm;
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
 
@@ -108,7 +109,7 @@ mod tests {
 
     #[test]
     fn vivillon_valid() -> Result<()> {
-        Pk7SpeciesAndForm::try_new(SpeciesForm::new_valid_ndex(NationalDex::Vivillon, 7).unwrap())
+        Pk7SpeciesAndForm::try_new(SpeciesForm::new_valid_ndex(NationalDex::Vivillon, 7)?)
             .expect("vivillon is valid");
         Ok(())
     }

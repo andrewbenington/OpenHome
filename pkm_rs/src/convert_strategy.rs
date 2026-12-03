@@ -2,7 +2,7 @@ use crate::convert_strategy::option::{BoolOption, SettingType, StringOption};
 use crate::convert_strategy::personality_value::NatureStrategy;
 
 mod converter;
-mod personality_value;
+pub(crate) mod personality_value;
 
 pub use personality_value::ShinyOdds;
 

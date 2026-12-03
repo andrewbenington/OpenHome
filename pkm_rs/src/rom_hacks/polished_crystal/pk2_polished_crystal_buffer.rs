@@ -1,0 +1,735 @@
+#![allow(unused_variables)]
+#![allow(non_upper_case_globals)]
+
+use super::PK2PolishedCrystalSpeciesAndForm;
+use crate::bytes::{AsBytes, AsBytesMut};
+use array_concat::concat_arrays;
+use arrayref::array_ref;
+#[cfg(feature = "wasm")]
+use crate::checksum::{Checksum, ChecksumU16Le, RefreshChecksum};
+use crate::result::{Error, Result};
+use crate::rom_hacks::polished_crystal::array_utils::as_sized_array;
+use crate::rom_hacks::polished_crystal::pkm_data::abilities::PolishedCrystalAbility;
+use crate::util;
+use pkm_rs_resources::ball::Ball;
+use pkm_rs_resources::moves::{MoveDataOffsets, MoveSlot, PpUpStorage};
+use pkm_rs_resources::moves_without_used_pp::{MoveSlotWithoutUsedPp, MoveSlotsWithoutUsedPp};
+use pkm_rs_resources::natures::NatureIndex;
+use pkm_rs_resources::species::{GenderRatio, SpeciesForm};
+use pkm_rs_types::polished_crystal_ivs::PolishedCrystalIvs;
+use pkm_rs_types::strings::SizedUtf16String;
+use pkm_rs_types::{read_u16_le, read_u32_le, BoundedU8, PokerusStatus};
+use pkm_rs_types::{
+  AbilityNumber, BinaryGender, Gender, HyperTraining, OriginGame, PokeDate, Pokerus, Stats8,
+};
+use pkm_rs_types::{Language, Stats16Le};
+use valued_enums::rust_enum;
+
+const CHECKSUM_OFFSET: usize = 6;
+const MOVE_DATA_OFFSETS: MoveDataOffsets = MoveDataOffsets {
+  moves: 2,
+  pp: 22,
+  pp_ups: 22,
+};
+
+rust_enum! {
+pub enum PolishedCrystalMonDataOffset(u16) {
+  SpeciesForm = 0,
+  HeldItem = 1,
+  Move1 = 2,
+  Move2 = 3,
+  Move3 = 4,
+  Move4 = 5,
+  TrainerId = 6,
+  Exp = 8,
+  Evs = 11,
+  Ivs = 17,
+  ShininessAbilityNature = 20,
+  GenderEggInfo = 21,
+
+  PcMonPpUps = 22,
+  PcMonFriendshipEggCycles = 23,
+  PcMonPokerus = 24,
+  PcMonTimeOfDayCaught = 25,
+  PcMonBallCaught = 25,
+  PcMonLevelCaught = 26,
+  PcMonLocationCaught = 27,
+  PcMonLevel = 28,
+  PcMonHyperTraining = 29,
+  PcMonNickname = 32,
+  PcMonOTNickname = 42,
+
+  PartyMonPowerPoints = 22,
+  PartyMonHappiness = 26,
+  PartyMonPokerus = 27,
+  PartyMonTimeOfDayIndexCaught=28,
+  PartyMonBallCaught = 28,
+  PartyMonLevelCaught = 29,
+  PartyMonLocationCaught = 30,
+  PartyMonLevel = 31,
+  PartyMonStatus = 32,
+  PartyMonCurrentHP = 34,
+  PartyMonStats = 36,
+
+  // Misc fields
+  Checksum = 0x20,
+  IsCurrentHandler = 9996,
+  HandlerGender = 9995,
+  GameOfOrigin = 9994,
+  MetLevelTrainerGender = 9993,
+  CurrentHp = 9992,
+  Stats = 9991,
+  Language = 9990,
+  StatusCondition = 9989,
+  EggDate = 9988,
+  EggLocation = 9986,
+  MetLocation = 9985,
+}
+}
+
+impl From<PolishedCrystalMonDataOffset> for usize {
+  fn from(offset: PolishedCrystalMonDataOffset) -> usize {
+    offset.1 as usize
+  }
+}
+
+// ---------------------------------------------------------------------------
+// PK2PolishedCrystalBuffer<S> — generic over the byte storage so that a single impl block
+// covers all getters, and a second (narrower) block covers setters.
+//
+//   PK2PolishedCrystalBufferRef<'a>  = PK2PolishedCrystalBuffer<&'a [u8]>       — read-only
+//   PK2PolishedCrystalBufferMut<'a>  = PK2PolishedCrystalBuffer<&'a mut [u8]>   — read + write
+// ---------------------------------------------------------------------------
+
+pub type PK2PolishedCrystalBufferMut<'a> = PK2PolishedCrystalBuffer<&'a mut [u8]>;
+
+#[derive(Default, Clone, Copy)]
+pub struct PK2PolishedCrystalBuffer<S: AsRef<[u8]>>(S);
+
+
+
+// ------------------------------------------------------------------
+// Constructors — immutable
+// ------------------------------------------------------------------
+impl<'a> PK2PolishedCrystalBuffer<&'a [u8]> {
+  pub fn box_span(span: &'a [u8]) -> Self {
+    debug_assert_eq!(span.len(), super::BOX_SIZE);
+    Self(span)
+  }
+
+  pub fn party_span(span: &'a [u8]) -> Self {
+    debug_assert_eq!(span.len(), super::PARTY_SIZE);
+    Self(span)
+  }
+
+  pub fn box_or_party_span(span: &'a [u8]) -> Self {
+    debug_assert!(span.len() == super::PARTY_SIZE || span.len() == super::BOX_SIZE);
+    Self(span)
+  }
+}
+
+
+// ------------------------------------------------------------------
+// Constructors — mutable
+// ------------------------------------------------------------------
+
+impl<'a> PK2PolishedCrystalBuffer<&'a mut [u8]> {
+  pub fn box_span_mut(span: &'a mut [u8]) -> Self {
+    assert_eq!(span.len(), super::BOX_SIZE);
+    Self(span)
+  }
+
+  pub fn party_span_mut(span: &'a mut [u8]) -> Self {
+    assert_eq!(span.len(), super::PARTY_SIZE);
+    Self(span)
+  }
+
+  pub fn box_or_party_span_mut(span: &'a mut [u8]) -> Self {
+    debug_assert!(span.len() == super::PARTY_SIZE || span.len() == super::BOX_SIZE);
+    Self(span)
+  }
+}
+// ------------------------------------------------------------------
+// Accessors
+// ------------------------------------------------------------------
+
+#[cfg(feature = "wasm")]
+impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
+  fn get_u8(&self, offset: PolishedCrystalMonDataOffset) -> u8 {
+    let offset = offset.1 as usize;
+    self.bytes()[offset]
+  }
+
+  fn get_u16_le(&self, offset: PolishedCrystalMonDataOffset) -> u16 {
+    let offset = offset.1 as usize;
+    read_u16_le!(self.bytes(), offset)
+  }
+
+  fn get_u32_le(&self, offset: PolishedCrystalMonDataOffset) -> u32 {
+    let offset = offset.1 as usize;
+    read_u32_le!(self.bytes(), offset)
+  }
+
+  fn get_flag(&self, offset: PolishedCrystalMonDataOffset, bit_index: usize) -> bool {
+    util::get_flag(self.bytes(), offset.1 as usize, bit_index)
+  }
+
+  fn get_array<const N: usize>(&self, offset: PolishedCrystalMonDataOffset) -> [u8; N] {
+    let offset = offset.1 as usize;
+    self.bytes()[offset..offset + N].try_into().unwrap()
+  }
+}
+
+pub struct PokerusData {
+  status: PokerusStatus,
+  days_remaining: BoundedU8<5>,
+}
+
+#[cfg(feature = "wasm")]
+impl<S: AsRef<[u8]> + AsMut<[u8]>> PK2PolishedCrystalBuffer<S> {
+  fn set_u8(&mut self, offset: PolishedCrystalMonDataOffset, v: u8) {
+    let offset = offset.1 as usize;
+    self.bytes_mut()[offset] = v;
+  }
+
+  fn set_u16_le(&mut self, offset: PolishedCrystalMonDataOffset, v: u16) {
+    let offset = offset.1 as usize;
+    self.bytes_mut()[offset..offset + 2].copy_from_slice(&v.to_le_bytes());
+  }
+
+  fn set_u32_le(&mut self, offset: PolishedCrystalMonDataOffset, v: u32) {
+    let offset = offset.1 as usize;
+    self.bytes_mut()[offset..offset + 4].copy_from_slice(&v.to_le_bytes());
+  }
+
+  fn set_flag(&mut self, offset: PolishedCrystalMonDataOffset, bit_index: usize, v: bool) {
+    let offset = offset.1 as usize;
+    util::set_flag(self.bytes_mut(), offset, bit_index, v);
+  }
+
+  fn set_array<const N: usize>(&mut self, offset: PolishedCrystalMonDataOffset, v: &[u8; N]) {
+    let offset = offset.1 as usize;
+    self.bytes_mut()[offset..offset + N].copy_from_slice(v);
+  }
+}
+
+// ------------------------------------------------------------------
+// Shared methods
+// ------------------------------------------------------------------
+
+#[cfg(feature = "wasm")]
+impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
+
+  pub(crate) fn set_trainer_friendship(&self, p0: u8) {
+    todo!()
+  }
+  pub(crate) fn pc_mon_ot_nickname(&self) -> SizedUtf16String<26> {
+    todo!()
+  }
+
+  pub(crate) fn pc_mon_level_current(&self) -> u8 {
+    1
+    // todo!(Fill in placeholder stuff)
+  }
+
+  pub(crate) fn pc_mon_handler_friendship(&self) -> u8 {
+    0
+    // todo!(Fill in placeholder stuff)
+  }
+
+  pub(crate) fn shininess(&self) -> bool {
+    self.get_u8(PolishedCrystalMonDataOffset::ShininessAbilityNature) >> 7 == 1
+  }
+  fn bytes(&self) -> &[u8] {
+    self.0.as_ref()
+  }
+
+  pub fn is_party(&self) -> bool {
+    self.bytes().len() == super::PARTY_SIZE
+  }
+
+  pub fn checksum(&self) -> u16 {
+    self.get_u16_le(PolishedCrystalMonDataOffset::Checksum)
+  }
+
+  pub fn species_ndex(&self) -> u8 {
+    self.get_u8(PolishedCrystalMonDataOffset::SpeciesForm)
+  }
+
+  pub fn form_index(&self) -> u16 {
+    self.get_u16_le(PolishedCrystalMonDataOffset::SpeciesForm)
+  }
+
+  pub fn encrypt(&self) {}
+
+  pub fn decrypt(&self) {}
+
+  pub fn decrypted(&mut self) -> &mut Self {
+    self
+  }
+
+  pub fn species_and_form(&self) -> Result<PK2PolishedCrystalSpeciesAndForm> {
+    let species = self.species_ndex();
+    let form = (self.get_u8(PolishedCrystalMonDataOffset::GenderEggInfo) & 0x1f) - 1;
+
+    let species_and_form = SpeciesForm::new(species as u16, form as u16)?;
+
+    PK2PolishedCrystalSpeciesAndForm::try_new(species_and_form)
+      .ok_or(Error::form_index(species_and_form))
+  }
+
+  pub fn held_item_index(&self) -> u16 {
+    self.get_u16_le(PolishedCrystalMonDataOffset::HeldItem)
+  }
+
+  pub fn trainer_id(&self) -> u16 {
+    self.get_u16_le(PolishedCrystalMonDataOffset::TrainerId)
+  }
+
+  pub fn secret_id(&self) -> u16 {
+    // A placeholder value, due to the lack of secret ID's in Pokémon Polished Crystal.
+    0u16
+  }
+
+  pub fn exp(&self) -> u32 {
+    self.get_u24_le(PolishedCrystalMonDataOffset::Exp)
+  }
+
+  pub fn ability_index_raw(&self) -> u8 {
+    let i: u8 = ((
+      self.get_u8(PolishedCrystalMonDataOffset::ShininessAbilityNature) >> 5 & 0x3u8) + 2) % 3;
+    0 // !todo Implement this
+    // POKEMON_NAME_TO_ABILITIES_MAPPING[i]
+  }
+
+  pub fn nature_raw(&self) -> u8 {
+    self.get_u8(PolishedCrystalMonDataOffset::ShininessAbilityNature) & 0x1f
+  }
+
+  pub fn nature(&self) -> Result<NatureIndex> {
+    Ok(NatureIndex::try_from(self.nature_raw())?)
+  }
+
+  pub fn gender(&self) -> Gender {
+    let form_metadata = self.species_and_form().unwrap().0.get_form_metadata();
+    if !(form_metadata.gender_ratio != GenderRatio::Genderless) {
+      Gender::Genderless
+    } else if form_metadata.gender_ratio == GenderRatio::AllMale {
+      Gender::Male
+    } else if form_metadata.gender_ratio == GenderRatio::AllFemale {
+      Gender::Female
+    }
+    else {
+      if self.get_u8(PolishedCrystalMonDataOffset::GenderEggInfo) >> 7 == 1 {
+        Gender::Female
+      } else {
+        Gender::Male
+      }
+    }
+  }
+
+  pub fn evs(&self) -> Stats8 {
+    Stats8::from_bytes(self.get_array(PolishedCrystalMonDataOffset::Evs))
+  }
+
+  pub fn pc_mon_pokerus(&self) -> Pokerus {
+    Pokerus::from_byte(self.get_u8(PolishedCrystalMonDataOffset::PcMonPokerus))
+  }
+
+  pub fn nickname_raw(&self) -> [u8; 26] {
+    self.get_array(PolishedCrystalMonDataOffset::PcMonNickname)
+  }
+
+  pub fn pc_mon_nickname(&self) -> SizedUtf16String<26> {
+    SizedUtf16String::<26>::from_bytes(self.nickname_raw())
+  }
+
+  pub fn pc_mon_move_info(&self) -> MoveSlotsWithoutUsedPp {
+
+    let move_1_index = self.get_u8(PolishedCrystalMonDataOffset::Move1);
+    let move_2_index =self.get_u8(PolishedCrystalMonDataOffset::Move2);
+    let move_3_index =self.get_u8(PolishedCrystalMonDataOffset::Move3);
+    let move_4_index =self.get_u8(PolishedCrystalMonDataOffset::Move4);
+
+    let pp_up_1_index = (self.get_u8(PolishedCrystalMonDataOffset::PcMonPpUps)) & 3;
+    let pp_up_2_index = ((self.get_u8(PolishedCrystalMonDataOffset::PcMonPpUps)) >> 2) & 3;
+    let pp_up_3_index = ((self.get_u8(PolishedCrystalMonDataOffset::PcMonPpUps)) >> 4) & 3;
+    let pp_up_4_index = ((self.get_u8(PolishedCrystalMonDataOffset::PcMonPpUps)) >> 6) & 3;
+
+    MoveSlotsWithoutUsedPp::new([
+      MoveSlotWithoutUsedPp::new(MoveSlot::from_u16(move_1_index as u16), pp_up_1_index),
+      MoveSlotWithoutUsedPp::new(MoveSlot::from_u16(move_2_index as u16), pp_up_2_index),
+      MoveSlotWithoutUsedPp::new(MoveSlot::from_u16(move_3_index as u16), pp_up_3_index),
+      MoveSlotWithoutUsedPp::new(MoveSlot::from_u16(move_4_index as u16), pp_up_4_index),
+    ])
+  }
+
+  pub fn ivs(&self) -> PolishedCrystalIvs {
+    PolishedCrystalIvs::from_bytes(&self.get_array::<3>(PolishedCrystalMonDataOffset::Ivs))
+  }
+
+  pub fn is_egg(&self) -> bool {
+    ((self.get_u8(PolishedCrystalMonDataOffset::GenderEggInfo) >> 6) & 0x1) > 0
+  }
+
+  pub fn is_nicknamed(&self) -> bool {
+    !SizedUtf16String::<26>::from_bytes(self.nickname_raw()).is_empty()
+  }
+
+  fn egg_date_raw(&self) -> [u8; 3] {
+    self.get_array(PolishedCrystalMonDataOffset::EggDate)
+  }
+
+  pub fn egg_date(&self) -> Option<PokeDate> {
+    PokeDate::from_bytes_optional(self.egg_date_raw())
+  }
+
+  pub fn met_date(&self) -> PokeDate {
+    PokeDate::new(0, 0, 0)
+  }
+
+  pub fn egg_location_index(&self) -> u16 {
+    self.get_u16_le(PolishedCrystalMonDataOffset::EggLocation)
+  }
+
+  pub fn pc_mon_location_index_caught(&self) -> u16 {
+    self.get_u16_le(PolishedCrystalMonDataOffset::PcMonLocationCaught)
+  }
+
+  fn ball_raw(&self) -> u8 {
+    self.get_u8(PolishedCrystalMonDataOffset::PcMonBallCaught)
+  }
+
+  pub fn pc_mon_ball_caught(&self) -> Ball {
+    Ball::from(self.ball_raw())
+  }
+
+  fn met_level_raw(&self) -> u8 {
+      self.get_u8(PolishedCrystalMonDataOffset::PcMonLevelCaught)
+  }
+
+  pub fn pc_mon_level_caught(&self) -> u8 {
+    self.met_level_raw()
+  }
+
+  pub fn pc_mon_time_of_day_caught_raw(&self) -> u8 {
+    self.get_u8(PolishedCrystalMonDataOffset::PcMonTimeOfDayCaught)
+  }
+
+  pub fn trainer_gender_raw(&self) -> bool {
+    self.get_flag(PolishedCrystalMonDataOffset::MetLevelTrainerGender, 7)
+  }
+
+  pub fn trainer_gender(&self) -> BinaryGender {
+    self.trainer_gender_raw().into()
+  }
+
+  fn hyper_training_raw(&self) -> u8 {
+    self.get_u8(PolishedCrystalMonDataOffset::PcMonHyperTraining)
+  }
+
+  pub fn pc_mon_hyper_training(&self) -> HyperTraining {
+    HyperTraining::from_byte(self.hyper_training_raw())
+  }
+
+  fn game_of_origin_raw(&self) -> u8 {
+    self.get_u8(PolishedCrystalMonDataOffset::GameOfOrigin)
+  }
+
+  pub fn game_of_origin(&self) -> OriginGame {
+    OriginGame::from(self.game_of_origin_raw())
+  }
+
+  fn language_raw(&self) -> u8 {
+    self.get_u8(PolishedCrystalMonDataOffset::Language)
+  }
+
+  pub fn language(&self) -> Result<Language> {
+    Ok(Language::try_from(self.language_raw())?)
+  }
+
+  // ------------------------------------------------------------------
+  // Party-only fields  (offsets 232 – 259)
+  // ------------------------------------------------------------------
+
+  pub fn status_condition(&self) -> u32 {
+    self.get_u32_le(PolishedCrystalMonDataOffset::StatusCondition)
+  }
+
+  pub fn party_mon_current_hp(&self) -> u16 {
+    self.get_u16_le(PolishedCrystalMonDataOffset::CurrentHp)
+  }
+
+  pub fn stats_raw(&self) -> [u8; 12] {
+    self.get_array(PolishedCrystalMonDataOffset::Stats)
+  }
+
+  pub fn stats(&self) -> Stats16Le {
+    Stats16Le::from_bytes(self.stats_raw())
+  }
+
+  // ------------------------------------------------------------------
+  // Encryption
+  // ------------------------------------------------------------------
+
+  fn get_u24_le(&self, offset: PolishedCrystalMonDataOffset) -> u32 {
+    let offset_as_usize = offset.1 as usize;
+
+    let prepended = concat_arrays!([0u8], *array_ref!(&self.bytes(), offset_as_usize, 3));
+    u32::from_le_bytes(prepended)
+  }
+}
+
+
+// ==================================================================
+// Setters  (available only on PK2PolishedCrystalBufferMut)
+// ==================================================================
+
+#[cfg(feature = "wasm")]
+impl<S: AsRef<[u8]> + AsMut<[u8]>> PK2PolishedCrystalBuffer<S> {
+  fn bytes_mut(&mut self) -> &mut [u8] {
+    self.0.as_mut()
+  }
+
+  pub fn set_checksum(&mut self, v: u16) {
+    self.set_u16_le(PolishedCrystalMonDataOffset::Checksum, v);
+  }
+
+  pub fn set_species_ndex(&mut self, v: u16) {
+    self.set_u16_le(PolishedCrystalMonDataOffset::SpeciesForm, v);
+  }
+
+  pub fn set_form_index(&mut self, v: u8) {
+    todo!()
+  }
+
+  pub fn set_species_and_form(&mut self, v: SpeciesForm) {
+    self.set_species_ndex(v.get_ndex() as u16);
+    self.set_form_index(v.get_form_index() as u8);
+  }
+
+  pub fn set_held_item_index(&mut self, v: u16) {
+    self.set_u16_le(PolishedCrystalMonDataOffset::HeldItem, v);
+  }
+
+  pub fn set_trainer_id(&mut self, v: u16) {
+    self.set_u16_le(PolishedCrystalMonDataOffset::TrainerId, v);
+  }
+
+  pub fn set_secret_id(&mut self, v: u16) {
+    return;
+  }
+
+  pub fn set_exp(&mut self, v: u32) {
+    self.set_u32_le(PolishedCrystalMonDataOffset::Exp, v);
+  }
+
+  fn set_ability_index_raw(&mut self, v: u8) {
+    self.set_u8(PolishedCrystalMonDataOffset::ShininessAbilityNature, v);
+  }
+
+  pub fn set_ability_index(&mut self, v: PolishedCrystalAbility) {
+    self.set_ability_index_raw(v as u8);
+  }
+
+  pub fn set_ability_num(&mut self, v: AbilityNumber) {
+    todo!();
+  }
+
+  fn set_nature_raw(&mut self, v: u8) {
+    self.set_u8(PolishedCrystalMonDataOffset::ShininessAbilityNature, v);
+  }
+
+  pub fn set_nature(&mut self, v: NatureIndex) {
+    self.set_nature_raw(v.to_byte());
+  }
+
+  pub fn set_is_fateful_encounter(&mut self, v: bool) {
+    todo!()
+  }
+
+  pub fn set_gender(&mut self, v: Gender) {
+    todo!()
+  }
+
+  fn set_evs_raw(&mut self, v: &[u8; 6]) {
+    self.set_array(PolishedCrystalMonDataOffset::Evs, v);
+  }
+
+  pub fn set_evs(&mut self, v: Stats8) {
+    self.set_evs_raw(&v.to_bytes());
+  }
+
+  pub fn set_pokerus(&mut self, v: Pokerus) {
+    self.set_u8(PolishedCrystalMonDataOffset::PcMonPokerus, v.to_byte());
+  }
+
+  fn set_nickname_raw(&mut self, v: &[u8; 26]) {
+    self.set_array(PolishedCrystalMonDataOffset::PcMonNickname, v);
+  }
+
+  pub fn set_nickname(&mut self, v: &SizedUtf16String<26>) {
+    self.set_nickname_raw(&v.bytes());
+  }
+
+  pub fn set_move_slots(&mut self, v: &MoveSlotsWithoutUsedPp) {
+    v.write_spans(self.bytes_mut(), MOVE_DATA_OFFSETS, PpUpStorage::FourBytes);
+  }
+
+  pub fn set_ivs(&mut self, v: &PolishedCrystalIvs) {
+    todo!()
+  }
+
+  pub fn set_is_egg(&mut self, v: bool) {
+    todo!()
+  }
+
+  pub fn set_is_nicknamed(&mut self, v: bool) {
+    self.set_flag(PolishedCrystalMonDataOffset::PcMonNickname, 31, v);
+  }
+
+  pub fn set_handler_name(&mut self, v: &SizedUtf16String<26>) {
+    todo!();
+  }
+
+  pub fn set_handler_gender_raw(&mut self, v: bool) {
+    self.set_flag(PolishedCrystalMonDataOffset::HandlerGender, 0, v);
+  }
+
+  pub fn set_handler_gender(&mut self, v: BinaryGender) {
+    self.set_handler_gender_raw(v.into());
+  }
+
+  pub fn set_is_current_handler(&mut self, v: bool) {
+    self.set_flag(PolishedCrystalMonDataOffset::IsCurrentHandler, 0, v);
+  }
+
+  pub fn set_handler_friendship(&mut self, v: u8) {
+    self.set_u8(PolishedCrystalMonDataOffset::PcMonFriendshipEggCycles, v);
+  }
+
+  fn set_egg_date_raw(&mut self, v: [u8; 3]) {
+    self.set_array(PolishedCrystalMonDataOffset::EggDate, &v);
+  }
+
+  pub fn set_egg_date(&mut self, v: Option<PokeDate>) {
+    self.set_egg_date_raw(PokeDate::to_bytes_optional(v));
+  }
+
+  pub fn set_met_date(&mut self, v: PokeDate) {
+    todo!()
+  }
+
+  pub fn set_egg_location_index(&mut self, v: u16) {
+    self.set_u16_le(PolishedCrystalMonDataOffset::EggLocation, v);
+  }
+
+  pub fn set_met_location_index(&mut self, v: u16) {
+    self.set_u16_le(PolishedCrystalMonDataOffset::MetLocation, v);
+  }
+
+  fn set_ball_raw(&mut self, v: u8) {
+    self.set_u8(PolishedCrystalMonDataOffset::PcMonBallCaught, v);
+  }
+
+  pub fn set_ball(&mut self, v: Ball) {
+    self.set_ball_raw(v as u8);
+  }
+
+  fn set_met_level_raw(&mut self, v: u8) {
+    self.bytes_mut()[PolishedCrystalMonDataOffset::MetLevelTrainerGender.1 as usize] |=
+      v & 0x7F;
+  }
+
+  pub fn set_met_level(&mut self, v: u8) {
+    self.set_met_level_raw(v);
+  }
+
+  fn set_trainer_gender_raw(&mut self, v: bool) {
+    let bytes = self.bytes_mut();
+    util::set_flag(
+      bytes,
+      PolishedCrystalMonDataOffset::MetLevelTrainerGender.1 as usize,
+      7,
+      v,
+    );
+  }
+
+  pub fn set_trainer_gender(&mut self, v: BinaryGender) {
+    self.set_trainer_gender_raw(v.into());
+  }
+
+  fn set_hyper_training_raw(&mut self, v: u8) {
+    self.set_u8(PolishedCrystalMonDataOffset::PcMonHyperTraining, v);
+  }
+
+  pub fn set_hyper_training(&mut self, v: HyperTraining) {
+    self.set_hyper_training_raw(v.to_byte());
+  }
+
+  fn set_game_of_origin_raw(&mut self, v: u8) {
+    self.set_u8(PolishedCrystalMonDataOffset::GameOfOrigin, v);
+  }
+
+  pub fn set_game_of_origin(&mut self, v: OriginGame) {
+    self.set_game_of_origin_raw(v as u8);
+  }
+
+  fn set_language_raw(&mut self, v: u8) {
+    self.set_u8(PolishedCrystalMonDataOffset::Language, v);
+  }
+
+  pub fn set_language(&mut self, v: Language) {
+    self.set_language_raw(v as u8);
+  }
+
+  // ------------------------------------------------------------------
+  // Party-only fields  (offsets 232 – 259)
+  // ------------------------------------------------------------------
+
+  pub fn set_status_condition(&mut self, v: u32) {
+    self.set_u32_le(PolishedCrystalMonDataOffset::StatusCondition, v);
+  }
+
+  pub fn set_current_hp(&mut self, v: u16) {
+    self.set_u16_le(PolishedCrystalMonDataOffset::CurrentHp, v);
+  }
+
+  fn set_stats_raw(&mut self, v: [u8; 12]) {
+    self.set_array(PolishedCrystalMonDataOffset::Stats, &v);
+  }
+
+  pub fn set_stats(&mut self, v: Stats16Le) {
+    self.set_stats_raw(v.to_bytes());
+  }
+}
+
+// ==================================================================
+// Trait impls
+// ==================================================================
+
+#[cfg(feature = "wasm")]
+impl<S: AsRef<[u8]>> AsBytes for PK2PolishedCrystalBuffer<S> {
+  fn as_bytes(&self) -> &[u8] {
+    self.0.as_ref()
+  }
+}
+
+#[cfg(feature = "wasm")]
+impl<S: AsRef<[u8]> + AsMut<[u8]>> AsBytesMut for PK2PolishedCrystalBuffer<S> {
+  fn as_bytes_mut(&mut self) -> &mut [u8] {
+    self.0.as_mut()
+  }
+}
+
+#[cfg(feature = "wasm")]
+impl<S: AsRef<[u8]>> Checksum for PK2PolishedCrystalBuffer<S> {
+  type A = ChecksumU16Le;
+  const SPAN_START: usize = 8;
+  const SPAN_END: usize = super::BOX_SIZE;
+}
+
+#[cfg(feature = "wasm")]
+impl<S: AsRef<[u8]> + AsMut<[u8]>> RefreshChecksum for PK2PolishedCrystalBuffer<S> {
+  const STORED_OFFSET: usize = CHECKSUM_OFFSET;
+}

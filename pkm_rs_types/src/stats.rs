@@ -107,6 +107,7 @@ impl StatAbbr {
         stat.abbr().to_lowercase()
     }
 
+    #[allow(clippy::wrong_self_convention)]
     #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = "toStat"))]
     pub fn to_stat(abbr: &str) -> Option<Stat> {
         match abbr {
@@ -121,6 +122,7 @@ impl StatAbbr {
     }
 }
 #[cfg_attr(feature = "randomize", derive(Randomize))]
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
 #[derive(Debug, Default, Serialize, Deserialize, Clone, Copy, Stats, PartialEq, Eq)]
 pub struct Stats8 {
     pub hp: u8,
@@ -129,6 +131,20 @@ pub struct Stats8 {
     pub spa: u8,
     pub spd: u8,
     pub spe: u8,
+}
+
+impl Stats8 {
+    pub fn write_30_bits(&self, p0: &mut [u8], p1: usize) {
+        Ivs(*self).write_30_bits(p0, p1);
+    }
+}
+
+impl Stats8 {
+    #[allow(clippy::wrong_self_convention)]
+    pub fn from_30_bits(bits: [u8; 4]) -> Stats8 {
+        let ivs = Ivs::from_30_bits(bits);
+        Stats8::new(ivs.0.hp, ivs.0.atk, ivs.0.def, ivs.0.spa, ivs.0.spd, ivs.0.spe)
+    }
 }
 
 impl Stats8 {
@@ -679,7 +695,7 @@ impl Dvs {
     }
 
     const fn make_shiny(self) -> Self {
-        let mut atk = (self.get_atk().saturating_sub(1)).div_ceil(2);
+        let mut atk = self.get_atk().saturating_sub(1).div_ceil(2);
         if atk & 0b11 == 0b01 {
             atk += 1;
         } else if atk.is_multiple_of(4) {

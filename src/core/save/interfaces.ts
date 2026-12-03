@@ -377,6 +377,8 @@ export function pluginGameName(
       return type === 'full' ? 'Luminescent Platinum' : 'Lumi. Platinum'
     case 'compass':
       return 'Compass'
+    case 'polished_crystal':
+      return 'Polished Crystal'
     default:
       return 'Unknown Plugin'
   }
@@ -395,6 +397,8 @@ export function pluginOriginMarkPath(identifier: PluginIdentifier): string | und
       return '/origin_marks/Bdsp.png'
     case 'compass':
       return '/origin_marks/Tera.png'
+    case 'polished_crystal':
+      return '/origin_marks/GameBoy.png'
     default:
       return undefined
   }
@@ -438,7 +442,7 @@ export interface WasmSaveInner<P> {
 
 type WasmPkmInterface<P> = PKMInterface & { inner: P }
 
-type WasmSaveClass<S> = {
+export type WasmSaveClass<S> = {
   fromBytes(bytes: Uint8Array): S
 
   readonly BOX_COLS: number
