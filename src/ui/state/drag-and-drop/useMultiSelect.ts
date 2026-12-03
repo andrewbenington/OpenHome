@@ -1,5 +1,5 @@
-import { Option, partition, range } from '@openhome-core/util/functional'
-import { createContext, Dispatch, SetStateAction, useMemo } from 'react'
+import { Option, range } from '@openhome-core/util/functional'
+import { useMemo } from 'react'
 import { create } from 'zustand'
 import { locationKey } from '.'
 import { MonLocation } from '../saves'
@@ -11,6 +11,7 @@ export const useMultiSelectToggle = () => {
     useMultiSelectState.setState({
       multiSelectEnabled: enabled,
       selectedLocations: [],
+      anchorSelections: [],
     })
   const enabled = useMultiSelectState().multiSelectEnabled
 
@@ -73,9 +74,8 @@ export default function useMultiSelect() {
   // like shift + click in desktop file explorers
   const selectContiguousLocationsInBox = (location: MonLocation) => {
     useMultiSelectState.setState((prev) => {
-      const { matching: boxSelections, nonmatching: selectionsOutsideBox } = partition(
-        multiSelectState.selectedLocations,
-        (other) => locationsInSameBox(location, other)
+      const selectionsOutsideBox = multiSelectState.selectedLocations.filter(
+        (other) => !locationsInSameBox(location, other)
       )
 
       const anchor = getAnchorForLocation(prev, location)
@@ -132,10 +132,6 @@ export function defaultMultiSelectState(): MultiSelectState {
     anchorSelections: [],
   }
 }
-
-export const MultiSelectContext = createContext<
-  [MultiSelectState, Dispatch<SetStateAction<MultiSelectState>>]
->([defaultMultiSelectState(), () => null])
 
 function locationsInSameBox(a: MonLocation, b: MonLocation): boolean {
   return a.isHome === b.isHome && a.bank === b.bank && a.box === b.box

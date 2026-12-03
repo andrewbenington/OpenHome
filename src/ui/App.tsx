@@ -19,11 +19,7 @@ import './App.css'
 import BanksAndBoxesProvider from './state-zustand/banks-and-boxes/Provider'
 import { useBanksAndBoxes } from './state-zustand/banks-and-boxes/store'
 import ConvertStrategiesProvider from './state/convert-strategies/ConvertStrategiesProvider'
-import {
-  defaultMultiSelectState,
-  MultiSelectContext,
-  MultiSelectState,
-} from './state/drag-and-drop/useMultiSelect'
+import { useMultiSelectToggle } from './state/drag-and-drop/useMultiSelect'
 import { ItemBagProvider } from './state/items/ItemBagProvider'
 import PluginsProvider from './state/plugin/PluginProvider'
 
@@ -63,11 +59,10 @@ export default function App() {
 }
 
 function AppWithBackend() {
-  const [multiSelectState, setMultiSelectState] =
-    useState<MultiSelectState>(defaultMultiSelectState())
   const [appInfoState, appInfoDispatch] = useReducer(appInfoReducer, appInfoInitialState)
   const [settingsLoading, setSettingsLoading] = useState(false)
   const { saveChanges } = useBanksAndBoxes()
+  const MultiSelect = useMultiSelectToggle()
 
   const backend = useBackend()
   const displayTitledError = useTitledErrorDisplay()
@@ -153,6 +148,17 @@ function AppWithBackend() {
     }
   }, [appInfoState.settings.zoomLevel])
 
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        MultiSelect.setEnabled(false)
+      }
+    }
+    window.addEventListener('keydown', handler, true) // true = capture
+    return () => window.removeEventListener('keydown', handler, true)
+  }, [MultiSelect])
+
   const getEnabledSaveTypes = useCallback(() => {
     return appInfoState.officialSaveTypes
       .concat(appInfoState.extraSaveTypes)
@@ -171,19 +177,17 @@ function AppWithBackend() {
             <ConvertStrategiesProvider>
               <ItemBagProvider>
                 <SavesProvider>
-                  <MultiSelectContext value={[multiSelectState, setMultiSelectState]}>
-                    <PokemonDndContext>
-                      {settingsLoading ? (
-                        <Flex width="100%" height="100vh" align="center" justify="center">
-                          <Text size="9" weight="bold">
-                            OpenHome
-                          </Text>
-                        </Flex>
-                      ) : (
-                        <AppTabs />
-                      )}
-                    </PokemonDndContext>
-                  </MultiSelectContext>
+                  <PokemonDndContext>
+                    {settingsLoading ? (
+                      <Flex width="100%" height="100vh" align="center" justify="center">
+                        <Text size="9" weight="bold">
+                          OpenHome
+                        </Text>
+                      </Flex>
+                    ) : (
+                      <AppTabs />
+                    )}
+                  </PokemonDndContext>
                 </SavesProvider>
               </ItemBagProvider>
             </ConvertStrategiesProvider>
