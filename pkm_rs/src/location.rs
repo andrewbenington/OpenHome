@@ -123,6 +123,12 @@ pub enum Location {
     CeruleanCave,
     SafariZoneKanto,
     VictoryRoadKanto,
+    PokemonLab,
+    PokemonLeagueGate,
+
+    // Sevii Islands
+    FarawayIsland,
+    NavelRock,
 
     // Johto
     NewBarkTown,
@@ -233,7 +239,6 @@ pub enum Location {
     SkyPillar,
     SecretBase,
     Ferry,
-    FarawawayIsland,
     VictoryRoadHoenn,
     SafariZoneHoenn,
     PokemonLeagueHoenn,
@@ -349,12 +354,12 @@ pub enum Location {
     PowerPlant,
     GameCorner,
     RotomsRoom,
+    SinjohRuins,
+    MystriStage,
 
     // Johto - Polished Crystal
     CherrygroveBay,
     VioletOutskirts,
-    FarawayIsland,
-    NavelRock,
     ValenciaIsland,
     Route49,
     LightningIsland,
@@ -368,19 +373,15 @@ pub enum Location {
     RockyBeach,
     BeautifulBeach,
     ShamoutiIsland,
-    PokemonLab,
-    PokemonLeagueGate,
     CinnabarVolcano,
     ScaryCave,
     UragaChannel,
     LuckyIsland,
     CeladonUniversity,
-    HouseofSouls,
+    HouseOfSouls,
     DimCave,
     Underground,
     CeruleanCape,
-    MystriStage,
-    SinjohRuins,
     FastShip,
     SilverCave,
     QuietCave,
@@ -397,7 +398,6 @@ pub enum Location {
     StormyBeach,
     Route34Coast,
     Route32Coast,
-    RuinsofAlph,
     LavRadioTower,
 }
 
