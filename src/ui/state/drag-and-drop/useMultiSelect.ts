@@ -27,20 +27,46 @@ export default function useMultiSelect() {
 
   const clearSelections = () => {
     useMultiSelectState.setState((prev) => {
-      return { ...prev, selectedLocations: [] }
+      return { ...prev, selectedLocations: [], anchorSelections: [] }
     })
   }
 
   const isSelected = (location: MonLocation) => selectedLocationKeys.has(locationKey(location))
 
+  const getSelectionState = (location: MonLocation): LocationSelectState =>
+    selectedLocationKeys.has(locationKey(location))
+      ? locationIsAnchor(multiSelectState, location)
+        ? 'selected-anchor'
+        : 'selected-nonanchor'
+      : 'unselected'
+
   const toggleLocationSelected = (location: MonLocation) => {
     useMultiSelectState.setState((prev) => {
       const thisKey = locationKey(location)
-      const selectedLocations = isSelected(location)
-        ? prev.selectedLocations.filter((other) => locationKey(other) !== thisKey)
-        : [...prev.selectedLocations, location]
+      const newSelection = !isSelected(location)
+      const selectedLocations = newSelection
+        ? [...prev.selectedLocations, location]
+        : prev.selectedLocations.filter((other) => locationKey(other) !== thisKey)
 
-      return { selectedLocations, multiSelectEnabled: true }
+      const existingAnchor = getAnchorForLocation(prev, location)
+      let anchorSelections = prev.anchorSelections
+      if (!existingAnchor && newSelection) {
+        anchorSelections.push(location)
+      } else if (locationIsAnchor(prev, location) && !newSelection) {
+        anchorSelections = anchorSelections.filter((other) => locationKey(other) !== thisKey)
+        const firstSelection = selectedLocations
+          .filter((other) => locationsInSameBox(location, other))
+          .at(0)
+        if (firstSelection) {
+          anchorSelections.push(firstSelection)
+        }
+      }
+
+      return {
+        selectedLocations,
+        multiSelectEnabled: true,
+        anchorSelections,
+      }
     })
   }
 
@@ -63,24 +89,18 @@ export default function useMultiSelect() {
         }
       }
 
-      if (location.boxSlot < anchor.boxSlot) {
-        const updatedBoxSelections: MonLocation[] = range(location.boxSlot, anchor.boxSlot + 1).map(
-          (boxSlot) => ({ ...anchor, boxSlot })
-        )
-        return {
-          ...prev,
-          selectedLocations: [...selectionsOutsideBox, ...updatedBoxSelections],
-          multiSelectEnabled: true,
-        }
-      } else {
-        const updatedBoxSelections: MonLocation[] = range(anchor.boxSlot, location.boxSlot + 1).map(
-          (boxSlot) => ({ ...anchor, boxSlot })
-        )
-        return {
-          ...prev,
-          selectedLocations: [...selectionsOutsideBox, ...updatedBoxSelections],
-          multiSelectEnabled: true,
-        }
+      const selectRange =
+        location.boxSlot < anchor.boxSlot
+          ? range(location.boxSlot, anchor.boxSlot + 1)
+          : range(anchor.boxSlot, location.boxSlot + 1)
+      const updatedBoxSelections: MonLocation[] = selectRange.map((boxSlot) => ({
+        ...anchor,
+        boxSlot,
+      }))
+      return {
+        ...prev,
+        selectedLocations: [...selectionsOutsideBox, ...updatedBoxSelections],
+        multiSelectEnabled: true,
       }
     })
   }
@@ -89,6 +109,7 @@ export default function useMultiSelect() {
     ...multiSelectState,
     clearSelections,
     isSelected,
+    getSelectionState,
     toggleLocationSelected,
     selectContiguousLocationsInBox,
   }
@@ -99,6 +120,8 @@ export type MultiSelectState = {
   selectedLocations: MonLocation[]
   anchorSelections: MonLocation[]
 }
+
+export type LocationSelectState = 'unselected' | 'selected-nonanchor' | 'selected-anchor'
 
 export type MultiSelectController = ReturnType<typeof useMultiSelect>
 
@@ -118,6 +141,15 @@ function locationsInSameBox(a: MonLocation, b: MonLocation): boolean {
   return a.isHome === b.isHome && a.bank === b.bank && a.box === b.box
 }
 
+function locationsEqual(a: MonLocation, b: MonLocation): boolean {
+  return locationsInSameBox(a, b) && a.boxSlot === b.boxSlot
+}
+
 function getAnchorForLocation(state: MultiSelectState, location: MonLocation): Option<MonLocation> {
   return state.anchorSelections.find((anchor) => locationsInSameBox(anchor, location))
+}
+
+function locationIsAnchor(state: MultiSelectState, location: MonLocation) {
+  const anchor = getAnchorForLocation(state, location)
+  return anchor !== undefined && locationsEqual(location, anchor)
 }

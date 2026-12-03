@@ -68,7 +68,7 @@ export type BoxCellMon = FilterableMon &
 
 function BoxCell(props: BoxCellProps) {
   const { onClick, onDrop, disabled, disabledReason, mon, borderColor, dragID } = props
-  const { location, isSelected, onToggleSelect, multiSelectEnabled } = props
+  const { location, onToggleSelect, multiSelectEnabled } = props
   const { filter, topRightIndicator, showItem, showShiny } = useMonDisplay()
   const backend = useBackend()
   const displayError = useDisplayError()
@@ -81,7 +81,7 @@ function BoxCell(props: BoxCellProps) {
   const [renameValue, setRenameValue] = useState('')
   const monDisplayState = useMonDisplay()
   const { showBackgroundColor } = monDisplayState
-  const { selectContiguousLocationsInBox } = useMultiSelect()
+  const { selectContiguousLocationsInBox, isSelected, getSelectionState } = useMultiSelect()
 
   const isFilteredOut = useMemo(() => {
     return (
@@ -89,6 +89,10 @@ function BoxCell(props: BoxCellProps) {
       (mon === undefined || !filterApplies(filter, mon))
     )
   }, [filter, mon])
+
+  const selectionState = useMemo(() => {
+    return getSelectionState(location)
+  }, [getSelectionState, location])
 
   const onDropFromFiles = useCallback(
     async (files: FileList) => {
@@ -190,10 +194,11 @@ function BoxCell(props: BoxCellProps) {
 
   const cellBackgroundColor = useMemo(() => {
     if (disabled || isFilteredOut) return '#555'
-    if (isSelected) return '#4ade8080'
+    if (selectionState === 'selected-anchor') return '#96eab6bb'
+    if (selectionState === 'selected-nonanchor') return mon ? '#4ade8080' : '#4ade8020'
     if (monDisplayColor && showBackgroundColor) return monDisplayColor
     return '#6662'
-  }, [disabled, isFilteredOut, isSelected, monDisplayColor, showBackgroundColor])
+  }, [disabled, isFilteredOut, selectionState, monDisplayColor, showBackgroundColor, mon])
 
   const handleClick = useCallback(
     (e: React.MouseEvent) => {
@@ -244,7 +249,7 @@ function BoxCell(props: BoxCellProps) {
           className="box-cell"
           style={{
             backgroundColor: cellBackgroundColor,
-            borderColor: isSelected ? '#4ade80' : borderColor,
+            borderColor: selectionState === 'unselected' ? borderColor : undefined,
             borderStyle: borderColor ? 'solid' : undefined,
             ...props.style,
           }}
@@ -270,7 +275,7 @@ function BoxCell(props: BoxCellProps) {
                 }}
                 dragData={dragData}
                 dragID={dragID}
-                isSelected={isSelected}
+                isSelected={selectionState !== 'unselected'}
                 disabled={disabled || isFilteredOut}
                 topRightIndicator={topRightIndicator}
                 showItem={showItem}
