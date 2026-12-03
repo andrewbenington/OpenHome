@@ -18,17 +18,11 @@ import {
 import { Badge } from '@radix-ui/themes'
 import { ComponentProps, ReactNode } from 'react'
 import { DragPayload, locationKey } from '.'
-import {
-  BanksAndBoxesController,
-  OPENHOME_BOX_SLOTS,
-  useBanksAndBoxes,
-} from '../../state-zustand/banks-and-boxes/store'
 import useMultiSelect, { MultiSelectController } from './useMultiSelect'
 
 export default function PokemonDndContext(props: { children?: ReactNode }) {
   const { children } = props
   const savesAndBanks = useSaves()
-  const banksAndBoxes = useBanksAndBoxes()
   const multiSelect = useMultiSelect()
   const displayError = useDisplayError()
 
@@ -37,7 +31,7 @@ export default function PokemonDndContext(props: { children?: ReactNode }) {
   return (
     <DragDropProvider<DragPayload>
       onDragEnd={(e) => {
-        onDragEnd(e, savesAndBanks, multiSelect, banksAndBoxes, displayError).catch((error) =>
+        onDragEnd(e, savesAndBanks, multiSelect, displayError).catch((error) =>
           displayError('Error completing drag', error)
         )
       }}
@@ -132,7 +126,6 @@ async function onDragEnd(
   e: DragEndEvent,
   savesAndBanks: SavesAndBanksManager,
   multiSelectController: MultiSelectController,
-  banksAndBoxes: BanksAndBoxesController,
   displayError: ErrorDisplayFn
 ) {
   const { multiSelectEnabled, selectedLocations } = multiSelectController
@@ -192,83 +185,15 @@ async function onDragEnd(
     (dest.isHome || monSupportedBySave(savesAndBanks.saveFromIdentifier(dest.saveIdentifier), mon))
   ) {
     if (multiSelectEnabled && isSourceSelected) {
-      const targetSave = dest.isHome
-        ? undefined
-        : savesAndBanks.saveFromIdentifier(dest.saveIdentifier)
-
-      const nextSaveDestination = (startBox: number, startSlot: number): MonLocation | null => {
-        if (!targetSave) return null
-
-        for (let box = startBox; box < targetSave.getBoxCount(); box++) {
-          const slotStart = box === startBox ? startSlot : 0
-
-          for (let boxSlot = slotStart; boxSlot < targetSave.boxSlotCount; boxSlot++) {
-            if (!targetSave.getMonAt(box, boxSlot)) {
-              return {
-                isHome: false,
-                saveIdentifier: targetSave.identifier,
-                box,
-                boxSlot,
-              }
-            }
-          }
-        }
-
-        return null
-      }
-
-      const nextHomeDestination = (startBox: number, startSlot: number): MonLocation | null => {
-        if (!dest.isHome) return null
-
-        const currentBank = banksAndBoxes.getCurrentBank()
-        const bank = dest.bank
-
-        for (let box = startBox; box < currentBank.boxes.size; box++) {
-          const slotStart = box === startBox ? startSlot : 0
-
-          for (let boxSlot = slotStart; boxSlot < OPENHOME_BOX_SLOTS; boxSlot++) {
-            const location = { bank, box, boxSlot }
-            if (banksAndBoxes.homeLocationIsEmpty(location)) return { isHome: true, ...location }
-          }
-        }
-
-        return null
-      }
-
-      let nextDestination: MonLocation | null = dest.isHome
-        ? nextHomeDestination(dest.box, dest.boxSlot)
-        : nextSaveDestination(dest.box, dest.boxSlot)
-
-      for (const sourceLoc of selectedLocationsBesidesSource) {
-        if (!nextDestination) break
-
-        const currMon = await savesAndBanks.getMonAtLocation(sourceLoc)
-        if (!currMon) continue
-
-        if (
-          !dest.isHome &&
-          targetSave &&
-          !targetSave.supportsMon(currMon.nationalDex, currMon.formIndex)
-        ) {
-          continue
-        }
-
-        if (
-          currMon.heldItemIndex &&
-          !dest.isHome &&
-          targetSave &&
-          !targetSave.supportsItem(currMon.heldItemIndex)
-        ) {
-          await savesAndBanks.moveMonItemToBag(sourceLoc)
-        }
-
-        await savesAndBanks
-          .moveMon({ ...sourceLoc, mon: currMon }, nextDestination)
-          .then(R.mapErr((error) => displayError('Could not move Pokémon', error)))
-
-        nextDestination = nextDestination.isHome
-          ? nextHomeDestination(nextDestination.box, nextDestination.boxSlot + 1)
-          : nextSaveDestination(nextDestination.box, nextDestination.boxSlot + 1)
+      const moveErrors = await savesAndBanks.moveMultipleMons(selectedLocationsBesidesSource, dest)
+      if (moveErrors.length) {
+        displayError(
+          'One or more Pokémon could not be moved',
+          moveErrors.map(
+            ({ location, error }) =>
+              `Error moving Pokémon to ${displayLocation(location)}: ${error}`
+          )
+        )
       }
       multiSelectController.clearSelections()
     } else {
@@ -287,4 +212,10 @@ async function onDragEnd(
         .then(R.mapErr((error) => displayError('Could not move Pokémon', error)))
     }
   }
+}
+
+function displayLocation(location: MonLocation): string {
+  return location.isHome
+    ? `OpenHome bank ${location.bank} / box ${location.box} / slot ${location.boxSlot}`
+    : `Save ${location.saveIdentifier} box ${location.box} / ${location.boxSlot}`
 }

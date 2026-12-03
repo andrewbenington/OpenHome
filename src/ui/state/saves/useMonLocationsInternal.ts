@@ -64,10 +64,7 @@ export function useMonLocationsInternal() {
     openSavesDispatch({ type: 'remove_pending_mon_locations', payload: locations })
   }
 
-  async function moveHomeMonToHome(
-    source: HomeMonLocation,
-    dest: HomeMonLocation
-  ): Promise<Result<null>> {
+  function moveHomeMonToHome(source: HomeMonLocation, dest: HomeMonLocation): Result<null> {
     swapHomeLocations(source, dest)
     return R.Ok(null)
   }
