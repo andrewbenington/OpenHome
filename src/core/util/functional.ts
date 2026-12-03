@@ -1,32 +1,26 @@
 import { O, PromisedOptionBox } from './option'
 import { isThenable } from './promise'
 
-export type PartitionedItems<T> = { matching: T[]; nonmatching: T[] }
+export type PartitionedItems<T, U extends T> = { matching: U[]; nonmatching: Exclude<T, U>[] }
 export type Selector<T> = (item: T) => boolean
+export type Guard<T, U extends T> = (item: T) => item is U
 
-export function partition<T>(items: T[], matches: Selector<T>): PartitionedItems<T> {
-  const initial: PartitionedItems<T> = {
-    matching: [],
-    nonmatching: [],
+export function partition<T, U extends T>(
+  items: readonly T[],
+  isMatch: Guard<T, U>
+): PartitionedItems<T, U> {
+  const matching: U[] = []
+  const nonmatching: Exclude<T, U>[] = []
+
+  for (const item of items) {
+    if (isMatch(item)) {
+      matching.push(item)
+    } else {
+      nonmatching.push(item as Exclude<T, U>)
+    }
   }
 
-  return items.reduce(
-    (accumulator: PartitionedItems<T>, next: T) => partitionRecursive(accumulator, next, matches),
-    initial
-  )
-}
-
-function partitionRecursive<T>(
-  accumulator: PartitionedItems<T>,
-  item: T,
-  matches: Selector<T>
-): PartitionedItems<T> {
-  if (matches(item)) {
-    accumulator.matching.push(item)
-  } else {
-    accumulator.nonmatching.push(item)
-  }
-  return accumulator
+  return { matching, nonmatching }
 }
 
 type PartitionedResults<A, E> = { successes: A[]; failures: E[] }

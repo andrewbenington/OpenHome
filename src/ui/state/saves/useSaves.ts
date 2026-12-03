@@ -42,6 +42,8 @@ export type SavesAndBanksManager = Required<Omit<OpenSavesState, 'error' | 'home
   saveFromIdentifier: (identifier: SaveIdentifier) => SAV
 
   getMonAtLocation(location: MonLocation): Promise<Option<PKMInterface>>
+  getMonsAtLocations(locations: MonLocation[]): Promise<PKMInterface[]>
+  countMonsAtLocations(locations: MonLocation[]): number
   getPendingMon(location: MonLocation): Option<PKMInterface | OhpkmIdentifier | EmptySlot>
   overwriteOhpkmAtLocation(location: MonLocation, mon: Option<OhpkmIdentifier>): Promise<void>
   setMonHeldItem(item: Item | undefined, location: MonLocation): Promise<Errorable<null>>
@@ -104,6 +106,8 @@ export function useSaves(): SavesAndBanksManager {
 
   const {
     getMonAtLocation,
+    getMonsAtLocations,
+    countMonsAtLocations,
     getPendingMon,
 
     moveMon,
@@ -465,6 +469,8 @@ export function useSaves(): SavesAndBanksManager {
     saveFromIdentifier,
 
     getMonAtLocation,
+    getMonsAtLocations,
+    countMonsAtLocations,
     getPendingMon,
     overwriteOhpkmAtLocation,
     setMonHeldItem,
