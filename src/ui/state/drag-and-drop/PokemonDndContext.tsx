@@ -23,7 +23,7 @@ import {
   OPENHOME_BOX_SLOTS,
   useBanksAndBoxes,
 } from '../../state-zustand/banks-and-boxes/store'
-import useMultiSelect, { MultiSelectController, MultiSelectState } from './useMultiSelect'
+import useMultiSelect, { MultiSelectController } from './useMultiSelect'
 
 export default function PokemonDndContext(props: { children?: ReactNode }) {
   const { children } = props
@@ -31,6 +31,8 @@ export default function PokemonDndContext(props: { children?: ReactNode }) {
   const banksAndBoxes = useBanksAndBoxes()
   const multiSelect = useMultiSelect()
   const displayError = useDisplayError()
+
+  const draggingMonCount = savesAndBanks.countMonsAtLocations(multiSelect.selectedLocations)
 
   return (
     <DragDropProvider<DragPayload>
@@ -50,12 +52,14 @@ export default function PokemonDndContext(props: { children?: ReactNode }) {
         }),
       ]}
     >
-      <PokemonDndOverlay multiSelectState={multiSelect}>{children}</PokemonDndOverlay>
+      <PokemonDndOverlay draggingMonCount={draggingMonCount}>{children}</PokemonDndOverlay>
     </DragDropProvider>
   )
 }
 
-function PokemonDndOverlay(props: { multiSelectState: MultiSelectState; children: ReactNode }) {
+type PokemonDndOverlayProps = { draggingMonCount: number; children: ReactNode }
+
+function PokemonDndOverlay(props: PokemonDndOverlayProps) {
   const { source, target } = useDragOperation<DragPayload>()
 
   const dragPayload = source?.data
@@ -83,8 +87,6 @@ function PokemonDndOverlay(props: { multiSelectState: MultiSelectState; children
     formNumber = displayIndexAdder(draggingMon.heldItemIndex)(draggingMon.formIndex)
   }
 
-  const { multiSelectState } = props
-
   return (
     <>
       <DragOverlay style={{ cursor: 'grabbing' }} dropAnimation={{ duration: 0 }}>
@@ -108,9 +110,9 @@ function PokemonDndOverlay(props: { multiSelectState: MultiSelectState; children
                 }
                 extraFormIndex={dragPayload.monData.mon.extraFormIndex}
               />
-              {multiSelectState.selectedLocations.length > 1 && (
+              {props.draggingMonCount > 1 && (
                 <Badge variant="solid" style={{ position: 'absolute', top: 0, left: 0 }}>
-                  {multiSelectState.selectedLocations.length}
+                  {props.draggingMonCount}
                 </Badge>
               )}
             </div>
