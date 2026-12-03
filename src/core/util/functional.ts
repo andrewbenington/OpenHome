@@ -25,25 +25,9 @@ export function partition<T, U extends T>(
 
 type PartitionedResults<A, E> = { successes: A[]; failures: E[] }
 
-export function partitionResults<A, E>(results: Result<A, E>[]) {
-  const accumulator: PartitionedResults<A, E> = {
-    failures: [],
-    successes: [],
-  }
-
-  return results.reduce(partitionResultsRecursive, accumulator)
-}
-
-function partitionResultsRecursive<A, E>(
-  accumulator: PartitionedResults<A, E>,
-  result: Result<A, E>
-) {
-  if (isErr(result)) {
-    accumulator.failures.push(result.error)
-  } else {
-    accumulator.successes.push(result.data)
-  }
-  return accumulator
+export function partitionResults<A, E>(results: Result<A, E>[]): PartitionedResults<A, E> {
+  const { matching, nonmatching } = partition(results, R.isOk)
+  return { successes: matching.map(R.assert), failures: nonmatching.map(R.assertErr) }
 }
 
 export function range(startOrSize: number, end?: number) {
@@ -174,6 +158,13 @@ function assert<T, E>(result: Result<T, E>): T {
   return result.data
 }
 
+function assertErr<T, E>(result: Result<T, E>): E {
+  if (isOk(result)) {
+    throw new Error('assertErr() called on Ok value')
+  }
+  return result.error
+}
+
 export type Err<E> = {
   readonly status: 'error'
   readonly error: E
@@ -273,6 +264,7 @@ export const R = {
   flatMap,
   asyncFlatMap,
   assert,
+  assertErr,
   orElse,
   dropError,
   err,
