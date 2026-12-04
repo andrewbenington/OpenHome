@@ -1,10 +1,11 @@
 import { initializeWasm } from '@openhome-core/pkm/__test__/init'
 import { G2SAV } from '@openhome-core/save/G2SAV'
 import { emptyPathData } from '@openhome-core/save/util/path'
-import { browser, expect } from '@wdio/globals'
+import { browser } from '@wdio/globals'
+import { expect } from 'expect-webdriverio'
 import fs from 'node:fs'
 import path from 'node:path'
-import ui from './helpers'
+import { OpenHomeUi } from './helpers'
 
 function saveTestFilePath(...pathElements: string[]): string {
   return path.join(__dirname, '..', 'sample-data-dir', 'test_saves', ...pathElements)
@@ -25,47 +26,52 @@ describe('Accessing a save mon', () => {
   })
 
   it('should display a Pokémon in a save and switch to the stats tab successfully', async () => {
-    await ui.openAnySave()
+    await OpenHomeUi.openAnySave()
 
-    await ui.findAndClick('.draggable-mon')
-    await ui.findAndClick('button=Stats')
+    await OpenHomeUi.findAndClick('.draggable-mon')
+    await OpenHomeUi.findAndClick('button=Stats')
 
-    const hpHeader = await ui.find('th=HP')
+    const hpHeader = await OpenHomeUi.find('th=HP')
     await expect(hpHeader).toHaveText('HP')
   })
 
   it('should show mon context menu', async () => {
-    await ui.openAnySave()
+    await OpenHomeUi.openAnySave()
 
-    await ui.findAndRightClick('.draggable-mon')
-    await ui.find('.ContextMenuLabel', { expectedText: 'RATICATE' })
+    await OpenHomeUi.findAndRightClick('.draggable-mon')
+    await OpenHomeUi.find('.ContextMenuLabel', { expectedText: 'RATICATE' })
   })
 
   it('should drag a save mon into a Home box, which converts it to OHPKM', async () => {
-    await ui.openAnySave()
+    await OpenHomeUi.openAnySave()
 
-    const monElement = await ui.find('.draggable-mon')
-    const firstHomeSlot = await ui.findHomeSlot(0, 0)
+    const monElement = await OpenHomeUi.find('.draggable-mon')
+    const firstHomeSlot = await OpenHomeUi.findHomeSlot(0, 0)
 
-    await ui.dragAndDrop(monElement, firstHomeSlot)
+    await OpenHomeUi.dragAndDrop(monElement, firstHomeSlot)
 
     const ohpkm = firstHomeSlot.$('.draggable-mon')
     await ohpkm.click()
 
-    await expect(await ui.getFileTypeSelectValue()).toBe('OHPKM')
+    expect(await OpenHomeUi.getFileTypeSelectValue()).toBe('OHPKM')
   })
 
   it('should drag a Home mon into a save box, where it continues being displayed as OHPKM', async () => {
-    await ui.openAnySave()
+    await OpenHomeUi.openAnySave()
 
-    const homeMon = await ui.homeMonElement(0, 5)
-    const saveSlot = await ui.findSaveSlot(crystalSaveFile, 0, 5)
+    const homeMon = await OpenHomeUi.homeMonElement(0, 5)
+    const saveSlot = await OpenHomeUi.findSaveSlot(crystalSaveFile, 0, 5)
 
-    await ui.dragAndDrop(homeMon, saveSlot)
+    await OpenHomeUi.dragAndDrop(homeMon, saveSlot)
     const saveMon = await saveSlot.$('.draggable-mon').getElement()
 
     await saveMon.click()
 
-    await expect(await ui.getFileTypeSelectValue()).toBe('OHPKM')
+    expect(await OpenHomeUi.getFileTypeSelectValue()).toBe('OHPKM')
+  })
+
+  it('should show a plugin sprite', async () => {
+    const chimchar = await OpenHomeUi.homeMonElement(0, 1)
+    await chimchar.click()
   })
 })

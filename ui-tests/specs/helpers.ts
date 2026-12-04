@@ -1,16 +1,17 @@
 import { SAV, saveToStringIdentifier } from '@openhome-core/save/interfaces'
-import { browser, expect } from '@wdio/globals'
+import { browser } from '@wdio/globals'
+import { expect } from 'expect-webdriverio'
 import { ChainablePromiseElement } from 'webdriverio'
 
 export type FindOptions = { expectedText?: string }
 
-const OpenHomeUi = {
+export const OpenHomeUi = {
   async find(selector: string, options?: FindOptions): Promise<WebdriverIO.Element> {
     return (await this.findChainable(selector, options)).getElement()
   },
 
   async findChainable(selector: string, options?: FindOptions): Promise<ChainablePromiseElement> {
-    const element = browser.$(selector, { strict: false })
+    const element = browser.$(selector)
     await element.waitForDisplayed()
 
     if (options?.expectedText) {
@@ -132,5 +133,3 @@ export async function dispatchPointer(
     y
   )
 }
-
-export default OpenHomeUi
