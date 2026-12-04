@@ -95,12 +95,11 @@ export abstract class G6SAV extends OfficialSAV<PK6> {
       const mon = this.boxes[box].boxSlots[index]
       const writeIndex = this.getPcOffset() + BOX_SIZE * box + 232 * index
 
-      // mon will be undefined if pokemon was moved from this slot
+      // mon will be undefined if pokemon was moved from  this slot
       // and the slot was left empty
       if (mon) {
         try {
           if (mon.gameOfOrigin && mon.nationalDex) {
-            mon.refreshChecksum()
             this.bytes.set(new Uint8Array(mon.toPCBytes()), writeIndex)
           }
         } catch (e) {

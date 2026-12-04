@@ -1,0 +1,160 @@
+{
+  "encryption_constant": 2097084756,
+  "sanity": 0,
+  "checksum": 9152,
+  "species_and_form": {
+    "national_dex": 260,
+    "form_index": 0
+  },
+  "held_item_index": 0,
+  "trainer_id": 49207,
+  "secret_id": 62498,
+  "exp": 1059860,
+  "ability_index": "Torrent",
+  "ability_num": "First",
+  "markings": {
+    "circle": false,
+    "square": false,
+    "triangle": false,
+    "heart": false,
+    "diamond": false,
+    "star": false
+  },
+  "personality_value": 575824536,
+  "nature": "Adamant",
+  "is_fateful_encounter": false,
+  "gender": "Male",
+  "evs": {
+    "hp": 252,
+    "atk": 252,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+  },
+  "contest": {
+    "cool": 255,
+    "beauty": 255,
+    "cute": 255,
+    "smart": 255,
+    "tough": 255,
+    "sheen": 0
+  },
+  "training_bag": 0,
+  "training_bag_hits": 0,
+  "gen4_encounter_type": 0,
+  "pokerus": 0,
+  "super_training_flags": 0,
+  "ribbons": ["Careless Ribbon", "Hoenn Champion Ribbon", "Beauty Master Ribbon"],
+  "contest_memory_count": 0,
+  "battle_memory_count": 0,
+  "super_training_dist_flags": 0,
+  "form_argument": 0,
+  "nickname": "Cayman",
+  "nickname_trash": "4300610079006D0061006E000000000000000000000000000000",
+  "moves": [
+    {
+      "move_index": "Waterfall",
+      "pp": 15,
+      "pp_ups": 0
+    },
+    {
+      "move_index": "Dive",
+      "pp": 10,
+      "pp_ups": 0
+    },
+    {
+      "move_index": "Earthquake",
+      "pp": 10,
+      "pp_ups": 0
+    },
+    {
+      "move_index": "Blizzard",
+      "pp": 5,
+      "pp_ups": 0
+    }
+  ],
+  "relearn_moves": ["Tackle", "Growl", "Avalanche", "Curse"],
+  "secret_super_training_unlocked": true,
+  "secret_super_training_complete": false,
+  "ivs": {
+    "hp": 31,
+    "atk": 31,
+    "def": 4,
+    "spa": 4,
+    "spd": 31,
+    "spe": 18
+  },
+  "is_egg": false,
+  "is_nicknamed": true,
+  "handler_name": "RoC",
+  "handler_gender": "Male",
+  "is_current_handler": false,
+  "geolocations": [
+    {
+      "region": 0,
+      "country": 49
+    },
+    {
+      "region": 0,
+      "country": 0
+    },
+    {
+      "region": 0,
+      "country": 0
+    },
+    {
+      "region": 0,
+      "country": 0
+    },
+    {
+      "region": 0,
+      "country": 0
+    }
+  ],
+  "handler_friendship": 255,
+  "handler_affection": 255,
+  "handler_memory": {
+    "intensity": 3,
+    "memory": 26,
+    "feeling": 15,
+    "textVariables": 50
+  },
+  "fullness": 0,
+  "enjoyment": 0,
+  "trainer_name": "RoC",
+  "trainer_friendship": 255,
+  "trainer_affection": 255,
+  "trainer_memory": {
+    "intensity": 7,
+    "memory": 65,
+    "feeling": 0,
+    "textVariables": 0
+  },
+  "egg_date": "11/24/2014",
+  "met_date": "11/24/2014",
+  "egg_location_index": 60002,
+  "met_location_index": 236,
+  "ball": "Pok\u00E9",
+  "met_level": 1,
+  "trainer_gender": "Male",
+  "game_of_origin": "OmegaRuby",
+  "country": 49,
+  "region": 0,
+  "console_region": 1,
+  "language": "English",
+  "status_condition": 0,
+  "stat_level": 100,
+  "form_argument_remain": 0,
+  "form_argument_elapsed": 0,
+  "current_hp": 404,
+  "stats": {
+    "hp": 404,
+    "atk": 350,
+    "def": 189,
+    "spa": 161,
+    "spd": 216,
+    "spe": 143
+  },
+  "level": 100
+}

@@ -90,6 +90,11 @@ export class OHPKM extends OhpkmWasm implements PKMInterface {
       const other = arg
       super(new Uint8Array())
 
+      if (isWasmFormat(other)) {
+        // formats ported to wasm should build OHPKMs via  OHPKM.fromWasmImpl
+        throw new Error('Attempting to build OHPKM from WASM format mon')
+      }
+
       this.startedTrackingTimestamp = dayjs()
 
       let prng: Prando
@@ -310,12 +315,7 @@ export class OHPKM extends OhpkmWasm implements PKMInterface {
       this.consoleRegion = other.consoleRegion ?? 0
       this.formArgument = other.formArgument ?? 0
 
-      this.geolocations = other.geolocations
-
       this.trainerAffection = other.trainerAffection ?? 0
-
-      this.trainingBagHits = other.trainingBagHits
-      this.trainingBag = other.trainingBag
 
       this.fullness = other.fullness ?? 0
       this.enjoyment = other.enjoyment ?? 0
@@ -329,7 +329,6 @@ export class OHPKM extends OhpkmWasm implements PKMInterface {
         this.weightScalar = other.weightScalar
       }
 
-      this.resortEventStatus = other.resortEventStatus
       this.avs = other.avs
 
       this.handlerLanguage = other.handlerLanguage ?? 0

@@ -51,6 +51,19 @@ public static partial class Util
     };
   }
 
+  public static object MarkingsSixShapes(IAppliedMarkings4 pk)
+  {
+    return new
+    {
+      circle = pk.MarkingCircle,
+      square = pk.MarkingSquare,
+      triangle = pk.MarkingTriangle,
+      heart = pk.MarkingHeart,
+      diamond = pk.MarkingDiamond,
+      star = pk.MarkingStar,
+    };
+  }
+
 
   public static object MarkingsSixShapesColors(IAppliedMarkings7 pk)
   {
@@ -276,6 +289,15 @@ public static partial class Util
     if (s == "RibbonChampionG3")
     {
       s = "RibbonChampion";
+    } else if (s == "RibbonChampionG6Hoenn")
+    {
+      s = "RibbonChampionHoenn";
+    } else if (s.StartsWith("RibbonMaster"))
+    {
+      s = string.Concat("Ribbon", s.AsSpan("RibbonMaster".Length), "Master");
+    } else if (s.StartsWith("RibbonBattler"))
+    {
+      s = string.Concat("Ribbon", s.AsSpan("RibbonBattler".Length), "Battler");
     }
 
     var parts = RibbonRegex().Split(s).Where(p => p.Length > 0).ToArray();

@@ -1,0 +1,160 @@
+{
+  "encryption_constant": 380122690,
+  "sanity": 0,
+  "checksum": 57008,
+  "species_and_form": {
+    "national_dex": 242,
+    "form_index": 0
+  },
+  "held_item_index": 234,
+  "trainer_id": 49207,
+  "secret_id": 62498,
+  "exp": 800000,
+  "ability_index": "Natural Cure",
+  "ability_num": "First",
+  "markings": {
+    "circle": false,
+    "square": false,
+    "triangle": false,
+    "heart": false,
+    "diamond": false,
+    "star": false
+  },
+  "personality_value": 1648894708,
+  "nature": "Bold",
+  "is_fateful_encounter": false,
+  "gender": "Female",
+  "evs": {
+    "hp": 252,
+    "atk": 0,
+    "def": 252,
+    "spa": 0,
+    "spd": 6,
+    "spe": 0
+  },
+  "contest": {
+    "cool": 0,
+    "beauty": 0,
+    "cute": 0,
+    "smart": 0,
+    "tough": 0,
+    "sheen": 0
+  },
+  "training_bag": 0,
+  "training_bag_hits": 0,
+  "gen4_encounter_type": 0,
+  "pokerus": 0,
+  "super_training_flags": 0,
+  "ribbons": ["Skillful Battler Ribbon"],
+  "contest_memory_count": 0,
+  "battle_memory_count": 0,
+  "super_training_dist_flags": 0,
+  "form_argument": 0,
+  "nickname": "Joy",
+  "nickname_trash": "4A006F0079000000730065007900000000000000000000000000",
+  "moves": [
+    {
+      "move_index": "Toxic",
+      "pp": 16,
+      "pp_ups": 3
+    },
+    {
+      "move_index": "Soft-Boiled",
+      "pp": 16,
+      "pp_ups": 3
+    },
+    {
+      "move_index": "Protect",
+      "pp": 16,
+      "pp_ups": 3
+    },
+    {
+      "move_index": "Flamethrower",
+      "pp": 24,
+      "pp_ups": 3
+    }
+  ],
+  "relearn_moves": ["Double-Edge", "Defense Curl", "Pound", "Growl"],
+  "secret_super_training_unlocked": true,
+  "secret_super_training_complete": false,
+  "ivs": {
+    "hp": 31,
+    "atk": 31,
+    "def": 31,
+    "spa": 31,
+    "spd": 31,
+    "spe": 31
+  },
+  "is_egg": false,
+  "is_nicknamed": true,
+  "handler_name": "",
+  "handler_gender": "Male",
+  "is_current_handler": false,
+  "geolocations": [
+    {
+      "region": 0,
+      "country": 0
+    },
+    {
+      "region": 0,
+      "country": 0
+    },
+    {
+      "region": 0,
+      "country": 0
+    },
+    {
+      "region": 0,
+      "country": 0
+    },
+    {
+      "region": 0,
+      "country": 0
+    }
+  ],
+  "handler_friendship": 0,
+  "handler_affection": 0,
+  "handler_memory": {
+    "intensity": 0,
+    "memory": 0,
+    "feeling": 0,
+    "textVariables": 0
+  },
+  "fullness": 0,
+  "enjoyment": 0,
+  "trainer_name": "RoC",
+  "trainer_friendship": 255,
+  "trainer_affection": 255,
+  "trainer_memory": {
+    "intensity": 4,
+    "memory": 68,
+    "feeling": 2,
+    "textVariables": 0
+  },
+  "egg_date": "1/17/2015",
+  "met_date": "1/17/2015",
+  "egg_location_index": 60002,
+  "met_location_index": 236,
+  "ball": "Love",
+  "met_level": 1,
+  "trainer_gender": "Male",
+  "game_of_origin": "OmegaRuby",
+  "country": 49,
+  "region": 0,
+  "console_region": 1,
+  "language": "English",
+  "status_condition": 0,
+  "stat_level": 100,
+  "form_argument_remain": 0,
+  "form_argument_elapsed": 0,
+  "current_hp": 714,
+  "stats": {
+    "hp": 714,
+    "atk": 50,
+    "def": 130,
+    "spa": 186,
+    "spd": 307,
+    "spe": 146
+  },
+  "level": 100
+}

@@ -49,10 +49,10 @@ type WasmPkmClass = {
   new (arg: OHPKM, options: PkmBuildOptions): WasmPkmInterface
 }
 
-const WasmPkmFormats: WasmPkmClass[] = [PK3, PK7, PK8, PK9, PA9, PH4, PK9Compass]
+const WasmPkmFormats: WasmPkmClass[] = [PK3, PK6, PK7, PK8, PK9, PA9, PH4, PK9Compass]
 
 export type WasmPkmFormat = InstanceType<(typeof WasmPkmFormats)[number]>
-export function isWasmFormat(pkm: PKMInterface): pkm is WasmPkmFormat {
+export function isWasmFormat(pkm: PKMInterface | object): pkm is WasmPkmFormat {
   return WasmPkmFormats.some((P) => pkm instanceof P)
 }
 

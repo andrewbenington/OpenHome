@@ -54,7 +54,6 @@ pub struct Pk6 {
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
     pub ability_index: Pk6AbilityIndex,
     pub ability_num: AbilityNumber,
-    #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
     pub training_bag: u8,
     pub training_bag_hits: u8,
     pub personality_value: u32,
@@ -109,7 +108,6 @@ pub struct Pk6 {
     pub ball: Ball,
     pub met_level: u8,
     pub trainer_gender: BinaryGender,
-    #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
     pub gen4_encounter_type: u8,
     pub game_of_origin: OriginGame,
     pub country: u8,
@@ -328,7 +326,7 @@ impl Pk6 {
 
     pub fn calculate_stats(&self) -> Stats16Le {
         stats::calculate_all_modern_for_source(
-            MetadataSource::UltraSunUltraMoon,
+            MetadataSource::OmegaRubyAlphaSapphire,
             self.species_and_form.0,
             &self.ivs,
             &self.evs,
@@ -676,7 +674,7 @@ mod tests {
 
     #[test]
     fn is_shiny() -> TestResult<()> {
-        let path = PathBuf::from("pk6").join("slowpoke-shiny.pk6");
+        let path = PathBuf::from("pk6").join("swellow-shiny.pk6");
         let mon = tests::pkm_from_file::<Pk6>(&path)?.0;
         assert!(mon.is_shiny());
 
@@ -689,20 +687,34 @@ mod tests {
     }
 
     #[test]
+    fn compare_pkhex_encryption() -> TestResult<()> {
+        tests::compare_pkhex_encryption_all_in_dir(
+            &PathBuf::from("pk6"),
+            Pk6::to_box_bytes_encrypted,
+        )
+    }
+
+    const LEFTOVER_CHAR_POS: usize = 14;
+    const LEFTOVER_CHAR: u8 = b't';
+
+    #[test]
     fn nickname_garbage_preserved() -> TestResult<()> {
         let (mon, bytes) =
-            tests::pkm_from_file::<Pk6>(&PathBuf::from("pk6").join("pelipper-garbage-bytes.pk6"))?;
+            tests::pkm_from_file::<Pk6>(&PathBuf::from("pk6").join("swampert-garbage-bytes.pk6"))?;
 
-        // 'r' at position 14 should be leftover from 'Pelipper'
-        assert_eq!(mon.nickname.bytes()[14], b'r');
+        // 't' at position 14 should be leftover from 'Swampert'
+        assert_eq!(mon.nickname.bytes()[LEFTOVER_CHAR_POS], LEFTOVER_CHAR);
 
         let mon_recreated = Pk6::from_ohpkm(
             &OhpkmV2::convert_with_backup(&mon, &bytes)?,
             ConvertStrategy::default(),
         )?;
 
-        // leftover 'r' should be preserved after conversion to/from OHPKM
-        assert_eq!(mon_recreated.nickname.bytes()[14], b'r');
+        // leftover 't' should be preserved after conversion to/from OHPKM
+        assert_eq!(
+            mon_recreated.nickname.bytes()[LEFTOVER_CHAR_POS],
+            LEFTOVER_CHAR
+        );
 
         Ok(())
     }
@@ -710,7 +722,7 @@ mod tests {
     #[test]
     fn checksum() -> TestResult<()> {
         let mon =
-            tests::pkm_from_file::<Pk6>(&PathBuf::from("pk6").join("primarina-garbage-bytes.pk6"))?
+            tests::pkm_from_file::<Pk6>(&PathBuf::from("pk6").join("swampert-garbage-bytes.pk6"))?
                 .0;
         assert_eq!(mon.checksum, mon.calculate_checksum());
 
@@ -740,7 +752,7 @@ mod tests {
 
         let converted_pk6 = Pk6::from_ohpkm(&mon, ConvertStrategy::default())?;
 
-        // Gallade's Sharpness should be converted to Steadfast when converting to Pk6, since Sharpness is Gen 8+ and Pk6 can only represent Gen 7 abilities
+        // Gallade's Sharpness should be converted to Steadfast when converting to Pk6, since Sharpness is Gen 8+ and Pk6 can only represent Gen 6 abilities
         assert_eq!(converted_pk6.ability_index.to_u16(), STEADFAST);
 
         Ok(())
@@ -763,21 +775,6 @@ mod tests {
             ))
             .into());
         }
-        Ok(())
-    }
-
-    const LYCANROC_ENCRYPTED_BYTES_HEX: &str = "46b5261b000034558854d9175f75d4867d2c35edcaad2fb725c21bdbde411d0c3a219f5425e8407615970cdaa2333d6af8fe0544f39714db0fd9b6e2fc16435f80a10ce841891d669619ef0e9c2eda9fdb780cb3e97d7c3985b858283fae77dbfd705a99c39c94ff4df68176ed33eece7aad275b586c1d81a1d3333602b85e6e77163c6c7e6905fa95cc219becc09b136bafe58bfe8d77327551d35e85eae6c5adc3e95503df2c60401e73e17ebc348d6ae22fd24cfbf5c2671e42daead18cd923e6408a537ec3fc136855986f4ac0f1d741480cf38be75d1d71a1d26bdbb87d2919dcc6b479c80d";
-
-    #[test]
-    fn encrypted_bytes_match_expected() -> TestResult<()> {
-        let path = PathBuf::from("pk6").join("lycanroc-alola-champion.pk6");
-        let mon = tests::pkm_from_file::<Pk6>(&path)?.0;
-
-        let encrypted_bytes = mon.to_box_bytes_encrypted();
-        let encrypted_hex_str = tests::bytes_to_hex_string(&encrypted_bytes);
-
-        assert_eq!(encrypted_hex_str, LYCANROC_ENCRYPTED_BYTES_HEX);
-
         Ok(())
     }
 }
