@@ -1,6 +1,5 @@
-import { OHPKM } from '@openhome-core/pkm/OHPKM'
 import { Filter } from '@openhome-core/tauri/spectaCommands'
-import { Nullable, Option, R, Result } from '@openhome-core/util/functional'
+import { Nullable, Option, R } from '@openhome-core/util/functional'
 import { O } from '@openhome-core/util/option'
 import { isThenable } from '@openhome-core/util/promise'
 import { usePokemonTable } from '@openhome-ui/hooks/pokemonTable'
@@ -17,77 +16,6 @@ export type PokemonSearchController = SearchController<OhpkmRowData> & {
   setKnownMove: (name: Nullable<string>) => void
   originGame: Nullable<OriginGame>
   setOriginGame: (name: Nullable<OriginGame>) => void
-}
-
-export function usePokemonForm() {
-  const [nickname, setNickname] = useState<string>('')
-  const [originGame, setOriginGame] = useState<Option<OriginGame>>()
-  const [error, setError] = useState<Nullable<string>>(null)
-
-  function reset() {
-    setNickname('')
-    setOriginGame(undefined)
-    setError(null)
-  }
-
-  function populateForm(mon: OHPKM) {
-    setNickname(mon.nickname)
-    setOriginGame(mon.gameOfOrigin)
-  }
-
-  return {
-    name: nickname,
-    setName: setNickname,
-    originGame,
-    setOriginGame,
-
-    error,
-    setError,
-
-    populateForm,
-    reset,
-  }
-}
-
-export type PokemonFormController = ReturnType<typeof usePokemonForm>
-
-export function usePokemonEdit() {
-  const [editingId, setEditingId] = useState<Option<string>>()
-  const formController = usePokemonForm()
-  const ohpkmStore = useOhpkmStore()
-
-  function reset() {
-    setEditingId(undefined)
-    formController.reset()
-  }
-
-  async function tryUpdate(): Promise<Result<OHPKM>> {
-    if (!editingId) {
-      return R.Err('No Pokémon is being edited.')
-    }
-
-    return ohpkmStore
-      .setMonNickname(editingId, formController.name)
-      .then(R.mapErr((err): string => `Pokémon tracking data not found (id ${err.identifier}`))
-  }
-
-  function startEditing(pokemon: OHPKM) {
-    setEditingId(pokemon.openhomeId)
-    formController.populateForm(pokemon)
-  }
-
-  function currentItemDescription(): Nullable<string> {
-    return editingId ? formController.name : null
-  }
-
-  return {
-    ...formController,
-
-    startEditing,
-    tryUpdate,
-    currentItemDescription,
-    reset,
-  }
 }
 
 export function usePokemonSearch(...prefilter: Filter[]): PokemonSearchController {

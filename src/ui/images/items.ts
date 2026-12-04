@@ -120,7 +120,3 @@ export const getItemIconPath = (item: number): string => {
   }
   return 'icons/no-icon.png'
 }
-
-export const getBallIconPath = (ball: number): string => {
-  return BallsImageList[ball]
-}
