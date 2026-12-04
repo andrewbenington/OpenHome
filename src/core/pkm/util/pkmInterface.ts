@@ -29,10 +29,10 @@ export interface AllPKMFields {
   affixedRibbon?: number | undefined
   alphaMove?: number
   avs?: types.Stats
-  ball?: number
+  readonly ball?: number
   battleMemoryCount?: number
   canGigantamax?: boolean
-  checksum?: number
+  readonly checksum?: number
   consoleRegion?: number
   readonly contest?: ContestStats
   contestMemoryCount?: number
@@ -55,9 +55,9 @@ export interface AllPKMFields {
   formArgument?: number
   formIndex: number
   fullness?: number
-  gameOfOrigin: number
+  readonly gameOfOrigin: number
   gameOfOriginBattle?: number
-  gender?: Gender
+  readonly gender?: Gender
   readonly geolocations?: Geolocations
   gvs?: types.Stats
   handlerAffection?: number
@@ -74,7 +74,7 @@ export interface AllPKMFields {
   isAlpha?: boolean
   isCurrentHandler?: boolean
   isEgg?: boolean
-  isFatefulEncounter?: boolean
+  readonly isFatefulEncounter?: boolean
   isNicknamed?: boolean
   isNoble?: boolean
   isNsPokemon?: boolean
@@ -84,10 +84,10 @@ export interface AllPKMFields {
   level?: number
   markings?: Markings
   masterFlagsLA?: Uint8Array
-  metDate?: types.PKMDate | undefined
-  metLevel?: number
-  metLocationIndex?: number
-  metTimeOfDay?: number
+  readonly metDate?: types.PKMDate | undefined
+  readonly metLevel?: number
+  readonly metLocationIndex?: number
+  readonly metTimeOfDay?: number
   moveFlagsLA?: Uint8Array
   movePP: FourMoves
   movePPUps: FourMoves
@@ -139,7 +139,7 @@ export interface AllPKMFields {
   trainerAffection?: number
   trainerFriendship?: number
   trainerGender: BinaryGender
-  trainerID: number
+  readonly trainerID: number
   trainerMemory?: TrainerMemory
   trainerName: string
   trainingBag?: number

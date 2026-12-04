@@ -38,7 +38,7 @@ pub struct Pk6SpeciesAndForm(SpeciesForm);
 impl Pk6SpeciesAndForm {
     fn try_new(species_and_form: SpeciesForm) -> Option<Self> {
         if source_has_form_metadata(
-            MetadataSource::UltraSunUltraMoon,
+            MetadataSource::OmegaRubyAlphaSapphire,
             species_and_form.get_ndex() as u16,
             species_and_form.get_form_index(),
         ) {
