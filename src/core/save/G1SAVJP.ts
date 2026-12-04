@@ -68,7 +68,7 @@ export class G1SAVJP extends OfficialSAV<PK1> {
   static lookupType: LookupType = 'gen12'
 
   origin: OriginGame = OriginGame.Red
-  isPlugin: false = false
+  isPlugin = false as const
 
   boxRows = 5
   boxColumns = 6

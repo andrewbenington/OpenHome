@@ -26,7 +26,6 @@ num_enum = "0.7.6"
 thiserror = "2.0.21"
 console_error_panic_hook = "0.1.7"
 
-
 [lib]
 name = "pkm_rs_resources"
 path = "src/lib.rs"

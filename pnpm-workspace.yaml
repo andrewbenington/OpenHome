@@ -3,6 +3,7 @@ allowBuilds:
   edgedriver: true
   esbuild: true
   geckodriver: true
+  '@tanstack/react-table-devtools': false
 
 overrides:
   ajv@<6.14.0: '>=6.14.0'

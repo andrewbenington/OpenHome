@@ -34,7 +34,7 @@ export class G2SAV extends OfficialSAV<PK2> {
   static lookupType: LookupType = 'gen12'
 
   origin: OriginGame = OriginGame.Gold
-  isPlugin: false = false
+  isPlugin = false as const
 
   boxRows = 4
   boxColumns = 5

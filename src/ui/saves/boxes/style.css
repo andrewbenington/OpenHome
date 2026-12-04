@@ -48,7 +48,7 @@
 }
 
 .save-box-small {
-  --box-cell-size: calc(var(--base-cell-size) * 6/5);
+  --box-cell-size: calc(var(--base-cell-size) * 6 / 5);
 }
 
 .save-box-standard {

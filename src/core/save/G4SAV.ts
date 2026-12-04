@@ -23,7 +23,7 @@ export abstract class G4SAV extends OfficialSAV<PK4> {
   static lookupType: LookupType = 'gen345'
 
   origin: OriginGame
-  isPlugin: false = false
+  isPlugin = false as const
 
   boxRows = 5
   boxColumns = 6

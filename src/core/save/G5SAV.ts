@@ -31,7 +31,7 @@ export abstract class G5SAV extends OfficialSAV<PK5> {
   static saveTypeID = 'G5SAV'
 
   origin: OriginGame = OriginGame.Black
-  isPlugin: false = false
+  isPlugin = false as const
 
   boxRows = 5
   boxColumns = 6
