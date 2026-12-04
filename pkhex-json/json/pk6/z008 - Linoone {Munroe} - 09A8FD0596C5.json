@@ -1,0 +1,165 @@
+{
+  "encryption_constant": 4245001925,
+  "sanity": 0,
+  "checksum": 2472,
+  "species_and_form": {
+    "national_dex": 264,
+    "form_index": 0
+  },
+  "held_item_index": 0,
+  "trainer_id": 49207,
+  "secret_id": 62498,
+  "exp": 1000000,
+  "ability_index": "Pickup",
+  "ability_num": "First",
+  "markings": {
+    "circle": false,
+    "square": false,
+    "triangle": false,
+    "heart": false,
+    "diamond": false,
+    "star": false
+  },
+  "personality_value": 2870249927,
+  "nature": "Hasty",
+  "is_fateful_encounter": false,
+  "gender": "Male",
+  "evs": {
+    "hp": 88,
+    "atk": 252,
+    "def": 21,
+    "spa": 16,
+    "spd": 17,
+    "spe": 116
+  },
+  "contest": {
+    "cool": 255,
+    "beauty": 255,
+    "cute": 255,
+    "smart": 255,
+    "tough": 255,
+    "sheen": 0
+  },
+  "training_bag": 0,
+  "training_bag_hits": 0,
+  "gen4_encounter_type": 0,
+  "pokerus": 0,
+  "super_training_flags": 0,
+  "ribbons": ["Kalos Champion Ribbon", "Careless Ribbon", "Hoenn Champion Ribbon"],
+  "contest_memory_count": 0,
+  "battle_memory_count": 0,
+  "super_training_dist_flags": 0,
+  "form_argument": 0,
+  "nickname": "Munroe",
+  "nickname_trash": "4D0075006E0072006F006500000000006E000000000000000000",
+  "moves": [
+    {
+      "move_index": "Strength",
+      "pp": 15,
+      "pp_ups": 0
+    },
+    {
+      "move_index": "Cut",
+      "pp": 30,
+      "pp_ups": 0
+    },
+    {
+      "move_index": "Surf",
+      "pp": 15,
+      "pp_ups": 0
+    },
+    {
+      "move_index": "Rock Smash",
+      "pp": 15,
+      "pp_ups": 0
+    }
+  ],
+  "relearn_moves": [
+    "\u003Cempty\u003E",
+    "\u003Cempty\u003E",
+    "\u003Cempty\u003E",
+    "\u003Cempty\u003E"
+  ],
+  "secret_super_training_unlocked": false,
+  "secret_super_training_complete": false,
+  "ivs": {
+    "hp": 20,
+    "atk": 27,
+    "def": 18,
+    "spa": 10,
+    "spd": 31,
+    "spe": 15
+  },
+  "is_egg": false,
+  "is_nicknamed": true,
+  "handler_name": "RoC",
+  "handler_gender": "Male",
+  "is_current_handler": false,
+  "geolocations": [
+    {
+      "region": 0,
+      "country": 49
+    },
+    {
+      "region": 0,
+      "country": 0
+    },
+    {
+      "region": 0,
+      "country": 0
+    },
+    {
+      "region": 0,
+      "country": 0
+    },
+    {
+      "region": 0,
+      "country": 0
+    }
+  ],
+  "handler_friendship": 250,
+  "handler_affection": 255,
+  "handler_memory": {
+    "intensity": 3,
+    "memory": 26,
+    "feeling": 9,
+    "textVariables": 50
+  },
+  "fullness": 0,
+  "enjoyment": 0,
+  "trainer_name": "RoC",
+  "trainer_friendship": 255,
+  "trainer_affection": 255,
+  "trainer_memory": {
+    "intensity": 7,
+    "memory": 26,
+    "feeling": 3,
+    "textVariables": 719
+  },
+  "egg_date": null,
+  "met_date": "11/22/2014",
+  "egg_location_index": 0,
+  "met_location_index": 204,
+  "ball": "Pok\u00E9",
+  "met_level": 2,
+  "trainer_gender": "Male",
+  "game_of_origin": "OmegaRuby",
+  "country": 49,
+  "region": 0,
+  "console_region": 1,
+  "language": "English",
+  "status_condition": 0,
+  "stat_level": 100,
+  "form_argument_remain": 0,
+  "form_argument_elapsed": 0,
+  "current_hp": 308,
+  "stats": {
+    "hp": 308,
+    "atk": 235,
+    "def": 135,
+    "spa": 119,
+    "spd": 162,
+    "spe": 273
+  },
+  "level": 100
+}

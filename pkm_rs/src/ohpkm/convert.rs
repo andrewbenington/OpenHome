@@ -5,6 +5,8 @@ mod ph4;
 #[cfg(feature = "wasm")]
 mod pk3;
 #[cfg(feature = "wasm")]
+mod pk6;
+#[cfg(feature = "wasm")]
 mod pk7;
 #[cfg(feature = "wasm")]
 mod pk8;

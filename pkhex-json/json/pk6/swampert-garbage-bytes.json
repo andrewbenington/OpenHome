@@ -1,0 +1,165 @@
+{
+  "encryption_constant": 3384201366,
+  "sanity": 0,
+  "checksum": 12459,
+  "species_and_form": {
+    "national_dex": 260,
+    "form_index": 0
+  },
+  "held_item_index": 243,
+  "trainer_id": 24236,
+  "secret_id": 56961,
+  "exp": 1059860,
+  "ability_index": "Torrent",
+  "ability_num": "Second",
+  "markings": {
+    "circle": false,
+    "square": false,
+    "triangle": false,
+    "heart": false,
+    "diamond": false,
+    "star": false
+  },
+  "personality_value": 1833584600,
+  "nature": "Brave",
+  "is_fateful_encounter": false,
+  "gender": "Male",
+  "evs": {
+    "hp": 6,
+    "atk": 0,
+    "def": 0,
+    "spa": 252,
+    "spd": 0,
+    "spe": 252
+  },
+  "contest": {
+    "cool": 0,
+    "beauty": 0,
+    "cute": 0,
+    "smart": 0,
+    "tough": 0,
+    "sheen": 0
+  },
+  "training_bag": 0,
+  "training_bag_hits": 0,
+  "gen4_encounter_type": 0,
+  "pokerus": 0,
+  "super_training_flags": 0,
+  "ribbons": ["Alert Ribbon", "Hoenn Champion Ribbon"],
+  "contest_memory_count": 0,
+  "battle_memory_count": 0,
+  "super_training_dist_flags": 0,
+  "form_argument": 0,
+  "nickname": "Cayman",
+  "nickname_trash": "4300610079006D0061006E000000740000000000000000000000",
+  "moves": [
+    {
+      "move_index": "Surf",
+      "pp": 24,
+      "pp_ups": 3
+    },
+    {
+      "move_index": "Waterfall",
+      "pp": 24,
+      "pp_ups": 3
+    },
+    {
+      "move_index": "Dive",
+      "pp": 16,
+      "pp_ups": 3
+    },
+    {
+      "move_index": "Earthquake",
+      "pp": 16,
+      "pp_ups": 3
+    }
+  ],
+  "relearn_moves": [
+    "\u003Cempty\u003E",
+    "\u003Cempty\u003E",
+    "\u003Cempty\u003E",
+    "\u003Cempty\u003E"
+  ],
+  "secret_super_training_unlocked": false,
+  "secret_super_training_complete": false,
+  "ivs": {
+    "hp": 28,
+    "atk": 14,
+    "def": 0,
+    "spa": 29,
+    "spd": 17,
+    "spe": 13
+  },
+  "is_egg": false,
+  "is_nicknamed": true,
+  "handler_name": "RoC",
+  "handler_gender": "Male",
+  "is_current_handler": true,
+  "geolocations": [
+    {
+      "region": 0,
+      "country": 49
+    },
+    {
+      "region": 0,
+      "country": 49
+    },
+    {
+      "region": 0,
+      "country": 0
+    },
+    {
+      "region": 0,
+      "country": 0
+    },
+    {
+      "region": 0,
+      "country": 0
+    }
+  ],
+  "handler_friendship": 255,
+  "handler_affection": 0,
+  "handler_memory": {
+    "intensity": 7,
+    "memory": 29,
+    "feeling": 5,
+    "textVariables": 486
+  },
+  "fullness": 0,
+  "enjoyment": 5,
+  "trainer_name": "RoC",
+  "trainer_friendship": 70,
+  "trainer_affection": 0,
+  "trainer_memory": {
+    "intensity": 1,
+    "memory": 3,
+    "feeling": 18,
+    "textVariables": 44
+  },
+  "egg_date": null,
+  "met_date": "7/9/2016",
+  "egg_location_index": 0,
+  "met_location_index": 204,
+  "ball": "Pok\u00E9",
+  "met_level": 5,
+  "trainer_gender": "Male",
+  "game_of_origin": "AlphaSapphire",
+  "country": 49,
+  "region": 0,
+  "console_region": 1,
+  "language": "English",
+  "status_condition": 0,
+  "stat_level": 100,
+  "form_argument_remain": 0,
+  "form_argument_elapsed": 0,
+  "current_hp": 339,
+  "stats": {
+    "hp": 339,
+    "atk": 262,
+    "def": 185,
+    "spa": 267,
+    "spd": 202,
+    "spe": 180
+  },
+  "level": 100
+}

@@ -11,6 +11,7 @@ var pkmFileDirs = Directory.EnumerateDirectories(Path.Join("test-files", "pkm-fi
 var pkmClassByDir = new Dictionary<string, Func<byte[], PKM>>
 {
     { "pk3", bytes => new PK3(bytes) },
+    { "pk6", bytes => new PK6(bytes) },
     { "pk7", bytes => new PK7(bytes) },
     { "pk8", bytes => new PK8(bytes) },
     { "pk9", bytes => new PK9(bytes) },
@@ -20,13 +21,17 @@ var pkmClassByDir = new Dictionary<string, Func<byte[], PKM>>
 
 static object PkmToJsonObject(PKM pk)
 {
-    if (pk is PK7 pk7)
-    {
-        return Pk7Object.Build(pk7);
-    }
-    else if (pk is PK3 pk3)
+    if (pk is PK3 pk3)
     {
         return Pk3Object.Build(pk3);
+    }
+    else if (pk is PK6 pk6)
+    {
+        return Pk6Object.Build(pk6);
+    }
+    else if (pk is PK7 pk7)
+    {
+        return Pk7Object.Build(pk7);
     }
     else if (pk is PK8 pk8)
     {
@@ -52,17 +57,24 @@ static object PkmToJsonObject(PKM pk)
 
 static byte[] PkmToEncryptedBytes(PKM pk)
 {
-    if (pk is PK9 pk9)
+    if (pk is PK6 pk6)
+    {
+        var data = new byte[pk.SIZE_STORED];
+        pk6.WriteEncryptedDataStored(data);
+        return data;
+
+    }
+    else if (pk is PK9 pk9)
     {
         var data = new byte[pk.SIZE_PARTY];
-        pk.WriteEncryptedDataParty(data);
+        pk9.WriteEncryptedDataParty(data);
         return data;
 
     }
     else if (pk is PA9 pa9)
     {
         var data = new byte[pk.SIZE_PARTY];
-        pk.WriteEncryptedDataParty(data);
+        pa9.WriteEncryptedDataParty(data);
         return data;
     }
     else
