@@ -41,8 +41,25 @@ export const OpenHomeUi = {
 
   async findAndClick(selector: string, options?: FindOptions): Promise<WebdriverIO.Element> {
     const element = await this.find(selector, options)
-    await element.click()
 
+    const tag = (await element.getTagName()).toLowerCase()
+
+    if (tag === 'select') {
+      // Native select: click doesnt work, mousedown does
+      await browser.execute((node: HTMLElement) => {
+        node.dispatchEvent(
+          new MouseEvent('mousedown', {
+            bubbles: true,
+            cancelable: true,
+            button: 0,
+            view: window,
+          })
+        )
+      }, element)
+      return element
+    }
+
+    await element.click()
     return element
   },
 
@@ -92,6 +109,24 @@ export const OpenHomeUi = {
     await this.findAndClick('#open-save-button', { expectedText: 'Open Save' })
 
     await this.findAndClick('.save-card')
+  },
+
+  async selectOption(selector: string, value: string) {
+    const el = await OpenHomeUi.find(selector)
+
+    await browser.execute(
+      (node: HTMLElement, val: string) => {
+        const select = node as HTMLSelectElement
+        const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')?.set
+        setter?.call(select, val)
+        select.dispatchEvent(new Event('input', { bubbles: true }))
+        select.dispatchEvent(new Event('change', { bubbles: true }))
+      },
+      el,
+      value
+    )
+
+    await expect(el).toHaveValue(value)
   },
 }
 

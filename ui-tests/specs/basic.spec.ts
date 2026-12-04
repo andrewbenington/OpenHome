@@ -73,5 +73,13 @@ describe('Accessing a save mon', () => {
   it('should show a plugin sprite', async () => {
     const chimchar = await OpenHomeUi.homeMonElement(0, 1)
     await chimchar.click()
+
+    await OpenHomeUi.findAndClick('button=Summary')
+    await OpenHomeUi.selectOption('.file-type-select', 'PK6')
+
+    expect(await OpenHomeUi.getFileTypeSelectValue()).toBe('PK6')
+
+    const monImage = await OpenHomeUi.find('.summary-image')
+    expect(await monImage.getAttribute('src')).toContain('gen-6-sprites')
   })
 })
