@@ -1,3 +1,4 @@
+import { decodeGbStringInternational, encodeGen1StringInternational } from '@pkm-rs/pkg'
 import { expect } from 'vitest'
 import {
   GBStringDictInt,
@@ -18,34 +19,22 @@ test('GBStringDictJpn-reverse snapshot remains identical', () => {
 })
 
 test('GBStringDictInt snapshot remains identical', () => {
-  expect(GBStringDictInt).toMatchSnapshot('GBStringDictInt')
+  const rustDict: Record<string, string> = {}
+  for (const [key] of Object.entries(GBStringDictInt)) {
+    const decoded = decodeGbStringInternational(parseInt(key))
+    if (decoded !== undefined) rustDict[key] = decoded
+  }
+  expect(rustDict).toMatchSnapshot('GBStringDictInt')
 })
 
 test('GBStringDictInt-reverse snapshot remains identical', () => {
-  const reversed: Record<string, string> = {}
-  for (const [key, value] of Object.entries(GBStringDictInt)) {
-    reversed[value] = key
+  const rustDict: Record<string, string> = {}
+  for (const [, value] of Object.entries(GBStringDictInt)) {
+    const encoded = encodeGen1StringInternational(value)
+    if (encoded !== undefined) rustDict[value] = encoded.toString()
   }
-  expect(reversed).toMatchSnapshot('GBStringDictInt-reversed')
+  expect(rustDict).toMatchSnapshot('GBStringDictInt-reversed')
 })
-
-// test('GBStringDictInt snapshot remains identical - rust', () => {
-//   const rustDict: Record<string, string> = {}
-//   for (const [key, value] of Object.entries(GBStringDictInt)) {
-//     const decoded = decodeGbStringInternational(parseInt(key, 16))
-//     if (decoded !== undefined) rustDict[value] = decoded
-//   }
-//   expect(GBStringDictInt).toMatchSnapshot('GBStringDictInt')
-// })
-
-// test('GBStringDictInt-reversed snapshot remains identical - rust', () => {
-//   const rustDict: Record<string, string> = {}
-//   for (const [key, value] of Object.entries(GBStringDictInt)) {
-//     const encoded = encodeGbStringInternational(value)
-//     if (encoded !== undefined) rustDict[key] = encoded.toString()
-//   }
-//   expect(GBStringDictInt).toMatchSnapshot('GBStringDictInt-reversed')
-// })
 
 const MACHOP_NAME_JPN = 'ワンリキー'
 
