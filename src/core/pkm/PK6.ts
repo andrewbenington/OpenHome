@@ -17,11 +17,6 @@ import {
   SpeciesLookup,
 } from '@pkm-rs/pkg'
 import { PkmBuildOptions, PkmFromBytesOptions } from './types'
-import {
-  decryptByteArrayGen67,
-  get16BitChecksumLittleEndian,
-  shuffleBlocksGen67,
-} from './util/encryption'
 import { convertPokeDate, convertPokeDateOptional } from './wasm/convert'
 
 export default class PK6 {
@@ -182,36 +177,21 @@ export default class PK6 {
   get superTrainingFlags() {
     return this.inner.super_training_flags
   }
-  set superTrainingFlags(value: number) {
-    this.inner.super_training_flags = value
-  }
 
   get contestMemoryCount() {
     return this.inner.contest_memory_count
-  }
-  set contestMemoryCount(value: number) {
-    this.inner.contest_memory_count = value
   }
 
   get battleMemoryCount() {
     return this.inner.battle_memory_count
   }
-  set battleMemoryCount(value: number) {
-    this.inner.battle_memory_count = value
-  }
 
   get superTrainingDistFlags() {
     return this.inner.super_training_dist_flags
   }
-  set superTrainingDistFlags(value: number) {
-    this.inner.super_training_dist_flags = value
-  }
 
   get formArgument() {
     return this.inner.form_argument
-  }
-  set formArgument(value: number) {
-    this.inner.form_argument = value
   }
 
   get nickname() {
@@ -275,15 +255,9 @@ export default class PK6 {
   get secretSuperTrainingUnlocked() {
     return this.inner.secret_super_training_unlocked
   }
-  set secretSuperTrainingUnlocked(value: boolean) {
-    this.inner.secret_super_training_unlocked = value
-  }
 
   get secretSuperTrainingComplete() {
     return this.inner.secret_super_training_complete
-  }
-  set secretSuperTrainingComplete(value: boolean) {
-    this.inner.secret_super_training_complete = value
   }
 
   get ivs() {
@@ -292,9 +266,6 @@ export default class PK6 {
 
   get isEgg() {
     return this.inner.is_egg
-  }
-  set isEgg(value: boolean) {
-    this.inner.is_egg = value
   }
 
   get isNicknamed() {
@@ -346,15 +317,9 @@ export default class PK6 {
   get fullness() {
     return this.inner.fullness
   }
-  set fullness(value: number) {
-    this.inner.fullness = value
-  }
 
   get enjoyment() {
     return this.inner.enjoyment
-  }
-  set enjoyment(value: number) {
-    this.inner.enjoyment = value
   }
 
   get trainerName() {
@@ -421,15 +386,9 @@ export default class PK6 {
   get country() {
     return this.inner.country
   }
-  set country(value: number) {
-    this.inner.country = value
-  }
 
   get region() {
     return this.inner.region
-  }
-  set region(value: number) {
-    this.inner.region = value
   }
 
   get consoleRegion() {
@@ -470,9 +429,6 @@ export default class PK6 {
   get trainerGender() {
     return this.inner.trainer_gender
   }
-  set trainerGender(value: BinaryGender) {
-    this.inner.trainer_gender = value
-  }
 
   public getStats() {
     return this.inner.calculateStats()
@@ -487,7 +443,7 @@ export default class PK6 {
   }
 
   public calculateChecksum() {
-    return get16BitChecksumLittleEndian(this.toBytes(), 0x08, 0xe8)
+    return this.inner.calculateChecksum()
   }
 
   public toBytes() {
@@ -495,31 +451,19 @@ export default class PK6 {
   }
 
   public toPCBytes() {
-    const shuffledBytes = shuffleBlocksGen67(this.toBytes())
-    return decryptByteArrayGen67(shuffledBytes)
+    return this.inner.toBytes()
   }
 
   public getLevel() {
-    return this.speciesMetadata?.calculateLevel(this.exp) ?? 1
+    return this.inner.calculateLevel()
   }
 
   isShiny() {
-    return (
-      (this.trainerID ^
-        this.secretID ^
-        (this.personalityValue & 0xffff) ^
-        ((this.personalityValue >> 16) & 0xffff)) <
-      16
-    )
+    return this.inner.isShiny()
   }
 
   isSquareShiny() {
-    return !(
-      this.trainerID ^
-      this.secretID ^
-      (this.personalityValue & 0xffff) ^
-      ((this.personalityValue >> 16) & 0xffff)
-    )
+    return this.inner.isSquareShiny()
   }
 
   public get metadata() {
