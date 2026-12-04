@@ -4,6 +4,8 @@ use super::{Pk6AbilityIndex, Pk6SpeciesAndForm};
 use crate::checksum::{Checksum, RefreshChecksum};
 use crate::convert_strategy::ConvertStrategy;
 use crate::result::{Error, Result};
+#[cfg(feature = "wasm")]
+use crate::traits::IsShiny;
 use crate::traits::ModernEvs;
 use crate::traits::{HasSpeciesAndForm, PkmBytes};
 #[cfg(feature = "wasm")]
@@ -607,6 +609,16 @@ impl Pk6 {
     #[wasm_bindgen(getter = contest)]
     pub fn contest_stats_wasm(&self) -> TsResult<ContestStats> {
         self.contest.try_into_ts()
+    }
+
+    #[wasm_bindgen(js_name = isShiny)]
+    pub fn is_shiny_wasm(&self) -> bool {
+        self.is_shiny()
+    }
+
+    #[wasm_bindgen(js_name = isSquareShiny)]
+    pub fn is_square_shiny_wasm(&self) -> bool {
+        self.is_square_shiny()
     }
 }
 
