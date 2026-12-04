@@ -24,7 +24,7 @@ import {
   SpeciesLookup,
 } from '@pkm-rs/pkg'
 import { WasmPkmInterface } from './PKM'
-import { PkmConstructorOptions } from './types'
+import { PkmBuildOptions, PkmFromBytesOptions } from './types'
 import * as encryption from './util/encryption'
 import { convertPokeDate, convertPokeDateOptional } from './wasm/convert'
 
@@ -33,7 +33,7 @@ export default class PA9 implements WasmPkmInterface {
 
   inner: Pa9Wasm
 
-  constructor(arg: OHPKM | Pa9Wasm, options: PkmConstructorOptions) {
+  constructor(arg: OHPKM | Pa9Wasm, options: PkmBuildOptions) {
     if (arg instanceof Pa9Wasm) {
       this.inner = arg
     } else {
@@ -54,10 +54,10 @@ export default class PA9 implements WasmPkmInterface {
     return 344
   }
 
-  static fromBytes(buffer: ArrayBuffer, encrypted?: boolean): PA9 {
+  static fromBytes(buffer: ArrayBuffer, options: PkmFromBytesOptions = {}): PA9 {
     const byteArray = new Uint8Array(buffer)
     return PA9.fromWasm(
-      encrypted ? Pa9Wasm.fromEncryptedBytes(byteArray) : Pa9Wasm.fromBytes(byteArray)
+      options.encrypted ? Pa9Wasm.fromEncryptedBytes(byteArray) : Pa9Wasm.fromBytes(byteArray)
     )
   }
 

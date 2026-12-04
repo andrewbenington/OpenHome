@@ -15,7 +15,7 @@ import {
   SpeciesLookup,
 } from '@pkm-rs/pkg'
 import { FourMoves, Stats, ToBytesOptions } from '../util/types'
-import { PkmConstructorOptions } from './types'
+import { PkmBuildOptions, PkmFromBytesOptions } from './types'
 import * as encryption from './util/encryption'
 
 export default class PK3 implements PKMInterface {
@@ -25,7 +25,7 @@ export default class PK3 implements PKMInterface {
   format = 'PK3' as const
   inner: Pk3Wasm
 
-  constructor(arg: Pk3Wasm | OHPKM, options: PkmConstructorOptions) {
+  constructor(arg: Pk3Wasm | OHPKM, options: PkmBuildOptions) {
     if (arg instanceof Pk3Wasm) {
       this.inner = arg
     } else {
@@ -38,9 +38,9 @@ export default class PK3 implements PKMInterface {
     }
   }
 
-  static fromBytes(buffer: ArrayBuffer, encrypted?: boolean): PK3 {
+  static fromBytes(buffer: ArrayBuffer, options: PkmFromBytesOptions = {}): PK3 {
     const bytes = new Uint8Array(buffer)
-    const pk3Wasm = encrypted ? Pk3Wasm.fromEncryptedBytes(bytes) : Pk3Wasm.fromBytes(bytes)
+    const pk3Wasm = options.encrypted ? Pk3Wasm.fromEncryptedBytes(bytes) : Pk3Wasm.fromBytes(bytes)
     return PK3.fromWasm(pk3Wasm)
   }
 

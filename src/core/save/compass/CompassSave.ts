@@ -58,7 +58,7 @@ export class CompassSave extends WasmPluginSave<Pk9Wasm, PK9Compass, ScarletViol
   }
 
   monConstructor(buffer: ArrayBuffer, encrypted: boolean): PK9Compass {
-    return PK9Compass.fromBytes(buffer, encrypted)
+    return PK9Compass.fromBytes(buffer, { encrypted })
   }
 
   isEmptySlot(bytes: ArrayBuffer): boolean {

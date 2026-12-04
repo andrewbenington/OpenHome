@@ -22,14 +22,14 @@ import {
   SpeciesLookup,
   swshTrIndexByMoveId,
 } from '@pkm-rs/pkg'
-import { PkmConstructorOptions } from './types'
+import { PkmBuildOptions, PkmFromBytesOptions } from './types'
 import { convertPokeDate, convertPokeDateOptional } from './wasm/convert'
 
 export default class PK8 {
   format = 'PK8' as const
   inner: Pk8Wasm
 
-  constructor(arg: OHPKM | Pk8Wasm, options: PkmConstructorOptions) {
+  constructor(arg: OHPKM | Pk8Wasm, options: PkmBuildOptions) {
     if (arg instanceof Pk8Wasm) {
       this.inner = arg
     } else {
@@ -54,10 +54,10 @@ export default class PK8 {
     return 344
   }
 
-  static fromBytes(buffer: ArrayBuffer, encrypted?: boolean): PK8 {
+  static fromBytes(buffer: ArrayBuffer, options: PkmFromBytesOptions = {}): PK8 {
     const byteArray = new Uint8Array(buffer)
     return PK8.fromWasm(
-      encrypted ? Pk8Wasm.fromEncryptedBytes(byteArray) : Pk8Wasm.fromBytes(byteArray)
+      options.encrypted ? Pk8Wasm.fromEncryptedBytes(byteArray) : Pk8Wasm.fromBytes(byteArray)
     )
   }
 

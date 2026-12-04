@@ -109,7 +109,7 @@ export abstract class G4SAV extends OfficialSAV<PK4> {
       for (let monIndex = 0; monIndex < 30; monIndex++) {
         try {
           const monData = this.getMonBytesAt(box, monIndex)
-          const mon = PK4.fromBytes(monData, true)
+          const mon = PK4.fromBytes(monData, { encrypted: true })
 
           if (!this.slotIsEmpty(box, monIndex)) {
             // set game origin if origin missing and matching mon is found; necessary for diamond/pearl
@@ -144,7 +144,7 @@ export abstract class G4SAV extends OfficialSAV<PK4> {
   }
 
   slotIsEmpty(box: number, boxSlot: number): boolean {
-    const mon = PK4.fromBytes(this.getMonBytesAt(box, boxSlot), true)
+    const mon = PK4.fromBytes(this.getMonBytesAt(box, boxSlot), { encrypted: true })
     return mon.nationalDex === 0
   }
 

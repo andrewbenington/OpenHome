@@ -21,7 +21,7 @@ import PK6 from './PK6'
 import PK7 from './PK7'
 import PK8 from './PK8'
 import PK9 from './PK9'
-import { PkmConstructorOptions } from './types'
+import { PkmBuildOptions, PkmFromBytesOptions } from './types'
 import XDPKM from './XDPKM'
 
 export type PKM =
@@ -46,7 +46,7 @@ export interface WasmPkmInterface extends PKMInterface {
   intoOhpkmWasm(): OhpkmWasm
 }
 type WasmPkmClass = {
-  new (arg: OHPKM, options: PkmConstructorOptions): WasmPkmInterface
+  new (arg: OHPKM, options: PkmBuildOptions): WasmPkmInterface
 }
 
 const WasmPkmFormats: WasmPkmClass[] = [PK3, PK7, PK8, PK9, PA9, PH4, PK9Compass]
@@ -59,7 +59,7 @@ export function isWasmFormat(pkm: PKMInterface): pkm is WasmPkmFormat {
 export type RomHackPKM = PK3RR | PK3UB | PB8LUMI | PK9Compass
 
 export type PkmClass<P extends PKMInterface> = {
-  fromBytes(bytes: ArrayBuffer, encrypted?: boolean): P
+  fromBytes(bytes: ArrayBuffer, options: PkmFromBytesOptions): P
   fromOhpkm(ohpkm: OHPKM, strategy: ConvertStrategy): Errorable<P>
   getFormat(): PkmFormat
 }

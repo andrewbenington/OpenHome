@@ -103,7 +103,7 @@ export abstract class G5SAV extends OfficialSAV<PK5> {
           const startByte = PC_OFFSET + BOX_SIZE * box + 136 * monIndex
           const endByte = PC_OFFSET + BOX_SIZE * box + 136 * (monIndex + 1)
           const monData = bytes.slice(startByte, endByte)
-          const mon = PK5.fromBytes(monData.buffer, true)
+          const mon = PK5.fromBytes(monData.buffer, { encrypted: true })
 
           if (mon.gameOfOrigin !== 0 && mon.nationalDex !== 0) {
             this.boxes[box].boxSlots[monIndex] = mon

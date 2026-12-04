@@ -52,7 +52,7 @@ export class LegendsZaSave extends WasmOfficialSave<Pa9Wasm, PA9, LegendsZaSaveR
   }
 
   monConstructor(buffer: ArrayBuffer, encrypted: boolean): PA9 {
-    return PA9.fromBytes(buffer, encrypted)
+    return PA9.fromBytes(buffer, { encrypted })
   }
 
   isEmptySlot(bytes: ArrayBuffer): boolean {

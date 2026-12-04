@@ -1,4 +1,6 @@
-pub const fn decode(key: u8) -> Option<char> {
+use wasm_bindgen::prelude::wasm_bindgen;
+
+pub const fn decode_international(key: u8) -> Option<char> {
     match key {
         127 => Some(' '),
         128 => Some('A'),
@@ -114,7 +116,12 @@ pub const fn decode(key: u8) -> Option<char> {
     }
 }
 
-pub const fn encode(value: char) -> Option<u8> {
+pub enum PeriodType {
+    WesternGen1, // used in user input in western gen 1 games, but not in MR.MIME
+    Standard,    // used for non-western game user input, MR.MIME, and all gen 2 user input
+}
+
+pub const fn encode_international(value: char, period_type: PeriodType) -> Option<u8> {
     match value {
         ' ' => Some(127),
         'A' => Some(128),
@@ -209,7 +216,10 @@ pub const fn encode(value: char) -> Option<u8> {
         '-' => Some(227),
         '?' => Some(230),
         '!' => Some(231),
-        '.' => Some(232),
+        '.' => Some(match period_type {
+            PeriodType::WesternGen1 => 232,
+            PeriodType::Standard => 242,
+        }),
         '♂' => Some(239),
         '×' => Some(241),
         '/' => Some(243),
@@ -227,4 +237,25 @@ pub const fn encode(value: char) -> Option<u8> {
         '9' => Some(255),
         _ => None,
     }
+}
+
+#[cfg(feature = "wasm")]
+#[wasm_bindgen(js_name = decodeGbStringInternational)]
+#[allow(clippy::missing_const_for_fn)]
+pub fn decode_gb_string_international(byte: u8) -> Option<char> {
+    decode_international(byte)
+}
+
+#[cfg(feature = "wasm")]
+#[wasm_bindgen(js_name = encodeGen1StringInternational)]
+#[allow(clippy::missing_const_for_fn)]
+pub fn encode_gen1_string_international(character: char) -> Option<u8> {
+    encode_international(character, PeriodType::WesternGen1)
+}
+
+#[cfg(feature = "wasm")]
+#[wasm_bindgen(js_name = encodeGen2StringInternational)]
+#[allow(clippy::missing_const_for_fn)]
+pub fn encode_gen2_string_international(character: char) -> Option<u8> {
+    encode_international(character, PeriodType::Standard)
 }
