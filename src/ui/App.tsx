@@ -11,7 +11,6 @@ import { AppInfoContext, appInfoInitialState, appInfoReducer } from '@openhome-u
 import PokemonDndContext from '@openhome-ui/state/drag-and-drop/PokemonDndContext'
 import { ErrorContext, errorReducer } from '@openhome-ui/state/error'
 import { LookupsProvider } from '@openhome-ui/state/lookups'
-import { MouseContext, mouseReducer } from '@openhome-ui/state/mouse'
 import { SavesProvider } from '@openhome-ui/state/saves'
 import { Flex, Text, Theme } from '@radix-ui/themes'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -20,11 +19,7 @@ import './App.css'
 import BanksAndBoxesProvider from './state-zustand/banks-and-boxes/Provider'
 import { useBanksAndBoxes } from './state-zustand/banks-and-boxes/store'
 import ConvertStrategiesProvider from './state/convert-strategies/ConvertStrategiesProvider'
-import {
-  defaultMultiSelectState,
-  MultiSelectContext,
-  MultiSelectState,
-} from './state/drag-and-drop/useMultiSelect'
+import { useMultiSelectToggle } from './state/drag-and-drop/useMultiSelect'
 import { ItemBagProvider } from './state/items/ItemBagProvider'
 import PluginsProvider from './state/plugin/PluginProvider'
 
@@ -64,12 +59,10 @@ export default function App() {
 }
 
 function AppWithBackend() {
-  const [mouseState, mouseDispatch] = useReducer(mouseReducer, { shift: false })
-  const [multiSelectState, setMultiSelectState] =
-    useState<MultiSelectState>(defaultMultiSelectState())
   const [appInfoState, appInfoDispatch] = useReducer(appInfoReducer, appInfoInitialState)
   const [settingsLoading, setSettingsLoading] = useState(false)
   const { saveChanges } = useBanksAndBoxes()
+  const MultiSelect = useMultiSelectToggle()
 
   const backend = useBackend()
   const displayTitledError = useTitledErrorDisplay()
@@ -155,6 +148,17 @@ function AppWithBackend() {
     }
   }, [appInfoState.settings.zoomLevel])
 
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        MultiSelect.setEnabled(false)
+      }
+    }
+    window.addEventListener('keydown', handler, true) // true = capture
+    return () => window.removeEventListener('keydown', handler, true)
+  }, [MultiSelect])
+
   const getEnabledSaveTypes = useCallback(() => {
     return appInfoState.officialSaveTypes
       .concat(appInfoState.extraSaveTypes)
@@ -169,29 +173,25 @@ function AppWithBackend() {
     <AppInfoContext value={[appInfoState, appInfoDispatch, getEnabledSaveTypes]}>
       <PluginsProvider>
         <AppStateProvider>
-          <MouseContext value={[mouseState, mouseDispatch]}>
-            <LookupsProvider>
-              <ConvertStrategiesProvider>
-                <ItemBagProvider>
-                  <SavesProvider>
-                    <MultiSelectContext value={[multiSelectState, setMultiSelectState]}>
-                      <PokemonDndContext>
-                        {settingsLoading ? (
-                          <Flex width="100%" height="100vh" align="center" justify="center">
-                            <Text size="9" weight="bold">
-                              OpenHome
-                            </Text>
-                          </Flex>
-                        ) : (
-                          <AppTabs />
-                        )}
-                      </PokemonDndContext>
-                    </MultiSelectContext>
-                  </SavesProvider>
-                </ItemBagProvider>
-              </ConvertStrategiesProvider>
-            </LookupsProvider>
-          </MouseContext>
+          <LookupsProvider>
+            <ConvertStrategiesProvider>
+              <ItemBagProvider>
+                <SavesProvider>
+                  <PokemonDndContext>
+                    {settingsLoading ? (
+                      <Flex width="100%" height="100vh" align="center" justify="center">
+                        <Text size="9" weight="bold">
+                          OpenHome
+                        </Text>
+                      </Flex>
+                    ) : (
+                      <AppTabs />
+                    )}
+                  </PokemonDndContext>
+                </SavesProvider>
+              </ItemBagProvider>
+            </ConvertStrategiesProvider>
+          </LookupsProvider>
         </AppStateProvider>
       </PluginsProvider>
     </AppInfoContext>

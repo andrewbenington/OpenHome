@@ -62,6 +62,7 @@
   border-radius: 3px;
   border-width: 1px;
   box-sizing: border-box;
+  outline: none;
 }
 
 .box-cell-loading {
