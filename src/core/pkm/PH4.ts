@@ -932,5 +932,3 @@ export default class PH4 implements PKMInterface {
     }
   }
 }
-
-export var PKH = PH4
