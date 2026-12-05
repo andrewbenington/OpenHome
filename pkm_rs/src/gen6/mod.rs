@@ -21,7 +21,7 @@ use serde::Serialize;
 pub(crate) const BOX_SIZE: usize = 232;
 pub(crate) const PARTY_SIZE: usize = 260;
 
-pub const BOX_COUNT: u8 = 32;
+pub const BOX_COUNT: u8 = 30;
 pub const BOX_ROWS: u8 = 5;
 pub const BOX_COLS: u8 = 6;
 pub const BOX_SLOTS: u8 = BOX_ROWS * BOX_COLS;

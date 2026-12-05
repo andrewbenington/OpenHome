@@ -110,13 +110,7 @@ pub fn all_file_bytes_in_dir(
 pub fn build_all_in_dir<T: FromFileBytes>(
     dir: &Path,
 ) -> TestResult<impl Iterator<Item = Result<T, T::Error>>> {
-    let mut dir_path = dir.to_path_buf();
-
-    if !dir_path.starts_with(pkm_path()) {
-        dir_path = pkm_path().join(&dir_path);
-    }
-
-    let dir_entries = directory_entries_nonhidden(&dir_path)?;
+    let dir_entries = directory_entries_nonhidden(dir)?;
 
     let successful_pkm = dir_entries
         .into_iter()

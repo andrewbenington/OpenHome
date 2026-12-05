@@ -29,7 +29,7 @@ const ORAS_BOX_DATA_OFFSET: usize = 0x33000;
 const ORAS_PC_CHECKSUM_OFFSET: usize = 0x75fda;
 const BOX_NAMES_OFFSET: usize = 0x04400;
 
-const BOX_DATA_SIZE: usize = 0x36600;
+const BOX_DATA_SIZE: usize = 0x34ad0;
 const BOX_NAME_BYTE_LENGTH: usize = 0x22;
 
 type BoxName = SizedUtf16String<BOX_NAME_BYTE_LENGTH>;
@@ -111,7 +111,7 @@ impl Gen6Save {
 
         let pc_checksum_offset = self.save_type.pc_checksum_offset();
         bytes[pc_checksum_offset..pc_checksum_offset + 2]
-            .copy_from_slice(&self.calc_checksum().to_le_bytes());
+            .copy_from_slice(&self.calculate_pc_checksum().to_le_bytes());
 
         bytes
     }
@@ -237,7 +237,7 @@ impl Gen6Save {
     }
 
     fn current_pc_box_idx(&self) -> usize {
-        if self.bytes[0] >= 32 {
+        if self.bytes[0] >= BOX_COUNT {
             0
         } else {
             self.bytes[0].into()
@@ -310,11 +310,6 @@ impl Gen6Save {
     #[wasm_bindgen(js_name = fromBytes)]
     pub fn from_bytes_wasm(bytes: Box<[u8]>) -> Result<Self> {
         Self::from_bytes(&bytes)
-    }
-
-    #[wasm_bindgen]
-    pub fn calc_checksum(&self) -> u16 {
-        encryption::crc16_ccitt_invert(&self.bytes, self.save_type.box_data_offset(), BOX_DATA_SIZE)
     }
 
     #[wasm_bindgen(js_name = isValidSave)]
@@ -456,100 +451,83 @@ impl TrainerDataGen6 {
 mod tests {
     use std::path::Path;
 
-    use pkm_rs_types::NationalDex;
-
     use crate::checksum::Checksum;
     use crate::convert_strategy::ConvertStrategy;
     use crate::gen6::pk6_buffer::Pk6Buffer;
     use crate::ohpkm::{OhpkmConvert, OhpkmV2};
     use crate::result::Result;
-    use crate::tests::{pkm_from_file, save_bytes_from_file};
+    use crate::tests::{
+        FromFileBytes, TestResult, build_all_in_dir, pkm_from_file, save_bytes_from_file,
+    };
 
     use super::*;
 
-    // #[test]
-    // fn test_sm_encryption() -> std::result::Result<(), Box<dyn std::error::Error>> {
-    //     use crate::checksum::{ChecksumAlgorithm, ChecksumU16Le};
+    impl FromFileBytes for Gen6Save {
+        type Error = crate::result::Error;
 
-    //     let moon_bytes = save_bytes_from_file(&Path::new("gen6").join("moon"))?;
-    //     let save = Gen6Save::from_bytes(&moon_bytes)?;
-    //     assert_eq!(save.calc_checksum(), 0xb28d);
+        fn from_bytes(bytes: &[u8]) -> crate::result::StdResult<Self, Self::Error> {
+            Gen6Save::from_bytes(bytes)
+        }
+    }
 
-    //     let after_serialized_bytes = save.prepare_bytes_for_saving();
-    //     let reserialized = Gen6Save::from_bytes(&after_serialized_bytes)?;
-    //     assert_eq!(reserialized.calc_checksum(), 0xb28d);
+    #[test]
+    fn calculated_pc_checksums_match_stored() -> TestResult<()> {
+        for result in
+            build_all_in_dir::<Gen6Save>(&Path::new("test-files").join("save-files").join("gen6"))?
+        {
+            let save = result?;
+            assert_eq!(save.calculate_pc_checksum(), save.get_pc_checksum_stored())
+        }
 
-    //     assert_eq!(
-    //         ChecksumU16Le::calc_over_bytes(&after_serialized_bytes),
-    //         0x3065
-    //     );
-    //     Ok(())
-    // }
+        Ok(())
+    }
 
-    // #[test]
-    // fn calculated_checksums_match_stored() -> Result<()> {
-    //     let moon_bytes = save_bytes_from_file(&Path::new("gen6").join("moon"))?;
-    //     let save = Gen6Save::from_bytes(&moon_bytes)?;
+    #[test]
+    fn pkm_checksum_calculation_is_correct() -> Result<()> {
+        let moon_bytes = save_bytes_from_file(&Path::new("gen6").join("omega_ruby"))?;
+        let save = Gen6Save::from_bytes(&moon_bytes)?;
 
-    //     assert_eq!(save.calc_checksum(), 0xb28d);
-    //     Ok(())
-    // }
+        for box_index in BoxIndex::all() {
+            for slot in BoxSlot::all() {
+                let mon_bytes = save.get_mon_bytes_decrypted(box_index, slot);
+                let buffer = Pk6Buffer::box_span(&mon_bytes);
+                if buffer.checksum() != buffer.calculate_checksum() {
+                    return Err(Error::other(&format!(
+                        "Invalid checksum for mon at box {box_index}, slot {slot}: expected {:#06x}, got {:#06x}",
+                        buffer.calculate_checksum(),
+                        buffer.checksum()
+                    )));
+                }
+            }
+        }
+        Ok(())
+    }
 
-    // #[test]
-    // fn usum_save_calculate_checksum() -> Result<()> {
-    //     let moon_bytes = save_bytes_from_file(&Path::new("gen6").join("ultrasun"))?;
-    //     let save = Gen6Save::from_bytes(&moon_bytes)?;
+    #[test]
+    fn pokemon_is_same_before_after_setting_in_box() -> Result<()> {
+        let moon_bytes = save_bytes_from_file(&Path::new("gen6").join("y"))?;
+        let mut save = Gen6Save::from_bytes(&moon_bytes)?;
 
-    //     assert_eq!(save.calc_checksum(), 0x4d97);
-    //     Ok(())
-    // }
+        let ribbon_master_ohpkm =
+            pkm_from_file::<OhpkmV2>(&Path::new("ohpkm").join("ribbon-master.ohpkm"))?;
 
-    // #[test]
-    // fn pkm_checksum_calculation_is_correct() -> Result<()> {
-    //     let moon_bytes = save_bytes_from_file(&Path::new("gen6").join("moon"))?;
-    //     let save = Gen6Save::from_bytes(&moon_bytes)?;
+        let ribbon_master_pk6 =
+            Pk6::from_ohpkm(&ribbon_master_ohpkm.0, ConvertStrategy::default())?;
 
-    //     for box_index in BoxIndex::all() {
-    //         for slot in BoxSlot::all() {
-    //             let mon_bytes = save.get_mon_bytes_decrypted(box_index, slot);
-    //             let buffer = Pk6Buffer::box_span(&mon_bytes);
-    //             if buffer.checksum() != buffer.calculate_checksum() {
-    //                 return Err(Error::other(&format!(
-    //                     "Invalid checksum for mon at box {box_index}, slot {slot}: expected {:#06x}, got {:#06x}",
-    //                     buffer.calculate_checksum(),
-    //                     buffer.checksum()
-    //                 )));
-    //             }
-    //         }
-    //     }
-    //     Ok(())
-    // }
+        let box_index = BoxIndex::check_bound(0).expect("should be valid");
+        let box_slot = BoxSlot::check_bound(9).expect("should be valid");
 
-    // #[test]
-    // fn pokemon_is_same_before_after_setting_in_box() -> Result<()> {
-    //     let moon_bytes = save_bytes_from_file(&Path::new("gen6").join("moon"))?;
-    //     let mut save = Gen6Save::from_bytes(&moon_bytes)?;
+        save.set_mon_at(box_index, box_slot, Some(ribbon_master_pk6));
+        let retrieved_ribbon_master = save
+            .get_mon_at(box_index, box_slot)?
+            .expect("ribbon master is present");
 
-    //     let ribbon_master_ohpkm =
-    //         pkm_from_file::<OhpkmV2>(&Path::new("ohpkm").join("ribbon-master.ohpkm"))?;
+        if retrieved_ribbon_master.calculate_checksum() != ribbon_master_pk6.calculate_checksum() {
+            return Err(Error::other(
+                "pokemon changed between setting and retrieving",
+            ));
+        }
 
-    //     let ribbon_master_pk6 =
-    //         Pk6::from_ohpkm(&ribbon_master_ohpkm.0, ConvertStrategy::default())?;
-
-    //     let box_index = BoxIndex::check_bound(0).expect("should be valid");
-    //     let box_slot = BoxSlot::check_bound(9).expect("should be valid");
-
-    //     save.set_mon_at(box_index, box_slot, Some(ribbon_master_pk6));
-    //     let retrieved_ribbon_master = save
-    //         .get_mon_at(box_index, box_slot)?
-    //         .expect("ribbon master is present");
-
-    //     if retrieved_ribbon_master.calculate_checksum() != ribbon_master_pk6.calculate_checksum() {
-    //         return Err(Error::other(
-    //             "pokemon changed between setting and retrieving",
-    //         ));
-    //     }
-
-    //     Ok(())
-    // }
+        Ok(())
+    }
 }
