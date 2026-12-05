@@ -1,24 +1,33 @@
 import { O, PromisedOptionBox } from './option'
 import { isThenable } from './promise'
 
-type PartitionedResults<A, E> = { successes: A[]; failures: E[] }
+export type PartitionedItems<T, U extends T> = { matching: U[]; nonmatching: Exclude<T, U>[] }
+export type Selector<T> = (item: T) => boolean
+export type Guard<T, U extends T> = (item: T) => item is U
 
-export function partitionResults<A, E>(results: Result<A, E>[]) {
-  const acc: PartitionedResults<A, E> = {
-    failures: [],
-    successes: [],
+export function partition<T, U extends T>(
+  items: readonly T[],
+  isMatch: Guard<T, U>
+): PartitionedItems<T, U> {
+  const matching: U[] = []
+  const nonmatching: Exclude<T, U>[] = []
+
+  for (const item of items) {
+    if (isMatch(item)) {
+      matching.push(item)
+    } else {
+      nonmatching.push(item as Exclude<T, U>)
+    }
   }
 
-  return results.reduce(partitionResultsRecursive, acc)
+  return { matching, nonmatching }
 }
 
-function partitionResultsRecursive<A, E>(acc: PartitionedResults<A, E>, result: Result<A, E>) {
-  if (isErr(result)) {
-    acc.failures.push(result.error)
-  } else {
-    acc.successes.push(result.data)
-  }
-  return acc
+type PartitionedResults<A, E> = { successes: A[]; failures: E[] }
+
+export function partitionResults<A, E>(results: Result<A, E>[]): PartitionedResults<A, E> {
+  const { matching, nonmatching } = partition(results, R.isOk)
+  return { successes: matching.map(R.assert), failures: nonmatching.map(R.assertErr) }
 }
 
 export function range(startOrSize: number, end?: number) {
@@ -149,6 +158,13 @@ function assert<T, E>(result: Result<T, E>): T {
   return result.data
 }
 
+function assertErr<T, E>(result: Result<T, E>): E {
+  if (isOk(result)) {
+    throw new Error('assertErr() called on Ok value')
+  }
+  return result.error
+}
+
 export type Err<E> = {
   readonly status: 'error'
   readonly error: E
@@ -248,6 +264,7 @@ export const R = {
   flatMap,
   asyncFlatMap,
   assert,
+  assertErr,
   orElse,
   dropError,
   err,
