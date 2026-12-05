@@ -186,7 +186,7 @@ export abstract class G3CFRUSAV<T extends PluginPKMInterface> extends PluginSAV<
   primarySaveOffset: number
 
   origin = OriginGame.FireRed
-  isPlugin: true = true
+  isPlugin = true as const
   abstract pluginIdentifier: PluginIdentifier
 
   boxRows = 5

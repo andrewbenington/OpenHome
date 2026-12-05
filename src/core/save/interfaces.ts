@@ -152,7 +152,7 @@ export abstract class OfficialSAV<P extends PKMInterface = PKMInterface> impleme
     return []
   }
 
-  isPlugin: false = false
+  isPlugin = false as const
   pluginIdentifier: undefined = undefined
 
   getSlotMetadata?: (boxNum: number, boxSlot: number) => SlotMetadata = undefined
