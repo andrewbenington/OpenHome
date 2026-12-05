@@ -124,18 +124,12 @@ pub fn all_pkm_and_bytes_in_dir<PKM: PkmBytes>(
         dir_path = pkm_path().join(&dir_path);
     }
 
-    let dir_entries = std::fs::read_dir(&dir_path)
-        .map_err(|e| TestError::dir_read(e, &dir_path))?
-        .filter_map(|result| result.ok())
-        .filter(no_leading_dot);
+    let dir_entries = directory_entries_nonhidden(&dir_path)?;
 
-    let successful_pkm = dir_entries.map(|dir_entry| {
-        let (mon, bytes) = pkm_from_file::<PKM>(&dir.join(dir_entry.file_name()))?;
-        Ok(PkmDirEntry {
-            path: dir_entry.path(),
-            mon,
-            bytes,
-        })
+    let successful_pkm = dir_entries.into_iter().map(|dir_entry| {
+        let path = dir_entry.path();
+        let (mon, bytes) = pkm_from_file::<PKM>(&path)?;
+        Ok(PkmDirEntry { path, mon, bytes })
     });
 
     Ok(successful_pkm)
@@ -148,21 +142,11 @@ pub fn all_pkm_in_dir<PKM: PkmBytes>(
 }
 
 pub fn to_from_ohpkm_all_in_dir<PKM: OhpkmConvert + Debug>(dir: &Path) -> TestResult<()> {
-    use std::fs;
-
-    let pkm_files = fs::read_dir(dir).map_err(|e| TestError::dir_read(e, dir))?;
+    let pkm_files = directory_entries_nonhidden(dir)?;
 
     for dir_entry in pkm_files {
-        match dir_entry {
-            Err(e) => println!("directory entry error: {e}"),
-            Ok(dir_entry) => {
-                if dir_entry.file_name().to_string_lossy().starts_with(".") {
-                    continue;
-                }
-                let path = dir.join(dir_entry.file_name());
-                find_inconsistencies_to_from_ohpkm::<PKM>(pkm_from_file(&path)?.0, Some(path))?;
-            }
-        }
+        let path = dir_entry.path();
+        find_inconsistencies_to_from_ohpkm::<PKM>(pkm_from_file(&path)?.0, Some(path))?;
     }
 
     Ok(())
@@ -403,24 +387,14 @@ pub fn compare_pkhex_encryption_all_in_dir<PKM: Pkm, F>(dir: &Path, encrypt: F) 
 where
     F: Fn(PKM) -> Box<[u8]>,
 {
-    use std::fs;
-
     let full_dir = Path::new("test-files").join("pkm-files").join(dir);
 
-    let pkm_files = fs::read_dir(&full_dir).map_err(|e| TestError::dir_read(e, &full_dir))?;
+    let pkm_files = directory_entries_nonhidden(&full_dir)?;
 
     for dir_entry in pkm_files {
-        match dir_entry {
-            Err(e) => println!("directory entry error: {e}"),
-            Ok(dir_entry) => {
-                if dir_entry.file_name().to_string_lossy().starts_with(".") {
-                    continue;
-                }
-                let pkm_path = dir.join(dir_entry.file_name());
+        let pkm_path = dir.join(dir_entry.file_name());
 
-                compare_pkhex_encryption::<PKM, F>(&pkm_path, &encrypt)?;
-            }
-        }
+        compare_pkhex_encryption::<PKM, F>(&pkm_path, &encrypt)?;
     }
 
     Ok(())
@@ -431,18 +405,15 @@ where
     F: Fn(PKM) -> Box<[u8]>,
 {
     let mon = pkm_from_file::<PKM>(pkm_path)?.0;
-    let pkm_rs_encryption = encrypt(mon);
+    let pkm_rs_encrypted = encrypt(mon);
 
     let mut encryption_path = Path::new("pkhex-encryption").join(pkm_path);
     encryption_path.set_extension("bin");
-    let mut file = File::open(encryption_path)
-        .map_err(|e| Error::other(&format!("Failed to open encryption file: {e}")))?;
 
-    let mut correct_encrypted_bytes: Vec<u8> = vec![];
-    file.read_to_end(&mut correct_encrypted_bytes)
-        .map_err(|e| Error::other(&e.to_string()))?;
+    let pkhex_encrypted: Vec<u8> =
+        std::fs::read(encryption_path).map_err(|e| Error::other(&e.to_string()))?;
 
-    pretty_assert_bytes_match(&pkm_rs_encryption, &correct_encrypted_bytes);
+    pretty_assert_bytes_match(&pkm_rs_encrypted, &pkhex_encrypted);
 
     Ok(())
 }
