@@ -21,11 +21,6 @@
     "type": "git",
     "url": "git+https://github.com/andrewbenington/OpenHome.git"
   },
-  "workspaces": [
-    "packages/*",
-    "scripts/*",
-    "test/*"
-  ],
   "main": "./out/main/index.js",
   "scripts": {
     "preinstall": "npx only-allow pnpm",
