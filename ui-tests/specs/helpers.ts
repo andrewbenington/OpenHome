@@ -11,7 +11,7 @@ export const OpenHomeUi = {
   },
 
   async findChainable(selector: string, options?: FindOptions): Promise<ChainablePromiseElement> {
-    const element = browser.$(selector)
+    const element = browser.$$(selector)[0]
     await element.waitForDisplayed()
 
     if (options?.expectedText) {
@@ -26,7 +26,7 @@ export const OpenHomeUi = {
   },
 
   async homeMonElement(box: number, slot: number): Promise<WebdriverIO.Element> {
-    return await (await this.findHomeSlot(box, slot)).$('.draggable-mon').getElement()
+    return await (await this.findHomeSlot(box, slot)).$$('.draggable-mon')[0].getElement()
   },
 
   async findSaveSlot(save: SAV, box: number, slot: number): Promise<WebdriverIO.Element> {
