@@ -7,6 +7,7 @@ import { G1SAVJP } from '@openhome-core/save/G1SAVJP'
 import { G2SAV } from '@openhome-core/save/G2SAV'
 import { G2SAVJP } from '@openhome-core/save/G2SAVJP'
 import { G3SAV } from '@openhome-core/save/G3SAV'
+import { Gen6Save } from '@openhome-core/save/Gen6Save'
 import { Gen7AlolaSave } from '@openhome-core/save/Gen7AlolaSave'
 import { BdspSave } from '@openhome-core/save/Gen89/BdspSave'
 import { LegendsArceusSave } from '@openhome-core/save/Gen89/LegendsArceus'
@@ -17,12 +18,10 @@ import { HGSSSAV } from '@openhome-core/save/HGSSSAV'
 import { OfficialSAV } from '@openhome-core/save/interfaces'
 import { LGPESAV } from '@openhome-core/save/LGPESAV'
 import { G8LumiSAV } from '@openhome-core/save/luminescentplatinum/G8LUMISAV'
-import { ORASSAV } from '@openhome-core/save/ORASSAV'
 import { PtSAV } from '@openhome-core/save/PtSAV'
 import { G3RRSAV } from '@openhome-core/save/radicalred/G3RRSAV'
 import { PluginSaveClass, SAVClass } from '@openhome-core/save/types'
 import { G3UBSAV } from '@openhome-core/save/unbound/G3UBSAV'
-import { XYSAV } from '@openhome-core/save/XYSAV'
 import { MonDisplayState } from '@openhome-ui/hooks/monDisplay'
 import { SaveViewMode } from '@openhome-ui/saves/util'
 import { updateStyleForUiScale } from '@openhome-ui/util/style'
@@ -41,8 +40,7 @@ export const OFFICIAL_SAVE_TYPES: SAVClass<OfficialSAV>[] = [
   HGSSSAV,
   BWSAV,
   BW2SAV,
-  XYSAV,
-  ORASSAV,
+  Gen6Save,
   Gen7AlolaSave,
   LGPESAV,
   SwordShieldSave,

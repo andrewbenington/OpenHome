@@ -868,11 +868,11 @@ impl OhpkmV2 {
 
     // Gen 4/5
 
-    pub fn encounter_type(&self) -> Option<u8> {
+    pub fn gen4_encounter_type(&self) -> Option<u8> {
         Some(self.gen45_data?.encounter_type)
     }
 
-    pub fn set_encounter_type(&mut self, value: Option<u8>) {
+    pub fn set_gen4_encounter_type(&mut self, value: Option<u8>) {
         match value {
             Some(encounter_type) => {
                 self.gen45_data.get_or_insert_default().encounter_type = encounter_type

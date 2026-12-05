@@ -1,0 +1,160 @@
+{
+  "encryption_constant": 994994726,
+  "sanity": 0,
+  "checksum": 1116,
+  "species_and_form": {
+    "national_dex": 115,
+    "form_index": 0
+  },
+  "held_item_index": 675,
+  "trainer_id": 49207,
+  "secret_id": 62498,
+  "exp": 1000000,
+  "ability_index": "Scrappy",
+  "ability_num": "Second",
+  "markings": {
+    "circle": false,
+    "square": false,
+    "triangle": false,
+    "heart": false,
+    "diamond": false,
+    "star": false
+  },
+  "personality_value": 1842688345,
+  "nature": "Jolly",
+  "is_fateful_encounter": false,
+  "gender": "Female",
+  "evs": {
+    "hp": 4,
+    "atk": 252,
+    "def": 2,
+    "spa": 0,
+    "spd": 0,
+    "spe": 252
+  },
+  "contest": {
+    "cool": 0,
+    "beauty": 0,
+    "cute": 0,
+    "smart": 0,
+    "tough": 0,
+    "sheen": 0
+  },
+  "training_bag": 0,
+  "training_bag_hits": 0,
+  "gen4_encounter_type": 0,
+  "pokerus": 0,
+  "super_training_flags": 0,
+  "ribbons": ["Skillful Battler Ribbon"],
+  "contest_memory_count": 0,
+  "battle_memory_count": 0,
+  "super_training_dist_flags": 0,
+  "form_argument": 0,
+  "nickname": "Clair",
+  "nickname_trash": "43006C0061006900720000006B00680061006E00000000000000",
+  "moves": [
+    {
+      "move_index": "Sucker Punch",
+      "pp": 8,
+      "pp_ups": 3
+    },
+    {
+      "move_index": "Earthquake",
+      "pp": 16,
+      "pp_ups": 3
+    },
+    {
+      "move_index": "Power-Up Punch",
+      "pp": 32,
+      "pp_ups": 3
+    },
+    {
+      "move_index": "Return",
+      "pp": 32,
+      "pp_ups": 3
+    }
+  ],
+  "relearn_moves": ["Comet Punch", "Leer", "\u003Cempty\u003E", "\u003Cempty\u003E"],
+  "secret_super_training_unlocked": false,
+  "secret_super_training_complete": false,
+  "ivs": {
+    "hp": 31,
+    "atk": 31,
+    "def": 31,
+    "spa": 31,
+    "spd": 31,
+    "spe": 31
+  },
+  "is_egg": false,
+  "is_nicknamed": true,
+  "handler_name": "",
+  "handler_gender": "Male",
+  "is_current_handler": false,
+  "geolocations": [
+    {
+      "region": 0,
+      "country": 0
+    },
+    {
+      "region": 0,
+      "country": 0
+    },
+    {
+      "region": 0,
+      "country": 0
+    },
+    {
+      "region": 0,
+      "country": 0
+    },
+    {
+      "region": 0,
+      "country": 0
+    }
+  ],
+  "handler_friendship": 0,
+  "handler_affection": 0,
+  "handler_memory": {
+    "intensity": 0,
+    "memory": 0,
+    "feeling": 0,
+    "textVariables": 0
+  },
+  "fullness": 0,
+  "enjoyment": 0,
+  "trainer_name": "RoC",
+  "trainer_friendship": 255,
+  "trainer_affection": 255,
+  "trainer_memory": {
+    "intensity": 4,
+    "memory": 68,
+    "feeling": 19,
+    "textVariables": 0
+  },
+  "egg_date": "1/17/2015",
+  "met_date": "1/17/2015",
+  "egg_location_index": 60002,
+  "met_location_index": 236,
+  "ball": "Quick",
+  "met_level": 1,
+  "trainer_gender": "Male",
+  "game_of_origin": "OmegaRuby",
+  "country": 49,
+  "region": 0,
+  "console_region": 1,
+  "language": "English",
+  "status_condition": 0,
+  "stat_level": 100,
+  "form_argument_remain": 0,
+  "form_argument_elapsed": 0,
+  "current_hp": 352,
+  "stats": {
+    "hp": 352,
+    "atk": 289,
+    "def": 196,
+    "spa": 104,
+    "spd": 196,
+    "spe": 306
+  },
+  "level": 100
+}

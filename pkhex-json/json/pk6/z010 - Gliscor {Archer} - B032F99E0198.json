@@ -1,0 +1,160 @@
+{
+  "encryption_constant": 4187881880,
+  "sanity": 0,
+  "checksum": 45106,
+  "species_and_form": {
+    "national_dex": 472,
+    "form_index": 0
+  },
+  "held_item_index": 272,
+  "trainer_id": 49207,
+  "secret_id": 62498,
+  "exp": 1059860,
+  "ability_index": "Poison Heal",
+  "ability_num": "Hidden",
+  "markings": {
+    "circle": false,
+    "square": false,
+    "triangle": false,
+    "heart": false,
+    "diamond": false,
+    "star": false
+  },
+  "personality_value": 149582186,
+  "nature": "Impish",
+  "is_fateful_encounter": false,
+  "gender": "Male",
+  "evs": {
+    "hp": 252,
+    "atk": 4,
+    "def": 252,
+    "spa": 0,
+    "spd": 0,
+    "spe": 2
+  },
+  "contest": {
+    "cool": 0,
+    "beauty": 0,
+    "cute": 0,
+    "smart": 0,
+    "tough": 0,
+    "sheen": 0
+  },
+  "training_bag": 0,
+  "training_bag_hits": 0,
+  "gen4_encounter_type": 0,
+  "pokerus": 0,
+  "super_training_flags": 0,
+  "ribbons": ["Skillful Battler Ribbon"],
+  "contest_memory_count": 0,
+  "battle_memory_count": 0,
+  "super_training_dist_flags": 0,
+  "form_argument": 0,
+  "nickname": "Archer",
+  "nickname_trash": "4100720063006800650072000000000000000000000000000000",
+  "moves": [
+    {
+      "move_index": "Ice Fang",
+      "pp": 15,
+      "pp_ups": 0
+    },
+    {
+      "move_index": "Protect",
+      "pp": 16,
+      "pp_ups": 3
+    },
+    {
+      "move_index": "Earthquake",
+      "pp": 16,
+      "pp_ups": 3
+    },
+    {
+      "move_index": "Swords Dance",
+      "pp": 32,
+      "pp_ups": 3
+    }
+  ],
+  "relearn_moves": ["Poison Sting", "Baton Pass", "\u003Cempty\u003E", "\u003Cempty\u003E"],
+  "secret_super_training_unlocked": false,
+  "secret_super_training_complete": false,
+  "ivs": {
+    "hp": 31,
+    "atk": 31,
+    "def": 31,
+    "spa": 31,
+    "spd": 31,
+    "spe": 31
+  },
+  "is_egg": false,
+  "is_nicknamed": true,
+  "handler_name": "",
+  "handler_gender": "Male",
+  "is_current_handler": false,
+  "geolocations": [
+    {
+      "region": 0,
+      "country": 0
+    },
+    {
+      "region": 0,
+      "country": 0
+    },
+    {
+      "region": 0,
+      "country": 0
+    },
+    {
+      "region": 0,
+      "country": 0
+    },
+    {
+      "region": 0,
+      "country": 0
+    }
+  ],
+  "handler_friendship": 0,
+  "handler_affection": 0,
+  "handler_memory": {
+    "intensity": 0,
+    "memory": 0,
+    "feeling": 0,
+    "textVariables": 0
+  },
+  "fullness": 0,
+  "enjoyment": 0,
+  "trainer_name": "RoC",
+  "trainer_friendship": 255,
+  "trainer_affection": 255,
+  "trainer_memory": {
+    "intensity": 5,
+    "memory": 30,
+    "feeling": 6,
+    "textVariables": 0
+  },
+  "egg_date": "1/17/2015",
+  "met_date": "1/17/2015",
+  "egg_location_index": 60002,
+  "met_location_index": 236,
+  "ball": "Dusk",
+  "met_level": 1,
+  "trainer_gender": "Male",
+  "game_of_origin": "OmegaRuby",
+  "country": 49,
+  "region": 0,
+  "console_region": 1,
+  "language": "English",
+  "status_condition": 0,
+  "stat_level": 100,
+  "form_argument_remain": 0,
+  "form_argument_elapsed": 0,
+  "current_hp": 354,
+  "stats": {
+    "hp": 354,
+    "atk": 227,
+    "def": 383,
+    "spa": 113,
+    "spd": 186,
+    "spe": 226
+  },
+  "level": 100
+}

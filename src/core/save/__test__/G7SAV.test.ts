@@ -12,7 +12,7 @@ import { initializeWasm } from './init'
 beforeAll(initializeWasm)
 
 function saveTestFilePath(...pathElements: string[]): string {
-  return path.join(__dirname, 'save-files', ...pathElements)
+  return path.join(__dirname, 'save-files', 'gen7-alola', ...pathElements)
 }
 
 describe('gen 7 save files', () => {

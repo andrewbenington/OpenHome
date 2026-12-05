@@ -1,7 +1,7 @@
 import { PKM, RomHackPKM } from '@openhome-core/pkm/PKM'
 import { PluginIdentifier } from '@openhome-core/tauri/spectaCommands'
 import { Stats } from '@openhome-core/util/types'
-import { SpeciesMetadata, StatsPreSplit } from '@pkm-rs/pkg'
+import { OriginGame, SpeciesMetadata, StatsPreSplit } from '@pkm-rs/pkg'
 import { AllPKMFields } from './util/pkmInterface'
 
 // pluginIdentifier for a given plugin format is the plugin origin associated with that format. It is functionally a static field, but is an instance field to allow access from an instance of the class
@@ -9,6 +9,7 @@ import { AllPKMFields } from './util/pkmInterface'
 // pluginOrigin is the pluginIdentifier of the save this mon was met in, if any. This is used to determine whether a mon met in a plugin save is from the same plugin or a different one.
 
 export interface PluginPKMInterface extends PKMInterface {
+  gameOfOrigin: OriginGame
   pluginIdentifier: PluginIdentifier
   pluginOrigin?: PluginIdentifier
   selectColor: string

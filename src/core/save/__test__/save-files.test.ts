@@ -32,18 +32,18 @@ function saveTestFilePath(...pathElements: string[]): string {
 }
 
 const saveTypesByFilename = {
-  'crystal.sav': 'Crystal',
-  'ruby.sav': 'Ruby',
-  'sapphire.sav': 'Sapphire',
-  'emerald.sav': 'Emerald',
-  'firered.sav': 'FireRed',
-  'radicalred.sav': 'Radical Red',
-  'unbound.sav': 'Unbound',
-  'black.sav': 'Black',
-  'white.sav': 'White',
-  ultrasun: 'Ultra Sun',
-  sword: 'Sword',
-  legendsarceus: 'Legends: Arceus',
+  'gen2/crystal.sav': 'Crystal',
+  'gen3/ruby.sav': 'Ruby',
+  'gen3/sapphire.sav': 'Sapphire',
+  'gen3/emerald.sav': 'Emerald',
+  'gen3/firered.sav': 'FireRed',
+  'gen3/radicalred.sav': 'Radical Red',
+  'gen3/unbound.sav': 'Unbound',
+  'gen5/black.sav': 'Black',
+  'gen5/white.sav': 'White',
+  'gen7-alola/ultrasun': 'Ultra Sun',
+  'gen8-swsh/sword': 'Sword',
+  'gen8-la/legendsarceus': 'Legends: Arceus',
 }
 
 const allSaveTypes = [
@@ -90,7 +90,7 @@ describe('Handler trainers', () => {
   let saveBytes: Uint8Array
 
   beforeAll(() => {
-    const savePath = saveTestFilePath('ultrasun')
+    const savePath = saveTestFilePath('gen7-alola', 'ultrasun')
 
     saveBytes = new Uint8Array(readFileSync(savePath))
 
@@ -104,7 +104,7 @@ describe('Handler trainers', () => {
 
     ultraSunSave = new Gen7AlolaSave(parsedPath, saveBytes)
 
-    emeraldSave = new G3SAV(emptyPathData, readFileSync(saveTestFilePath('emerald.sav')))
+    emeraldSave = new G3SAV(emptyPathData, readFileSync(saveTestFilePath('gen3', 'emerald.sav')))
 
     if (emeraldSave === undefined) {
       fail(`Failed to build save file: got undefined`)
