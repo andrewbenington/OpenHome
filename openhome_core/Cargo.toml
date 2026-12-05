@@ -19,7 +19,7 @@ strum = "0.28.0"
 thiserror = "2.0.21"
 tokio = { version = "1.54.1" }
 tracing = "0.1.44"
-uuid = { version = "1.29.0", features = ["v4"] }
+uuid = { version = "1.29.3", features = ["v4"] }
 
 [lib]
 name = "openhome_core"
