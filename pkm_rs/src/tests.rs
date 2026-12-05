@@ -107,6 +107,59 @@ pub fn all_file_bytes_in_dir(
     Ok(successful_pkm)
 }
 
+pub fn build_all_in_dir<T: FromFileBytes>(
+    dir: &Path,
+) -> TestResult<impl Iterator<Item = Result<T, T::Error>>> {
+    let mut dir_path = dir.to_path_buf();
+
+    if !dir_path.starts_with(pkm_path()) {
+        dir_path = pkm_path().join(&dir_path);
+    }
+
+    let dir_entries = directory_entries_nonhidden(&dir_path)?;
+
+    let successful_pkm = dir_entries
+        .into_iter()
+        .filter_map(|dir_entry| std::fs::read(dir_entry.path()).ok())
+        .map(|bytes| T::from_bytes(&bytes));
+
+    Ok(successful_pkm)
+}
+
+pub struct BuiltWithMetadata<T: FromFileBytes> {
+    pub path: PathBuf,
+    pub item: Result<T, T::Error>,
+    pub bytes: Vec<u8>,
+}
+
+pub fn build_all_in_dir_with_metadata<T: FromFileBytes>(
+    dir: &Path,
+) -> TestResult<impl Iterator<Item = BuiltWithMetadata<T>> + use<T>> {
+    let dir_entries = directory_entries_nonhidden(dir)?;
+
+    let successful_pkm = dir_entries
+        .into_iter()
+        .map(|de| de.path())
+        .filter_map(|path| {
+            std::fs::read(&path)
+                .map(|bytes| {
+                    let item = T::from_bytes(&bytes);
+                    BuiltWithMetadata { path, item, bytes }
+                })
+                .ok()
+        });
+
+    Ok(successful_pkm)
+}
+
+impl<T: PkmBytes> FromFileBytes for T {
+    type Error = crate::result::Error;
+
+    fn from_bytes(bytes: &[u8]) -> StdResult<Self, Self::Error> {
+        T::from_bytes(bytes)
+    }
+}
+
 pub struct PkmDirEntry<PKM> {
     pub path: PathBuf,
     pub mon: PKM,
@@ -124,15 +177,9 @@ pub fn all_pkm_and_bytes_in_dir<PKM: PkmBytes>(
         dir_path = pkm_path().join(&dir_path);
     }
 
-    let dir_entries = directory_entries_nonhidden(&dir_path)?;
-
-    let successful_pkm = dir_entries.into_iter().map(|dir_entry| {
-        let path = dir_entry.path();
-        let (mon, bytes) = pkm_from_file::<PKM>(&path)?;
-        Ok(PkmDirEntry { path, mon, bytes })
-    });
-
-    Ok(successful_pkm)
+    Ok(build_all_in_dir_with_metadata::<PKM>(&dir_path)?.map(
+        |BuiltWithMetadata { path, item, bytes }| item.map(|mon| PkmDirEntry { path, mon, bytes }),
+    ))
 }
 
 pub fn all_pkm_in_dir<PKM: PkmBytes>(
