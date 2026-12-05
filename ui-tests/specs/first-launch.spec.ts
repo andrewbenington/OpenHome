@@ -1,5 +1,6 @@
 import { initializeWasm } from '@openhome-core/pkm/__test__/init'
-import { $, expect } from '@wdio/globals'
+import { $ } from '@wdio/globals'
+import { expect } from 'expect-webdriverio'
 
 describe('Launching for the first time', () => {
   before(async () => {

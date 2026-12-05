@@ -1,16 +1,17 @@
 import { SAV, saveToStringIdentifier } from '@openhome-core/save/interfaces'
-import { browser, expect } from '@wdio/globals'
+import { browser } from '@wdio/globals'
+import { expect } from 'expect-webdriverio'
 import { ChainablePromiseElement } from 'webdriverio'
 
 export type FindOptions = { expectedText?: string }
 
-const OpenHomeUi = {
+export const OpenHomeUi = {
   async find(selector: string, options?: FindOptions): Promise<WebdriverIO.Element> {
     return (await this.findChainable(selector, options)).getElement()
   },
 
   async findChainable(selector: string, options?: FindOptions): Promise<ChainablePromiseElement> {
-    const element = browser.$(selector, { strict: false })
+    const element = browser.$$(selector)[0]
     await element.waitForDisplayed()
 
     if (options?.expectedText) {
@@ -25,7 +26,7 @@ const OpenHomeUi = {
   },
 
   async homeMonElement(box: number, slot: number): Promise<WebdriverIO.Element> {
-    return await (await this.findHomeSlot(box, slot)).$('.draggable-mon').getElement()
+    return await (await this.findHomeSlot(box, slot)).$$('.draggable-mon')[0].getElement()
   },
 
   async findSaveSlot(save: SAV, box: number, slot: number): Promise<WebdriverIO.Element> {
@@ -40,8 +41,25 @@ const OpenHomeUi = {
 
   async findAndClick(selector: string, options?: FindOptions): Promise<WebdriverIO.Element> {
     const element = await this.find(selector, options)
-    await element.click()
 
+    const tag = (await element.getTagName()).toLowerCase()
+
+    if (tag === 'select') {
+      // Native select: click doesnt work, mousedown does
+      await browser.execute((node: HTMLElement) => {
+        node.dispatchEvent(
+          new MouseEvent('mousedown', {
+            bubbles: true,
+            cancelable: true,
+            button: 0,
+            view: window,
+          })
+        )
+      }, element)
+      return element
+    }
+
+    await element.click()
     return element
   },
 
@@ -92,6 +110,24 @@ const OpenHomeUi = {
 
     await this.findAndClick('.save-card')
   },
+
+  async selectOption(selector: string, value: string) {
+    const el = await OpenHomeUi.find(selector)
+
+    await browser.execute(
+      (node: HTMLElement, val: string) => {
+        const select = node as HTMLSelectElement
+        const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')?.set
+        setter?.call(select, val)
+        select.dispatchEvent(new Event('input', { bubbles: true }))
+        select.dispatchEvent(new Event('change', { bubbles: true }))
+      },
+      el,
+      value
+    )
+
+    await expect(el).toHaveValue(value)
+  },
 }
 
 export async function getCenter(el: WebdriverIO.Element): Promise<{ x: number; y: number }> {
@@ -132,5 +168,3 @@ export async function dispatchPointer(
     y
   )
 }
-
-export default OpenHomeUi
