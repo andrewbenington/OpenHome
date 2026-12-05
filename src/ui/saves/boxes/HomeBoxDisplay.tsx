@@ -154,6 +154,7 @@ export default function HomeBoxDisplay() {
                   setState={MultiSelect.setEnabled}
                   icon={SelectIcon}
                   disabled={editing}
+                  hint="Toggle multi-select"
                 />
               </>
             ) : (
