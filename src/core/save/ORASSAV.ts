@@ -2,7 +2,7 @@ import { Item } from '@openhome-core/resources/consts/Items'
 import { ORAS_TRANSFER_RESTRICTIONS } from '@openhome-core/resources/consts/TransferRestrictions'
 import { isRestricted } from '@openhome-core/save/util/TransferRestrictions'
 import { ExtraFormIndex, OriginGame } from '@pkm-rs/pkg'
-import { G6SAV } from './G6SAV'
+import { G6SAV } from './G6SAV_JS'
 import { PathData } from './util/path'
 
 const PC_OFFSET = 0x33000
