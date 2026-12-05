@@ -3,7 +3,7 @@ import { R } from '@openhome-core/util/functional'
 import { ConvertStrategies, Language, Lookup } from '@pkm-rs/pkg'
 import { fail } from 'assert'
 import { readFileSync } from 'fs'
-import path, { resolve } from 'path'
+import path from 'path'
 import { assert, beforeAll, describe, expect, test } from 'vitest'
 import { G3RRSAV } from '../radicalred/G3RRSAV'
 import PK3RR from '../radicalred/PK3RR'
@@ -13,7 +13,7 @@ import { initializeWasm } from './init'
 beforeAll(initializeWasm)
 
 function saveTestFilePath(...pathElements: string[]): string {
-  return path.join(__dirname, 'save-files', ...pathElements)
+  return path.join(__dirname, 'save-files', 'gen3', ...pathElements)
 }
 
 describe('G3RRSAV - Radical Red Save File Read Test', () => {
@@ -118,7 +118,7 @@ describe('G3RRSAV - Radical Red Save File Write Test', () => {
   }
 
   beforeAll(() => {
-    const savePath = resolve(__dirname, 'save-files/radicalred.sav')
+    const savePath = saveTestFilePath('radicalred.sav')
 
     saveBytes = new Uint8Array(readFileSync(savePath))
 

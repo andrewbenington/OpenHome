@@ -49,13 +49,13 @@ describe('gen 8 save files', () => {
   let magmortar: PK4
 
   beforeAll(() => {
-    let savePath = saveTestFilePath('sword')
+    let savePath = saveTestFilePath('gen8-swsh', 'sword')
 
     swordSaveBytes = new Uint8Array(readFileSync(savePath))
 
     swordSave = new SwordShieldSave(emptyPathData, swordSaveBytes)
 
-    savePath = saveTestFilePath('legendsarceus')
+    savePath = saveTestFilePath('gen8-la', 'legendsarceus')
 
     arceusSaveBytes = new Uint8Array(readFileSync(savePath))
 
@@ -64,7 +64,7 @@ describe('gen 8 save files', () => {
     const monPath = pkmTestFilePath('pk4', 'magmortar.pkm')
     const monBytes = new Uint8Array(readFileSync(monPath))
 
-    violetSaveBytes = new Uint8Array(readFileSync(saveTestFilePath('violet')))
+    violetSaveBytes = new Uint8Array(readFileSync(saveTestFilePath('gen9-sv', 'violet')))
 
     magmortar = PK4.fromBytes(monBytes.buffer)
   })

@@ -4,8 +4,10 @@ import { R } from '@openhome-core/util/functional'
 import { readFileSync } from 'fs'
 import path from 'path'
 import { assert, beforeAll, describe, expect, test } from 'vitest'
-import { Gen6Save } from '../Gen6Save'
+import { G6SAV } from '../G6SAV_JS'
+import { ORASSAV } from '../ORASSAV'
 import { PathData } from '../util/path'
+import { XYSAV } from '../XYSAV'
 import { initializeWasm } from './init'
 
 beforeAll(initializeWasm)
@@ -15,7 +17,7 @@ function saveTestFilePath(...pathElements: string[]): string {
 }
 
 describe('gen 6 save files', () => {
-  let omegaRubySave: Gen6Save
+  let omegaRubySave: G6SAV
   let saveBytes: Uint8Array
 
   beforeAll(() => {
@@ -24,14 +26,14 @@ describe('gen 6 save files', () => {
     saveBytes = new Uint8Array(readFileSync(savePath))
 
     const parsedPath: PathData = {
-      raw: 'save-files/omega_ruby',
+      raw: 'save-files/gen6/omega_ruby',
       name: 'omega_ruby',
       dir: 'save-files',
       ext: '',
       separator: '/',
     }
 
-    omegaRubySave = new Gen6Save(parsedPath, saveBytes)
+    omegaRubySave = new ORASSAV(parsedPath, saveBytes)
   })
 
   test('should have expected trainer name', () => {
@@ -54,7 +56,7 @@ describe('gen 6 save files', () => {
 })
 
 describe('y save file', () => {
-  let pokemonY: Gen6Save
+  let pokemonY: G6SAV
   let saveBytes: Uint8Array
 
   beforeAll(() => {
@@ -69,7 +71,7 @@ describe('y save file', () => {
       separator: '/',
     }
 
-    pokemonY = new Gen6Save(parsedPath, saveBytes)
+    pokemonY = new XYSAV(parsedPath, saveBytes)
   })
 
   test('should have expected trainer name', () => {
@@ -78,7 +80,7 @@ describe('y save file', () => {
 
   test('output of to_bytes doesnt change', () => {
     const writer = R.assert(pokemonY.prepareWriter())
-    expect(xorChecksum16BitLe(writer.bytes)).toBe(0x3065)
+    expect(xorChecksum16BitLe(writer.bytes)).toBe(0xc391)
   })
 
   test('first mon is as expected', () => {

@@ -13,7 +13,7 @@ import { emptyPathData } from '../util/path'
 import { initializeWasm } from './init'
 
 function saveTestFilePath(...pathElements: string[]): string {
-  return path.join(__dirname, 'save-files', ...pathElements)
+  return path.join(__dirname, 'save-files', 'gen4', ...pathElements)
 }
 
 describe('Platinum save file read/write', async () => {
