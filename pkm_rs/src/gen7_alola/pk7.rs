@@ -3,6 +3,7 @@ use super::pk7_buffer::Pk7BufferMut;
 use super::{Pk7AbilityIndex, Pk7SpeciesAndForm};
 use crate::checksum::{Checksum, RefreshChecksum};
 use crate::convert_strategy::ConvertStrategy;
+use crate::gen7_alola::MAX_RIBBON_ALOLA;
 use crate::result::{Error, Result};
 use crate::traits::ModernEvs;
 use crate::traits::{HasSpeciesAndForm, PkmBytes};
@@ -68,7 +69,7 @@ pub struct Pk7 {
     pub pokerus: Pokerus,
     pub super_training_flags: u32,
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
-    pub ribbons: ModernRibbonSet<7, MAX_RIBBON_ALOLA>,
+    pub ribbons: ModernRibbonSet<7, { MAX_RIBBON_ALOLA }>,
     pub contest_memory_count: u8,
     pub battle_memory_count: u8,
     pub super_training_dist_flags: u8,
@@ -127,8 +128,6 @@ pub struct Pk7 {
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
     pub stats: Stats16Le,
 }
-
-const MAX_RIBBON_ALOLA: usize = ModernRibbon::BattleTreeMaster as usize;
 
 impl Pk7 {
     // ------------------------------------------------------------------

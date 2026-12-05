@@ -3,6 +3,7 @@ use super::pk6_buffer::Pk6BufferMut;
 use super::{Pk6AbilityIndex, Pk6SpeciesAndForm};
 use crate::checksum::{Checksum, RefreshChecksum};
 use crate::convert_strategy::ConvertStrategy;
+use crate::gen6::MAX_RIBBON_GEN6;
 use crate::result::{Error, Result};
 #[cfg(feature = "wasm")]
 use crate::traits::IsShiny;
@@ -71,7 +72,7 @@ pub struct Pk6 {
     pub pokerus: Pokerus,
     pub super_training_flags: u32,
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
-    pub ribbons: ModernRibbonSet<7, MAX_RIBBON_ALOLA>,
+    pub ribbons: ModernRibbonSet<7, { MAX_RIBBON_GEN6 }>,
     pub contest_memory_count: u8,
     pub battle_memory_count: u8,
     pub super_training_dist_flags: u8,
@@ -129,8 +130,6 @@ pub struct Pk6 {
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
     pub stats: Stats16Le,
 }
-
-const MAX_RIBBON_ALOLA: usize = ModernRibbon::BattleTreeMaster as usize;
 
 impl Pk6 {
     // ------------------------------------------------------------------

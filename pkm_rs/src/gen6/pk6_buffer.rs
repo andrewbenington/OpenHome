@@ -346,7 +346,7 @@ impl<S: AsRef<[u8]>> Pk6Buffer<S> {
         self.get_array(Offset::Ribbons)
     }
 
-    pub fn ribbons(&self) -> ModernRibbonSet<7, { super::MAX_RIBBON_ALOLA }> {
+    pub fn ribbons(&self) -> ModernRibbonSet<7, { super::MAX_RIBBON_GEN6 }> {
         ModernRibbonSet::from_bytes(self.ribbons_raw())
     }
 
@@ -780,7 +780,7 @@ impl<S: AsRef<[u8]> + AsMut<[u8]>> Pk6Buffer<S> {
         self.set_array(Offset::Ribbons, v);
     }
 
-    pub fn set_ribbons(&mut self, v: ModernRibbonSet<7, { super::MAX_RIBBON_ALOLA }>) {
+    pub fn set_ribbons(&mut self, v: ModernRibbonSet<7, { super::MAX_RIBBON_GEN6 }>) {
         self.set_ribbons_raw(&v.to_bytes());
     }
 

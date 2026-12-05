@@ -4,15 +4,20 @@ use serde::Serialize;
 
 use crate::convert_strategy::ConvertStrategy;
 use crate::ohpkm::{OhpkmConvert, OhpkmV2};
-use crate::result::Error;
-use crate::traits::Pkm;
+use crate::result::{Error, StdResult};
+use crate::traits::{Pkm, PkmBytes};
 use pretty_assertions::assert_eq;
 use pretty_hex::pretty_hex;
 use std::fmt::{Debug, Display};
-use std::fs::File;
+use std::fs::{DirEntry, File};
 use std::io::{self, Read};
 use std::ops::RangeInclusive;
 use std::path::{Path, PathBuf};
+
+pub trait FromFileBytes: Sized {
+    type Error;
+    fn from_bytes(bytes: &[u8]) -> StdResult<Self, Self::Error>;
+}
 
 pub fn saves_path() -> PathBuf {
     Path::new("test-files").join("save-files")
@@ -25,54 +30,49 @@ pub fn save_bytes_from_file(filename: &Path) -> crate::result::Result<Vec<u8>> {
         filename = saves_path().join(&filename);
     }
 
-    let mut file = File::open(&filename)
-        .map_err(|e| Error::other(&format!("error opening {filename:?}: {e}")))?;
-
-    let mut contents = Vec::new();
-    file.read_to_end(&mut contents)
-        .map_err(|e| e.to_string())
-        .unwrap();
-
-    Ok(contents)
+    std::fs::read(&filename).map_err(|e| Error::other(&format!("error opening {filename:?}: {e}")))
 }
 
 fn pkm_path() -> PathBuf {
     Path::new("test-files").join("pkm-files")
 }
 
-pub fn pkm_from_file<PKM: Pkm>(filename: &Path) -> crate::result::Result<(PKM, Vec<u8>)> {
+pub fn pkm_from_file<PKM: PkmBytes>(filename: &Path) -> crate::result::Result<(PKM, Vec<u8>)> {
     let mut filename = filename.to_path_buf();
 
     if !filename.starts_with(pkm_path()) {
         filename = pkm_path().join(&filename);
     }
 
-    let mut file = File::open(filename).map_err(|e| Error::other(&e.to_string()))?;
-
-    let mut contents = Vec::new();
-    file.read_to_end(&mut contents)
-        .map_err(|e| e.to_string())
-        .unwrap();
+    let contents = std::fs::read(&filename)
+        .map_err(|e| Error::other(&format!("error opening {filename:?}: {e}")))?;
 
     let pkm = PKM::from_bytes(&contents)?;
 
     Ok((pkm, contents))
 }
 
-pub fn to_from_bytes_all_in_dir<PKM: Pkm + Debug>(dir: &Path) -> TestResult<()> {
-    let pkm_files = std::fs::read_dir(dir).map_err(|e| TestError::dir_read(e, dir))?;
+fn no_leading_dot(dir_entry: &DirEntry) -> bool {
+    !dir_entry.file_name().to_string_lossy().starts_with(".")
+}
 
-    for dir_entry in pkm_files {
-        match dir_entry {
-            Err(e) => println!("directory entry error: {e}"),
-            Ok(dir_entry) => {
-                if dir_entry.file_name().to_string_lossy().starts_with(".") {
-                    continue;
-                }
-                let path = dir.join(dir_entry.file_name());
-                find_inconsistencies_from_file::<PKM>(&path)?;
-            }
-        }
+fn directory_entries_nonhidden(dir: &Path) -> TestResult<Vec<DirEntry>> {
+    let entries = std::fs::read_dir(dir)
+        .map_err(|e| TestError::dir_read(e, dir))?
+        .filter_map(|result| result.ok())
+        .filter(no_leading_dot)
+        .collect::<Vec<_>>();
+
+    if entries.is_empty() {
+        Err(TestError::EmptyDirectory(dir.to_path_buf()))
+    } else {
+        Ok(entries)
+    }
+}
+
+pub fn to_from_bytes_all_in_dir<PKM: Pkm + Debug>(dir: &Path) -> TestResult<()> {
+    for dir_entry in directory_entries_nonhidden(dir)? {
+        find_inconsistencies_from_file::<PKM>(&dir_entry.path())?;
     }
 
     Ok(())
@@ -80,20 +80,10 @@ pub fn to_from_bytes_all_in_dir<PKM: Pkm + Debug>(dir: &Path) -> TestResult<()> 
 
 pub fn from_to_ohpkm_all_in_dir<PKM: OhpkmConvert>() -> TestResult<()> {
     let ohpkm_dir = &Path::new("test-files").join("pkm-files").join("ohpkm");
-    let ohpkm_files =
-        std::fs::read_dir(ohpkm_dir).map_err(|e| TestError::dir_read(e, ohpkm_dir))?;
 
-    for dir_entry in ohpkm_files {
-        match dir_entry {
-            Err(e) => println!("directory entry error: {e}"),
-            Ok(dir_entry) => {
-                if dir_entry.file_name().to_string_lossy().starts_with(".") {
-                    continue;
-                }
-                let path = ohpkm_dir.join(dir_entry.file_name());
-                find_inconsistencies_from_to_ohpkm::<PKM>(pkm_from_file(&path)?.0, Some(path))?;
-            }
-        }
+    for dir_entry in directory_entries_nonhidden(ohpkm_dir)? {
+        let path = ohpkm_dir.join(dir_entry.file_name());
+        find_inconsistencies_from_to_ohpkm::<PKM>(pkm_from_file(&path)?.0, Some(path))?;
     }
 
     Ok(())
@@ -104,26 +94,20 @@ type PathAndBytes = (PathBuf, Box<[u8]>);
 pub fn all_file_bytes_in_dir(
     dir: &Path,
 ) -> TestResult<impl Iterator<Item = TestResult<PathAndBytes>>> {
-    use std::fs;
+    let dir_entries = directory_entries_nonhidden(dir)?;
 
-    let dir_entries = fs::read_dir(dir)
-        .map_err(|e| TestError::dir_read(e, dir))?
-        .filter_map(|result| result.ok());
-
-    let successful_pkm = dir_entries
-        .filter(|dir_entry| !dir_entry.file_name().to_string_lossy().starts_with("."))
-        .map(|dir_entry| {
-            fs::read(dir.join(dir_entry.file_name()))
-                .map(|bytes| (dir.join(dir_entry.file_name()), bytes.into_boxed_slice()))
-                .map_err(|e| {
-                    TestError::message_with_path(&format!("read error: {e}"), &dir_entry.path())
-                })
-        });
+    let successful_pkm = dir_entries.into_iter().map(|dir_entry| {
+        std::fs::read(dir.join(dir_entry.file_name()))
+            .map(|bytes| (dir.join(dir_entry.file_name()), bytes.into_boxed_slice()))
+            .map_err(|e| {
+                TestError::message_with_path(&format!("read error: {e}"), &dir_entry.path())
+            })
+    });
 
     Ok(successful_pkm)
 }
 
-pub struct PkmDirEntry<PKM: Pkm> {
+pub struct PkmDirEntry<PKM> {
     pub path: PathBuf,
     pub mon: PKM,
     pub bytes: Vec<u8>,
@@ -131,7 +115,7 @@ pub struct PkmDirEntry<PKM: Pkm> {
 
 pub type PkmDirEntryResult<PKM> = Result<PkmDirEntry<PKM>, Error>;
 
-pub fn all_pkm_and_bytes_in_dir<PKM: Pkm>(
+pub fn all_pkm_and_bytes_in_dir<PKM: PkmBytes>(
     dir: &Path,
 ) -> TestResult<impl Iterator<Item = PkmDirEntryResult<PKM>>> {
     let mut dir_path = dir.to_path_buf();
@@ -142,23 +126,22 @@ pub fn all_pkm_and_bytes_in_dir<PKM: Pkm>(
 
     let dir_entries = std::fs::read_dir(&dir_path)
         .map_err(|e| TestError::dir_read(e, &dir_path))?
-        .filter_map(|result| result.ok());
+        .filter_map(|result| result.ok())
+        .filter(no_leading_dot);
 
-    let successful_pkm = dir_entries
-        .filter(|dir_entry| !dir_entry.file_name().to_string_lossy().starts_with("."))
-        .map(|dir_entry| {
-            let (mon, bytes) = pkm_from_file::<PKM>(&dir.join(dir_entry.file_name()))?;
-            Ok(PkmDirEntry {
-                path: dir_entry.path(),
-                mon,
-                bytes,
-            })
-        });
+    let successful_pkm = dir_entries.map(|dir_entry| {
+        let (mon, bytes) = pkm_from_file::<PKM>(&dir.join(dir_entry.file_name()))?;
+        Ok(PkmDirEntry {
+            path: dir_entry.path(),
+            mon,
+            bytes,
+        })
+    });
 
     Ok(successful_pkm)
 }
 
-pub fn all_pkm_in_dir<PKM: Pkm>(
+pub fn all_pkm_in_dir<PKM: PkmBytes>(
     dir: &Path,
 ) -> TestResult<impl Iterator<Item = Result<PKM, Error>>> {
     all_pkm_and_bytes_in_dir::<PKM>(dir).map(|d| d.map(|d| d.map(|entry| entry.mon)))
@@ -479,6 +462,7 @@ pub enum TestError {
     PkmRs(crate::result::Error, Option<PathBuf>),
     ByteDiff(ByteDiffError),
     UnexpectedChange(ValueChanged),
+    EmptyDirectory(PathBuf),
 }
 
 impl TestError {
@@ -520,6 +504,7 @@ impl Display for TestError {
                 Some(context) => write!(f, "Value changed unexpectedly: {context}"),
                 None => write!(f, "Value changed unexpectedly"),
             },
+            Self::EmptyDirectory(dir) => write!(f, "directory has no relevant files: {dir:?}"),
         }
     }
 }

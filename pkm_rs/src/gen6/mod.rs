@@ -3,8 +3,8 @@ mod pk6;
 mod pk6_buffer;
 use pk6_buffer::Pk6Buffer;
 
-// mod gen6_save;
-// pub use gen6_save::Gen6Save;
+mod gen6_save;
+pub use gen6_save::Gen6Save;
 use pkm_rs_resources::metadata_source::MetadataSource;
 
 pub use pk6::*;
@@ -26,7 +26,7 @@ pub const BOX_ROWS: u8 = 5;
 pub const BOX_COLS: u8 = 6;
 pub const BOX_SLOTS: u8 = BOX_ROWS * BOX_COLS;
 
-const MAX_RIBBON_ALOLA: usize = ModernRibbon::BattleTreeMaster as usize;
+const MAX_RIBBON_GEN6: usize = ModernRibbon::ToughnessMaster as usize;
 
 const NEUROFORCE: u16 = 233;
 pub type Pk6AbilityIndex = AbilityIndexBounded<NEUROFORCE>;
@@ -83,33 +83,33 @@ impl TryFrom<SpeciesForm> for Pk6SpeciesAndForm {
     }
 }
 
-// type BoxIndex = pkm_rs_types::BoundedU8<{ BOX_COUNT - 1 }>;
-// type BoxSlot = pkm_rs_types::BoundedU8<{ BOX_SLOTS - 1 }>;
+type BoxIndex = pkm_rs_types::BoundedU8<{ BOX_COUNT - 1 }>;
+type BoxSlot = pkm_rs_types::BoundedU8<{ BOX_SLOTS - 1 }>;
 
-// #[cfg(test)]
-// mod tests {
-//     use pkm_rs_types::NationalDex;
+#[cfg(test)]
+mod tests {
+    use pkm_rs_types::NationalDex;
 
-//     use super::*;
-//     use crate::result::{Error, Result};
+    use super::*;
+    use crate::result::{Error, Result};
 
-//     #[test]
-//     fn all_boxes_valid() -> Result<()> {
-//         for index in 0..BOX_COUNT {
-//             BoxIndex::check_bound(index).or(Err(Error::BoxIndex(index)))?;
-//         }
+    #[test]
+    fn all_boxes_valid() -> Result<()> {
+        for index in 0..BOX_COUNT {
+            BoxIndex::check_bound(index).or(Err(Error::BoxIndex(index)))?;
+        }
 
-//         for slot in 0..BOX_SLOTS {
-//             BoxSlot::check_bound(slot).or(Err(Error::BoxSlot(slot)))?;
-//         }
+        for slot in 0..BOX_SLOTS {
+            BoxSlot::check_bound(slot).or(Err(Error::BoxSlot(slot)))?;
+        }
 
-//         Ok(())
-//     }
+        Ok(())
+    }
 
-//     #[test]
-//     fn vivillon_valid() -> Result<()> {
-//         Pk6SpeciesAndForm::try_new(SpeciesForm::new_valid_ndex(NationalDex::Vivillon, 7).unwrap())
-//             .expect("vivillon is valid");
-//         Ok(())
-//     }
-// }
+    #[test]
+    fn vivillon_valid() -> Result<()> {
+        Pk6SpeciesAndForm::try_new(SpeciesForm::new_valid_ndex(NationalDex::Vivillon, 7).unwrap())
+            .expect("vivillon is valid");
+        Ok(())
+    }
+}
