@@ -97,7 +97,7 @@ describe('Handler trainers', () => {
       name: 'ultrasun',
       dir: 'save-files',
       ext: '',
-      separator: '/',
+      sep: '/',
     }
 
     ultraSunSave = new Gen7AlolaSave(parsedPath, saveBytes)

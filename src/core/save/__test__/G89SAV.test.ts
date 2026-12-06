@@ -37,7 +37,7 @@ const violetPath: PathData = {
   name: 'violet',
   dir: 'save-files',
   ext: '',
-  separator: '/',
+  sep: '/',
 }
 
 describe('gen 8 save files', () => {

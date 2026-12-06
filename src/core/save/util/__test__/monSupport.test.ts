@@ -1,46 +1,86 @@
 import { NationalDex } from '@openhome-core/resources/consts/NationalDex'
 import { Gen6Save } from '@openhome-core/save/Gen6Save'
-import { OFFICIAL_SAVE_TYPES } from '@openhome-ui/state/appInfo'
-import { ExtraFormIndex } from '@pkm-rs/pkg'
+import {
+  EXTRA_SAVE_TYPES,
+  isOfficialSaveType,
+  OFFICIAL_SAVE_TYPES,
+} from '@openhome-ui/state/appInfo'
+import { ExtraFormIndex, OriginGames } from '@pkm-rs/pkg'
 import { describe, expect, test } from 'vitest'
 import { supportsMon } from '..'
 import { G8LumiSAV } from '../../luminescentplatinum/G8LUMISAV'
 
-describe('official saves', () => {
-  for (const saveType of OFFICIAL_SAVE_TYPES) {
-    function supportsPikachuExtraForm(extraFormIndex: ExtraFormIndex) {
-      return supportsMon(saveType, NationalDex.Pikachu, 0, extraFormIndex)
+import { SAVClass } from '@openhome-core/save/types'
+import { R } from '@openhome-core/util/functional'
+import { promises as fs } from 'fs'
+import path from 'path'
+import { inject } from 'vitest'
+import { buildUnknownSaveFile } from '../load'
+import { PathData } from '../path'
+
+const PROJECT_ROOT = inject('projectRoot')
+
+function saveTestFilePath(...pathElements: string[]): string {
+  return path.join(PROJECT_ROOT, 'test-files', 'save-files', ...pathElements)
+}
+
+async function* walkFiles(dir: string): AsyncGenerator<string> {
+  const entries = await fs.readdir(dir, { withFileTypes: true })
+  for (const entry of entries) {
+    const fullPath = path.join(dir, entry.name)
+    if (entry.isDirectory()) {
+      yield* walkFiles(fullPath)
+    } else if (entry.isFile()) {
+      yield fullPath
+    }
+  }
+}
+
+describe('official saves', async (test) => {
+  for await (const filePath of walkFiles(saveTestFilePath())) {
+    const pathData: PathData = { ...path.parse(filePath), raw: filePath, sep: '/' }
+    if (pathData.name.startsWith('.')) continue
+
+    const bytes = new Uint8Array(await fs.readFile(filePath))
+    const result = buildUnknownSaveFile(pathData, bytes, [
+      ...OFFICIAL_SAVE_TYPES,
+      ...EXTRA_SAVE_TYPES,
+    ])
+
+    if (R.isErr(result)) {
+      expect.fail(result.error)
     }
 
-    test(`save class ${saveType.saveTypeID} supports standard Pikachu but not Surfing Pikachu`, () => {
-      expect(supportsMon(saveType, NationalDex.Pikachu, 0)).toBe(true)
-      expect(supportsPikachuExtraForm(ExtraFormIndex.PikachuSurfing)).toBe(false)
-    })
+    const save = result.data
 
-    if (saveType.saveTypeID !== 'ORASSAV') {
-      test(`save class ${saveType.saveTypeID} does not support cosplay Pikachu`, () => {
-        expect(supportsPikachuExtraForm(ExtraFormIndex.PikachuCosplay)).toBe(false)
-        expect(supportsPikachuExtraForm(ExtraFormIndex.PikachuBelle)).toBe(false)
-        expect(supportsPikachuExtraForm(ExtraFormIndex.PikachuLibre)).toBe(false)
-        expect(supportsPikachuExtraForm(ExtraFormIndex.PikachuPhD)).toBe(false)
-        expect(supportsPikachuExtraForm(ExtraFormIndex.PikachuRockStar)).toBe(false)
-        expect(supportsPikachuExtraForm(ExtraFormIndex.PikachuPopStar)).toBe(false)
+    if (!isOfficialSaveType(save)) continue
+
+    function supportsPikachuExtraForm(extraFormIndex: ExtraFormIndex) {
+      return save.supportsMon(NationalDex.Pikachu, 0, extraFormIndex)
+    }
+
+    const saveType = save.constructor as SAVClass
+
+    if (OriginGames.isOras(save.origin)) {
+      test('ORAS supports cosplay Pikachu', () => {
+        function supportsPikachuExtraForm(extraFormIndex: ExtraFormIndex) {
+          return supportsMon(Gen6Save, NationalDex.Pikachu, 0, extraFormIndex)
+        }
+
+        expect(supportsPikachuExtraForm(ExtraFormIndex.PikachuCosplay)).toBe(true)
+        expect(supportsPikachuExtraForm(ExtraFormIndex.PikachuBelle)).toBe(true)
+        expect(supportsPikachuExtraForm(ExtraFormIndex.PikachuLibre)).toBe(true)
+        expect(supportsPikachuExtraForm(ExtraFormIndex.PikachuPhD)).toBe(true)
+        expect(supportsPikachuExtraForm(ExtraFormIndex.PikachuRockStar)).toBe(true)
+        expect(supportsPikachuExtraForm(ExtraFormIndex.PikachuPopStar)).toBe(true)
+      })
+    } else {
+      test(`${saveType.saveTypeName} (${save.filePath.name}) save supports standard Pikachu but not Surfing Pikachu`, () => {
+        expect(save.supportsMon(NationalDex.Pikachu, 0)).toBe(true)
+        expect(supportsPikachuExtraForm(ExtraFormIndex.PikachuSurfing)).toBe(false)
       })
     }
   }
-
-  test('ORAS supports cosplay Pikachu', () => {
-    function supportsPikachuExtraForm(extraFormIndex: ExtraFormIndex) {
-      return supportsMon(Gen6Save, NationalDex.Pikachu, 0, extraFormIndex)
-    }
-
-    expect(supportsPikachuExtraForm(ExtraFormIndex.PikachuCosplay)).toBe(true)
-    expect(supportsPikachuExtraForm(ExtraFormIndex.PikachuBelle)).toBe(true)
-    expect(supportsPikachuExtraForm(ExtraFormIndex.PikachuLibre)).toBe(true)
-    expect(supportsPikachuExtraForm(ExtraFormIndex.PikachuPhD)).toBe(true)
-    expect(supportsPikachuExtraForm(ExtraFormIndex.PikachuRockStar)).toBe(true)
-    expect(supportsPikachuExtraForm(ExtraFormIndex.PikachuPopStar)).toBe(true)
-  })
 })
 
 describe('Luminescent Platinum', () => {

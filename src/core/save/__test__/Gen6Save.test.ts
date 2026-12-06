@@ -28,7 +28,7 @@ describe('gen 6 save files', () => {
       name: 'omega_ruby',
       dir: 'save-files',
       ext: '',
-      separator: '/',
+      sep: '/',
     }
 
     omegaRubySave = new Gen6Save(parsedPath, saveBytes)
@@ -66,7 +66,7 @@ describe('y save file', () => {
       name: 'y',
       dir: 'save-files',
       ext: '',
-      separator: '/',
+      sep: '/',
     }
 
     pokemonY = new Gen6Save(parsedPath, saveBytes)

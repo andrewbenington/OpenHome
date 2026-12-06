@@ -29,7 +29,7 @@ describe('gen 7 save files', () => {
       name: 'ultrasun',
       dir: 'save-files',
       ext: '',
-      separator: '/',
+      sep: '/',
     }
 
     ultraSunSave = new Gen7AlolaSave(parsedPath, saveBytes)
@@ -67,7 +67,7 @@ describe('moon save file', () => {
       name: 'moon',
       dir: 'save-files',
       ext: '',
-      separator: '/',
+      sep: '/',
     }
 
     moonSav = new Gen7AlolaSave(parsedPath, saveBytes)

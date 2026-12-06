@@ -15,7 +15,7 @@ import { LegendsZaSave } from '@openhome-core/save/Gen89/LegendsZaSave'
 import { ScarletVioletSave } from '@openhome-core/save/Gen89/ScarletVioletSave'
 import { SwordShieldSave } from '@openhome-core/save/Gen89/SwordShieldSave'
 import { HGSSSAV } from '@openhome-core/save/HGSSSAV'
-import { OfficialSAV } from '@openhome-core/save/interfaces'
+import { OfficialSAV, SAV } from '@openhome-core/save/interfaces'
 import { LGPESAV } from '@openhome-core/save/LGPESAV'
 import { G8LumiSAV } from '@openhome-core/save/luminescentplatinum/G8LUMISAV'
 import { PtSAV } from '@openhome-core/save/PtSAV'
@@ -49,7 +49,15 @@ export const OFFICIAL_SAVE_TYPES: SAVClass<OfficialSAV>[] = [
   ScarletViolet,
   LegendsZaSave,
 ]
-const EXTRA_SAVE_TYPES = [G3RRSAV, G3UBSAV, G8LumiSAV, CompassSave]
+export const EXTRA_SAVE_TYPES = [G3RRSAV, G3UBSAV, G8LumiSAV, CompassSave]
+
+export function isOfficialSaveType(save: SAV) {
+  return (OFFICIAL_SAVE_TYPES as SAVClass[]).includes(saveClassOf(save))
+}
+
+export function saveClassOf(save: SAV) {
+  return save.constructor as SAVClass
+}
 
 function initialMonDisplayState(): MonDisplayState {
   return {

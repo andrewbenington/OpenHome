@@ -29,7 +29,7 @@ describe('G3RRSAV - Radical Red Save File Read Test', () => {
       name: 'radical red',
       dir: 'save-files',
       ext: '.sav',
-      separator: '/',
+      sep: '/',
     }
 
     radicalRedSave = new G3RRSAV(parsedPath, saveBytes)
@@ -114,7 +114,7 @@ describe('G3RRSAV - Radical Red Save File Write Test', () => {
     name: 'radical red',
     dir: 'save-files',
     ext: '.sav',
-    separator: '/',
+    sep: '/',
   }
 
   beforeAll(() => {
