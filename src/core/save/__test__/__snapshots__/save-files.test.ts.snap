@@ -2,7 +2,7 @@
 
 exports[`save data snapshots > alpha_sapphire > save-file-data-alpha_sapphire 1`] = `
 {
-  "displayId": "020332",
+  "displayId": "24236",
   "game": "Alpha Sapphire",
   "language": 0,
   "plugin": undefined,
@@ -182,7 +182,7 @@ exports[`save data snapshots > moon > save-file-data-moon 1`] = `
 
 exports[`save data snapshots > omega_ruby > save-file-data-omega_ruby 1`] = `
 {
-  "displayId": "100120",
+  "displayId": "56600",
   "game": "Omega Ruby",
   "language": 0,
   "plugin": undefined,
@@ -302,13 +302,13 @@ exports[`save data snapshots > sword2 > save-file-data-sword2 1`] = `
 
 exports[`save data snapshots > ultrasun > save-file-data-ultrasun 1`] = `
 {
-  "displayId": "532375",
-  "game": "Invalid (0)",
-  "language": 0,
+  "displayId": "697775",
+  "game": "Ultra Sun",
+  "language": 2,
   "plugin": undefined,
-  "secretId": 39284,
-  "trainerId": 16151,
-  "trainerName": "",
+  "secretId": 41545,
+  "trainerId": 4655,
+  "trainerName": "RoC",
 }
 `;
 
@@ -350,7 +350,7 @@ exports[`save data snapshots > white > save-file-data-white 1`] = `
 
 exports[`save data snapshots > x > save-file-data-x 1`] = `
 {
-  "displayId": "303789",
+  "displayId": "61357",
   "game": "X",
   "language": 0,
   "plugin": undefined,
@@ -362,7 +362,7 @@ exports[`save data snapshots > x > save-file-data-x 1`] = `
 
 exports[`save data snapshots > y > save-file-data-y 1`] = `
 {
-  "displayId": "838486",
+  "displayId": "61014",
   "game": "Y",
   "language": 0,
   "plugin": undefined,
