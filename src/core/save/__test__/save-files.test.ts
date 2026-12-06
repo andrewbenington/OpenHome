@@ -12,17 +12,16 @@ import { DPSAV } from '../DPSAV'
 import { G1SAV } from '../G1SAV'
 import { G2SAV } from '../G2SAV'
 import { G3SAV } from '../G3SAV'
+import { Gen6Save } from '../Gen6Save'
 import { Gen7AlolaSave } from '../Gen7AlolaSave'
 import { LegendsArceusSave } from '../Gen89/LegendsArceus'
 import { SwordShieldSave } from '../Gen89/SwordShieldSave'
 import { HGSSSAV } from '../HGSSSAV'
-import { ORASSAV } from '../ORASSAV'
 import { PtSAV } from '../PtSAV'
 import { G3RRSAV } from '../radicalred/G3RRSAV'
 import { G3UBSAV } from '../unbound/G3UBSAV'
 import { buildUnknownSaveFile } from '../util/load'
 import { emptyPathData, PathData } from '../util/path'
-import { XYSAV } from '../XYSAV'
 import { initializeWasm } from './init'
 
 beforeAll(initializeWasm)
@@ -57,8 +56,7 @@ const allSaveTypes = [
   HGSSSAV,
   BWSAV,
   BW2SAV,
-  XYSAV,
-  ORASSAV,
+  Gen6Save,
   Gen7AlolaSave,
   SwordShieldSave,
   LegendsArceusSave,

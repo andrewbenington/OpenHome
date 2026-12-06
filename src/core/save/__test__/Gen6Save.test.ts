@@ -4,10 +4,8 @@ import { R } from '@openhome-core/util/functional'
 import { readFileSync } from 'fs'
 import path from 'path'
 import { assert, beforeAll, describe, expect, test } from 'vitest'
-import { G6SAV } from '../G6SAV_JS'
-import { ORASSAV } from '../ORASSAV'
+import { Gen6Save } from '../Gen6Save'
 import { PathData } from '../util/path'
-import { XYSAV } from '../XYSAV'
 import { initializeWasm } from './init'
 
 beforeAll(initializeWasm)
@@ -17,7 +15,7 @@ function saveTestFilePath(...pathElements: string[]): string {
 }
 
 describe('gen 6 save files', () => {
-  let omegaRubySave: G6SAV
+  let omegaRubySave: Gen6Save
   let saveBytes: Uint8Array
 
   beforeAll(() => {
@@ -33,7 +31,7 @@ describe('gen 6 save files', () => {
       separator: '/',
     }
 
-    omegaRubySave = new ORASSAV(parsedPath, saveBytes)
+    omegaRubySave = new Gen6Save(parsedPath, saveBytes)
   })
 
   test('should have expected trainer name', () => {
@@ -56,7 +54,7 @@ describe('gen 6 save files', () => {
 })
 
 describe('y save file', () => {
-  let pokemonY: G6SAV
+  let pokemonY: Gen6Save
   let saveBytes: Uint8Array
 
   beforeAll(() => {
@@ -71,7 +69,7 @@ describe('y save file', () => {
       separator: '/',
     }
 
-    pokemonY = new XYSAV(parsedPath, saveBytes)
+    pokemonY = new Gen6Save(parsedPath, saveBytes)
   })
 
   test('should have expected trainer name', () => {

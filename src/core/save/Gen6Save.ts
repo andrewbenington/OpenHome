@@ -1,6 +1,6 @@
 import PK6 from '@openhome-core/pkm/PK6'
 import { Item } from '@openhome-core/resources/consts/Items'
-import { USUM_TRANSFER_RESTRICTIONS } from '@openhome-core/resources/consts/TransferRestrictions'
+import { ORAS_TRANSFER_RESTRICTIONS } from '@openhome-core/resources/consts/TransferRestrictions'
 import { ConvertStrategy, ExtraFormIndex, Gen6SaveRust, OriginGame, Pk6Wasm } from '@pkm-rs/pkg'
 import { OHPKM } from '../pkm/OHPKM'
 import { Result } from '../util/functional'
@@ -12,8 +12,8 @@ export class Gen6Save extends WasmOfficialSave<Pk6Wasm, PK6, Gen6SaveRust> {
   WASM_SAVE_CLASS = Gen6SaveRust
 
   static pkmType = PK6
-  static saveTypeAbbreviation = 'SM/USUM'
-  static saveTypeID = 'SM/USUM'
+  static saveTypeAbbreviation = 'XY/ORAS'
+  static saveTypeID = 'XY/ORAS'
 
   filePath: PathData
   fileCreated?: Date
@@ -34,7 +34,7 @@ export class Gen6Save extends WasmOfficialSave<Pk6Wasm, PK6, Gen6SaveRust> {
     return Gen6SaveRust.fileIsSave(bytes)
   }
 
-  static saveTypeName: string = 'Pokémon Sun/Moon/Ultra Sun/Ultra Moon'
+  static saveTypeName: string = 'Pokémon X/Y/Omega Ruby/Alpha Sapphire'
 
   static includesOrigin(origin: OriginGame) {
     return Gen6SaveRust.includesOrigin(origin)
@@ -45,7 +45,7 @@ export class Gen6Save extends WasmOfficialSave<Pk6Wasm, PK6, Gen6SaveRust> {
   }
 
   supportsMon(nationalDex: number, formNumber: number, extraFormIndex?: ExtraFormIndex): boolean {
-    return !isRestricted(USUM_TRANSFER_RESTRICTIONS, nationalDex, formNumber, extraFormIndex)
+    return !isRestricted(ORAS_TRANSFER_RESTRICTIONS, nationalDex, formNumber, extraFormIndex)
   }
 
   supportsItem(itemIndex: number) {

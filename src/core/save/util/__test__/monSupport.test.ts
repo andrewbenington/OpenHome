@@ -1,10 +1,15 @@
 import { NationalDex } from '@openhome-core/resources/consts/NationalDex'
+import { Gen6Save } from '@openhome-core/save/Gen6Save'
 import { OFFICIAL_SAVE_TYPES } from '@openhome-ui/state/appInfo'
 import { ExtraFormIndex } from '@pkm-rs/pkg'
+import path from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { supportsMon } from '..'
 import { G8LumiSAV } from '../../luminescentplatinum/G8LUMISAV'
-import { ORASSAV } from '../../ORASSAV'
+
+function saveTestFilePath(...pathElements: string[]): string {
+  return path.join(__dirname, 'save-files', ...pathElements)
+}
 
 describe('official saves', () => {
   for (const saveType of OFFICIAL_SAVE_TYPES) {
@@ -31,7 +36,7 @@ describe('official saves', () => {
 
   test('ORAS supports cosplay Pikachu', () => {
     function supportsPikachuExtraForm(extraFormIndex: ExtraFormIndex) {
-      return supportsMon(ORASSAV, NationalDex.Pikachu, 0, extraFormIndex)
+      return supportsMon(Gen6Save, NationalDex.Pikachu, 0, extraFormIndex)
     }
 
     expect(supportsPikachuExtraForm(ExtraFormIndex.PikachuCosplay)).toBe(true)
