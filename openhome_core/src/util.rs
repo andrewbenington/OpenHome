@@ -12,7 +12,7 @@ pub struct PathData {
     pub name: String,
     pub dir: String,
     pub ext: String,
-    pub separator: String,
+    pub sep: String,
 }
 
 impl PartialEq for PathData {
@@ -50,7 +50,7 @@ pub fn parse_path_data(path: &Path) -> PathData {
         name,
         dir,
         ext,
-        separator,
+        sep: separator,
     }
 }
 

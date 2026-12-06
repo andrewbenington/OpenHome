@@ -196,7 +196,7 @@ impl ScarletVioletSave {
         }
     }
 
-    fn includes_origin(origin: OriginGame) -> bool {
+    const fn includes_origin(origin: OriginGame) -> bool {
         origin.is_scarlet_violet()
     }
 }

@@ -510,7 +510,7 @@ export type PaginatedPage<T> = {
   totalCount: number
 }
 export type PaginationCursor = { pageSize: number; pageIndex: number }
-export type PathData = { raw: string; name: string; dir: string; ext: string; separator: string }
+export type PathData = { raw: string; name: string; dir: string; ext: string; sep: string }
 export type PkmType =
   | 'Normal'
   | 'Fighting'

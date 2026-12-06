@@ -24,12 +24,12 @@ export function saveTestFilePath(...pathElements: string[]): string {
   return path.join(__dirname, 'save-files', ...pathElements)
 }
 
-const arceusPath = {
+const arceusPath: PathData = {
   raw: 'save-files/legendsarceus',
   name: 'legendsarceus',
   dir: 'save-files',
   ext: '',
-  separator: '/',
+  sep: '/',
 }
 
 const violetPath: PathData = {
