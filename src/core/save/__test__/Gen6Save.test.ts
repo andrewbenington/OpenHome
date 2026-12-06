@@ -48,8 +48,8 @@ describe('gen 6 save files', () => {
     const bulbasaurBytes = omegaRubySave.getMonAt(0, 0)?.toBytes()
     assert(bulbasaurBytes !== undefined)
 
-    const firstPull = PK6.fromBytes(bulbasaurBytes, { encrypted: true })
-    const secondPull = PK6.fromBytes(bulbasaurBytes, { encrypted: true })
+    const firstPull = PK6.fromBytes(bulbasaurBytes)
+    const secondPull = PK6.fromBytes(bulbasaurBytes)
 
     expect(firstPull.calculateChecksum()).toBe(secondPull.calculateChecksum())
   })
