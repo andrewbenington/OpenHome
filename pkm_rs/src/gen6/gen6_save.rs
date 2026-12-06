@@ -250,10 +250,7 @@ impl Gen6Save {
 
     fn display_tid(&self) -> String {
         let trainer_data = self.get_trainer_data();
-        crate::util::six_digit_trainer_id_from_parts(
-            trainer_data.trainer_id,
-            trainer_data.secret_id,
-        )
+        crate::util::five_digit_trainer_id_padded(trainer_data.trainer_id)
     }
 
     const fn includes_origin(origin: OriginGame) -> bool {
