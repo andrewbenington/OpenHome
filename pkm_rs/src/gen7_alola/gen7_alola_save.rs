@@ -1,5 +1,6 @@
 use super::{BOX_COLS, BOX_COUNT, BOX_ROWS, BOX_SLOTS, BoxIndex, BoxSlot, Pk7, Pk7Buffer};
 use crate::encryption;
+use crate::gen7_alola::gen7_alola_save_blocks::{BlockRange, Gen7BlockType};
 use crate::log;
 use crate::result::{Error, Result};
 use crate::traits::PkmBytes;
@@ -24,8 +25,6 @@ use crate::encryption::MemeCrypto;
 const SM_SIZE_BYTES: usize = 0x6be00;
 const USUM_SIZE_BYTES: usize = 0x6cc00;
 
-const SM_TRAINER_DATA_OFFSET: usize = 0x1200;
-const USUM_TRAINER_DATA_OFFSET: usize = 0x1400;
 const TRAINER_DATA_SIZE: usize = 0xc0;
 
 const SM_BOX_DATA_OFFSET: usize = 0x04e00;
@@ -43,8 +42,8 @@ const USUM_PC_CHECKSUM_OFFSET: usize = USUM_SIZE_BYTES - 0x200 + 0x14 + (14 * 8)
 #[cfg(feature = "wasm")]
 const SM_PC_CHECKSUM_OFFSET: usize = SM_SIZE_BYTES - 0x200 + 0x14 + (14 * 8) + 6;
 
-#[derive(Serialize, Debug)]
-enum SaveType {
+#[derive(Serialize, Debug, Clone, Copy)]
+pub(crate) enum SaveType {
     SunMoon,
     UltraSunMoon,
 }
@@ -54,13 +53,6 @@ impl SaveType {
         match self {
             SaveType::SunMoon => SM_SIZE_BYTES,
             SaveType::UltraSunMoon => USUM_SIZE_BYTES,
-        }
-    }
-
-    const fn trainer_data_offset(&self) -> usize {
-        match self {
-            SaveType::SunMoon => SM_TRAINER_DATA_OFFSET,
-            SaveType::UltraSunMoon => USUM_TRAINER_DATA_OFFSET,
         }
     }
 
@@ -150,12 +142,18 @@ impl Gen7AlolaSave {
     }
 
     fn get_trainer_data(&self) -> TrainerDataGen7Alola {
-        let offset = self.save_type.trainer_data_offset();
         TrainerDataGen7Alola::from_bytes(
-            &self.bytes[offset..offset + TRAINER_DATA_SIZE]
+            &self
+                .get_block_bytes(Gen7BlockType::MyStatus)
                 .try_into()
                 .unwrap(),
         )
+    }
+
+    fn get_block_bytes(&self, block: Gen7BlockType) -> &[u8] {
+        let BlockRange { offset, size } = block.range(self.save_type);
+        let (offset, size) = (offset as usize, size as usize);
+        &self.bytes[offset..offset + size]
     }
 
     fn copy_pokemon_bytes_to(&mut self, box_index: BoxIndex, box_slot: BoxSlot, data: &[u8]) {

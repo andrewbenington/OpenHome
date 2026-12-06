@@ -20,11 +20,11 @@ import { PathData } from '../path'
 
 const PROJECT_ROOT = inject('projectRoot')
 
-function saveTestFilePath(...pathElements: string[]): string {
+export function saveTestFilePath(...pathElements: string[]): string {
   return path.join(PROJECT_ROOT, 'test-files', 'save-files', ...pathElements)
 }
 
-async function* walkFiles(dir: string): AsyncGenerator<string> {
+export async function* walkFiles(dir: string): AsyncGenerator<string> {
   const entries = await fs.readdir(dir, { withFileTypes: true })
   for (const entry of entries) {
     const fullPath = path.join(dir, entry.name)

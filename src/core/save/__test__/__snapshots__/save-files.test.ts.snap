@@ -1,283 +1,373 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Handler trainers > gen 4 empty slot bytes are expected 1`] = `
-[
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  126,
-  233,
-  113,
-  82,
-  176,
-  49,
-  66,
-  142,
-  204,
-  226,
-  197,
-  175,
-  219,
-  103,
-  51,
-  252,
-  44,
-  239,
-  94,
-  252,
-  197,
-  202,
-  214,
-  235,
-  61,
-  153,
-  188,
-  122,
-  167,
-  203,
-  214,
-  93,
-  120,
-  145,
-  166,
-  39,
-  141,
-  97,
-  146,
-  22,
-  184,
-  207,
-  93,
-  55,
-  128,
-  48,
-  124,
-  64,
-  251,
-  72,
-  19,
-  50,
-  231,
-  254,
-  163,
-  223,
-  105,
-  61,
-  158,
-  99,
-  41,
-  29,
-  141,
-  234,
-  150,
-  98,
-  104,
-  146,
-  151,
-  163,
-  73,
-  28,
-  3,
-  110,
-  170,
-  49,
-  137,
-  170,
-  197,
-  211,
-  234,
-  195,
-  217,
-  130,
-  198,
-  224,
-  92,
-  148,
-  59,
-  78,
-  95,
-  90,
-  40,
-  36,
-  179,
-  251,
-  225,
-  191,
-  142,
-  123,
-  127,
-  0,
-  196,
-  64,
-  72,
-  200,
-  209,
-  191,
-  182,
-  56,
-  59,
-  144,
-  35,
-  251,
-  35,
-  125,
-  52,
-  190,
-  0,
-  218,
-  106,
-  112,
-  197,
-  223,
-  132,
-  186,
-]
+exports[`save data snapshots > alpha_sapphire > save-file-data-alpha_sapphire 1`] = `
+{
+  "displayId": "020332",
+  "game": "Alpha Sapphire",
+  "language": 0,
+  "plugin": undefined,
+  "secretId": 56961,
+  "trainerId": 24236,
+  "trainerName": "RoC",
+}
 `;
 
-exports[`Handler trainers > gen 5 empty slot bytes are expected 1`] = `
-[
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  126,
-  233,
-  113,
-  82,
-  176,
-  49,
-  66,
-  142,
-  204,
-  226,
-  197,
-  175,
-  219,
-  103,
-  51,
-  252,
-  44,
-  239,
-  94,
-  252,
-  197,
-  202,
-  214,
-  235,
-  61,
-  153,
-  188,
-  122,
-  167,
-  203,
-  214,
-  93,
-  120,
-  145,
-  166,
-  39,
-  141,
-  97,
-  146,
-  22,
-  184,
-  207,
-  93,
-  55,
-  128,
-  48,
-  124,
-  64,
-  251,
-  72,
-  19,
-  50,
-  231,
-  254,
-  163,
-  223,
-  105,
-  61,
-  158,
-  99,
-  41,
-  29,
-  141,
-  234,
-  150,
-  98,
-  104,
-  146,
-  151,
-  163,
-  73,
-  28,
-  3,
-  110,
-  170,
-  49,
-  137,
-  170,
-  197,
-  211,
-  234,
-  195,
-  217,
-  130,
-  198,
-  224,
-  92,
-  148,
-  59,
-  78,
-  95,
-  90,
-  40,
-  36,
-  179,
-  251,
-  225,
-  191,
-  142,
-  123,
-  127,
-  0,
-  196,
-  64,
-  72,
-  200,
-  209,
-  191,
-  182,
-  56,
-  59,
-  144,
-  35,
-  251,
-  35,
-  125,
-  52,
-  190,
-  0,
-  218,
-  106,
-  112,
-  197,
-  223,
-  132,
-  186,
-]
+exports[`save data snapshots > black > save-file-data-black 1`] = `
+{
+  "displayId": "03613",
+  "game": "Black",
+  "language": 2,
+  "plugin": undefined,
+  "secretId": 64988,
+  "trainerId": 3613,
+  "trainerName": "RoC",
+}
+`;
+
+exports[`save data snapshots > blue > save-file-data-blue 1`] = `
+{
+  "displayId": "46263",
+  "game": "Blue/Green",
+  "language": 0,
+  "plugin": undefined,
+  "secretId": undefined,
+  "trainerId": 46263,
+  "trainerName": "RoC",
+}
+`;
+
+exports[`save data snapshots > blue-jpn > save-file-data-blue-jpn 1`] = `
+{
+  "displayId": "34546",
+  "game": "Blue (Japan)",
+  "language": 1,
+  "plugin": undefined,
+  "secretId": undefined,
+  "trainerId": 34546,
+  "trainerName": "ブルー",
+}
+`;
+
+exports[`save data snapshots > brilliantdiamond > save-file-data-brilliantdiamond 1`] = `
+{
+  "displayId": "727233",
+  "game": "Shining Pearl",
+  "language": 2,
+  "plugin": undefined,
+  "secretId": 35030,
+  "trainerId": 727233,
+  "trainerName": "jawlkdjalwkd",
+}
+`;
+
+exports[`save data snapshots > crystal > save-file-data-crystal 1`] = `
+{
+  "displayId": "64408",
+  "game": "Crystal",
+  "language": 0,
+  "plugin": undefined,
+  "secretId": undefined,
+  "trainerId": 64408,
+  "trainerName": "RoC",
+}
+`;
+
+exports[`save data snapshots > crystal-shinies > save-file-data-crystal-shinies 1`] = `
+{
+  "displayId": "24608",
+  "game": "Crystal",
+  "language": 0,
+  "plugin": undefined,
+  "secretId": undefined,
+  "trainerId": 24608,
+  "trainerName": "Lexi",
+}
+`;
+
+exports[`save data snapshots > emerald > save-file-data-emerald 1`] = `
+{
+  "displayId": "34978",
+  "game": "Emerald",
+  "language": 0,
+  "plugin": undefined,
+  "secretId": 48423,
+  "trainerId": 34978,
+  "trainerName": "RoC",
+}
+`;
+
+exports[`save data snapshots > firered > save-file-data-firered 1`] = `
+{
+  "displayId": "51393",
+  "game": "FireRed",
+  "language": 0,
+  "plugin": undefined,
+  "secretId": 14513,
+  "trainerId": 51393,
+  "trainerName": "Events",
+}
+`;
+
+exports[`save data snapshots > heartgold > save-file-data-heartgold 1`] = `
+{
+  "displayId": "41896",
+  "game": "HeartGold",
+  "language": 0,
+  "plugin": undefined,
+  "secretId": 35319,
+  "trainerId": 41896,
+  "trainerName": "RoC",
+}
+`;
+
+exports[`save data snapshots > jp-blue > save-file-data-jp-blue 1`] = `
+{
+  "displayId": "12345",
+  "game": "Blue (Japan)",
+  "language": 1,
+  "plugin": undefined,
+  "secretId": undefined,
+  "trainerId": 12345,
+  "trainerName": "テスト",
+}
+`;
+
+exports[`save data snapshots > jp-crystal > save-file-data-jp-crystal 1`] = `
+{
+  "displayId": "54321",
+  "game": "Crystal",
+  "language": 1,
+  "plugin": undefined,
+  "secretId": undefined,
+  "trainerId": 54321,
+  "trainerName": "テスト",
+}
+`;
+
+exports[`save data snapshots > legendsarceus > save-file-data-legendsarceus 1`] = `
+{
+  "displayId": "283828",
+  "game": "Legends: Arceus",
+  "language": 2,
+  "plugin": undefined,
+  "secretId": 24982,
+  "trainerId": 63476,
+  "trainerName": "Skilzer",
+}
+`;
+
+exports[`save data snapshots > main > save-file-data-main 1`] = `
+{
+  "displayId": "393907",
+  "game": "Legends: Z-A",
+  "language": 2,
+  "plugin": undefined,
+  "secretId": 12808,
+  "trainerId": 8819,
+  "trainerName": "RoC",
+}
+`;
+
+exports[`save data snapshots > moon > save-file-data-moon 1`] = `
+{
+  "displayId": "956698",
+  "game": "Moon",
+  "language": 2,
+  "plugin": undefined,
+  "secretId": 7689,
+  "trainerId": 50394,
+  "trainerName": "RoC",
+}
+`;
+
+exports[`save data snapshots > omega_ruby > save-file-data-omega_ruby 1`] = `
+{
+  "displayId": "100120",
+  "game": "Omega Ruby",
+  "language": 0,
+  "plugin": undefined,
+  "secretId": 17945,
+  "trainerId": 56600,
+  "trainerName": "RoC",
+}
+`;
+
+exports[`save data snapshots > pearl > save-file-data-pearl 1`] = `
+{
+  "displayId": "50879",
+  "game": "Pearl",
+  "language": 0,
+  "plugin": undefined,
+  "secretId": 44038,
+  "trainerId": 50879,
+  "trainerName": "RoC",
+}
+`;
+
+exports[`save data snapshots > platinum > save-file-data-platinum 1`] = `
+{
+  "displayId": "07251",
+  "game": "Platinum",
+  "language": 0,
+  "plugin": undefined,
+  "secretId": 50902,
+  "trainerId": 7251,
+  "trainerName": "RoC",
+}
+`;
+
+exports[`save data snapshots > radicalred > save-file-data-radicalred 1`] = `
+{
+  "displayId": "10334",
+  "game": "Radical Red",
+  "language": 0,
+  "plugin": "radical_red",
+  "secretId": 56690,
+  "trainerId": 10334,
+  "trainerName": "Radical",
+}
+`;
+
+exports[`save data snapshots > ruby > save-file-data-ruby 1`] = `
+{
+  "displayId": "15933",
+  "game": "Ruby",
+  "language": 0,
+  "plugin": undefined,
+  "secretId": 36181,
+  "trainerId": 15933,
+  "trainerName": "RoC",
+}
+`;
+
+exports[`save data snapshots > sapphire > save-file-data-sapphire 1`] = `
+{
+  "displayId": "52250",
+  "game": "Sapphire",
+  "language": 0,
+  "plugin": undefined,
+  "secretId": 16149,
+  "trainerId": 52250,
+  "trainerName": "RoC",
+}
+`;
+
+exports[`save data snapshots > sun_breaks_if_no_rsa_padding > save-file-data-sun_breaks_if_no_rsa_padding 1`] = `
+{
+  "displayId": "392148",
+  "game": "Sun",
+  "language": 2,
+  "plugin": undefined,
+  "secretId": 51153,
+  "trainerId": 29140,
+  "trainerName": "MechaCthulhu",
+}
+`;
+
+exports[`save data snapshots > sword > save-file-data-sword 1`] = `
+{
+  "displayId": "431749",
+  "game": "Sword",
+  "language": 2,
+  "plugin": undefined,
+  "secretId": 23352,
+  "trainerId": 35077,
+  "trainerName": "*DarkLord*",
+}
+`;
+
+exports[`save data snapshots > sword-friendship-update > save-file-data-sword-friendship-update 1`] = `
+{
+  "displayId": "716994",
+  "game": "Sword",
+  "language": 2,
+  "plugin": undefined,
+  "secretId": 44246,
+  "trainerId": 11138,
+  "trainerName": "Zalno",
+}
+`;
+
+exports[`save data snapshots > sword2 > save-file-data-sword2 1`] = `
+{
+  "displayId": "000000",
+  "game": "Sword",
+  "language": 9,
+  "plugin": undefined,
+  "secretId": 0,
+  "trainerId": 0,
+  "trainerName": "小智",
+}
+`;
+
+exports[`save data snapshots > ultrasun > save-file-data-ultrasun 1`] = `
+{
+  "displayId": "532375",
+  "game": "Invalid (0)",
+  "language": 0,
+  "plugin": undefined,
+  "secretId": 39284,
+  "trainerId": 16151,
+  "trainerName": "",
+}
+`;
+
+exports[`save data snapshots > unbound > save-file-data-unbound 1`] = `
+{
+  "displayId": "48855",
+  "game": "Unbound",
+  "language": 0,
+  "plugin": "unbound",
+  "secretId": 16608,
+  "trainerId": 48855,
+  "trainerName": "Kadhem",
+}
+`;
+
+exports[`save data snapshots > violet > save-file-data-violet 1`] = `
+{
+  "displayId": "198329",
+  "game": "Violet",
+  "language": 2,
+  "plugin": undefined,
+  "secretId": 59619,
+  "trainerId": 7545,
+  "trainerName": "RoC",
+}
+`;
+
+exports[`save data snapshots > white > save-file-data-white 1`] = `
+{
+  "displayId": "08855",
+  "game": "White",
+  "language": 2,
+  "plugin": undefined,
+  "secretId": 1529,
+  "trainerId": 8855,
+  "trainerName": "RoC",
+}
+`;
+
+exports[`save data snapshots > x > save-file-data-x 1`] = `
+{
+  "displayId": "303789",
+  "game": "X",
+  "language": 0,
+  "plugin": undefined,
+  "secretId": 33512,
+  "trainerId": 61357,
+  "trainerName": "RoC",
+}
+`;
+
+exports[`save data snapshots > y > save-file-data-y 1`] = `
+{
+  "displayId": "838486",
+  "game": "Y",
+  "language": 0,
+  "plugin": undefined,
+  "secretId": 43652,
+  "trainerId": 61014,
+  "trainerName": "RoC",
+}
 `;
