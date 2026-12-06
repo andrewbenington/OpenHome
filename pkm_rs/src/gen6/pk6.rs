@@ -1,16 +1,18 @@
 use super::Pk6Buffer;
 use super::pk6_buffer::Pk6BufferMut;
-use super::{Pk6AbilityIndex, Pk6SpeciesAndForm};
+use super::{Pk6AbilityIndex, Pk6SpeciesForm};
 use crate::checksum::{Checksum, RefreshChecksum};
 use crate::convert_strategy::ConvertStrategy;
 use crate::gen6::MAX_RIBBON_GEN6;
+#[cfg(feature = "wasm")]
+use crate::ohpkm::extra_form::ExtraFormIndex;
 use crate::result::{Error, Result};
 #[cfg(feature = "wasm")]
 use crate::traits::IsShiny;
 use crate::traits::ModernEvs;
 use crate::traits::{HasSpeciesAndForm, PkmBytes};
 #[cfg(feature = "wasm")]
-use pkm_rs_types::JsResult;
+use pkm_rs_types::{JsResult, NationalDex};
 
 use pkm_rs_derive::IsShiny4096;
 use pkm_rs_resources::abilities::AbilityIndexBounded;
@@ -19,7 +21,7 @@ use pkm_rs_resources::metadata_source::MetadataSource;
 use pkm_rs_resources::moves::{MoveSlot, MoveSlots};
 use pkm_rs_resources::natures::NatureIndex;
 use pkm_rs_resources::ribbons::{ModernRibbon, ModernRibbonSet};
-use pkm_rs_resources::species::{FormMetadata, SpeciesForm, SpeciesMetadata};
+use pkm_rs_resources::species::{BaseForm, FormMetadata, GetSpeciesMetadata, SpeciesMetadata};
 use pkm_rs_resources::stats;
 use pkm_rs_types::strings::SizedUtf16String;
 use pkm_rs_types::{
@@ -43,13 +45,13 @@ use pkm_rs_types::randomize::Randomize;
 
 #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = Pk6Wasm))]
 #[cfg_attr(feature = "randomize", derive(Randomize))]
-#[derive(Debug, Default, Serialize, Clone, Copy, IsShiny4096)]
+#[derive(Debug, Serialize, Clone, Copy, IsShiny4096)]
 pub struct Pk6 {
     pub encryption_constant: u32,
     pub sanity: u16,
     pub checksum: u16,
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
-    pub species_and_form: Pk6SpeciesAndForm,
+    pub species_form: Pk6SpeciesForm,
     pub held_item_index: u16,
     pub trainer_id: u16,
     pub secret_id: u16,
@@ -141,7 +143,7 @@ impl Pk6 {
             encryption_constant: buf.encryption_constant(),
             sanity: buf.sanity(),
             checksum: buf.checksum(),
-            species_and_form: buf.species_and_form()?,
+            species_form: buf.species_and_form()?,
             held_item_index: buf.held_item_index(),
             trainer_id: buf.trainer_id(),
             secret_id: buf.secret_id(),
@@ -203,7 +205,12 @@ impl Pk6 {
             region: buf.region(),
             console_region: buf.console_region(),
             language: buf.language()?,
-            ..Default::default()
+            status_condition: 0,
+            stat_level: 0,
+            stats: Default::default(),
+            current_hp: Default::default(),
+            form_argument_remain: Default::default(),
+            form_argument_elapsed: Default::default(),
         };
 
         mon.stat_level = mon.calculate_level();
@@ -222,7 +229,7 @@ impl Pk6 {
     pub fn write_to_box_buffer(&self, buf: &mut Pk6BufferMut) {
         buf.set_encryption_constant(self.encryption_constant);
         buf.reset_sanity();
-        buf.set_species_and_form(self.species_and_form.0);
+        buf.set_species_and_form(self.species_form);
         buf.set_held_item_index(self.held_item_index);
         buf.set_trainer_id(self.trainer_id);
         buf.set_secret_id(self.secret_id);
@@ -328,7 +335,7 @@ impl Pk6 {
     pub fn calculate_stats(&self) -> Stats16Le {
         stats::calculate_all_modern_for_source(
             MetadataSource::OmegaRubyAlphaSapphire,
-            self.species_and_form.0,
+            self.species_form.to_modern_species_form().0,
             &self.ivs,
             &self.evs,
             self.calculate_level() as u16,
@@ -338,7 +345,7 @@ impl Pk6 {
         .unwrap_or_else(|| {
             panic!(
                 "pk6 has species/form present in omega ruby/alpha sapphire: {:#?}",
-                self.species_and_form.0
+                self.species_form
             )
         })
     }
@@ -404,11 +411,19 @@ impl PkmBytes for Pk6 {
 
 impl HasSpeciesAndForm for Pk6 {
     fn get_species_metadata(&self) -> &'static SpeciesMetadata {
-        self.species_and_form.0.get_species_metadata()
+        match self.species_form {
+            Pk6SpeciesForm::Standard(species_form) => species_form.get_species_metadata(),
+            Pk6SpeciesForm::CosplayPikachu(_) => NationalDex::Pikachu.get_species_metadata(),
+        }
     }
 
     fn get_form_metadata(&self) -> &'static FormMetadata {
-        self.species_and_form.0.get_form_metadata()
+        match self.species_form {
+            Pk6SpeciesForm::Standard(species_form) => species_form.get_form_metadata(),
+            Pk6SpeciesForm::CosplayPikachu(_) => {
+                NationalDex::Pikachu.base_form().get_form_metadata()
+            }
+        }
     }
 
     fn calculate_level(&self) -> u8 {
@@ -525,10 +540,14 @@ impl Pk6 {
         &mut self,
         national_dex: u16,
         form_index: u16,
+        extra_form: Option<ExtraFormIndex>,
     ) -> core::result::Result<(), JsValue> {
-        match SpeciesForm::new(national_dex, form_index) {
-            Ok(species_and_form) => {
-                self.species_and_form = species_and_form.try_into()?;
+        let Ok(national_dex) = NationalDex::new(national_dex) else {
+            return Ok(());
+        };
+        match Pk6SpeciesForm::try_new(national_dex, form_index, extra_form) {
+            Ok(species_form) => {
+                self.species_form = species_form;
                 Ok(())
             }
             Err(e) => Err(JsValue::from_str(&e.to_string())),
@@ -537,12 +556,15 @@ impl Pk6 {
 
     #[wasm_bindgen(getter = nationalDex)]
     pub fn national_dex_wasm(&self) -> u16 {
-        self.species_and_form.0.get_ndex() as u16
+        self.species_form.get_ndex() as u16
     }
 
     #[wasm_bindgen(getter = formIndex)]
     pub fn form_index_wasm(&self) -> u16 {
-        self.species_and_form.0.get_form_index()
+        self.species_form
+            .to_modern_species_form()
+            .0
+            .get_form_index()
     }
 
     #[wasm_bindgen(getter = evs)]

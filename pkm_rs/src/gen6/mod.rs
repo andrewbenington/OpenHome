@@ -1,18 +1,23 @@
 mod pk6;
 
 mod pk6_buffer;
+use std::num::NonZeroU8;
+
 use pk6_buffer::Pk6Buffer;
 
 mod gen6_save;
 pub use gen6_save::Gen6Save;
 use pkm_rs_resources::metadata_source::MetadataSource;
 
+use crate::ohpkm::extra_form::{ExtraFormIndex, oras_form_index_if_supported};
+use crate::result::{Error, Result, StdResult};
 pub use pk6::*;
 use pkm_rs_resources;
 use pkm_rs_resources::abilities::AbilityIndexBounded;
 use pkm_rs_resources::ribbons::ModernRibbon;
 use pkm_rs_resources::species::SpeciesForm;
 use pkm_rs_resources::species::metadata_table::source_has_form_metadata;
+use pkm_rs_types::NationalDex;
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
 
@@ -31,55 +36,129 @@ const MAX_RIBBON_GEN6: usize = ModernRibbon::ToughnessMaster as usize;
 const NEUROFORCE: u16 = 233;
 pub type Pk6AbilityIndex = AbilityIndexBounded<NEUROFORCE>;
 
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Debug, Clone, Copy)]
 #[cfg_attr(feature = "wasm", derive(tsify::Tsify))]
-pub struct Pk6SpeciesAndForm(SpeciesForm);
+pub enum Pk6SpeciesForm {
+    Standard(SpeciesForm),
+    CosplayPikachu(NonZeroU8),
+}
 
-impl Pk6SpeciesAndForm {
-    fn try_new(species_and_form: SpeciesForm) -> Option<Self> {
-        if source_has_form_metadata(
-            MetadataSource::OmegaRubyAlphaSapphire,
-            species_and_form.get_ndex() as u16,
-            species_and_form.get_form_index(),
-        ) {
-            Some(Self(species_and_form))
+impl Pk6SpeciesForm {
+    fn from_pk6(ndex_raw: u16, form_index: u16) -> Option<Self> {
+        if !source_has_form_metadata(MetadataSource::OmegaRubyAlphaSapphire, ndex_raw, form_index) {
+            return None;
+        }
+
+        let national_dex = NationalDex::new(ndex_raw).ok()?;
+
+        if national_dex == NationalDex::Pikachu
+            && let Some(nonzero_u8) = NonZeroU8::new(form_index as u8)
+        {
+            Some(Self::CosplayPikachu(nonzero_u8))
         } else {
-            None
+            SpeciesForm::new(ndex_raw, form_index)
+                .ok()
+                .map(Self::Standard)
         }
     }
 
-    pub const fn into_inner(self) -> SpeciesForm {
-        self.0
+    fn try_new(
+        national_dex: NationalDex,
+        modern_form_index: u16,
+        extra_form_index: Option<ExtraFormIndex>,
+    ) -> Result<Self> {
+        let gen6_form_index = if let Some(extra_form) = extra_form_index {
+            oras_form_index_if_supported(extra_form).unwrap_or(0u16)
+        } else {
+            modern_form_index
+        };
+
+        if !source_has_form_metadata(
+            MetadataSource::OmegaRubyAlphaSapphire,
+            national_dex as u16,
+            gen6_form_index,
+        ) {
+            return Err(Error::form_index(national_dex as u16, modern_form_index));
+        }
+
+        if let Some(extra_form_index) = extra_form_index
+            && extra_form_index.is_cosplay_pikachu_form()
+            && let Some(nonzero_index) = NonZeroU8::new(extra_form_index as u8)
+        {
+            Ok(Self::CosplayPikachu(nonzero_index))
+        } else if let Ok(species_form) =
+            SpeciesForm::new_valid_ndex(national_dex, modern_form_index)
+        {
+            Ok(Self::Standard(species_form))
+        } else {
+            Err(Error::form_index(national_dex as u16, modern_form_index))
+        }
+    }
+
+    pub fn from_species_form_extra(
+        species_form: SpeciesForm,
+        extra_form_index: Option<ExtraFormIndex>,
+    ) -> Result<Self> {
+        let (national_dex, modern_form_index) = species_form.split();
+        Self::try_new(national_dex, modern_form_index, extra_form_index)
+    }
+
+    pub fn to_modern_species_form(self) -> (SpeciesForm, Option<ExtraFormIndex>) {
+        match self {
+            Self::Standard(species_form) => (species_form, None),
+            Self::CosplayPikachu(index) => (
+                SpeciesForm::base_form(NationalDex::Pikachu),
+                ExtraFormIndex::try_from(index.get() as u64).ok(),
+            ),
+        }
+    }
+
+    pub const fn get_ndex(&self) -> NationalDex {
+        match self {
+            Self::Standard(species_form) => species_form.get_ndex(),
+            Self::CosplayPikachu(_) => NationalDex::Pikachu,
+        }
+    }
+
+    pub const fn get_gen6_form_index(&self) -> u8 {
+        match self {
+            Pk6SpeciesForm::Standard(species_form) => species_form.get_form_index() as u8,
+            Pk6SpeciesForm::CosplayPikachu(extra_form_index) => extra_form_index.get(),
+        }
     }
 }
 
-impl Serialize for Pk6SpeciesAndForm {
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+impl Serialize for Pk6SpeciesForm {
+    fn serialize<S>(&self, serializer: S) -> StdResult<S::Ok, S::Error>
     where
         S: serde::Serializer,
     {
-        self.0.serialize(serializer)
-    }
-}
-
-#[cfg(feature = "randomize")]
-impl Randomize for Pk6SpeciesAndForm {
-    fn randomized<R: rand::prelude::Rng>(rng: &mut R) -> Self {
-        loop {
-            if let Some(randomized) = Self::try_new(SpeciesForm::randomized(rng)) {
-                return randomized;
+        match self {
+            Pk6SpeciesForm::Standard(species_form) => species_form.serialize(serializer),
+            Pk6SpeciesForm::CosplayPikachu(extra_form_index) => {
+                extra_form_index.serialize(serializer)
             }
         }
     }
 }
 
-use crate::result::Error;
+#[cfg(feature = "randomize")]
+impl Randomize for Pk6SpeciesForm {
+    fn randomized<R: rand::prelude::Rng>(rng: &mut R) -> Self {
+        loop {
+            let species_form = SpeciesForm::randomized(rng);
 
-impl TryFrom<SpeciesForm> for Pk6SpeciesAndForm {
-    type Error = Error;
+            if let (NationalDex::Pikachu, form_index) = species_form.split()
+                && let Some(nonzero_u8) = NonZeroU8::new(form_index as u8)
+                && form_index <= ExtraFormIndex::PikachuCosplay as u16
+            {
+                return Self::CosplayPikachu(nonzero_u8);
+            }
 
-    fn try_from(value: SpeciesForm) -> Result<Self, Self::Error> {
-        Self::try_new(value).ok_or(Error::form_index(value))
+            if let Ok(randomized) = Self::from_species_form_extra(species_form, None) {
+                return randomized;
+            }
+        }
     }
 }
 
@@ -108,8 +187,7 @@ mod tests {
 
     #[test]
     fn vivillon_valid() -> Result<()> {
-        Pk6SpeciesAndForm::try_new(SpeciesForm::new_valid_ndex(NationalDex::Vivillon, 7).unwrap())
-            .expect("vivillon is valid");
+        Pk6SpeciesForm::try_new(NationalDex::Vivillon, 7, None).expect("vivillon is valid");
         Ok(())
     }
 }

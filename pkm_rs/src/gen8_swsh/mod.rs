@@ -77,7 +77,7 @@ impl TryFrom<SpeciesForm> for Pk8SpeciesAndForm {
     type Error = Error;
 
     fn try_from(value: SpeciesForm) -> std::result::Result<Self, Self::Error> {
-        Self::try_new(value).ok_or(Error::form_index(value))
+        Self::try_new(value).ok_or(Error::species_form(value))
     }
 }
 

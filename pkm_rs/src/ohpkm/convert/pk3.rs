@@ -52,7 +52,7 @@ impl OhpkmConvert for Pk3 {
             personality_value: adjusted_pid,
             pid_bit_flipped_for_shiny: self.personality_value != adjusted_pid,
             encryption_constant: self.personality_value, // Mirror Poké Transporter's behavior of using the personality value as the encryption constant
-            species_and_form: self.species_and_form(),
+            species_form: self.species_and_form(),
             held_item_index: self
                 .held_item_index
                 .and_then(|item_g3| item_g3.to_modern())

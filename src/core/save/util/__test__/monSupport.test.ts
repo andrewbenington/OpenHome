@@ -2,14 +2,9 @@ import { NationalDex } from '@openhome-core/resources/consts/NationalDex'
 import { Gen6Save } from '@openhome-core/save/Gen6Save'
 import { OFFICIAL_SAVE_TYPES } from '@openhome-ui/state/appInfo'
 import { ExtraFormIndex } from '@pkm-rs/pkg'
-import path from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { supportsMon } from '..'
 import { G8LumiSAV } from '../../luminescentplatinum/G8LUMISAV'
-
-function saveTestFilePath(...pathElements: string[]): string {
-  return path.join(__dirname, 'save-files', ...pathElements)
-}
 
 describe('official saves', () => {
   for (const saveType of OFFICIAL_SAVE_TYPES) {

@@ -1,4 +1,4 @@
-use super::{Pk6AbilityIndex, Pk6SpeciesAndForm};
+use super::{Pk6AbilityIndex, Pk6SpeciesForm};
 use crate::bytes::{AsBytes, AsBytesMut};
 use crate::checksum::{Checksum, ChecksumU16Le, RefreshChecksum};
 use crate::encryption::BlockCrypto;
@@ -11,7 +11,6 @@ use pkm_rs_resources::ball::Ball;
 use pkm_rs_resources::moves::{MoveDataOffsets, MoveSlot, MoveSlots, PpUpStorage};
 use pkm_rs_resources::natures::NatureIndex;
 use pkm_rs_resources::ribbons::ModernRibbonSet;
-use pkm_rs_resources::species::SpeciesForm;
 use pkm_rs_types::strings::SizedUtf16String;
 use pkm_rs_types::{
     AbilityNumber, BinaryGender, ContestStats, Gender, Geolocations, Ivs, MarkingsSixShapes,
@@ -248,10 +247,10 @@ impl<S: AsRef<[u8]>> Pk6Buffer<S> {
         pkm_rs_types::read_uint5_from_bits(self.get_u8(Offset::FormIndexFatefulEncounterGender), 3)
     }
 
-    pub fn species_and_form(&self) -> Result<Pk6SpeciesAndForm> {
-        let species_and_form = SpeciesForm::new(self.species_ndex(), self.form_index().into())?;
-
-        Pk6SpeciesAndForm::try_new(species_and_form).ok_or(Error::form_index(species_and_form))
+    pub fn species_and_form(&self) -> Result<Pk6SpeciesForm> {
+        Pk6SpeciesForm::from_pk6(self.species_ndex(), self.form_index().into()).ok_or(
+            Error::form_index(self.species_ndex(), self.form_index() as u16),
+        )
     }
 
     pub fn held_item_index(&self) -> u16 {
@@ -683,9 +682,9 @@ impl<S: AsRef<[u8]> + AsMut<[u8]>> Pk6Buffer<S> {
         );
     }
 
-    pub fn set_species_and_form(&mut self, v: SpeciesForm) {
+    pub fn set_species_and_form(&mut self, v: Pk6SpeciesForm) {
         self.set_species_ndex(v.get_ndex() as u16);
-        self.set_form_index(v.get_form_index() as u8);
+        self.set_form_index(v.get_gen6_form_index());
     }
 
     pub fn set_held_item_index(&mut self, v: u16) {

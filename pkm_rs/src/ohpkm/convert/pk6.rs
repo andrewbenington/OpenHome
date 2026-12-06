@@ -5,6 +5,7 @@ use pkm_rs_types::{AbilityNumber, Stats16Le};
 use crate::convert_strategy::ConvertStrategy;
 use crate::convert_strategy::PkmConverter;
 use crate::format::PkmFormat;
+use crate::gen6::Pk6SpeciesForm;
 use crate::ohpkm::v2_sections::pkm_bytes::StoredPkmBytes;
 use crate::result::{Error, Result};
 use crate::traits::PkmBytes;
@@ -15,10 +16,11 @@ use crate::ohpkm;
 
 impl OhpkmConvert for Pk6 {
     fn to_main_data(&self) -> ohpkm::v2_sections::MainDataV2 {
+        let (species_form, extra_form) = self.species_form.to_modern_species_form();
         ohpkm::v2_sections::MainDataV2 {
             personality_value: self.personality_value,
             encryption_constant: self.encryption_constant,
-            species_and_form: self.species_and_form.into_inner(),
+            species_form,
             held_item_index: self.held_item_index,
             trainer_id: self.trainer_id,
             secret_id: self.secret_id,
@@ -59,6 +61,7 @@ impl OhpkmConvert for Pk6 {
             console_region: self.console_region,
             language: self.language,
             form_argument: self.form_argument,
+            extra_form,
             trainer_name: self.trainer_name,
             trainer_friendship: self.trainer_friendship,
             trainer_memory: self.trainer_memory,
@@ -102,7 +105,10 @@ impl OhpkmConvert for Pk6 {
             encryption_constant: ohpkm.encryption_constant(),
             sanity: 0,
             checksum: 0,
-            species_and_form: ohpkm.species_and_form().try_into()?,
+            species_form: Pk6SpeciesForm::from_species_form_extra(
+                ohpkm.species_and_form(),
+                ohpkm.extra_form_index(),
+            )?,
             held_item_index: ohpkm.held_item_index(),
             trainer_id: ohpkm.trainer_id(),
             secret_id: ohpkm.secret_id(),
