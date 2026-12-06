@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use proc_macro::TokenStream;
-use quote::quote;
+use quote::{quote, quote_spanned};
 use syn::{
     Data, DeriveInput, Fields, FnArg, ItemImpl, PatType, parse_macro_input, spanned::Spanned,
 };
@@ -337,4 +337,113 @@ pub fn derive_randomize(input: TokenStream) -> TokenStream {
 #[proc_macro_derive(EnumMax, attributes(max))]
 pub fn derive_enum_max(input: TokenStream) -> TokenStream {
     enums::enum_max(input)
+}
+
+use syn::{Ident, LitInt, Token, Type, parse::Parse};
+
+struct AssertOffsetArgs {
+    ty: Type,
+    field: Ident,
+    expected: LitInt,
+}
+impl Parse for AssertOffsetArgs {
+    fn parse(i: syn::parse::ParseStream) -> syn::Result<Self> {
+        let ty = i.parse()?;
+        i.parse::<Token![,]>()?;
+        let field = i.parse()?;
+        i.parse::<Token![,]>()?;
+        let expected = i.parse()?;
+        Ok(AssertOffsetArgs {
+            ty,
+            field,
+            expected,
+        })
+    }
+}
+
+#[proc_macro]
+pub fn assert_offset(input: TokenStream) -> TokenStream {
+    let AssertOffsetArgs {
+        ty,
+        field,
+        expected,
+    } = parse_macro_input!(input as AssertOffsetArgs);
+
+    // Highlight the expected number in the error.
+    let span = expected.span();
+
+    // Label baked in at expansion time, e.g. "MyStatus::festa_id".
+    let label = format!("{}::{}", quote!(#ty).to_string().replace(' ', ""), field);
+
+    quote_spanned!(span=>
+        const _: () = {
+            const EXPECTED: usize = ::core::mem::offset_of!(#ty, #field);
+            const ACTUAL: usize = #expected;
+
+            const BUF_LEN: usize = 256;
+
+            const fn push_str(
+                mut buf: [u8; BUF_LEN],
+                mut len: usize,
+                s: &str,
+            ) -> ([u8; BUF_LEN], usize) {
+                let bytes = s.as_bytes();
+                let mut i = 0;
+                while i < bytes.len() {
+                    buf[len] = bytes[i];
+                    len += 1;
+                    i += 1;
+                }
+                (buf, len)
+            }
+
+            const fn push_num(
+                mut buf: [u8; BUF_LEN],
+                mut len: usize,
+                mut n: usize,
+                radix: usize,
+            ) -> ([u8; BUF_LEN], usize) {
+                const DIGITS: &[u8; 16] = b"0123456789abcdef";
+                let mut tmp = [0u8; 64];
+                let mut count = 0;
+                loop {
+                    tmp[count] = DIGITS[n % radix];
+                    count += 1;
+                    n /= radix;
+                    if n == 0 {
+                        break;
+                    }
+                }
+                while count > 0 {
+                    count -= 1;
+                    buf[len] = tmp[count];
+                    len += 1;
+                }
+                (buf, len)
+            }
+
+            if ACTUAL != EXPECTED {
+                let (buf, len) = push_str(
+                    [0u8; BUF_LEN],
+                    0,
+                    concat!("offset mismatch for ", #label, ": expected 0x"),
+                );
+                let (buf, len) = push_num(buf, len, EXPECTED, 16);
+                let (buf, len) = push_str(buf, len, " (");
+                let (buf, len) = push_num(buf, len, EXPECTED, 10);
+                let (buf, len) = push_str(buf, len, "), found 0x");
+                let (buf, len) = push_num(buf, len, ACTUAL, 16);
+                let (buf, len) = push_str(buf, len, " (");
+                let (buf, len) = push_num(buf, len, ACTUAL, 10);
+                let (buf, len) = push_str(buf, len, ")");
+
+                let (head, _) = buf.split_at(len);
+                match ::core::str::from_utf8(head) {
+                    Ok(msg) => ::core::panic!("{}", msg),
+                    Err(_) => ::core::panic!("offset mismatch"),
+                }
+            }
+        };
+    )
+    .into()
 }

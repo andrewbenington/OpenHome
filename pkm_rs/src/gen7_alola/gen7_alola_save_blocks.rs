@@ -1,4 +1,8 @@
-use zerocopy::TryFromBytes;
+use pkm_rs_derive::assert_offset;
+use pkm_rs_types::Language;
+use pkm_rs_types::strings::SizedUtf16String;
+use strum::Display;
+use zerocopy::{Immutable, IntoBytes, KnownLayout, LittleEndian, TryFromBytes};
 
 use crate::gen7_alola::gen7_alola_save::SaveType;
 use crate::result::{Error, Result};
@@ -24,18 +28,22 @@ impl BlockRange {
 }
 
 pub trait ZerocopyBlock: TryFromBytes + Sized {
-    const RANGE: BlockRange;
+    const BLOCK_TYPE: Gen7BlockType;
 
-    fn try_read(bytes: &[u8]) -> Result<Self> {
-        let (offset, size) = (Self::RANGE.offset(), Self::RANGE.size());
+    fn try_read(bytes: &[u8], save_type: SaveType) -> Result<Self> {
+        let range = Self::BLOCK_TYPE.range(save_type);
+        let (offset, size) = (range.offset(), range.size());
         Self::try_read_from_bytes(&bytes[offset..offset + size]).or(Err(Error::BufferSize {
-            requirement_source: Some("Gen 7 Save Block".to_owned()),
+            requirement_source: Some(Self::BLOCK_TYPE.to_string()),
             expected: size_of::<Self>(),
-            received: bytes.len(),
+            received: bytes[offset..offset + size].len(),
         }))
     }
 }
 
+#[derive(Debug, PartialEq, Eq, Clone, Copy, Display)]
+#[repr(u8)]
+#[allow(unused)]
 pub enum Gen7BlockType {
     MyItem = 0,
     Situation = 1,
@@ -168,3 +176,47 @@ impl Gen7BlockType {
         }
     }
 }
+
+#[derive(Debug, Clone, TryFromBytes, IntoBytes, KnownLayout, Immutable)]
+#[repr(C, packed)]
+pub struct MyStatus {
+    pub trainer_id: zerocopy::U16<LittleEndian>,
+    pub secret_id: zerocopy::U16<LittleEndian>,
+    pub game_raw: u8,
+    pub gender_raw: u8,
+    _gap1: [u8; 10],
+    pub game_sync_id: [u8; 8],
+    pub nex_unique_id: [u8; 8],
+    _gap2: [u8; 8],
+    pub festa_id: zerocopy::U32<LittleEndian>,
+    _gap3: [u8; 2],
+    pub region: u8,
+    pub country: u8,
+    _gap4: [u8; 4],
+    pub console_region: u8,
+    pub language: Language,
+    _gap5: [u8; 2],
+    pub trainer_name: SizedUtf16String<26>,
+    _gap6: [u8; 2],
+    pub dress_up_raw: u8,
+    _gap7: [u8; 35],
+    pub mega_zmove_unlocked_raw: u8,
+    _gap8: u8,
+    pub ball_throw_type: u8,
+    _gap9: [u8; 68],
+}
+
+impl ZerocopyBlock for MyStatus {
+    const BLOCK_TYPE: Gen7BlockType = Gen7BlockType::MyStatus;
+}
+
+assert_offset!(MyStatus, game_raw, 0x04);
+assert_offset!(MyStatus, game_sync_id, 0x10);
+assert_offset!(MyStatus, nex_unique_id, 0x18);
+assert_offset!(MyStatus, festa_id, 0x28);
+assert_offset!(MyStatus, region, 0x2e);
+assert_offset!(MyStatus, console_region, 0x34);
+assert_offset!(MyStatus, trainer_name, 0x38);
+assert_offset!(MyStatus, dress_up_raw, 0x54);
+assert_offset!(MyStatus, mega_zmove_unlocked_raw, 0x78);
+assert_offset!(MyStatus, ball_throw_type, 0x7a);

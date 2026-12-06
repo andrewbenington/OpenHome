@@ -1,12 +1,10 @@
 use super::{BOX_COLS, BOX_COUNT, BOX_ROWS, BOX_SLOTS, BoxIndex, BoxSlot, Pk7, Pk7Buffer};
 use crate::encryption;
-use crate::gen7_alola::gen7_alola_save_blocks::{BlockRange, Gen7BlockType};
+use crate::gen7_alola::gen7_alola_save_blocks::{MyStatus, ZerocopyBlock};
 use crate::log;
 use crate::result::{Error, Result};
 use crate::traits::PkmBytes;
-use crate::util;
 
-use pkm_rs_types::BinaryGender;
 use pkm_rs_types::BoundViolated;
 use pkm_rs_types::Language;
 use pkm_rs_types::OriginGame;
@@ -24,8 +22,6 @@ use crate::encryption::MemeCrypto;
 
 const SM_SIZE_BYTES: usize = 0x6be00;
 const USUM_SIZE_BYTES: usize = 0x6cc00;
-
-const TRAINER_DATA_SIZE: usize = 0xc0;
 
 const SM_BOX_DATA_OFFSET: usize = 0x04e00;
 const SM_BOX_NAMES_OFFSET: usize = 0x04800;
@@ -141,19 +137,8 @@ impl Gen7AlolaSave {
         encryption::crc16_ccitt_invert(&self.bytes, self.save_type.box_data_offset(), BOX_DATA_SIZE)
     }
 
-    fn get_trainer_data(&self) -> TrainerDataGen7Alola {
-        TrainerDataGen7Alola::from_bytes(
-            &self
-                .get_block_bytes(Gen7BlockType::MyStatus)
-                .try_into()
-                .unwrap(),
-        )
-    }
-
-    fn get_block_bytes(&self, block: Gen7BlockType) -> &[u8] {
-        let BlockRange { offset, size } = block.range(self.save_type);
-        let (offset, size) = (offset as usize, size as usize);
-        &self.bytes[offset..offset + size]
+    fn get_trainer_data(&self) -> Result<MyStatus> {
+        MyStatus::try_read(&self.bytes, self.save_type)
     }
 
     fn copy_pokemon_bytes_to(&mut self, box_index: BoxIndex, box_slot: BoxSlot, data: &[u8]) {
@@ -198,13 +183,18 @@ impl Gen7AlolaSave {
         }
     }
 
-    fn set_mon_at(&mut self, box_index: BoxIndex, box_slot: BoxSlot, mut mon: Option<Pk7>) {
+    fn set_mon_at(
+        &mut self,
+        box_index: BoxIndex,
+        box_slot: BoxSlot,
+        mut mon: Option<Pk7>,
+    ) -> Result<()> {
         let mon_bytes = if let Some(mon) = &mut mon {
             // checksum should always be up-to-date in the box data
             mon.refresh_checksum();
             mon.to_box_bytes_encrypted()
         } else {
-            Pk7::empty_box_slot_bytes(&self.get_trainer_data().trainer_name)
+            Pk7::empty_box_slot_bytes(&self.get_trainer_data()?.trainer_name)
         };
 
         // write bytes to box slot
@@ -215,6 +205,8 @@ impl Gen7AlolaSave {
         let calculated_checksum = self.calculate_pc_checksum();
         self.bytes[checksum_offset..checksum_offset + 2]
             .copy_from_slice(&calculated_checksum.to_le_bytes());
+
+        Ok(())
     }
 
     fn box_name(&self, box_index: BoxIndex) -> BoxName {
@@ -261,12 +253,12 @@ impl Gen7AlolaSave {
         bytes.len() == SM_SIZE_BYTES || bytes.len() == USUM_SIZE_BYTES
     }
 
-    fn display_tid(&self) -> String {
-        let trainer_data = self.get_trainer_data();
-        crate::util::six_digit_trainer_id_from_parts(
-            trainer_data.trainer_id,
-            trainer_data.secret_id,
-        )
+    fn display_tid(&self) -> Result<String> {
+        let trainer_data = self.get_trainer_data()?;
+        Ok(crate::util::six_digit_trainer_id_from_parts(
+            trainer_data.trainer_id.get(),
+            trainer_data.secret_id.get(),
+        ))
     }
 
     const fn includes_origin(origin: OriginGame) -> bool {
@@ -290,11 +282,13 @@ impl Gen7AlolaSave {
     }
 
     #[wasm_bindgen(js_name = setMonAt)]
-    pub fn set_mon_at_wasm(&mut self, box_index: u8, box_slot: u8, mon: Option<Pk7>) {
+    pub fn set_mon_at_wasm(&mut self, box_index: u8, box_slot: u8, mon: Option<Pk7>) -> Result<()> {
         if let Ok(box_index) = box_index.try_into()
             && let Ok(box_slot) = box_slot.try_into()
         {
             self.set_mon_at(box_index, box_slot, mon)
+        } else {
+            Ok(())
         }
     }
 
@@ -336,28 +330,28 @@ impl Gen7AlolaSave {
     }
 
     #[wasm_bindgen(getter = displayId)]
-    pub fn display_tid_wasm(&self) -> String {
+    pub fn display_tid_wasm(&self) -> Result<String> {
         self.display_tid()
     }
 
     #[wasm_bindgen(getter = trainerName)]
-    pub fn trainer_name_wasm(&self) -> String {
-        self.get_trainer_data().trainer_name.to_string()
+    pub fn trainer_name_wasm(&self) -> Result<String> {
+        Ok(self.get_trainer_data()?.trainer_name.to_string())
     }
 
     #[wasm_bindgen(getter = trainerId)]
-    pub fn trainer_id_wasm(&self) -> u16 {
-        self.get_trainer_data().trainer_id
+    pub fn trainer_id_wasm(&self) -> Result<u16> {
+        Ok(self.get_trainer_data()?.trainer_id.get())
     }
 
     #[wasm_bindgen(getter = secretId)]
-    pub fn secret_id_wasm(&self) -> u16 {
-        self.get_trainer_data().secret_id
+    pub fn secret_id_wasm(&self) -> Result<u16> {
+        Ok(self.get_trainer_data()?.secret_id.get())
     }
 
     #[wasm_bindgen(getter = trainerGender)]
-    pub fn trainer_gender_wasm(&self) -> u16 {
-        self.get_trainer_data().trainer_gender as u16
+    pub fn trainer_gender_wasm(&self) -> Result<u16> {
+        Ok(self.get_trainer_data()?.gender_raw as u16)
     }
 
     #[wasm_bindgen(js_name = getBoxName)]
@@ -394,13 +388,13 @@ impl Gen7AlolaSave {
     }
 
     #[wasm_bindgen(getter = gameOfOrigin)]
-    pub fn game_of_origin_wasm(&self) -> OriginGame {
-        OriginGame::from(self.get_trainer_data().game_code)
+    pub fn game_of_origin_wasm(&self) -> Result<OriginGame> {
+        Ok(OriginGame::from(self.get_trainer_data()?.game_raw))
     }
 
     #[wasm_bindgen(getter = language)]
-    pub fn language_wasm(&self) -> Language {
-        self.get_trainer_data().language
+    pub fn language_wasm(&self) -> Result<Language> {
+        Ok(self.get_trainer_data()?.language)
     }
 
     #[wasm_bindgen(js_name = includesOrigin)]
@@ -416,51 +410,6 @@ impl Gen7AlolaSave {
     #[wasm_bindgen(js_name = prepareBytesForSaving)]
     pub fn prepare_bytes_for_saving_wasm(&self) -> Box<[u8]> {
         self.prepare_bytes_for_saving()
-    }
-}
-
-#[cfg_attr(feature = "wasm", wasm_bindgen)]
-#[derive(Default, Debug, Serialize, Clone, Copy)]
-pub struct TrainerDataGen7Alola {
-    pub trainer_id: u16,
-    pub secret_id: u16,
-    pub game_code: u8,
-    pub language: Language,
-    pub trainer_gender: BinaryGender,
-    #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
-    pub trainer_name: SizedUtf16String<26>,
-}
-
-impl TrainerDataGen7Alola {
-    fn from_bytes(block_bytes: &[u8; TRAINER_DATA_SIZE]) -> Self {
-        Self {
-            trainer_id: read_u16_le!(block_bytes, 0),
-            secret_id: read_u16_le!(block_bytes, 2),
-            game_code: block_bytes[4],
-            language: Language::try_from(block_bytes[0x35]).unwrap_or(Language::None),
-            trainer_gender: BinaryGender::from(util::get_flag(block_bytes, 5, 0)),
-            trainer_name: SizedUtf16String::from_bytes(block_bytes[56..82].try_into().unwrap()),
-        }
-    }
-
-    // fn to_bytes(self) -> [u8; TRAINER_DATA_SIZE] {
-    //     let mut bytes = [0u8; TRAINER_DATA_SIZE];
-    //     bytes[0..2].copy_from_slice(&self.trainer_id.to_le_bytes());
-    //     bytes[2..4].copy_from_slice(&self.secret_id.to_le_bytes());
-    //     bytes[4] = self.game_code;
-    //     util::set_flag(&mut bytes, 5, 0, self.trainer_gender);
-    //     bytes[56..80].copy_from_slice(&self.trainer_name.bytes());
-    //     bytes
-    // }
-}
-
-#[cfg(feature = "wasm")]
-#[wasm_bindgen]
-#[allow(clippy::missing_const_for_fn)]
-impl TrainerDataGen7Alola {
-    #[wasm_bindgen]
-    pub fn get_name_wasm(&self) -> String {
-        self.trainer_name.to_string()
     }
 }
 
@@ -518,7 +467,7 @@ mod tests {
 
         assert_eq!(scyther.species_and_form.0.get_ndex(), NationalDex::Scyther);
 
-        save.set_mon_at(box_index, box_slot, None);
+        save.set_mon_at(box_index, box_slot, None)?;
         save.prepare_bytes_for_saving();
 
         Ok(())
@@ -577,7 +526,7 @@ mod tests {
         let box_index = BoxIndex::check_bound(0).expect("should be valid");
         let box_slot = BoxSlot::check_bound(9).expect("should be valid");
 
-        save.set_mon_at(box_index, box_slot, Some(ribbon_master_pk7));
+        save.set_mon_at(box_index, box_slot, Some(ribbon_master_pk7))?;
         let retrieved_ribbon_master = save
             .get_mon_at(box_index, box_slot)?
             .expect("ribbon master is present");
