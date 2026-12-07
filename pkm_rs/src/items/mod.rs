@@ -46,3 +46,11 @@ impl ItemDataTs {
         }
     }
 }
+
+#[derive(Debug, Clone, Copy, thiserror::Error)]
+pub enum ItemUpdateError {
+    #[error("No pouch found for item")]
+    PouchNotFound,
+    #[error("The item is not yet in the pouch, and the pouch is full")]
+    PouchFull,
+}

@@ -118,6 +118,10 @@ impl Gen7AlolaSave {
     #[cfg(feature = "wasm")]
     pub fn prepare_bytes_for_saving(&mut self) {
         self.refresh_block_checksum(BlockType::BoxPokemon);
+        self.refresh_block_checksum(BlockType::MyItem);
+        // for block in BlockType::iter() {
+        //     self.refresh_block_checksum(block);
+        // }
         self.refresh_save_checksum();
     }
 
@@ -168,6 +172,19 @@ impl Gen7AlolaSave {
                 .get_items(item_inventory_bytes, self.save_type)
                 .collect::<Vec<_>>()
         })
+    }
+
+    pub fn update_item_inventory(&mut self, item_data: Gen7ItemData) -> Result<()> {
+        let pouch = Gen7ItemStorage::pouch_for(item_data.item_id(), self.save_type)
+            .ok_or(Error::other("unsupported item sent to Alola save"))?;
+        pouch.set_item(&mut self.bytes, self.save_type, item_data)?;
+
+        Ok(())
+    }
+
+    pub fn get_item_data(&mut self, item_id: u16) -> Option<Gen7ItemData> {
+        let pouch = Gen7ItemStorage::pouch_for(item_id, self.save_type)?;
+        pouch.get_item(&mut self.bytes, self.save_type, item_id)
     }
 
     fn copy_pokemon_bytes_to(&mut self, box_index: BoxIndex, box_slot: BoxSlot, data: &[u8]) {
@@ -447,13 +464,7 @@ impl Gen7AlolaSave {
     #[wasm_bindgen(js_name = updateItemData)]
     pub fn update_item_inventory_wasm(&mut self, v: Ts<ItemDataTs>) -> JsResult<()> {
         let item_data = v.to_rust()?;
-        let pouch = Gen7ItemStorage::pouch_for(v.to_rust()?.index, self.save_type)
-            .ok_or(Error::other("unsupported item sent to Alola save"))?;
-        pouch.set_item(
-            &mut self.bytes,
-            self.save_type,
-            Gen7ItemData::from_ts(item_data),
-        );
+        self.update_item_inventory(Gen7ItemData::from_ts(item_data))?;
 
         Ok(())
     }
@@ -471,7 +482,6 @@ impl Gen7AlolaSave {
 mod tests {
     use std::path::Path;
 
-    use pkm_rs_resources::items::Item;
     use pkm_rs_types::NationalDex;
 
     use crate::checksum::Checksum;
@@ -616,35 +626,41 @@ mod tests {
         Ok(())
     }
 
-    #[test]
-    fn items_moon() -> Result<()> {
-        let moon_bytes = save_bytes_from_file(&Path::new("gen7-alola").join("moon"))?;
-        let save = Gen7AlolaSave::from_bytes(&moon_bytes)?;
-
-        for item_data in save.item_inventory() {
-            let item_name = Item::new(item_data.item_id())
-                .map(|i| i.name())
-                .unwrap_or(format!("<unknown item: {}", item_data.item_id()));
-            let item_count = item_data.count();
-
-            println!("{item_name:#?}: {item_count}");
-        }
-        Ok(())
-    }
+    const HONDEW_BERRY: u16 = 172;
 
     #[test]
-    fn items_ultra_moon() -> Result<()> {
-        let moon_bytes = save_bytes_from_file(&Path::new("gen7-alola").join("ultrasun"))?;
-        let save = Gen7AlolaSave::from_bytes(&moon_bytes)?;
+    fn can_update_items_ultra_sun() -> Result<()> {
+        let save_bytes = save_bytes_from_file(&Path::new("gen7-alola").join("ultrasun"))?;
+        let mut save = Gen7AlolaSave::from_bytes(&save_bytes)?;
 
-        for item_data in save.item_inventory() {
-            let item_name = Item::new(item_data.item_id())
-                .map(|i| i.name())
-                .unwrap_or(format!("<unknown item: {}", item_data.item_id()));
-            let item_count = item_data.count();
+        save.update_item_inventory(
+            Gen7ItemData::new()
+                .with_item_id(HONDEW_BERRY)
+                .with_count(12),
+        )?;
 
-            println!("{item_name:#?}: {item_count}");
-        }
+        let hondew_berries = save
+            .get_item_data(HONDEW_BERRY)
+            .expect("Hondew Berries are present after being added to save");
+
+        assert_eq!(
+            hondew_berries.count(),
+            12,
+            "adding Hondew Berries to Ultra Sun save persists"
+        );
+
+        save.prepare_bytes_for_saving();
+
+        let hondew_berries = save
+            .get_item_data(HONDEW_BERRY)
+            .expect("Hondew Berries are present after being added to save and saving");
+
+        assert_eq!(
+            hondew_berries.count(),
+            12,
+            "adding Hondew Berries to Ultra Sun save persists after saving"
+        );
+
         Ok(())
     }
 }

@@ -1,7 +1,7 @@
 use pkm_rs_derive::assert_offset;
 use pkm_rs_types::Language;
 use pkm_rs_types::strings::SizedUtf16String;
-use strum::Display;
+use strum::{Display, EnumIter};
 use zerocopy::{Immutable, IntoBytes, KnownLayout, LittleEndian, TryFromBytes};
 
 use crate::bytes::ByteSpan;
@@ -21,7 +21,7 @@ pub trait ZerocopyBlock: TryFromBytes + Sized {
     }
 }
 
-#[derive(Debug, PartialEq, Eq, Clone, Copy, Display)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy, Display, EnumIter)]
 #[repr(u8)]
 #[allow(unused)]
 pub enum Gen7BlockType {

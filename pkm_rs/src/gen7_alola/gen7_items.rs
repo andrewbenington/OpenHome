@@ -1,8 +1,11 @@
+use std::ops::Range;
+
 use crate::bytes::ByteSpan;
 use crate::gen7_alola::gen7_alola_save::SaveType;
-use crate::items::ItemDataTs;
 use crate::items::{ItemAvailability, OpenhomeItemCategory, merge_dedup::is_strictly_ascending};
+use crate::items::{ItemDataTs, ItemUpdateError};
 use crate::merge_dedup;
+use crate::result::StdResult;
 
 use pkm_rs_types::TryIntoTs;
 use strum::IntoEnumIterator;
@@ -35,6 +38,8 @@ pub enum Gen7AlolaItemPouch {
     BattleItems = 6,
 }
 
+const ITEM_DATA_SIZE: u32 = 4;
+
 impl Gen7AlolaItemPouch {
     pub const fn from_openhome(openhome_category: OpenhomeItemCategory) -> Option<Self> {
         use OpenhomeItemCategory as Category;
@@ -51,26 +56,37 @@ impl Gen7AlolaItemPouch {
 
     pub const fn byte_span_sun_moon(&self) -> Option<ByteSpan> {
         match self {
-            Self::Other => Some(ByteSpan::new(0x000, 430)),
-            Self::Medicine => Some(ByteSpan::new(0xB48, 64)),
-            Self::TechnicalMachines => Some(ByteSpan::new(0x998, 108)),
-            Self::Berries => Some(ByteSpan::new(0xC48, 72)),
-            Self::KeyItems => Some(ByteSpan::new(0x6B8, 184)),
-            Self::ZCrystals => Some(ByteSpan::new(0xD68, 30)),
+            Self::Other => Some(ByteSpan::new(0x000, 430 * ITEM_DATA_SIZE)),
+            Self::Medicine => Some(ByteSpan::new(0xB48, 64 * ITEM_DATA_SIZE)),
+            Self::TechnicalMachines => Some(ByteSpan::new(0x998, 108 * ITEM_DATA_SIZE)),
+            Self::Berries => Some(ByteSpan::new(0xC48, 72 * ITEM_DATA_SIZE)),
+            Self::KeyItems => Some(ByteSpan::new(0x6B8, 184 * ITEM_DATA_SIZE)),
+            Self::ZCrystals => Some(ByteSpan::new(0xD68, 30 * ITEM_DATA_SIZE)),
             Self::BattleItems => None,
         }
     }
 
     pub const fn byte_span_ultra_sun_moon(&self) -> ByteSpan {
         match self {
-            Self::Other => ByteSpan::new(0x000, 427),
-            Self::Medicine => ByteSpan::new(0xB74, 60),
-            Self::TechnicalMachines => ByteSpan::new(0x9C4, 108),
-            Self::Berries => ByteSpan::new(0xC64, 67),
-            Self::KeyItems => ByteSpan::new(0x6AC, 198),
-            Self::ZCrystals => ByteSpan::new(0xD70, 35),
-            Self::BattleItems => ByteSpan::new(0xDFC, 11),
+            Self::Other => ByteSpan::new(0x000, 427 * ITEM_DATA_SIZE),
+            Self::Medicine => ByteSpan::new(0xB74, 60 * ITEM_DATA_SIZE),
+            Self::TechnicalMachines => ByteSpan::new(0x9C4, 108 * ITEM_DATA_SIZE),
+            Self::Berries => ByteSpan::new(0xC64, 67 * ITEM_DATA_SIZE),
+            Self::KeyItems => ByteSpan::new(0x6AC, 198 * ITEM_DATA_SIZE),
+            Self::ZCrystals => ByteSpan::new(0xD70, 35 * ITEM_DATA_SIZE),
+            Self::BattleItems => ByteSpan::new(0xDFC, 11 * ITEM_DATA_SIZE),
         }
+    }
+
+    const fn byte_range(&self, save_type: SaveType) -> Range<usize> {
+        match save_type {
+            SaveType::SunMoon => match self.byte_span_sun_moon() {
+                Some(span) => span,
+                None => ByteSpan::new(0, 0),
+            },
+            SaveType::UltraSunMoon => self.byte_span_ultra_sun_moon(),
+        }
+        .range()
     }
 
     pub fn get_items(
@@ -78,17 +94,7 @@ impl Gen7AlolaItemPouch {
         bytes: &[u8],
         save_type: SaveType,
     ) -> impl Iterator<Item = Gen7ItemData> {
-        let byte_span = match save_type {
-            SaveType::SunMoon => match self.byte_span_sun_moon() {
-                Some(span) => span,
-                None => ByteSpan::new(0, 0),
-            },
-            SaveType::UltraSunMoon => self.byte_span_ultra_sun_moon(),
-        };
-
-        let (offset, size) = (byte_span.offset(), byte_span.size());
-        let pouch_bytes = &bytes[offset..offset + size];
-        pouch_bytes
+        bytes[self.byte_range(save_type)]
             .as_chunks::<4>()
             .0
             .iter()
@@ -97,19 +103,43 @@ impl Gen7AlolaItemPouch {
             .map(Gen7ItemData)
     }
 
-    pub fn set_item(&self, bytes: &mut [u8], save_type: SaveType, item_data: Gen7ItemData) {
-        let byte_span = match save_type {
-            SaveType::SunMoon => match self.byte_span_sun_moon() {
-                Some(span) => span,
-                None => ByteSpan::new(0, 0),
-            },
-            SaveType::UltraSunMoon => self.byte_span_ultra_sun_moon(),
-        };
+    pub fn get_item(
+        &self,
+        bytes: &mut [u8],
+        save_type: SaveType,
+        item_id: u16,
+    ) -> Option<Gen7ItemData> {
+        let pouch_bytes = &mut bytes[self.byte_range(save_type)];
 
-        let (offset, size) = (byte_span.offset(), byte_span.size());
-        let pouch_bytes = &mut bytes[offset..offset + size];
+        for chunk in pouch_bytes.as_chunks_mut::<4>().0 {
+            let current_item_data = Gen7ItemData::from_le_bytes(*chunk);
+            if current_item_data.item_id() == item_id {
+                return Some(current_item_data);
+            }
+        }
 
-        pouch_bytes.copy_from_slice(&item_data.0.to_le_bytes());
+        None
+    }
+
+    pub fn set_item(
+        &self,
+        bytes: &mut [u8],
+        save_type: SaveType,
+        updated_item_data: Gen7ItemData,
+    ) -> StdResult<(), ItemUpdateError> {
+        let pouch_bytes = &mut bytes[self.byte_range(save_type)];
+
+        for chunk in pouch_bytes.as_chunks_mut::<4>().0 {
+            let current_item_data = Gen7ItemData::from_le_bytes(*chunk);
+            if current_item_data.item_id() == updated_item_data.item_id()
+                || current_item_data.item_id() == 0
+            {
+                *chunk = updated_item_data.to_le_bytes();
+                return Ok(());
+            }
+        }
+
+        Err(ItemUpdateError::PouchFull)
     }
 }
 
@@ -158,6 +188,14 @@ impl Gen7ItemData {
             .with_item_id(ts.index)
             .with_count(ts.count as u16)
             .with_is_new(ts.is_new)
+    }
+
+    pub const fn from_le_bytes(bytes: [u8; 4]) -> Self {
+        Self(u32::from_le_bytes(bytes))
+    }
+
+    pub const fn to_le_bytes(self) -> [u8; 4] {
+        self.0.to_le_bytes()
     }
 }
 
