@@ -1,6 +1,10 @@
 use super::{BOX_COLS, BOX_COUNT, BOX_ROWS, BOX_SLOTS, BoxIndex, BoxSlot, Pk7, Pk7Buffer};
+#[cfg(feature = "wasm")]
+use crate::bytes::ByteSpan;
 use crate::encryption;
-use crate::gen7_alola::gen7_alola_save_blocks::{Gen7BlockType, MyStatus, ZerocopyBlock};
+use crate::gen7_alola::gen7_alola_save_blocks::{
+    Gen7BlockType as BlockType, MyStatus, ZerocopyBlock,
+};
 use crate::gen7_alola::gen7_items::{Gen7AlolaItemPouch, Gen7ItemData, Gen7ItemStorage};
 use crate::items::ItemDataTs;
 use crate::log;
@@ -26,20 +30,14 @@ use crate::encryption::MemeCrypto;
 const SM_SIZE_BYTES: usize = 0x6be00;
 const USUM_SIZE_BYTES: usize = 0x6cc00;
 
-const SM_BOX_DATA_OFFSET: usize = 0x04e00;
-const SM_BOX_NAMES_OFFSET: usize = 0x04800;
-const USUM_BOX_DATA_OFFSET: usize = 0x05200;
-const USUM_BOX_NAMES_OFFSET: usize = 0x04c00;
-
-const BOX_DATA_SIZE: usize = 0x36600;
 const BOX_NAME_BYTE_LENGTH: usize = 0x22;
 
 type BoxName = SizedUtf16String<BOX_NAME_BYTE_LENGTH>;
 
 #[cfg(feature = "wasm")]
-const USUM_PC_CHECKSUM_OFFSET: usize = USUM_SIZE_BYTES - 0x200 + 0x14 + (14 * 8) + 6;
+const USUM_BLOCK_CHECKSUMS_OFFSET: usize = USUM_SIZE_BYTES - 0x200 + 0x14;
 #[cfg(feature = "wasm")]
-const SM_PC_CHECKSUM_OFFSET: usize = SM_SIZE_BYTES - 0x200 + 0x14 + (14 * 8) + 6;
+const SM_BLOCK_CHECKSUMS_OFFSET: usize = SM_SIZE_BYTES - 0x200 + 0x14;
 
 #[derive(tsify::Tsify, Serialize, Deserialize, Debug, Clone, Copy)]
 pub enum SaveType {
@@ -48,44 +46,39 @@ pub enum SaveType {
 }
 
 impl SaveType {
-    const fn file_size_bytes(&self) -> usize {
+    const fn file_size_bytes(self) -> usize {
         match self {
             SaveType::SunMoon => SM_SIZE_BYTES,
             SaveType::UltraSunMoon => USUM_SIZE_BYTES,
         }
     }
 
-    const fn box_data_offset(&self) -> usize {
-        match self {
-            SaveType::SunMoon => SM_BOX_DATA_OFFSET,
-            SaveType::UltraSunMoon => USUM_BOX_DATA_OFFSET,
-        }
-    }
-
-    const fn mon_byte_offset(&self, box_index: BoxIndex, box_slot: BoxSlot) -> usize {
+    const fn mon_byte_offset(self, box_index: BoxIndex, box_slot: BoxSlot) -> usize {
+        let pc_data_offset = BlockType::BoxPokemon.byte_span(self).offset();
         let box_offset =
-            self.box_data_offset() + box_index.to_usize() * BOX_SLOTS as usize * (Pk7::BOX_SIZE);
+            pc_data_offset + box_index.to_usize() * BOX_SLOTS as usize * (Pk7::BOX_SIZE);
         box_offset + box_slot.to_usize() * Pk7::BOX_SIZE
     }
 
-    const fn pc_checksum_offset(&self) -> usize {
+    const fn pc_checksum_offset(self) -> usize {
+        self.block_checksum_offset(BlockType::BoxPokemon)
+    }
+
+    const fn block_checksums_offset(self) -> usize {
         match self {
-            SaveType::SunMoon => SM_PC_CHECKSUM_OFFSET,
-            SaveType::UltraSunMoon => USUM_PC_CHECKSUM_OFFSET,
+            SaveType::SunMoon => SM_BLOCK_CHECKSUMS_OFFSET,
+            SaveType::UltraSunMoon => USUM_BLOCK_CHECKSUMS_OFFSET,
         }
     }
 
-    const fn meme_crypto(&self) -> MemeCrypto {
+    const fn block_checksum_offset(self, block: BlockType) -> usize {
+        self.block_checksums_offset() + (block as usize * 8) + 6
+    }
+
+    const fn meme_crypto(self) -> MemeCrypto {
         match self {
             SaveType::SunMoon => MemeCrypto::SunMoon,
             SaveType::UltraSunMoon => MemeCrypto::UltraSunUltraMoon,
-        }
-    }
-
-    const fn box_names_offset(&self) -> usize {
-        match self {
-            SaveType::SunMoon => SM_BOX_NAMES_OFFSET,
-            SaveType::UltraSunMoon => USUM_BOX_NAMES_OFFSET,
         }
     }
 }
@@ -125,19 +118,31 @@ impl Gen7AlolaSave {
     }
 
     #[cfg(feature = "wasm")]
-    pub fn prepare_bytes_for_saving(&self) -> Box<[u8]> {
-        let mut bytes = self.bytes.clone();
-
-        let pc_checksum_offset = self.save_type.pc_checksum_offset();
-        bytes[pc_checksum_offset..pc_checksum_offset + 2]
-            .copy_from_slice(&self.calc_checksum().to_le_bytes());
-        self.save_type.meme_crypto().sign_in_place(&mut bytes);
-
-        bytes
+    pub fn prepare_bytes_for_saving(&mut self) {
+        self.refresh_block_checksum(BlockType::BoxPokemon);
+        self.refresh_save_checksum();
     }
 
-    fn calculate_pc_checksum(&self) -> u16 {
-        encryption::crc16_ccitt_invert(&self.bytes, self.save_type.box_data_offset(), BOX_DATA_SIZE)
+    #[cfg(feature = "wasm")]
+    pub fn refresh_block_checksum(&mut self, block: BlockType) {
+        let checksum = self.calculate_block_checksum(block);
+        self.set_block_checksum(block, checksum);
+    }
+
+    #[cfg(feature = "wasm")]
+    pub fn set_block_checksum(&mut self, block: BlockType, checksum: u16) {
+        let checksum_offset = self.save_type.block_checksum_offset(block);
+        self.bytes[checksum_offset..checksum_offset + 2].copy_from_slice(&checksum.to_le_bytes());
+    }
+
+    #[cfg(feature = "wasm")]
+    pub fn refresh_save_checksum(&mut self) {
+        self.save_type.meme_crypto().sign_in_place(&mut self.bytes);
+    }
+
+    fn calculate_block_checksum(&self, block: BlockType) -> u16 {
+        let span = block.byte_span(self.save_type);
+        encryption::crc16_ccitt_invert(&self.bytes, span.offset(), span.size())
     }
 
     fn get_trainer_data(&self) -> Result<MyStatus> {
@@ -145,7 +150,7 @@ impl Gen7AlolaSave {
     }
 
     fn item_inventory(&self) -> impl Iterator<Item = Gen7ItemData> {
-        let span = Gen7BlockType::MyItem.byte_span(self.save_type);
+        let span = BlockType::MyItem.byte_span(self.save_type);
         let item_inventory_bytes = &self.bytes[span.range()];
 
         Gen7AlolaItemPouch::iter().flat_map(|pouch| {
@@ -216,7 +221,7 @@ impl Gen7AlolaSave {
 
         // refresh pc checksum
         let checksum_offset = self.save_type.pc_checksum_offset();
-        let calculated_checksum = self.calculate_pc_checksum();
+        let calculated_checksum = self.calculate_block_checksum(BlockType::BoxPokemon);
         self.bytes[checksum_offset..checksum_offset + 2]
             .copy_from_slice(&calculated_checksum.to_le_bytes());
 
@@ -224,8 +229,8 @@ impl Gen7AlolaSave {
     }
 
     fn box_name(&self, box_index: BoxIndex) -> BoxName {
-        let start =
-            self.save_type.box_names_offset() + BOX_NAME_BYTE_LENGTH * box_index.get() as usize;
+        let start = BlockType::BoxNames.offset(self.save_type)
+            + BOX_NAME_BYTE_LENGTH * box_index.get() as usize;
         let end = start + BOX_NAME_BYTE_LENGTH;
         let name_bytes: [u8; BOX_NAME_BYTE_LENGTH] = self.bytes[start..end]
             .try_into()
@@ -334,8 +339,8 @@ impl Gen7AlolaSave {
     }
 
     #[wasm_bindgen]
-    pub fn calc_checksum(&self) -> u16 {
-        encryption::crc16_ccitt_invert(&self.bytes, self.save_type.box_data_offset(), BOX_DATA_SIZE)
+    pub fn calc_pc_checksum_wasm(&self) -> u16 {
+        self.calculate_block_checksum(BlockType::BoxPokemon)
     }
 
     #[wasm_bindgen(js_name = isValidSave)]
@@ -444,8 +449,9 @@ impl Gen7AlolaSave {
     }
 
     #[wasm_bindgen(js_name = prepareBytesForSaving)]
-    pub fn prepare_bytes_for_saving_wasm(&self) -> Box<[u8]> {
-        self.prepare_bytes_for_saving()
+    pub fn prepare_bytes_for_saving_wasm(&mut self) -> Box<[u8]> {
+        self.prepare_bytes_for_saving();
+        self.bytes.clone()
     }
 }
 
@@ -471,17 +477,15 @@ mod tests {
         use crate::checksum::{ChecksumAlgorithm, ChecksumU16Le};
 
         let moon_bytes = save_bytes_from_file(&Path::new("gen7-alola").join("moon"))?;
-        let save = Gen7AlolaSave::from_bytes(&moon_bytes)?;
-        assert_eq!(save.calc_checksum(), 0xb28d);
+        let mut save = Gen7AlolaSave::from_bytes(&moon_bytes)?;
+        assert_eq!(save.calc_pc_checksum_wasm(), 0xb28d);
 
-        let after_serialized_bytes = save.prepare_bytes_for_saving();
-        let reserialized = Gen7AlolaSave::from_bytes(&after_serialized_bytes)?;
-        assert_eq!(reserialized.calc_checksum(), 0xb28d);
+        save.prepare_bytes_for_saving();
+        assert_eq!(ChecksumU16Le::calc_over_bytes(&save.bytes), 0x3065);
 
-        assert_eq!(
-            ChecksumU16Le::calc_over_bytes(&after_serialized_bytes),
-            0x3065
-        );
+        let reserialized = Gen7AlolaSave::from_bytes(&save.bytes)?;
+        assert_eq!(reserialized.calc_pc_checksum_wasm(), 0xb28d);
+
         Ok(())
     }
 
@@ -515,7 +519,7 @@ mod tests {
         let moon_bytes = save_bytes_from_file(&Path::new("gen7-alola").join("moon"))?;
         let save = Gen7AlolaSave::from_bytes(&moon_bytes)?;
 
-        assert_eq!(save.calc_checksum(), 0xb28d);
+        assert_eq!(save.calc_pc_checksum_wasm(), 0xb28d);
         Ok(())
     }
 
@@ -524,7 +528,7 @@ mod tests {
         let moon_bytes = save_bytes_from_file(&Path::new("gen7-alola").join("ultrasun"))?;
         let save = Gen7AlolaSave::from_bytes(&moon_bytes)?;
 
-        assert_eq!(save.calc_checksum(), 0x4d97);
+        assert_eq!(save.calc_pc_checksum_wasm(), 0x4d97);
         Ok(())
     }
 

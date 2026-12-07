@@ -38,7 +38,7 @@ pub enum Gen7BlockType {
     FieldMenu = 10,
     ConfigSave = 11,
     GameTime = 12,
-    Box = 13,
+    BoxNames = 13,
     BoxPokemon = 14,
     ResortSave = 15,
     PlayTime = 16,
@@ -65,6 +65,10 @@ pub enum Gen7BlockType {
 }
 
 impl Gen7BlockType {
+    pub const fn block_id(self) -> usize {
+        self as usize
+    }
+
     const fn range_sun_moon(&self) -> ByteSpan {
         match self {
             Self::MyItem => ByteSpan::new(0x00000, 0x00DE0),
@@ -80,7 +84,7 @@ impl Gen7BlockType {
             Self::FieldMenu => ByteSpan::new(0x04200, 0x00020),
             Self::ConfigSave => ByteSpan::new(0x04400, 0x00004),
             Self::GameTime => ByteSpan::new(0x04600, 0x00058),
-            Self::Box => ByteSpan::new(0x04800, 0x005E6),
+            Self::BoxNames => ByteSpan::new(0x04800, 0x005E6),
             Self::BoxPokemon => ByteSpan::new(0x04E00, 0x36600),
             Self::ResortSave => ByteSpan::new(0x3B400, 0x0572C),
             Self::PlayTime => ByteSpan::new(0x40C00, 0x00008),
@@ -122,7 +126,7 @@ impl Gen7BlockType {
             Self::FieldMenu => ByteSpan::new(0x04600, 0x0004C),
             Self::ConfigSave => ByteSpan::new(0x04800, 0x00004),
             Self::GameTime => ByteSpan::new(0x04A00, 0x00058),
-            Self::Box => ByteSpan::new(0x04C00, 0x005E6),
+            Self::BoxNames => ByteSpan::new(0x04C00, 0x005E6),
             Self::BoxPokemon => ByteSpan::new(0x05200, 0x36600),
             Self::ResortSave => ByteSpan::new(0x3B800, 0x0572C),
             Self::PlayTime => ByteSpan::new(0x41000, 0x00008),
@@ -154,6 +158,10 @@ impl Gen7BlockType {
             SaveType::SunMoon => self.range_sun_moon(),
             SaveType::UltraSunMoon => self.range_ultra_sun_moon(),
         }
+    }
+
+    pub const fn offset(&self, save_type: SaveType) -> usize {
+        self.byte_span(save_type).offset()
     }
 }
 
