@@ -30,6 +30,18 @@ impl MemeCrypto {
     pub fn sign_in_place(&self, bytes: &mut [u8]) {
         sign_with_meme_crypto(bytes, *self);
     }
+
+    #[cfg(test)]
+    pub fn stored_checksum(&self, bytes: &[u8]) -> [u8; 32] {
+        get_stored_signature(bytes, *self)
+    }
+
+    #[cfg(test)]
+    pub fn stored_checksum_is_valid(&self, bytes: &[u8]) -> bool {
+        let copied = &mut bytes.to_vec();
+        sign_with_meme_crypto(copied, *self);
+        get_stored_signature(copied, *self) == get_stored_signature(bytes, *self)
+    }
 }
 
 const SAVE_FILE_SIGNATURE_OFFSET: usize = 0x100;
@@ -52,6 +64,18 @@ fn sign_with_meme_crypto(bytes: &mut [u8], variant: MemeCrypto) {
     signature_span[0..32].copy_from_slice(&hash);
 
     sign_meme_data_in_place(signature_span);
+}
+
+#[cfg(test)]
+fn get_stored_signature(bytes: &[u8], variant: MemeCrypto) -> [u8; 32] {
+    let meme_crypto_offset = variant.meme_crypto_offset();
+
+    let (remaining_bytes, _) = bytes.split_at(bytes.len() - 0x200);
+
+    let signature_span =
+        &remaining_bytes[meme_crypto_offset..meme_crypto_offset + MEME_SIGNATURE_LENGTH];
+
+    *arrayref::array_ref![signature_span, 0, 32]
 }
 
 const DIGEST_LENGTH: usize = 8;

@@ -1,6 +1,4 @@
 use super::{BOX_COLS, BOX_COUNT, BOX_ROWS, BOX_SLOTS, BoxIndex, BoxSlot, Pk7, Pk7Buffer};
-#[cfg(feature = "wasm")]
-use crate::bytes::ByteSpan;
 use crate::encryption;
 use crate::gen7_alola::gen7_alola_save_blocks::{
     Gen7BlockType as BlockType, MyStatus, ZerocopyBlock,
@@ -84,7 +82,7 @@ impl SaveType {
 }
 
 #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = Gen7AlolaSaveRust))]
-#[derive(Serialize, Debug)]
+#[derive(Serialize, Debug, Clone)]
 pub struct Gen7AlolaSave {
     save_type: SaveType,
     #[serde(skip_serializing)]
@@ -133,6 +131,18 @@ impl Gen7AlolaSave {
     pub fn set_block_checksum(&mut self, block: BlockType, checksum: u16) {
         let checksum_offset = self.save_type.block_checksum_offset(block);
         self.bytes[checksum_offset..checksum_offset + 2].copy_from_slice(&checksum.to_le_bytes());
+    }
+
+    #[cfg(test)]
+    pub fn checksum_is_valid(&self) -> bool {
+        self.save_type
+            .meme_crypto()
+            .stored_checksum_is_valid(&self.bytes)
+    }
+
+    #[cfg(test)]
+    pub fn stored_save_checksum(&self) -> [u8; 32] {
+        self.save_type.meme_crypto().stored_checksum(&self.bytes)
     }
 
     #[cfg(feature = "wasm")]
@@ -449,9 +459,10 @@ impl Gen7AlolaSave {
     }
 
     #[wasm_bindgen(js_name = prepareBytesForSaving)]
-    pub fn prepare_bytes_for_saving_wasm(&mut self) -> Box<[u8]> {
-        self.prepare_bytes_for_saving();
-        self.bytes.clone()
+    pub fn prepare_bytes_for_saving_wasm(&self) -> Box<[u8]> {
+        let mut cloned: Self = self.clone();
+        cloned.prepare_bytes_for_saving();
+        cloned.bytes
     }
 }
 
@@ -468,7 +479,7 @@ mod tests {
     use crate::gen7_alola::pk7_buffer::Pk7Buffer;
     use crate::ohpkm::{OhpkmConvert, OhpkmV2};
     use crate::result::Result;
-    use crate::tests::{pkm_from_file, save_bytes_from_file};
+    use crate::tests::{TestResult, pkm_from_file, save_bytes_from_file};
 
     use super::*;
 
@@ -489,11 +500,35 @@ mod tests {
         Ok(())
     }
 
+    #[test]
+    fn stored_checksum_is_valid() -> TestResult<()> {
+        let moon_bytes = save_bytes_from_file(&Path::new("gen7-alola").join("moon"))?;
+        let mut save = Gen7AlolaSave::from_bytes(&moon_bytes)?;
+        assert!(save.checksum_is_valid());
+
+        save.prepare_bytes_for_saving();
+        assert!(save.checksum_is_valid());
+
+        Ok(())
+    }
+
+    #[test]
+    fn unchanged_file_keeps_checksum() -> TestResult<()> {
+        let moon_bytes = save_bytes_from_file(&Path::new("gen7-alola").join("moon"))?;
+        let mut save = Gen7AlolaSave::from_bytes(&moon_bytes)?;
+        let initial_checksum = save.stored_save_checksum();
+
+        save.prepare_bytes_for_saving();
+        save.prepare_bytes_for_saving_wasm();
+        assert!(save.stored_save_checksum() == initial_checksum);
+
+        Ok(())
+    }
+
     // this test checks for a previous bug caused by not padding the output of BigUint::to_bytes_be() in encryption::meme_crypto::rsa_private.
     // the bug would only occur roughly 1/256 times when encrypting with meme crypto, but was consistently recreatable by moving this scyther and then re-encrypting the save.
     #[test]
-    fn sun_encryption_doesnt_fail_due_to_unpadded_rsa_private_output()
-    -> std::result::Result<(), Box<dyn std::error::Error>> {
+    fn sun_encryption_doesnt_fail_due_to_unpadded_rsa_private_output() -> TestResult<()> {
         let moon_bytes =
             save_bytes_from_file(&Path::new("gen7-alola").join("sun_breaks_if_no_rsa_padding"))?;
         let mut save = Gen7AlolaSave::from_bytes(&moon_bytes)?;
