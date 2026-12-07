@@ -4,28 +4,9 @@ use pkm_rs_types::strings::SizedUtf16String;
 use strum::Display;
 use zerocopy::{Immutable, IntoBytes, KnownLayout, LittleEndian, TryFromBytes};
 
+use crate::bytes::ByteSpan;
 use crate::gen7_alola::gen7_alola_save::SaveType;
 use crate::result::{Error, Result};
-
-#[derive(Debug, Clone, Copy)]
-pub(crate) struct BlockRange {
-    pub offset: u32,
-    pub size: u32,
-}
-
-impl BlockRange {
-    pub const fn new(offset: u32, size: u32) -> BlockRange {
-        Self { offset, size }
-    }
-
-    pub const fn offset(&self) -> usize {
-        self.offset as usize
-    }
-
-    pub const fn size(&self) -> usize {
-        self.size as usize
-    }
-}
 
 pub trait ZerocopyBlock: TryFromBytes + Sized {
     const BLOCK_TYPE: Gen7BlockType;
@@ -85,91 +66,91 @@ pub enum Gen7BlockType {
 }
 
 impl Gen7BlockType {
-    const fn range_sun_moon(&self) -> BlockRange {
+    const fn range_sun_moon(&self) -> ByteSpan {
         match self {
-            Self::MyItem => BlockRange::new(0x00000, 0x00DE0),
-            Self::Situation => BlockRange::new(0x00E00, 0x0007C),
-            Self::RandomGroup => BlockRange::new(0x01000, 0x00014),
-            Self::MyStatus => BlockRange::new(0x01200, 0x000C0),
-            Self::PokePartySave => BlockRange::new(0x01400, 0x0061C),
-            Self::EventWork => BlockRange::new(0x01C00, 0x00E00),
-            Self::ZukanData => BlockRange::new(0x02A00, 0x00F78),
-            Self::GtsData => BlockRange::new(0x03A00, 0x00228),
-            Self::UnionPokemon => BlockRange::new(0x03E00, 0x00104),
-            Self::Misc => BlockRange::new(0x04000, 0x00200),
-            Self::FieldMenu => BlockRange::new(0x04200, 0x00020),
-            Self::ConfigSave => BlockRange::new(0x04400, 0x00004),
-            Self::GameTime => BlockRange::new(0x04600, 0x00058),
-            Self::Box => BlockRange::new(0x04800, 0x005E6),
-            Self::BoxPokemon => BlockRange::new(0x04E00, 0x36600),
-            Self::ResortSave => BlockRange::new(0x3B400, 0x0572C),
-            Self::PlayTime => BlockRange::new(0x40C00, 0x00008),
-            Self::FieldMoveModelSave => BlockRange::new(0x40E00, 0x01080),
-            Self::Fashion => BlockRange::new(0x42000, 0x01A08),
-            Self::JoinFestaPersonalSave1 => BlockRange::new(0x43C00, 0x06408),
-            Self::JoinFestaPersonalSave2 => BlockRange::new(0x4A200, 0x06408),
-            Self::JoinFestaDataSave => BlockRange::new(0x50800, 0x03998),
-            Self::BerrySpot => BlockRange::new(0x54200, 0x00100),
-            Self::FishingSpot => BlockRange::new(0x54400, 0x00100),
-            Self::LiveMatchData => BlockRange::new(0x54600, 0x10528),
-            Self::BattleSpotData => BlockRange::new(0x64C00, 0x00204),
-            Self::PokeFinderSave => BlockRange::new(0x65000, 0x00B60),
-            Self::MysteryGiftSave => BlockRange::new(0x65C00, 0x03F50),
-            Self::Record => BlockRange::new(0x69C00, 0x00358),
-            Self::ValidationSave => BlockRange::new(0x6A000, 0x00728),
-            Self::GameSyncSave => BlockRange::new(0x6A800, 0x00200),
-            Self::PokeDiarySave => BlockRange::new(0x6AA00, 0x00718),
-            Self::BattleInstSave => BlockRange::new(0x6B200, 0x001FC),
-            Self::Sodateya => BlockRange::new(0x6B400, 0x00200),
-            Self::WeatherSave => BlockRange::new(0x6B600, 0x00120),
-            Self::QrReaderSaveData => BlockRange::new(0x6B800, 0x001C8),
-            Self::TurtleSalmonSave => BlockRange::new(0x6BA00, 0x00200),
+            Self::MyItem => ByteSpan::new(0x00000, 0x00DE0),
+            Self::Situation => ByteSpan::new(0x00E00, 0x0007C),
+            Self::RandomGroup => ByteSpan::new(0x01000, 0x00014),
+            Self::MyStatus => ByteSpan::new(0x01200, 0x000C0),
+            Self::PokePartySave => ByteSpan::new(0x01400, 0x0061C),
+            Self::EventWork => ByteSpan::new(0x01C00, 0x00E00),
+            Self::ZukanData => ByteSpan::new(0x02A00, 0x00F78),
+            Self::GtsData => ByteSpan::new(0x03A00, 0x00228),
+            Self::UnionPokemon => ByteSpan::new(0x03E00, 0x00104),
+            Self::Misc => ByteSpan::new(0x04000, 0x00200),
+            Self::FieldMenu => ByteSpan::new(0x04200, 0x00020),
+            Self::ConfigSave => ByteSpan::new(0x04400, 0x00004),
+            Self::GameTime => ByteSpan::new(0x04600, 0x00058),
+            Self::Box => ByteSpan::new(0x04800, 0x005E6),
+            Self::BoxPokemon => ByteSpan::new(0x04E00, 0x36600),
+            Self::ResortSave => ByteSpan::new(0x3B400, 0x0572C),
+            Self::PlayTime => ByteSpan::new(0x40C00, 0x00008),
+            Self::FieldMoveModelSave => ByteSpan::new(0x40E00, 0x01080),
+            Self::Fashion => ByteSpan::new(0x42000, 0x01A08),
+            Self::JoinFestaPersonalSave1 => ByteSpan::new(0x43C00, 0x06408),
+            Self::JoinFestaPersonalSave2 => ByteSpan::new(0x4A200, 0x06408),
+            Self::JoinFestaDataSave => ByteSpan::new(0x50800, 0x03998),
+            Self::BerrySpot => ByteSpan::new(0x54200, 0x00100),
+            Self::FishingSpot => ByteSpan::new(0x54400, 0x00100),
+            Self::LiveMatchData => ByteSpan::new(0x54600, 0x10528),
+            Self::BattleSpotData => ByteSpan::new(0x64C00, 0x00204),
+            Self::PokeFinderSave => ByteSpan::new(0x65000, 0x00B60),
+            Self::MysteryGiftSave => ByteSpan::new(0x65C00, 0x03F50),
+            Self::Record => ByteSpan::new(0x69C00, 0x00358),
+            Self::ValidationSave => ByteSpan::new(0x6A000, 0x00728),
+            Self::GameSyncSave => ByteSpan::new(0x6A800, 0x00200),
+            Self::PokeDiarySave => ByteSpan::new(0x6AA00, 0x00718),
+            Self::BattleInstSave => ByteSpan::new(0x6B200, 0x001FC),
+            Self::Sodateya => ByteSpan::new(0x6B400, 0x00200),
+            Self::WeatherSave => ByteSpan::new(0x6B600, 0x00120),
+            Self::QrReaderSaveData => ByteSpan::new(0x6B800, 0x001C8),
+            Self::TurtleSalmonSave => ByteSpan::new(0x6BA00, 0x00200),
         }
     }
 
-    const fn range_ultra_sun_moon(&self) -> BlockRange {
+    const fn range_ultra_sun_moon(&self) -> ByteSpan {
         match self {
-            Self::MyItem => BlockRange::new(0x00000, 0x00E28),
-            Self::Situation => BlockRange::new(0x01000, 0x0007C),
-            Self::RandomGroup => BlockRange::new(0x01200, 0x00014),
-            Self::MyStatus => BlockRange::new(0x01400, 0x000C0),
-            Self::PokePartySave => BlockRange::new(0x01600, 0x0061C),
-            Self::EventWork => BlockRange::new(0x01E00, 0x00E00),
-            Self::ZukanData => BlockRange::new(0x02C00, 0x00F78),
-            Self::GtsData => BlockRange::new(0x03C00, 0x00228),
-            Self::UnionPokemon => BlockRange::new(0x04000, 0x0030C),
-            Self::Misc => BlockRange::new(0x04400, 0x001FC),
-            Self::FieldMenu => BlockRange::new(0x04600, 0x0004C),
-            Self::ConfigSave => BlockRange::new(0x04800, 0x00004),
-            Self::GameTime => BlockRange::new(0x04A00, 0x00058),
-            Self::Box => BlockRange::new(0x04C00, 0x005E6),
-            Self::BoxPokemon => BlockRange::new(0x05200, 0x36600),
-            Self::ResortSave => BlockRange::new(0x3B800, 0x0572C),
-            Self::PlayTime => BlockRange::new(0x41000, 0x00008),
-            Self::FieldMoveModelSave => BlockRange::new(0x41200, 0x01218),
-            Self::Fashion => BlockRange::new(0x42600, 0x01A08),
-            Self::JoinFestaPersonalSave1 => BlockRange::new(0x44200, 0x06408),
-            Self::JoinFestaPersonalSave2 => BlockRange::new(0x4A800, 0x06408),
-            Self::JoinFestaDataSave => BlockRange::new(0x50E00, 0x03998),
-            Self::BerrySpot => BlockRange::new(0x54800, 0x00100),
-            Self::FishingSpot => BlockRange::new(0x54A00, 0x00100),
-            Self::LiveMatchData => BlockRange::new(0x54C00, 0x10528),
-            Self::BattleSpotData => BlockRange::new(0x65200, 0x00204),
-            Self::PokeFinderSave => BlockRange::new(0x65600, 0x00B60),
-            Self::MysteryGiftSave => BlockRange::new(0x66200, 0x03F50),
-            Self::Record => BlockRange::new(0x6A200, 0x00358),
-            Self::ValidationSave => BlockRange::new(0x6A600, 0x00728),
-            Self::GameSyncSave => BlockRange::new(0x6AE00, 0x00200),
-            Self::PokeDiarySave => BlockRange::new(0x6B000, 0x00718),
-            Self::BattleInstSave => BlockRange::new(0x6B800, 0x001FC),
-            Self::Sodateya => BlockRange::new(0x6BA00, 0x00200),
-            Self::WeatherSave => BlockRange::new(0x6BC00, 0x00120),
-            Self::QrReaderSaveData => BlockRange::new(0x6BE00, 0x001C8),
-            Self::TurtleSalmonSave => BlockRange::new(0x6C000, 0x00200),
+            Self::MyItem => ByteSpan::new(0x00000, 0x00E28),
+            Self::Situation => ByteSpan::new(0x01000, 0x0007C),
+            Self::RandomGroup => ByteSpan::new(0x01200, 0x00014),
+            Self::MyStatus => ByteSpan::new(0x01400, 0x000C0),
+            Self::PokePartySave => ByteSpan::new(0x01600, 0x0061C),
+            Self::EventWork => ByteSpan::new(0x01E00, 0x00E00),
+            Self::ZukanData => ByteSpan::new(0x02C00, 0x00F78),
+            Self::GtsData => ByteSpan::new(0x03C00, 0x00228),
+            Self::UnionPokemon => ByteSpan::new(0x04000, 0x0030C),
+            Self::Misc => ByteSpan::new(0x04400, 0x001FC),
+            Self::FieldMenu => ByteSpan::new(0x04600, 0x0004C),
+            Self::ConfigSave => ByteSpan::new(0x04800, 0x00004),
+            Self::GameTime => ByteSpan::new(0x04A00, 0x00058),
+            Self::Box => ByteSpan::new(0x04C00, 0x005E6),
+            Self::BoxPokemon => ByteSpan::new(0x05200, 0x36600),
+            Self::ResortSave => ByteSpan::new(0x3B800, 0x0572C),
+            Self::PlayTime => ByteSpan::new(0x41000, 0x00008),
+            Self::FieldMoveModelSave => ByteSpan::new(0x41200, 0x01218),
+            Self::Fashion => ByteSpan::new(0x42600, 0x01A08),
+            Self::JoinFestaPersonalSave1 => ByteSpan::new(0x44200, 0x06408),
+            Self::JoinFestaPersonalSave2 => ByteSpan::new(0x4A800, 0x06408),
+            Self::JoinFestaDataSave => ByteSpan::new(0x50E00, 0x03998),
+            Self::BerrySpot => ByteSpan::new(0x54800, 0x00100),
+            Self::FishingSpot => ByteSpan::new(0x54A00, 0x00100),
+            Self::LiveMatchData => ByteSpan::new(0x54C00, 0x10528),
+            Self::BattleSpotData => ByteSpan::new(0x65200, 0x00204),
+            Self::PokeFinderSave => ByteSpan::new(0x65600, 0x00B60),
+            Self::MysteryGiftSave => ByteSpan::new(0x66200, 0x03F50),
+            Self::Record => ByteSpan::new(0x6A200, 0x00358),
+            Self::ValidationSave => ByteSpan::new(0x6A600, 0x00728),
+            Self::GameSyncSave => ByteSpan::new(0x6AE00, 0x00200),
+            Self::PokeDiarySave => ByteSpan::new(0x6B000, 0x00718),
+            Self::BattleInstSave => ByteSpan::new(0x6B800, 0x001FC),
+            Self::Sodateya => ByteSpan::new(0x6BA00, 0x00200),
+            Self::WeatherSave => ByteSpan::new(0x6BC00, 0x00120),
+            Self::QrReaderSaveData => ByteSpan::new(0x6BE00, 0x001C8),
+            Self::TurtleSalmonSave => ByteSpan::new(0x6C000, 0x00200),
         }
     }
 
-    pub const fn range(&self, save_type: SaveType) -> BlockRange {
+    pub const fn range(&self, save_type: SaveType) -> ByteSpan {
         match save_type {
             SaveType::SunMoon => self.range_sun_moon(),
             SaveType::UltraSunMoon => self.range_ultra_sun_moon(),
@@ -203,7 +184,7 @@ pub struct MyStatus {
     pub mega_zmove_unlocked_raw: u8,
     _gap8: u8,
     pub ball_throw_type: u8,
-    _gap9: [u8; 68],
+    _gap9: [u8; 69],
 }
 
 impl ZerocopyBlock for MyStatus {
