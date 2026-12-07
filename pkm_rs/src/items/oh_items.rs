@@ -29,6 +29,13 @@ impl OpenhomeItemStorage {
             Availability::Obtainable
         }
     }
+
+    pub fn is_registerable(item_index: u16) -> bool {
+        matches!(
+            Self::category_for(item_index),
+            Some(OpenhomeItemCategory::KeyItems | OpenhomeItemCategory::ZCrystals)
+        )
+    }
 }
 
 #[cfg(feature = "wasm")]
@@ -83,5 +90,10 @@ impl OpenhomeItemStorage {
     #[wasm_bindgen(js_name = categoryIconPath)]
     pub fn item_category_icon_path(category: Ts<OpenhomeItemCategory>) -> JsResult<String> {
         Ok(category.to_rust()?.icon_path().to_owned())
+    }
+
+    #[wasm_bindgen(js_name = isRegisterable)]
+    pub fn is_registerable_wasm(item_index: u16) -> bool {
+        Self::is_registerable(item_index)
     }
 }

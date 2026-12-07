@@ -22,7 +22,7 @@ use strum::{Display, EnumIter};
 )]
 #[repr(u32)]
 pub enum Gen7AlolaItemPouch {
-    Items = 0,
+    Other = 0,
     Medicine = 1,
     #[strum(to_string = "TMs")]
     TechnicalMachines = 2,
@@ -39,7 +39,7 @@ impl Gen7AlolaItemPouch {
     pub const fn from_openhome(openhome_category: OpenhomeItemCategory) -> Option<Self> {
         use OpenhomeItemCategory as Category;
         match openhome_category {
-            Category::Items => Some(Self::Items),
+            Category::Items => Some(Self::Other),
             Category::Medicine => Some(Self::Medicine),
             Category::TechnicalMachines => Some(Self::TechnicalMachines),
             Category::Berries => Some(Self::Berries),
@@ -51,7 +51,7 @@ impl Gen7AlolaItemPouch {
 
     pub const fn byte_span_sun_moon(&self) -> Option<ByteSpan> {
         match self {
-            Self::Items => Some(ByteSpan::new(0x000, 430)),
+            Self::Other => Some(ByteSpan::new(0x000, 430)),
             Self::Medicine => Some(ByteSpan::new(0xB48, 64)),
             Self::TechnicalMachines => Some(ByteSpan::new(0x998, 108)),
             Self::Berries => Some(ByteSpan::new(0xC48, 72)),
@@ -63,7 +63,7 @@ impl Gen7AlolaItemPouch {
 
     pub const fn byte_span_ultra_sun_moon(&self) -> ByteSpan {
         match self {
-            Self::Items => ByteSpan::new(0x000, 427),
+            Self::Other => ByteSpan::new(0x000, 427),
             Self::Medicine => ByteSpan::new(0xB74, 60),
             Self::TechnicalMachines => ByteSpan::new(0x9C4, 108),
             Self::Berries => ByteSpan::new(0xC64, 67),
@@ -117,7 +117,7 @@ impl From<Gen7AlolaItemPouch> for OpenhomeItemCategory {
     fn from(value: Gen7AlolaItemPouch) -> Self {
         use Gen7AlolaItemPouch as Pouch;
         match value {
-            Pouch::Items => Self::Items,
+            Pouch::Other => Self::Items,
             Pouch::Medicine => Self::Medicine,
             Pouch::Berries => Self::Berries,
             Pouch::TechnicalMachines => Self::TechnicalMachines,
@@ -166,6 +166,13 @@ impl SaveType {
         match self {
             SaveType::SunMoon => KEY_ITEMS_SM,
             SaveType::UltraSunMoon => KEY_ITEMS_USUM,
+        }
+    }
+
+    const fn battle_items(self) -> &'static [u16] {
+        match self {
+            SaveType::SunMoon => &[],
+            SaveType::UltraSunMoon => ROTO_POWERS,
         }
     }
 }
@@ -226,6 +233,8 @@ pub const OTHER: &[u16] = &[
     884, 904, 905, 906, 907, 908, 909, 910, 911, 912, 913, 914, 915, 916, 917, 918, 919, 920,
 ];
 
+pub const ROTO_POWERS: &[u16] = &[949, 950, 951, 952, 953, 954, 955, 956, 957, 958, 959];
+
 pub const MACHINE: &[u16] = &[
     328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 345, 346,
     347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365,
@@ -234,8 +243,6 @@ pub const MACHINE: &[u16] = &[
     404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 618, 619, 620,
     690, 691, 692, 693, 694,
 ];
-
-pub const ROTO_POWERS: &[u16] = &[949, 950, 951, 952, 953, 954, 955, 956, 957, 958, 959];
 
 pub const KEY_ITEMS_SM: &[u16] = &[
     216, 465, 466, 628, 629, 631, 632, 638, 705, 706, 765, 773, 797, 841, 842, 843, 845, 847, 850,
@@ -247,6 +254,8 @@ pub const KEY_ITEMS_USUM: &[u16] = &[
     850, 857, 858, 860, 933, 934, 935, 936, 937, 938, 939, 940, 941, 942, 943, 944, 945, 946, 947,
     948,
 ];
+
+pub const GEN7_KEY_ITEMS: &[u16] = &merge_dedup!(KEY_ITEMS_SM, KEY_ITEMS_USUM);
 
 /// Items that exist in the data but cannot be legally obtained.
 pub const UNRELEASED: &[u16] = &[
@@ -316,13 +325,13 @@ impl Gen7ItemStorage {
     pub const fn items_by_pouch(pouch: Gen7AlolaItemPouch, save_type: SaveType) -> &'static [u16] {
         use Gen7AlolaItemPouch as Pouch;
         match pouch {
-            Pouch::Items => OTHER,
+            Pouch::Other => OTHER,
             Pouch::KeyItems => save_type.key_items(),
             Pouch::TechnicalMachines => MACHINE,
             Pouch::Medicine => MEDICINE,
             Pouch::Berries => BERRIES,
             Pouch::ZCrystals => Z_CRYSTALS_ALL,
-            Pouch::BattleItems => &[],
+            Pouch::BattleItems => save_type.battle_items(),
         }
     }
 
@@ -414,7 +423,7 @@ impl Gen7ItemStorage {
     #[wasm_bindgen(js_name = pouchIndexToOpenHome)]
     pub fn pouch_index_to_openhome_category(pouch: u32) -> TsResult<OpenhomeItemCategory> {
         OpenhomeItemCategory::from(
-            Gen7AlolaItemPouch::try_from(pouch).unwrap_or(Gen7AlolaItemPouch::Items),
+            Gen7AlolaItemPouch::try_from(pouch).unwrap_or(Gen7AlolaItemPouch::Other),
         )
         .try_into_ts()
     }
@@ -432,6 +441,7 @@ const _: () = {
     assert!(is_strictly_ascending(MEDICINE));
     assert!(is_strictly_ascending(BERRIES));
     assert!(is_strictly_ascending(OTHER));
+    assert!(is_strictly_ascending(ROTO_POWERS));
     assert!(is_strictly_ascending(MACHINE));
     assert!(is_strictly_ascending(Z_CRYSTALS_ALL));
     assert!(is_strictly_ascending(Z_CRYSTALS_HELD_ITEMS_SM));
