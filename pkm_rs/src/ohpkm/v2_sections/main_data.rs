@@ -49,7 +49,7 @@ pub struct MainDataV2 {
     pub openhome_id: OpenHomeId,
     pub personality_value: u32,
     pub encryption_constant: u32,
-    pub species_and_form: SpeciesForm,
+    pub species_form: SpeciesForm,
     pub held_item_index: u16,
     pub trainer_id: u16,
     pub secret_id: u16,
@@ -137,7 +137,7 @@ impl MainDataV2 {
         let species_and_form = SpeciesForm::new(national_dex, form_index)?;
         let national_dex = species_and_form.get_ndex();
         let mut main_data = Self {
-            species_and_form,
+            species_form: species_and_form,
             language: Language::English,
             nickname: lookup::species_name(national_dex, Language::English).into(),
             ..Default::default()
@@ -163,7 +163,7 @@ impl MainDataV2 {
                 old.personality_value,
             ),
             encryption_constant: old.encryption_constant,
-            species_and_form: old.species_and_form,
+            species_form: old.species_and_form,
             held_item_index: old.held_item_index,
             trainer_id: old.trainer_id,
             secret_id: old.secret_id,
@@ -243,7 +243,7 @@ impl MainDataV2 {
     }
 
     pub const fn national_dex(&self) -> NationalDex {
-        self.species_and_form.get_ndex()
+        self.species_form.get_ndex()
     }
 
     pub const fn is_alpha(&self) -> bool {
@@ -284,12 +284,12 @@ impl MainDataV2 {
     }
 
     fn ability_index_by_num(&self, ability_num: AbilityNumber) -> AbilityIndexBounded {
-        let form_metadata = self.species_and_form.get_form_metadata();
+        let form_metadata = self.species_form.get_form_metadata();
         form_metadata.get_ability(ability_num)
     }
 
     const fn ability_num_by_index(&self) -> Option<AbilityNumber> {
-        let form_metadata = self.species_and_form.get_form_metadata();
+        let form_metadata = self.species_form.get_form_metadata();
         if self.ability_index.to_u16() == form_metadata.abilities.0.to_u16() {
             Some(AbilityNumber::First)
         } else if self.ability_index.to_u16() == form_metadata.abilities.1.to_u16() {
@@ -316,7 +316,7 @@ impl MainDataV2 {
     }
 
     pub fn ability_changed_from(&self) -> Option<AbilityIndexBounded> {
-        let form_metadata = self.species_and_form.get_form_metadata();
+        let form_metadata = self.species_form.get_form_metadata();
 
         let origin_generation = self.game_of_origin.generation();
         if origin_generation == Generation::G3 {
@@ -354,7 +354,7 @@ impl MainDataV2 {
 
     pub fn fix_errors(&mut self) -> Vec<OhpkmIssue> {
         let mut errors_found = Vec::<OhpkmIssue>::new();
-        let form_metadata = self.species_and_form.get_form_metadata();
+        let form_metadata = self.species_form.get_form_metadata();
 
         // Previous versions of OpenHome incorrectly translated the gender symbols for the Nidorans; here we will fix that
         if (self.national_dex() == NationalDex::NidoranF
@@ -380,7 +380,7 @@ impl MainDataV2 {
                 errors_found.push(OhpkmIssue::NicknameFlagIncorrect { expected: false })
             }
         } else if is_prevo_species_name(
-            &self.species_and_form,
+            &self.species_form,
             &self.nickname.to_string(),
             self.language,
         ) {
@@ -496,7 +496,7 @@ impl DataSection for MainDataV2 {
         let data = Self {
             personality_value,
             encryption_constant: u32::from_le_bytes(*array_ref![bytes, 4, 4]),
-            species_and_form: SpeciesForm::new_valid_ndex(
+            species_form: SpeciesForm::new_valid_ndex(
                 national_dex,
                 u16::from_le_bytes(*array_ref![bytes, 10, 2]),
             )?,
@@ -632,8 +632,8 @@ impl DataSection for MainDataV2 {
 
         bytes[0..4].copy_from_slice(&self.personality_value.to_le_bytes());
         bytes[4..8].copy_from_slice(&self.encryption_constant.to_le_bytes());
-        bytes[8..10].copy_from_slice(&self.species_and_form.get_ndex().to_le_bytes());
-        bytes[10..12].copy_from_slice(&self.species_and_form.get_form_index().to_le_bytes());
+        bytes[8..10].copy_from_slice(&self.species_form.get_ndex().to_le_bytes());
+        bytes[10..12].copy_from_slice(&self.species_form.get_form_index().to_le_bytes());
         bytes[12..14].copy_from_slice(&self.trainer_id.to_le_bytes());
         bytes[14..16].copy_from_slice(&self.secret_id.to_le_bytes());
         bytes[16..20].copy_from_slice(&self.exp.to_le_bytes());
@@ -791,7 +791,7 @@ impl Randomize for MainDataV2 {
             ),
             personality_value,
             encryption_constant: u32::randomized(rng),
-            species_and_form,
+            species_form: species_and_form,
             held_item_index: u16::randomized(rng),
             trainer_id,
             secret_id,

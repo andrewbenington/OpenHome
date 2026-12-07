@@ -263,7 +263,7 @@ impl OhpkmV2 {
     }
 
     pub fn gen_345_id(&self, strategy: &PidModificationStrategy) -> String {
-        let base_mon = self.main_data.species_and_form.get_base_evolution();
+        let base_mon = self.main_data.species_form.get_base_evolution();
         let gen3_compatible_pid =
             crate::convert_strategy::generate_pk3_compatible_pid(&self.into(), strategy);
         format!(
@@ -292,11 +292,11 @@ impl OhpkmV2 {
     }
 
     pub const fn species_and_form(&self) -> SpeciesForm {
-        self.main_data.species_and_form
+        self.main_data.species_form
     }
 
     pub const fn set_species_and_form(&mut self, v: &SpeciesForm) {
-        self.main_data.species_and_form = *v;
+        self.main_data.species_form = *v;
     }
 
     pub const fn held_item_index(&self) -> u16 {
@@ -868,11 +868,11 @@ impl OhpkmV2 {
 
     // Gen 4/5
 
-    pub fn encounter_type(&self) -> Option<u8> {
+    pub fn gen4_encounter_type(&self) -> Option<u8> {
         Some(self.gen45_data?.encounter_type)
     }
 
-    pub fn set_encounter_type(&mut self, value: Option<u8>) {
+    pub fn set_gen4_encounter_type(&mut self, value: Option<u8>) {
         match value {
             Some(encounter_type) => {
                 self.gen45_data.get_or_insert_default().encounter_type = encounter_type
@@ -1372,7 +1372,7 @@ impl OhpkmV2 {
     pub fn set_tera_type_override(&mut self, value: u8) -> Result<()> {
         self.sv_data
             .get_or_insert(ScarletVioletData::default_generated_tera_type(
-                self.main_data.species_and_form,
+                self.main_data.species_form,
             ))
             .tera_type_override = TeraType::from_byte_override(value)?;
 
@@ -1796,7 +1796,7 @@ impl OhpkmV2 {
     }
 
     pub const fn species_metadata(&self) -> &'static SpeciesMetadata {
-        self.main_data.species_and_form.get_species_metadata()
+        self.main_data.species_form.get_species_metadata()
     }
 
     pub fn fix_errors(&mut self) -> Vec<OhpkmIssue> {
@@ -3452,7 +3452,7 @@ impl OhpkmV2 {
 
         self.sv_data
             .get_or_insert(ScarletVioletData::default_generated_tera_type(
-                self.main_data.species_and_form,
+                self.main_data.species_form,
             ))
             .tera_type_original = value.to_rust()?;
 
@@ -3475,7 +3475,7 @@ impl OhpkmV2 {
 
         self.sv_data
             .get_or_insert(ScarletVioletData::default_generated_tera_type(
-                self.main_data.species_and_form,
+                self.main_data.species_form,
             ))
             .tera_type_override = value_rust;
 
@@ -3867,11 +3867,11 @@ impl PkmBytes for OhpkmV2 {
 
 impl HasSpeciesAndForm for OhpkmV2 {
     fn get_species_metadata(&self) -> &'static pkm_rs_resources::species::SpeciesMetadata {
-        self.main_data.species_and_form.get_species_metadata()
+        self.main_data.species_form.get_species_metadata()
     }
 
     fn get_form_metadata(&self) -> &'static pkm_rs_resources::species::FormMetadata {
-        self.main_data.species_and_form.get_form_metadata()
+        self.main_data.species_form.get_form_metadata()
     }
 
     fn calculate_level(&self) -> u8 {

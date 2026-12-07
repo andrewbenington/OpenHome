@@ -17,7 +17,7 @@ let jpCrystalSaveFile: G2SAVJP
 beforeAll(initializeWasm)
 
 function saveTestFilePath(...pathElements: string[]): string {
-  return path.join(__dirname, 'save-files', ...pathElements)
+  return path.join(__dirname, 'save-files', 'gen2', ...pathElements)
 }
 
 const ALL_GB_SAVE_TYPES = [G1SAV, G1SAVJP, G2SAV, G2SAVJP]

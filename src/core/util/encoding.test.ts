@@ -10,6 +10,7 @@ import {
 test('GBStringDictJpn snapshot remains identical', () => {
   expect(GBStringDictJpn).toMatchSnapshot('GBStringDictJpn')
 })
+
 test('GBStringDictJpn-reverse snapshot remains identical', () => {
   const reversed: Record<string, string> = {}
   for (const [key, value] of Object.entries(GBStringDictJpn)) {

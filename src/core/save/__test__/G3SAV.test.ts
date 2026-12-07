@@ -10,7 +10,7 @@ import { emptyPathData } from '../util/path'
 import { initializeWasm } from './init'
 
 function saveTestFilePath(...pathElements: string[]): string {
-  return path.join(__dirname, 'save-files', ...pathElements)
+  return path.join(__dirname, 'save-files', 'gen3', ...pathElements)
 }
 
 describe('G3SAV - Gen 3 Save File Read Test', async () => {

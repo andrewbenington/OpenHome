@@ -27,7 +27,7 @@ impl OhpkmConvert for Pk9 {
             ),
             personality_value: self.personality_value,
             encryption_constant: self.encryption_constant,
-            species_and_form: self.species_and_form.into_inner(),
+            species_form: self.species_and_form.into_inner(),
             held_item_index: self.held_item_index,
             trainer_id: self.trainer_id,
             secret_id: self.secret_id,

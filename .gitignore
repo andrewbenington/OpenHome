@@ -27,6 +27,7 @@ ui-tests/first-launch-dir
 .env.production.local
 /.erb/dll
 src/core/save/__test__/save-files/radicalred_modified.sav
+temp/
 
 # python
 *.pyc

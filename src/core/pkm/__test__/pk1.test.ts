@@ -77,4 +77,8 @@ describe('Gen 1 Japanese encoding preserves リ', () => {
 
     expect(firstMachop?.nickname).toBe('ワンリキー')
   })
+
+  test('file is save', () => {
+    expect(G1SAVJP.fileIsSave(saveTestFileBytes('gen1', 'blue-jpn.SaveRAM')))
+  })
 })

@@ -122,6 +122,7 @@ impl PersonalInfoOras {
 }
 
 impl PersonalInfo for PersonalInfoOras {
+    const BASE_FORM_PERSONAL_INFO: FormExistsCheck = FormExistsCheck::BaseInfo;
     const MAX_NATIONAL_DEX: NationalDex = NationalDex::Volcanion;
 
     fn from_pkl_bytes(bytes: &'static [u8]) -> Self {
