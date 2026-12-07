@@ -112,4 +112,9 @@ impl ByteSpan {
     pub const fn size(&self) -> usize {
         self.size as usize
     }
+
+    pub const fn range(&self) -> std::ops::Range<usize> {
+        let offset = self.offset();
+        offset..offset + self.size()
+    }
 }

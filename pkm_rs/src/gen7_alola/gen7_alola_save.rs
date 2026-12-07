@@ -1,19 +1,22 @@
 use super::{BOX_COLS, BOX_COUNT, BOX_ROWS, BOX_SLOTS, BoxIndex, BoxSlot, Pk7, Pk7Buffer};
 use crate::encryption;
-use crate::gen7_alola::gen7_alola_save_blocks::{MyStatus, ZerocopyBlock};
+use crate::gen7_alola::gen7_alola_save_blocks::{Gen7BlockType, MyStatus, ZerocopyBlock};
+use crate::gen7_alola::gen7_items::{Gen7AlolaItemPouch, Gen7ItemData, Gen7ItemStorage};
+use crate::items::ItemDataTs;
 use crate::log;
 use crate::result::{Error, Result};
 use crate::traits::PkmBytes;
 
-use pkm_rs_types::BoundViolated;
 use pkm_rs_types::Language;
 use pkm_rs_types::OriginGame;
 use pkm_rs_types::read_u16_le;
 use pkm_rs_types::strings::SizedUtf16String;
+use pkm_rs_types::{BoundViolated, JsResult};
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
-use tsify::Ts;
+use strum::IntoEnumIterator;
+use tsify::{Ts, Tsify};
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
 
@@ -38,8 +41,8 @@ const USUM_PC_CHECKSUM_OFFSET: usize = USUM_SIZE_BYTES - 0x200 + 0x14 + (14 * 8)
 #[cfg(feature = "wasm")]
 const SM_PC_CHECKSUM_OFFSET: usize = SM_SIZE_BYTES - 0x200 + 0x14 + (14 * 8) + 6;
 
-#[derive(Serialize, Debug, Clone, Copy)]
-pub(crate) enum SaveType {
+#[derive(tsify::Tsify, Serialize, Deserialize, Debug, Clone, Copy)]
+pub enum SaveType {
     SunMoon,
     UltraSunMoon,
 }
@@ -139,6 +142,17 @@ impl Gen7AlolaSave {
 
     fn get_trainer_data(&self) -> Result<MyStatus> {
         MyStatus::try_read(&self.bytes, self.save_type)
+    }
+
+    fn item_inventory(&self) -> impl Iterator<Item = Gen7ItemData> {
+        let span = Gen7BlockType::MyItem.byte_span(self.save_type);
+        let item_inventory_bytes = &self.bytes[span.range()];
+
+        Gen7AlolaItemPouch::iter().flat_map(|pouch| {
+            pouch
+                .get_items(item_inventory_bytes, self.save_type)
+                .collect::<Vec<_>>()
+        })
     }
 
     fn copy_pokemon_bytes_to(&mut self, box_index: BoxIndex, box_slot: BoxSlot, data: &[u8]) {
@@ -407,6 +421,28 @@ impl Gen7AlolaSave {
         Self::is_save(bytes)
     }
 
+    #[wasm_bindgen(js_name = getItemInventory)]
+    pub fn item_inventory_wasm(&self) -> Vec<Ts<ItemDataTs>> {
+        self.item_inventory()
+            .map(Gen7ItemData::into_ts)
+            .filter_map(|item| item.into_ts().ok())
+            .collect()
+    }
+
+    #[wasm_bindgen(js_name = updateItemData)]
+    pub fn update_item_inventory_wasm(&mut self, v: Ts<ItemDataTs>) -> JsResult<()> {
+        let item_data = v.to_rust()?;
+        let pouch = Gen7ItemStorage::pouch_for(v.to_rust()?.index, self.save_type)
+            .ok_or(Error::other("unsupported item sent to Alola save"))?;
+        pouch.set_item(
+            &mut self.bytes,
+            self.save_type,
+            Gen7ItemData::from_ts(item_data),
+        );
+
+        Ok(())
+    }
+
     #[wasm_bindgen(js_name = prepareBytesForSaving)]
     pub fn prepare_bytes_for_saving_wasm(&self) -> Box<[u8]> {
         self.prepare_bytes_for_saving()
@@ -418,6 +454,7 @@ impl Gen7AlolaSave {
 mod tests {
     use std::path::Path;
 
+    use pkm_rs_resources::items::Item;
     use pkm_rs_types::NationalDex;
 
     use crate::checksum::Checksum;
@@ -537,6 +574,38 @@ mod tests {
             ));
         }
 
+        Ok(())
+    }
+
+    #[test]
+    fn items_moon() -> Result<()> {
+        let moon_bytes = save_bytes_from_file(&Path::new("gen7-alola").join("moon"))?;
+        let save = Gen7AlolaSave::from_bytes(&moon_bytes)?;
+
+        for item_data in save.item_inventory() {
+            let item_name = Item::new(item_data.item_id())
+                .map(|i| i.name())
+                .unwrap_or(format!("<unknown item: {}", item_data.item_id()));
+            let item_count = item_data.count();
+
+            println!("{item_name:#?}: {item_count}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn items_ultra_moon() -> Result<()> {
+        let moon_bytes = save_bytes_from_file(&Path::new("gen7-alola").join("ultrasun"))?;
+        let save = Gen7AlolaSave::from_bytes(&moon_bytes)?;
+
+        for item_data in save.item_inventory() {
+            let item_name = Item::new(item_data.item_id())
+                .map(|i| i.name())
+                .unwrap_or(format!("<unknown item: {}", item_data.item_id()));
+            let item_count = item_data.count();
+
+            println!("{item_name:#?}: {item_count}");
+        }
         Ok(())
     }
 }

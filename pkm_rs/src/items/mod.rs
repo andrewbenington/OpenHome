@@ -5,20 +5,20 @@ mod groups;
 #[cfg(feature = "wasm")]
 mod lza_items;
 #[cfg(feature = "wasm")]
-mod merge_dedup;
+pub mod merge_dedup;
 #[cfg(feature = "wasm")]
 mod oh_items;
-#[cfg(feature = "wasm")]
-mod sm_items;
 #[cfg(feature = "wasm")]
 mod sv_items;
 #[cfg(feature = "wasm")]
 mod swsh_items;
 
 #[cfg(feature = "wasm")]
-pub use lza_items::LzaItemStorage;
+pub use availability::Availability as ItemAvailability;
 #[cfg(feature = "wasm")]
-pub use sm_items::Gen7AlolaItemPouch;
+pub use category::OpenhomeItemCategory;
+#[cfg(feature = "wasm")]
+pub use lza_items::LzaItemStorage;
 #[cfg(feature = "wasm")]
 pub use sv_items::SvItemStorage;
 #[cfg(feature = "wasm")]

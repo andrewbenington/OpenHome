@@ -12,12 +12,11 @@ pub trait ZerocopyBlock: TryFromBytes + Sized {
     const BLOCK_TYPE: Gen7BlockType;
 
     fn try_read(bytes: &[u8], save_type: SaveType) -> Result<Self> {
-        let range = Self::BLOCK_TYPE.range(save_type);
-        let (offset, size) = (range.offset(), range.size());
-        Self::try_read_from_bytes(&bytes[offset..offset + size]).or(Err(Error::BufferSize {
+        let span = Self::BLOCK_TYPE.byte_span(save_type);
+        Self::try_read_from_bytes(&bytes[span.range()]).or(Err(Error::BufferSize {
             requirement_source: Some(Self::BLOCK_TYPE.to_string()),
             expected: size_of::<Self>(),
-            received: bytes[offset..offset + size].len(),
+            received: span.size(),
         }))
     }
 }
@@ -150,7 +149,7 @@ impl Gen7BlockType {
         }
     }
 
-    pub const fn range(&self, save_type: SaveType) -> ByteSpan {
+    pub const fn byte_span(&self, save_type: SaveType) -> ByteSpan {
         match save_type {
             SaveType::SunMoon => self.range_sun_moon(),
             SaveType::UltraSunMoon => self.range_ultra_sun_moon(),
