@@ -20,7 +20,7 @@ import { PathData } from '../path'
 
 const PROJECT_ROOT = inject('projectRoot')
 
-export function saveTestFilePath(...pathElements: string[]): string {
+function saveTestFilePath(...pathElements: string[]): string {
   return path.join(PROJECT_ROOT, 'test-files', 'save-files', ...pathElements)
 }
 
