@@ -12,6 +12,7 @@ pub struct PathData {
     pub name: String,
     pub dir: String,
     pub ext: String,
+    #[serde(alias = "separator")]
     pub sep: String,
 }
 
