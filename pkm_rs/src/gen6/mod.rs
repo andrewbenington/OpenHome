@@ -33,8 +33,8 @@ pub const BOX_SLOTS: u8 = BOX_ROWS * BOX_COLS;
 
 const MAX_RIBBON_GEN6: usize = ModernRibbon::ToughnessMaster as usize;
 
-const NEUROFORCE: u16 = 233;
-pub type Pk6AbilityIndex = AbilityIndexBounded<NEUROFORCE>;
+const DELTA_STREAM: u16 = 191;
+pub type Pk6AbilityIndex = AbilityIndexBounded<DELTA_STREAM>;
 
 #[derive(Debug, Clone, Copy)]
 #[cfg_attr(feature = "wasm", derive(tsify::Tsify))]
