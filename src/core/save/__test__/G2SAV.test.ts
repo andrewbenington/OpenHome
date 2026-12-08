@@ -18,7 +18,7 @@ function pkmTestFilePath(...pathElements: string[]): string {
 }
 
 function saveTestFilePath(...pathElements: string[]): string {
-  return path.join(__dirname, 'save-files', ...pathElements)
+  return path.join(__dirname, 'save-files', 'gen2', ...pathElements)
 }
 
 let crystalSaveFile: G2SAV

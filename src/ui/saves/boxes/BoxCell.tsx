@@ -16,6 +16,7 @@ import {
 import { Dialog } from '@openhome-ui/components/dialog/Dialog'
 import { useDisplayError, useTitledErrorDisplay } from '@openhome-ui/hooks/displayError'
 import { useMonDisplay } from '@openhome-ui/hooks/monDisplay'
+import useMultiSelect from '@openhome-ui/state/drag-and-drop/useMultiSelect'
 import { useOhpkmStore } from '@openhome-ui/state/ohpkm'
 import { MonLocation, useSaves } from '@openhome-ui/state/saves'
 import { FilterableMon, filterApplies } from '@openhome-ui/util/filter'
@@ -47,7 +48,7 @@ interface BoxCellProps {
   location: MonLocation
   contextMenu?: CtxMenuElementBuilder[]
   isSelected?: boolean
-  onToggleSelect?: () => void
+  onToggleSelect: () => void
   multiSelectEnabled?: boolean
   style?: CSSProperties
 }
@@ -67,7 +68,7 @@ export type BoxCellMon = FilterableMon &
 
 function BoxCell(props: BoxCellProps) {
   const { onClick, onDrop, disabled, disabledReason, mon, borderColor, dragID } = props
-  const { location, isSelected, onToggleSelect, multiSelectEnabled } = props
+  const { location, onToggleSelect, multiSelectEnabled } = props
   const { filter, topRightIndicator, showItem, showShiny } = useMonDisplay()
   const backend = useBackend()
   const displayError = useDisplayError()
@@ -80,6 +81,7 @@ function BoxCell(props: BoxCellProps) {
   const [renameValue, setRenameValue] = useState('')
   const monDisplayState = useMonDisplay()
   const { showBackgroundColor } = monDisplayState
+  const { selectContiguousLocationsInBox, isSelected, getSelectionState } = useMultiSelect()
 
   const isFilteredOut = useMemo(() => {
     return (
@@ -87,6 +89,10 @@ function BoxCell(props: BoxCellProps) {
       (mon === undefined || !filterApplies(filter, mon))
     )
   }, [filter, mon])
+
+  const selectionState = useMemo(() => {
+    return getSelectionState(location)
+  }, [getSelectionState, location])
 
   const onDropFromFiles = useCallback(
     async (files: FileList) => {
@@ -188,18 +194,37 @@ function BoxCell(props: BoxCellProps) {
 
   const cellBackgroundColor = useMemo(() => {
     if (disabled || isFilteredOut) return '#555'
-    if (isSelected) return '#4ade8080'
+    if (selectionState === 'selected-anchor') return '#96eab6bb'
+    if (selectionState === 'selected-nonanchor') return mon ? '#4ade8080' : '#4ade8020'
     if (monDisplayColor && showBackgroundColor) return monDisplayColor
     return '#6662'
-  }, [disabled, isFilteredOut, isSelected, monDisplayColor, showBackgroundColor])
+  }, [disabled, isFilteredOut, selectionState, monDisplayColor, showBackgroundColor, mon])
 
-  const handleClick = useCallback(() => {
-    if (multiSelectEnabled && mon && onToggleSelect) {
-      onToggleSelect()
-    } else {
-      onClick()
-    }
-  }, [multiSelectEnabled, mon, onClick, onToggleSelect])
+  const handleClick = useCallback(
+    (e: React.MouseEvent) => {
+      // Box Slot Click Handler:
+      // - If the slot is empty, do nothing
+      // - If multi select is on, toggle selection for the slot unless the option key is held
+      //   - The option key acts as a selection bypass, allowing the user to see the Pokémon details even in multi-select mode
+      // - If multi select is off, show the Pokémon details unless the shift key is held
+      //.  - The shift key lets the user immediately start multi selecting even if multi select was off
+
+      if (!mon) return
+
+      const shouldSelect = !e.altKey && (multiSelectEnabled || e.shiftKey)
+
+      if (shouldSelect) {
+        if (e.shiftKey) {
+          selectContiguousLocationsInBox(location)
+        } else {
+          onToggleSelect()
+        }
+      } else {
+        onClick()
+      }
+    },
+    [multiSelectEnabled, mon, onClick, onToggleSelect, location, selectContiguousLocationsInBox]
+  )
 
   const handleMouseEnter = useCallback(
     (e: React.MouseEvent) => {
@@ -224,7 +249,7 @@ function BoxCell(props: BoxCellProps) {
           className="box-cell"
           style={{
             backgroundColor: cellBackgroundColor,
-            borderColor: isSelected ? '#4ade80' : borderColor,
+            borderColor: selectionState === 'unselected' ? borderColor : undefined,
             borderStyle: borderColor ? 'solid' : undefined,
             ...props.style,
           }}
@@ -250,7 +275,7 @@ function BoxCell(props: BoxCellProps) {
                 }}
                 dragData={dragData}
                 dragID={dragID}
-                isSelected={isSelected}
+                isSelected={selectionState !== 'unselected'}
                 disabled={disabled || isFilteredOut}
                 topRightIndicator={topRightIndicator}
                 showItem={showItem}

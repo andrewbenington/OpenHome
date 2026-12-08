@@ -16,6 +16,8 @@ pub mod gen1;
 #[cfg(feature = "wasm")]
 pub mod gen3;
 #[cfg(feature = "wasm")]
+pub mod gen6;
+#[cfg(feature = "wasm")]
 pub mod gen7_alola;
 // pub mod gen7_lgpe;
 #[cfg(feature = "wasm")]

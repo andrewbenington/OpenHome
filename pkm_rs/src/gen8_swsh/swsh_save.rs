@@ -222,7 +222,7 @@ impl SwordShieldSave {
         }
     }
 
-    fn includes_origin(origin: OriginGame) -> bool {
+    const fn includes_origin(origin: OriginGame) -> bool {
         origin.is_swsh()
     }
 }

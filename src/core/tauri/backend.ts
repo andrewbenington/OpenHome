@@ -49,7 +49,7 @@ async function pathDataFromRaw(raw: string): Promise<PathData> {
   const pathData: PathData = {
     raw,
     name: filename,
-    separator: path.sep(),
+    sep: path.sep(),
     dir,
     ext,
   }

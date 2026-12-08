@@ -12,7 +12,7 @@ import { initializeWasm } from './init'
 beforeAll(initializeWasm)
 
 function saveTestFilePath(...pathElements: string[]): string {
-  return path.join(__dirname, 'save-files', ...pathElements)
+  return path.join(__dirname, 'save-files', 'gen7-alola', ...pathElements)
 }
 
 describe('gen 7 save files', () => {
@@ -29,7 +29,7 @@ describe('gen 7 save files', () => {
       name: 'ultrasun',
       dir: 'save-files',
       ext: '',
-      separator: '/',
+      sep: '/',
     }
 
     ultraSunSave = new Gen7AlolaSave(parsedPath, saveBytes)
@@ -67,7 +67,7 @@ describe('moon save file', () => {
       name: 'moon',
       dir: 'save-files',
       ext: '',
-      separator: '/',
+      sep: '/',
     }
 
     moonSav = new Gen7AlolaSave(parsedPath, saveBytes)

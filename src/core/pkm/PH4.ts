@@ -847,12 +847,10 @@ export default class PH4 implements PKMInterface {
   }
 
   get pokerus() {
-    if (
-      !(
-        this.primaryGameData instanceof PkhPk9DataWasm ||
-        this.primaryGameData instanceof PkhPa9DataWasm
-      )
-    ) {
+    if (!(
+      this.primaryGameData instanceof PkhPk9DataWasm ||
+      this.primaryGameData instanceof PkhPa9DataWasm
+    )) {
       return this.primaryGameData?.pokerus
     }
   }
@@ -932,5 +930,3 @@ export default class PH4 implements PKMInterface {
     }
   }
 }
-
-export var PKH = PH4

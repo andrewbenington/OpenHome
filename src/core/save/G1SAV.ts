@@ -49,7 +49,7 @@ export class G1SAV extends OfficialSAV<PK1> {
   BOX_NICKNAME_OFFSET = 0x386
 
   origin: OriginGame = OriginGame.Red
-  isPlugin: false = false
+  isPlugin = false as const
 
   boxRows = 4
   boxColumns = 5

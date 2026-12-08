@@ -39,8 +39,8 @@ impl GameboyData {
     }
 
     pub fn from_main_data(main_data: &MainDataV2) -> Self {
-        let unown_letter = if main_data.species_and_form.get_ndex() == NationalDex::Unown {
-            Some(main_data.species_and_form.get_form_index())
+        let unown_letter = if main_data.species_form.get_ndex() == NationalDex::Unown {
+            Some(main_data.species_form.get_form_index())
         } else {
             None
         };

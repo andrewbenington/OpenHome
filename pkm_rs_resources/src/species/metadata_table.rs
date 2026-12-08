@@ -701,4 +701,13 @@ mod tests {
             7,
         ));
     }
+
+    #[test]
+    fn vivillon_pattern_present_oras() {
+        assert!(source_has_form_metadata(
+            MetadataSource::OmegaRubyAlphaSapphire,
+            NationalDex::Vivillon as u16,
+            7,
+        ));
+    }
 }

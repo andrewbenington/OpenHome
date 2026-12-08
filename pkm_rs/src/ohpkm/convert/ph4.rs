@@ -17,7 +17,7 @@ impl OhpkmConvert for Ph4 {
         let mut data = MainDataV2 {
             personality_value: self.core_data.personality_value,
             encryption_constant: self.core_data.encryption_constant,
-            species_and_form: self.core_data.species_and_form,
+            species_form: self.core_data.species_and_form,
             held_item_index: self.core_data.held_item_index,
             trainer_id: self.core_data.trainer_id,
             secret_id: self.core_data.secret_id,

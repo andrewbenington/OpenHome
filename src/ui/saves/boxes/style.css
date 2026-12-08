@@ -48,7 +48,7 @@
 }
 
 .save-box-small {
-  --box-cell-size: calc(var(--base-cell-size) * 6/5);
+  --box-cell-size: calc(var(--base-cell-size) * 6 / 5);
 }
 
 .save-box-standard {
@@ -62,6 +62,7 @@
   border-radius: 3px;
   border-width: 1px;
   box-sizing: border-box;
+  outline: none;
 }
 
 .box-cell-loading {

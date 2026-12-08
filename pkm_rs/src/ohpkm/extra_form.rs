@@ -123,7 +123,7 @@ pub enum ExtraFormIndex {
 }
 
 impl ExtraFormIndex {
-    const fn is_cosplay_pikachu_form(&self) -> bool {
+    pub const fn is_cosplay_pikachu_form(&self) -> bool {
         matches!(
             self,
             Self::PikachuRockStar

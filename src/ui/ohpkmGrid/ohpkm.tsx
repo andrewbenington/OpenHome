@@ -181,12 +181,11 @@ export default function useOhpkmColumns(
       width: '10rem',
       renderValue: (value) => (
         <div className="flex-row-centered">
-          {value.mostRecentSaveWasm?.game}
-          {/* <Badge.Game
+          <Badge.Game
             originGame={value.mostRecentSaveWasm?.game}
             withName
             tooltip={value.mostRecentSaveWasm?.file_path}
-          /> */}
+          />
         </div>
       ),
       getFilterValue: (mon) => {
