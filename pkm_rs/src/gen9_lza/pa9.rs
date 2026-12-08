@@ -8,7 +8,7 @@ use crate::gen9_lza::PlusMoveFlags;
 use crate::gen9_lza::{MAX_RIBBON_LZA, TM_FLAG_BYTE_LENGTH_BASE, TM_FLAG_BYTE_LENGTH_DLC};
 use crate::result::{Error, Result};
 use crate::traits::ModernEvs;
-use crate::traits::{HasSpeciesAndForm, PkmBytes};
+use crate::traits::{HasSpeciesFormMetadata, PkmBytes};
 
 use pkm_rs_derive::IsShiny4096;
 use pkm_rs_resources::abilities::AbilityIndexBounded;
@@ -395,7 +395,7 @@ impl PkmBytes for Pa9 {
     }
 }
 
-impl HasSpeciesAndForm for Pa9 {
+impl HasSpeciesFormMetadata for Pa9 {
     fn get_species_metadata(&self) -> &'static SpeciesMetadata {
         self.species_form.0.get_species_metadata()
     }

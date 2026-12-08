@@ -12,7 +12,7 @@ use crate::ohpkm;
 use crate::ohpkm::OhpkmV2;
 use crate::ohpkm::v2_sections::pkm_bytes::StoredPkmBytes;
 use crate::result::{Error, Result};
-use crate::traits::HasSpeciesAndForm;
+use crate::traits::HasSpeciesFormMetadata;
 
 impl OhpkmConvert for Pk8 {
     fn to_main_data(&self) -> ohpkm::v2_sections::MainDataV2 {

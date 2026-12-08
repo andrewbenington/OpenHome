@@ -1,6 +1,7 @@
 use std::fmt::Debug;
 use std::num::NonZeroU16;
 
+use num_enum::TryFromPrimitive;
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
 
@@ -13,11 +14,14 @@ use crate::items::{gen1, gen2, gen3, modern};
 pub struct Item(NonZeroU16);
 
 impl Item {
-    pub fn new(index: u16) -> Option<Item> {
+    pub const fn new(index: u16) -> Option<Item> {
         if (index as usize) > modern::ALL_ITEMS.len() {
             return None;
         }
-        NonZeroU16::new(index).map(Item)
+        match NonZeroU16::new(index) {
+            Some(inner) => Some(Item(inner)),
+            None => None,
+        }
     }
 
     /// # Safety
@@ -395,7 +399,7 @@ impl Serialize for ItemGen3 {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, TryFromPrimitive)]
 #[repr(u16)]
 pub enum ItemIndex {
     EscapeRope = 78,

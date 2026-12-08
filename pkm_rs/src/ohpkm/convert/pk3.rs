@@ -10,7 +10,7 @@ use crate::ohpkm::OhpkmV2;
 use crate::ohpkm::v2_sections::pkm_bytes::StoredPkmBytes;
 use crate::result::{Error, Result};
 use crate::strings::{Gen3Encoding, Gen3NicknameString, Gen3TrainerString};
-use crate::{format::PkmFormat, traits::HasSpeciesAndForm};
+use crate::{format::PkmFormat, traits::HasSpeciesFormMetadata};
 use crate::{gen3, ohpkm, util::personality_value};
 
 impl OhpkmConvert for Pk3 {

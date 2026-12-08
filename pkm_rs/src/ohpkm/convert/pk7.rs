@@ -10,7 +10,7 @@ use crate::result::{Error, Result};
 use crate::{
     gen7_alola::{self, Pk7},
     ohpkm::OhpkmV2,
-    traits::HasSpeciesAndForm,
+    traits::HasSpeciesFormMetadata,
 };
 
 use super::OhpkmConvert;

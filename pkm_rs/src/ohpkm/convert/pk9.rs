@@ -13,7 +13,7 @@ use crate::ohpkm::id::OpenHomeId;
 use crate::ohpkm::v2_sections::pkm_bytes::StoredPkmBytes;
 use crate::ohpkm::v2_sections::{PluginData, ScarletVioletData};
 use crate::result::{Error, Result};
-use crate::traits::HasSpeciesAndForm;
+use crate::traits::HasSpeciesFormMetadata;
 use crate::{PluginIdentifier, gen8_swsh};
 
 impl OhpkmConvert for Pk9 {

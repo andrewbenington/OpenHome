@@ -9,7 +9,7 @@ use crate::gen6::Pk6SpeciesForm;
 use crate::ohpkm::v2_sections::pkm_bytes::StoredPkmBytes;
 use crate::result::{Error, Result};
 use crate::traits::PkmBytes;
-use crate::{gen6::Pk6, ohpkm::OhpkmV2, traits::HasSpeciesAndForm};
+use crate::{gen6::Pk6, ohpkm::OhpkmV2, traits::HasSpeciesFormMetadata};
 
 use super::OhpkmConvert;
 use crate::ohpkm;

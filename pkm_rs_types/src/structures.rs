@@ -739,8 +739,22 @@ impl ShinyLeaves {
         Self(0b100000)
     }
 
+    pub const fn has_leaf_index(&self, index: u8) -> bool {
+        index <= 4 && (self.0 & (1 << index) != 0)
+    }
+
     pub fn leaf_indexes(&self) -> impl Iterator<Item = u8> {
         (0u8..=4).filter(|i| self.0 & (1 << i) != 0)
+    }
+
+    pub fn into_updates(&self) -> impl Iterator<Item = ShinyLeavesUpdate> {
+        self.leaf_indexes()
+            .map(ShinyLeavesUpdate::Leaf)
+            .chain(if self.has_crown() {
+                Some(ShinyLeavesUpdate::Crown)
+            } else {
+                None
+            })
     }
 
     // if the value was changed, true is returned
@@ -766,6 +780,13 @@ impl ShinyLeaves {
             self.0 |= other.0;
         } else {
             *self = Self::new_crown();
+        }
+    }
+
+    pub fn update_is_new(&self, update: ShinyLeavesUpdate) -> bool {
+        match update {
+            ShinyLeavesUpdate::Leaf(leaf) => !self.has_leaf_index(leaf),
+            ShinyLeavesUpdate::Crown => !self.has_crown(),
         }
     }
 }

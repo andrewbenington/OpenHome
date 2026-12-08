@@ -11,18 +11,12 @@ pub trait Pkm: PkmBytes + Serialize + IsShiny + Sized {}
 
 impl<T: PkmBytes + Serialize + IsShiny + Sized> Pkm for T {}
 
-pub trait HasSpeciesAndForm: Pkm {
+pub trait HasSpeciesFormMetadata: Pkm {
     fn get_species_metadata(&self) -> &'static SpeciesMetadata;
     fn get_form_metadata(&self) -> &'static FormMetadata;
 
+    // uses metadata's base stats to calculate level, so its in this trait (at least for now)
     fn calculate_level(&self) -> u8;
-}
-
-pub trait MaybeHasSpeciesAndForm: Pkm {
-    fn try_get_species_metadata(&self) -> Option<&'static SpeciesMetadata>;
-    fn get_form_metadata(&self) -> Option<&'static FormMetadata>;
-
-    fn calculate_level(&self) -> Option<u8>;
 }
 
 pub trait PkmBytes: Sized {

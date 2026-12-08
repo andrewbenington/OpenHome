@@ -1,5 +1,5 @@
 use crate::ohpkm::OhpkmV2;
-use crate::traits::HasSpeciesAndForm;
+use crate::traits::HasSpeciesFormMetadata;
 use crate::util::unown_form_from_pid_gen3;
 use pkm_rs_resources::natures::NatureIndex;
 use pkm_rs_resources::natures::WithNature;

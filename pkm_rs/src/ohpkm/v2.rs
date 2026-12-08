@@ -18,15 +18,16 @@ use crate::ohpkm::v2_sections::UnknownHandlerSave;
 use crate::ohpkm::v2_sections::pkm_bytes::{OriginalBackup, StoredPkmBytes};
 use crate::result::{Error, Result};
 use crate::sectioned_data::{DataSection, SectionTag, SectionedData};
-use crate::traits::{HasSpeciesAndForm, IsShiny, PkmBytes};
+use crate::traits::{HasSpeciesFormMetadata, IsShiny, PkmBytes};
 
 use num_enum::{IntoPrimitive, TryFromPrimitive};
 use pkm_rs_resources::abilities::AbilityIndexBounded;
 use pkm_rs_resources::ball::Ball;
+use pkm_rs_resources::items::Item;
 use pkm_rs_resources::moves::{MoveIndex, MoveSlot, MoveSlots, la_tutor, lza_tm, sv_tm, swsh_tr};
 use pkm_rs_resources::natures::{NatureIndex, WithNature};
 use pkm_rs_resources::ribbons::{ModernRibbon, OpenHomeRibbon, OpenHomeRibbonSet};
-use pkm_rs_resources::species::{SpeciesForm, SpeciesMetadata};
+use pkm_rs_resources::species::{HasSpeciesForm, SpeciesForm, SpeciesMetadata};
 use pkm_rs_types::strings::SizedUtf16String;
 use pkm_rs_types::{
     AbilityNumber, BinaryGender, ContestStats, Dvs, FlagSet, Gender, Geolocations, HyperTraining,
@@ -301,6 +302,10 @@ impl OhpkmV2 {
 
     pub const fn held_item_index(&self) -> u16 {
         self.main_data.held_item_index
+    }
+
+    pub const fn held_item(&self) -> Option<Item> {
+        Item::new(self.held_item_index())
     }
 
     pub const fn set_held_item_index(&mut self, v: u16) {
@@ -3865,7 +3870,7 @@ impl PkmBytes for OhpkmV2 {
     }
 }
 
-impl HasSpeciesAndForm for OhpkmV2 {
+impl HasSpeciesFormMetadata for OhpkmV2 {
     fn get_species_metadata(&self) -> &'static pkm_rs_resources::species::SpeciesMetadata {
         self.main_data.species_form.get_species_metadata()
     }
@@ -3888,6 +3893,12 @@ impl IsShiny for OhpkmV2 {
 
     fn is_square_shiny(&self) -> bool {
         self.main_data.is_square_shiny()
+    }
+}
+
+impl HasSpeciesForm for OhpkmV2 {
+    fn species_form(&self) -> SpeciesForm {
+        self.species_and_form()
     }
 }
 

@@ -10,7 +10,7 @@ use crate::result::{Error, Result};
 #[cfg(feature = "wasm")]
 use crate::traits::IsShiny;
 use crate::traits::ModernEvs;
-use crate::traits::{HasSpeciesAndForm, PkmBytes};
+use crate::traits::{HasSpeciesFormMetadata, PkmBytes};
 #[cfg(feature = "wasm")]
 use pkm_rs_types::{JsResult, NationalDex};
 
@@ -409,7 +409,7 @@ impl PkmBytes for Pk6 {
     }
 }
 
-impl HasSpeciesAndForm for Pk6 {
+impl HasSpeciesFormMetadata for Pk6 {
     fn get_species_metadata(&self) -> &'static SpeciesMetadata {
         match self.species_form {
             Pk6SpeciesForm::Standard(species_form) => species_form.get_species_metadata(),
