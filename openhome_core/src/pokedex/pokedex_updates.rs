@@ -2,8 +2,8 @@ use std::str::FromStr;
 
 use pkm_rs::PluginIdentifier;
 use pkm_rs::ohpkm::OhpkmV2;
-use pkm_rs_resources::items::{Item, ItemIndex};
-use pkm_rs_resources::moves::MoveSlot;
+use pkm_rs_resources::items::{Item as HeldItem, ItemIndex};
+use pkm_rs_resources::moves::{MoveIndex, MoveSlot};
 use pkm_rs_resources::species::mega_evolutions::mega_forms_for_stone;
 use pkm_rs_resources::species::{HasSpeciesForm, SpeciesForm};
 use pkm_rs_types::form::{
@@ -12,7 +12,7 @@ use pkm_rs_types::form::{
     KORAIDON_GLIDE, KORAIDON_LIMITED, KORAIDON_SPRINT, KORAIDON_SWIM, KYOGRE_PRIMAL,
     MIMIKYU_BUSTED, MIRAIDON_AQUATIC, MIRAIDON_DRIVE, MIRAIDON_GLIDE, MIRAIDON_LOW_POWER,
     MORPEKO_HANGRY, NECROZMA_DAWN_WINGS, NECROZMA_DUSK_MANE, NECROZMA_ULTRA, PALAFIN_HERO,
-    TERAPAGOS_STELLAR, TERAPAGOS_TERASTAL, ZACIAN_CROWNED, ZAMAZENTA_CROWNED,
+    RAYQUAZA_MEGA, TERAPAGOS_STELLAR, TERAPAGOS_TERASTAL, ZACIAN_CROWNED, ZAMAZENTA_CROWNED,
 };
 use pkm_rs_types::{NationalDex, OriginGame, ShinyLeaves, ShinyLeavesUpdate};
 use serde::Serialize;
@@ -82,7 +82,7 @@ pub enum Origin {
 }
 
 pub trait PokedexUpdatableMon: HasSpeciesForm + PokedexFlagSetter {
-    fn get_held_item(&self) -> Option<Item>;
+    fn get_held_item(&self) -> Option<HeldItem>;
     fn get_moves(&self) -> impl IntoIterator<Item = MoveSlot>;
     fn get_origin(&self) -> Origin;
     fn get_is_shiny(&self) -> bool;
@@ -90,7 +90,7 @@ pub trait PokedexUpdatableMon: HasSpeciesForm + PokedexFlagSetter {
 }
 
 impl PokedexUpdatableMon for OhpkmV2 {
-    fn get_held_item(&self) -> Option<Item> {
+    fn get_held_item(&self) -> Option<HeldItem> {
         self.held_item()
     }
 
@@ -114,7 +114,7 @@ impl PokedexUpdatableMon for OhpkmV2 {
     }
 }
 
-fn entry_unlocked_via_item(species_form: SpeciesForm, held_item: Item) -> Option<SpeciesForm> {
+fn entry_unlocked_via_item(species_form: SpeciesForm, held_item: HeldItem) -> Option<SpeciesForm> {
     let item_index = ItemIndex::try_from(held_item.get()).ok()?;
     let (national_dex, form_index) = species_form.split();
 
@@ -235,20 +235,31 @@ pub fn pokedex_updates_for_mon(source_mon: &impl PokedexUpdatableMon) -> Vec<Ent
 
     // if one or more forms are automatically unlocked from this form, those should all
     // be updated with the pokedex data from this form
-    for auto_unlock in single_entry_auto_unlocks(source_species_form)
+    for unlocked_entry in single_entry_auto_unlocks(source_species_form)
         .into_iter()
         .chain(multi_entry_auto_unlocks(source_species_form))
     {
         for update in &source_mon_updates {
-            all_updates.push(update.copied_for(auto_unlock));
+            all_updates.push(update.copied_for(unlocked_entry));
         }
     }
 
     if let Some(held_item) = source_mon.get_held_item()
-        && let Some(item_unlock) = entry_unlocked_via_item(source_species_form, held_item)
+        && let Some(unlocked_entry) = entry_unlocked_via_item(source_species_form, held_item)
     {
         for update in &source_mon_updates {
-            all_updates.push(update.copied_for(item_unlock));
+            all_updates.push(update.copied_for(unlocked_entry));
+        }
+    }
+
+    let national_dex = source_mon.national_dex();
+    for unlocked_entry in unlockable_entries(national_dex)
+        .forms_unlocked_by(source_mon)
+        .iter()
+        .map(|&form| SpeciesForm::assert_with_ndex(national_dex, form))
+    {
+        for update in &source_mon_updates {
+            all_updates.push(update.copied_for(unlocked_entry));
         }
     }
 
@@ -280,4 +291,153 @@ pub fn mega_form_updates(
     }
 
     updates
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct FormUnlockConditions {
+    form_index: u16,
+    condition: UnlockCondition,
+}
+
+impl FormUnlockConditions {
+    fn is_unlocked_by(&self, mon: &impl PokedexUpdatableMon) -> bool {
+        self.form_index == mon.form_index() && self.condition.are_satisfied_by(mon)
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+enum UnlockCondition {
+    Item(HeldItemCondition),
+    Move(MoveCondition),
+}
+
+impl UnlockCondition {
+    const fn held_item(required_form: Option<u16>, item: ItemIndex) -> Self {
+        Self::Item(HeldItemCondition {
+            required_form,
+            item,
+        })
+    }
+
+    fn are_satisfied_by(&self, mon: &impl PokedexUpdatableMon) -> bool {
+        match self {
+            Self::Item(condition) => condition.is_satisifed_by(mon),
+            Self::Move(condition) => condition.is_satisfied_by(mon),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+struct HeldItemCondition {
+    required_form: Option<u16>,
+    item: ItemIndex,
+}
+
+impl HeldItemCondition {
+    fn is_satisifed_by(&self, mon: &impl PokedexUpdatableMon) -> bool {
+        mon.get_held_item().is_some_and(|i| i.get() == self.item)
+            && self.required_form.is_none_or(|rf| rf == mon.form_index())
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+struct MoveCondition(MoveIndex);
+
+impl MoveCondition {
+    fn is_satisfied_by(&self, mon: &impl PokedexUpdatableMon) -> bool {
+        mon.get_moves()
+            .into_iter()
+            .any(|move_slot| move_slot.index().is_some_and(|index| index == self.0))
+    }
+}
+
+use ItemIndex as Item;
+use NationalDex as Dex;
+
+type FormIndex = u16;
+struct Form(FormIndex);
+
+impl Form {
+    const fn unlocks_with_item(self, item: ItemIndex) -> FormUnlockConditions {
+        FormUnlockConditions {
+            form_index: self.0,
+            condition: UnlockCondition::held_item(None, item),
+        }
+    }
+
+    const fn unlocked_if(self, required_form: FormIndex) -> FormPrerequisite {
+        FormPrerequisite {
+            will_register: self,
+            required_form,
+        }
+    }
+
+    const fn unlocks_with_move(self, m: MoveIndex) -> FormUnlockConditions {
+        FormUnlockConditions {
+            form_index: self.0,
+            condition: UnlockCondition::Move(MoveCondition(m)),
+        }
+    }
+}
+
+struct FormPrerequisite {
+    will_register: Form,
+    required_form: FormIndex,
+}
+
+impl FormPrerequisite {
+    const fn holds_item(self, item: Item) -> FormUnlockConditions {
+        let Form(form_index) = self.will_register;
+        FormUnlockConditions {
+            form_index,
+            condition: UnlockCondition::held_item(Some(self.required_form), item),
+        }
+    }
+}
+
+pub enum Conditions {
+    Automatic,
+    One(FormUnlockConditions),
+    Any(&'static [FormUnlockConditions]),
+}
+
+impl Conditions {
+    fn forms_unlocked_by(&self, mon: &impl PokedexUpdatableMon) -> Vec<u16> {
+        let form_if_unlocked =
+            |entry: &FormUnlockConditions| entry.is_unlocked_by(mon).then_some(entry.form_index);
+        match self {
+            Self::Automatic => vec![],
+            Self::One(entry) => form_if_unlocked(entry).into_iter().collect(),
+            Self::Any(entries) => entries.iter().filter_map(form_if_unlocked).collect(),
+        }
+    }
+}
+
+const NECROZMA_UNLOCKS: &[FormUnlockConditions] = &[
+    Form(NECROZMA_ULTRA)
+        .unlocked_if(NECROZMA_DAWN_WINGS)
+        .holds_item(Item::UltranecroziumZ1),
+    Form(NECROZMA_ULTRA)
+        .unlocked_if(NECROZMA_DUSK_MANE)
+        .holds_item(Item::UltranecroziumZ2),
+];
+
+const DRAGON_ASCENT: MoveIndex = MoveIndex::from_u16(620).expect("620 is a valid move");
+
+pub const fn unlockable_entries(national_dex: NationalDex) -> Conditions {
+    match national_dex {
+        Dex::Groudon => Conditions::One(Form(GROUDON_PRIMAL).unlocks_with_item(Item::RedOrb)),
+        Dex::Kyogre => Conditions::One(Form(KYOGRE_PRIMAL).unlocks_with_item(Item::BlueOrb)),
+        Dex::Rayquaza => Conditions::One(Form(RAYQUAZA_MEGA).unlocks_with_move(DRAGON_ASCENT)),
+        //
+        // two ultra necrozma unlock methods
+        Dex::Necrozma => Conditions::Any(NECROZMA_UNLOCKS),
+        //
+        // crowned hero duo forms
+        Dex::Zacian => Conditions::One(Form(ZACIAN_CROWNED).unlocks_with_item(Item::RustedSword)),
+        Dex::Zamazenta => {
+            Conditions::One(Form(ZAMAZENTA_CROWNED).unlocks_with_item(Item::RustedShield))
+        }
+        _ => Conditions::Automatic,
+    }
 }

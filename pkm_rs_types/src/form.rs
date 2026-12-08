@@ -16,11 +16,12 @@ pub const UNOWN_V: u16 = 21;
 pub const UNOWN_EXCLAMATION: u16 = 26;
 pub const UNOWN_QUESTION: u16 = 27;
 
-pub const GROUDON_PRIMAL: u16 = 1;
-pub const KYOGRE_PRIMAL: u16 = 1;
 pub const CASTFORM_SUNNY: u16 = 1;
 pub const CASTFORM_RAINY: u16 = 2;
 pub const CASTFORM_SNOWY: u16 = 3;
+pub const GROUDON_PRIMAL: u16 = 1;
+pub const KYOGRE_PRIMAL: u16 = 1;
+pub const RAYQUAZA_MEGA: u16 = 1;
 pub const DEOXYS_SPEED: u16 = 3;
 
 pub const BURMY_TRASH: u16 = 2;
