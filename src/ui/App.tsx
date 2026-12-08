@@ -155,7 +155,7 @@ function AppWithBackend() {
         MultiSelect.setEnabled(false)
       }
     }
-    window.addEventListener('keydown', handler, true) // true = capture
+    window.addEventListener('keydown', handler, true)
     return () => window.removeEventListener('keydown', handler, true)
   }, [MultiSelect])
 

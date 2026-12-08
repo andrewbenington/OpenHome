@@ -82,7 +82,7 @@ export default function PokemonDetailsModal(props: PokemonDetailsModalProps) {
         navigateRightWithIndicator?.()
       }
     }
-    window.addEventListener('keydown', handler, true) // true = capture
+    window.addEventListener('keydown', handler, true)
     return () => window.removeEventListener('keydown', handler, true)
   }, [navigateLeftWithIndicator, navigateRightWithIndicator])
 
