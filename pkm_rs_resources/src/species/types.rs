@@ -764,8 +764,24 @@ impl SpeciesForm {
     }
 
     pub const fn assert_new(national_dex: u16, form_index: u16) -> SpeciesForm {
+        let national_dex = NationalDex::assert_valid(national_dex);
+        if super::get_ndex_species_metadata(national_dex).forms.len() <= form_index as usize {
+            panic!("invalid form index for national dex")
+        }
+
         SpeciesForm {
-            national_dex: NationalDex::assert_valid(national_dex),
+            national_dex,
+            form_index,
+        }
+    }
+
+    pub const fn assert_with_ndex(national_dex: NationalDex, form_index: u16) -> SpeciesForm {
+        if super::get_ndex_species_metadata(national_dex).forms.len() <= form_index as usize {
+            panic!("invalid form index for national dex")
+        }
+
+        SpeciesForm {
+            national_dex,
             form_index,
         }
     }
@@ -846,6 +862,18 @@ impl SpeciesForm {
 
     pub fn get_base_stats_from(&self, source: MetadataSource) -> Option<BaseStats> {
         base_stats_lookup(self.national_dex, self.form_index, source)
+    }
+}
+
+pub trait HasSpeciesForm {
+    fn species_form(&self) -> SpeciesForm;
+
+    fn national_dex(&self) -> NationalDex {
+        self.species_form().get_ndex()
+    }
+
+    fn form_index(&self) -> u16 {
+        self.species_form().get_form_index()
     }
 }
 

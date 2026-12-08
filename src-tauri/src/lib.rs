@@ -16,7 +16,7 @@ use crate::synced_state::AllSyncedState;
 use openhome_core::convert_strategies::{ConvertStrategies, NamedStrategy};
 use openhome_core::lookup::LookupState;
 use openhome_core::ohpkm_store::OhpkmBytesStore;
-use openhome_core::{Error, PokedexLevel, Result};
+use openhome_core::{Error, Result};
 use pkm_rs::convert_strategy::ShinyOdds;
 use pkm_rs::ohpkm::OhpkmV2;
 use std::env;
@@ -177,7 +177,7 @@ pub fn run() {
                 synced_state.for_each_ohpkm_stored(|id, bytes| {
                     match OhpkmV2::from_bytes(bytes) {
                         Ok(ohpkm) => {
-                            pokedex_state_mut.update_from_ohpkm(&ohpkm, PokedexLevel::Caught)
+                            pokedex_state_mut.update_from_ohpkm(&ohpkm);
                         }
                         Err(err) => tracing::error!("error building OHPKM with id {id}: {err}"),
                     }

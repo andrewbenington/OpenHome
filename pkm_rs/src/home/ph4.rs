@@ -7,7 +7,7 @@ use super::game_data_pk8::HomePk8Data;
 use super::game_data_pk9::HomePk9Data;
 use crate::home::game_data_pc9::HomePc9Data;
 use crate::result::Result;
-use crate::traits::{HasSpeciesAndForm, IsShiny, ModernEvs, PkmBytes};
+use crate::traits::{HasSpeciesFormMetadata, IsShiny, ModernEvs, PkmBytes};
 
 use pkm_rs_resources::metadata_source::MetadataSource;
 use pkm_rs_resources::species::{FormMetadata, SpeciesMetadata};
@@ -401,7 +401,7 @@ impl PkmBytes for Ph4 {
     }
 }
 
-impl HasSpeciesAndForm for Ph4 {
+impl HasSpeciesFormMetadata for Ph4 {
     fn get_species_metadata(&self) -> &'static SpeciesMetadata {
         self.core_data.species_and_form.get_species_metadata()
     }

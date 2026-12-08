@@ -1,23 +1,24 @@
 use crate::Result;
 use crate::data_controller::{DataController, DataDir, JsonDataReader};
+use crate::pokedex::pokedex_updates::pokedex_updates_for_mon;
 
 use std::collections::HashSet;
-use std::fmt::Display;
 use std::str::FromStr;
 use std::{collections::HashMap, ops::Deref, sync::Mutex};
 
 use pkm_rs::PluginIdentifier;
 use pkm_rs::ohpkm::OhpkmV2;
-use pkm_rs::traits::HasSpeciesAndForm;
-use pkm_rs_resources::items::is_mega_stone;
 use pkm_rs_resources::species::SpeciesForm;
-use pkm_rs_resources::species::mega_evolutions::mega_forms_for_stone;
 use pkm_rs_resources::variants::{acquirable_totem_base_form, is_acquirable_totem_form};
-use pkm_rs_types::{OriginGame, ShinyLeaves, ShinyLeavesUpdate};
+use pkm_rs_types::{OriginGame, ShinyLeaves};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_json::json;
-use strum::{Display, IntoEnumIterator};
+use strum::Display;
 
+mod pokedex_updates;
+pub use pokedex_updates::{EntryUpdate, PokedexField};
+mod pokedex_flags;
+pub use pokedex_flags::*;
 mod storage_format;
 
 const POKEDEX_FILENAME: &str = "pokedex.json";
@@ -66,77 +67,6 @@ pub enum PokedexLevel {
     ShinyCaught,
 }
 
-#[derive(
-    Debug,
-    Clone,
-    Copy,
-    PartialEq,
-    Eq,
-    Hash,
-    Serialize,
-    Deserialize,
-    strum::EnumIter,
-    specta::Type,
-    strum::Display,
-)]
-pub enum PokedexFlag {
-    Male,
-    Female,
-    #[strum(to_string = "N's Pokémon")]
-    NsPokemon,
-    Totem,
-    Gigantamax,
-    Alpha,
-    Titan,
-}
-
-fn is_true(v: bool) -> bool {
-    v
-}
-
-impl PokedexFlag {
-    fn ohpkm_matches(self, ohpkm: &OhpkmV2) -> bool {
-        use pkm_rs_resources::ribbons::ModernRibbon;
-
-        match self {
-            PokedexFlag::Male => ohpkm.gender() == pkm_rs_types::Gender::Male,
-            PokedexFlag::Female => ohpkm.gender() == pkm_rs_types::Gender::Female,
-            PokedexFlag::NsPokemon => ohpkm.is_ns_pokemon().is_some_and(is_true),
-            PokedexFlag::Totem => ohpkm.get_form_metadata().is_totem_form(),
-            PokedexFlag::Gigantamax => ohpkm.can_gigantamax().is_some_and(is_true),
-            PokedexFlag::Alpha => ohpkm.is_alpha(),
-            PokedexFlag::Titan => ohpkm.ribbons().includes(ModernRibbon::TitanMark),
-        }
-    }
-
-    fn all_from_ohpkm(ohpkm: &OhpkmV2) -> impl Iterator<Item = Self> {
-        PokedexFlag::iter().filter(|flag| flag.ohpkm_matches(ohpkm))
-    }
-}
-
-#[derive(Debug, Clone, Copy, Serialize)]
-pub enum PokedexUpdate {
-    Level(PokedexLevel),
-    OfficialGame(OriginGame),
-    ExtraGame(PluginIdentifier),
-    Flag(PokedexFlag),
-    ShinyLeaves(ShinyLeavesUpdate),
-}
-
-impl Display for PokedexUpdate {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            PokedexUpdate::Level(pokedex_level) => write!(f, "Level increased to {pokedex_level}"),
-            PokedexUpdate::OfficialGame(origin_game) => write!(f, "Registered for {origin_game}"),
-            PokedexUpdate::ExtraGame(plugin_identifier) => {
-                write!(f, "Registered for {plugin_identifier}")
-            }
-            PokedexUpdate::Flag(pokedex_flag) => write!(f, "{pokedex_flag} variant registered"),
-            PokedexUpdate::ShinyLeaves(shiny_leaves_update) => shiny_leaves_update.fmt(f),
-        }
-    }
-}
-
 #[derive(Debug, Default, Clone, Serialize, Deserialize, specta::Type)]
 pub struct FormEntry {
     pub level: PokedexLevel,
@@ -149,35 +79,45 @@ pub struct FormEntry {
 }
 
 impl FormEntry {
-    fn updates_from(&self, other: &Self) -> Vec<PokedexUpdate> {
-        let mut updates = Vec::<PokedexUpdate>::new();
+    fn updates_from(&self, other: &Self) -> Vec<PokedexField> {
+        let mut updates = Vec::<PokedexField>::new();
         if other.level > self.level {
-            updates.push(PokedexUpdate::Level(other.level));
+            updates.push(PokedexField::Level(other.level));
         }
 
         for game in other.games_set().difference(&self.games_set()) {
-            updates.push(PokedexUpdate::OfficialGame(*game));
+            updates.push(PokedexField::OfficialGame(*game));
         }
 
         for extra_game in other.extra.difference(&self.extra) {
-            updates.push(PokedexUpdate::ExtraGame(*extra_game));
+            updates.push(PokedexField::ExtraGame(*extra_game));
         }
 
         for flag in other.flags.difference(&self.flags) {
-            updates.push(PokedexUpdate::Flag(*flag));
+            updates.push(PokedexField::Flag(*flag));
         }
 
         updates.extend(
             self.shiny_leaves
                 .updates_from(&other.shiny_leaves)
                 .into_iter()
-                .map(PokedexUpdate::ShinyLeaves),
+                .map(PokedexField::ShinyLeaves),
         );
 
         updates
     }
 
-    pub fn update(&mut self, other: &Self) -> Vec<PokedexUpdate> {
+    fn update_is_new(&self, event: PokedexField) -> bool {
+        match event {
+            PokedexField::Level(level) => level > self.level,
+            PokedexField::OfficialGame(game) => !self.games_set().contains(&game),
+            PokedexField::ExtraGame(id) => !self.extra.contains(&id),
+            PokedexField::Flag(flag) => !self.flags.contains(&flag),
+            PokedexField::ShinyLeaves(update) => self.shiny_leaves.update_is_new(update),
+        }
+    }
+
+    pub fn update(&mut self, other: &Self) -> Vec<PokedexField> {
         let updates = self.updates_from(other);
         self.level = self.level.max(other.level);
         self.extra.extend(&other.extra);
@@ -196,7 +136,7 @@ impl FormEntry {
 
     pub fn from_ohpkm(ohpkm: &OhpkmV2, level: PokedexLevel) -> Self {
         Self {
-            flags: PokedexFlag::all_from_ohpkm(ohpkm).collect(),
+            flags: PokedexFlag::get_all_from(ohpkm).collect(),
             shiny_leaves: ohpkm.shiny_leaves().unwrap_or_default(),
             ..Self::from_ohpkm_no_flags(ohpkm, level)
         }
@@ -264,7 +204,12 @@ impl Pokedex {
         data_controller.write_file_json(DataDir::Storage, POKEDEX_FILENAME, &self.by_dex_number)
     }
 
-    pub fn update(&mut self, national_dex: DexNumber, form_index: FormNumber, data: FormEntry) {
+    pub fn update_from_entry(
+        &mut self,
+        national_dex: DexNumber,
+        form_index: FormNumber,
+        data: FormEntry,
+    ) {
         let species_entry = self.by_dex_number.entry(national_dex).or_default();
 
         let updates = species_entry.form_mut(form_index).update(&data);
@@ -305,25 +250,57 @@ impl Pokedex {
         }
     }
 
-    pub fn update_from_ohpkm(&mut self, ohpkm: &OhpkmV2, level: PokedexLevel) {
-        let (national_dex, form_index) = ohpkm.species_and_form().split();
-        let national_dex = national_dex as u16;
-        self.update(
-            national_dex,
-            form_index,
-            FormEntry::from_ohpkm(ohpkm, level),
+    fn apply_update(&mut self, update: EntryUpdate) -> bool {
+        let (national_dex, form_index) = (update.get_national_dex(), update.get_form_index());
+        let species_entry = self.by_dex_number.entry(national_dex as u16).or_default();
+
+        let form_entry = species_entry.form_mut(form_index);
+        if !form_entry.update_is_new(update.get_field()) {
+            return false;
+        }
+
+        let Some(metadata) =
+            pkm_rs_resources::species::metadata_lookup(national_dex as u16, form_index)
+        else {
+            return false;
+        };
+
+        let event = Some("pokedex_update");
+        let ohpkm_id: Option<String> = None;
+        let context = json! (
+        {
+            "national_dex": national_dex,
+            "form_index": form_index,
+            "update": update
+        })
+        .to_string();
+
+        tracing::info!(
+            event,
+            ohpkm_id,
+            context,
+            "Pokédex updated for {}: {}",
+            metadata.form_name,
+            update.get_field()
         );
 
-        let held_item_index = ohpkm.held_item_index();
-        if is_mega_stone(held_item_index) {
-            for mega in mega_forms_for_stone(held_item_index) {
-                self.update(
-                    national_dex,
-                    mega.get_form_index(),
-                    FormEntry::from_level(level),
-                );
+        true
+    }
+
+    fn apply_updates_get_new(&mut self, updates: &[EntryUpdate]) -> Vec<EntryUpdate> {
+        let mut new_updates: Vec<EntryUpdate> = vec![];
+        for &update in updates {
+            let is_new = self.apply_update(update);
+            if is_new {
+                new_updates.push(update);
             }
         }
+
+        new_updates
+    }
+
+    pub fn update_from_ohpkm(&mut self, ohpkm: &OhpkmV2) -> Vec<EntryUpdate> {
+        self.apply_updates_get_new(&pokedex_updates_for_mon(ohpkm))
     }
 
     #[cfg(test)]
@@ -353,8 +330,8 @@ mod tests {
     #[test]
     fn serialize_deserialize() -> Result<()> {
         let mut pokedex = Pokedex::default();
-        pokedex.update(25, 0, FormEntry::from_level(PokedexLevel::Caught));
-        pokedex.update(26, 1, FormEntry::from_level(PokedexLevel::Seen));
+        pokedex.update_from_entry(25, 0, FormEntry::from_level(PokedexLevel::Caught));
+        pokedex.update_from_entry(26, 1, FormEntry::from_level(PokedexLevel::Seen));
 
         let serialized = serde_json::to_string(&pokedex)
             .map_err(|err| Error::other_with_source("serialize Pokedex", err))?;
@@ -378,7 +355,7 @@ mod tests {
     #[test]
     fn serializes_to_forms() -> Result<()> {
         let mut pokedex = Pokedex::default();
-        pokedex.update(25, 0, FormEntry::from_level(PokedexLevel::Caught));
+        pokedex.update_from_entry(25, 0, FormEntry::from_level(PokedexLevel::Caught));
 
         let serialized = serde_json::to_string(&pokedex)
             .map_err(|err| Error::other_with_source("serialize Pokédex", err))?;

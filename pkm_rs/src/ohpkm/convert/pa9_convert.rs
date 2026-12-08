@@ -14,7 +14,7 @@ use crate::ohpkm::OhpkmV2;
 use crate::ohpkm::data_sections::pkm_bytes::StoredPkmBytes;
 use crate::ohpkm::id::OpenHomeId;
 use crate::result::{Error, Result};
-use crate::traits::HasSpeciesAndForm;
+use crate::traits::HasSpeciesFormMetadata;
 
 impl OhpkmConvert for Pa9 {
     fn to_main_data(&self) -> ohpkm::data_sections::MainDataV2 {

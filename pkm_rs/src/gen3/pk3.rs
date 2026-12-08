@@ -13,7 +13,7 @@ use crate::strings::{Gen3Encoding, Gen3NicknameString, Gen3TrainerString};
 #[cfg(test)]
 use crate::tests::PkhexJson;
 use crate::traits::ModernEvs;
-use crate::traits::{HasSpeciesAndForm, PkmBytes};
+use crate::traits::{HasSpeciesFormMetadata, PkmBytes};
 use crate::util::unown_form_from_pid_gen3;
 
 use pkm_rs_derive::IsShiny8192;
@@ -336,7 +336,7 @@ impl PkmBytes for Pk3 {
     }
 }
 
-impl HasSpeciesAndForm for Pk3 {
+impl HasSpeciesFormMetadata for Pk3 {
     fn get_species_metadata(&self) -> &'static SpeciesMetadata {
         self.species_and_form().get_species_metadata()
     }
