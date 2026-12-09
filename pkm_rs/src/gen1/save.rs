@@ -74,10 +74,8 @@ impl Gen1SaveIntl {
             ));
         }
 
-        let copied_bytes = array_ref![bytes, 0, SAVE_SIZE_BYTES].to_vec();
-
         Ok(Self {
-            bytes: copied_bytes,
+            bytes: bytes.to_vec(),
             byte_length,
         })
     }
