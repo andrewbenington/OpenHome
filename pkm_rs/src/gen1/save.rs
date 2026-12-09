@@ -58,7 +58,7 @@ const OT_OFFSET: usize = 0x2598;
 #[derive(Serialize, Debug)]
 pub struct Gen1SaveIntl {
     #[serde(skip_serializing)]
-    bytes: [u8; SAVE_SIZE_BYTES],
+    bytes: Vec<u8>,
     byte_length: usize,
 }
 
@@ -74,7 +74,7 @@ impl Gen1SaveIntl {
             ));
         }
 
-        let copied_bytes = array_ref![bytes, 0, SAVE_SIZE_BYTES].clone();
+        let copied_bytes = array_ref![bytes, 0, SAVE_SIZE_BYTES].to_vec();
 
         Ok(Self {
             bytes: copied_bytes,
