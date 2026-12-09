@@ -4,7 +4,19 @@ mod gen1_pokemon_index;
 mod gen1_zerocopy;
 
 mod pk1_buffer;
-// mod pk1_intl;
+mod pk1_intl;
+mod save;
+#[cfg(feature = "wasm")]
 mod wasm;
 
-// pub use pk1_intl::*;
+pub use pk1_intl::*;
+
+pub(crate) const BOX_SIZE_INTL: usize = 33;
+
+pub const BOX_COUNT_INTL: u8 = 12;
+pub const BOX_ROWS_INTL: u8 = 4;
+pub const BOX_COLS_INTL: u8 = 5;
+pub const BOX_SLOTS_INTL: u8 = BOX_ROWS_INTL * BOX_COLS_INTL;
+
+type BoxIndexIntl = pkm_rs_types::BoundedU8<{ BOX_COUNT_INTL - 1 }>;
+type BoxSlotIntl = pkm_rs_types::BoundedU8<{ BOX_SLOTS_INTL - 1 }>;
