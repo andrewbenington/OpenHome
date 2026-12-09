@@ -8,6 +8,7 @@ use crate::result::{Error, Result};
 use crate::traits::{PkmBytes, SaveData};
 use crate::util;
 
+use arrayref::array_ref;
 use pkm_rs_types::BinaryGender;
 use pkm_rs_types::OriginGame;
 use pkm_rs_types::read_u16_le;
@@ -57,7 +58,7 @@ const OT_OFFSET: usize = 0x2598;
 #[derive(Serialize, Debug)]
 pub struct Gen1SaveIntl {
     #[serde(skip_serializing)]
-    bytes: Vec<u8>,
+    bytes: [u8; SAVE_SIZE_BYTES],
     byte_length: usize,
 }
 
@@ -73,8 +74,10 @@ impl Gen1SaveIntl {
             ));
         }
 
+        let copied_bytes = array_ref![bytes, 0, SAVE_SIZE_BYTES].clone();
+
         Ok(Self {
-            bytes: bytes.to_vec(),
+            bytes: copied_bytes,
             byte_length,
         })
     }
@@ -83,20 +86,16 @@ impl Gen1SaveIntl {
         Gen1BoxIntl::from_bytes(self.bytes.as_array::<SAVE_SIZE_BYTES>().unwrap())
     }
 
-    fn get_box_data(&self, box_index: BoxIndexIntl) -> &[u8; BOX_DATA_SIZE_INTL] {
-        let box_data = &self.get_pc_data()[box_index.to_usize()];
-        box_data
-            .bytes
-            .clone()
-            .as_array::<BOX_DATA_SIZE_INTL>()
-            .unwrap()
+    fn get_box(&self, box_index: BoxIndexIntl) -> Gen1BoxIntl {
+        self.get_pc_data()[box_index.to_usize()].clone()
     }
 
-    fn get_mon_bytes_raw(&self, box_index: BoxIndexIntl, box_slot: BoxSlotIntl) -> &[u8] {
-        let box_bytes = self.get_box_data(box_index);
-        let byte_offset = box_slot.to_usize();
-
-        &box_bytes[byte_offset..byte_offset + BOX_SIZE_INTL]
+    fn copy_mon_bytes_raw(
+        &self,
+        box_index: BoxIndexIntl,
+        box_slot: BoxSlotIntl,
+    ) -> [u8; BOX_SIZE_INTL] {
+        self.get_box(box_index).mon_bytes_copied(box_slot)
     }
 
     //fn get_mon_at(
@@ -220,6 +219,7 @@ impl Gen1SaveIntl {
     }
 }
 
+#[derive(Clone)]
 pub struct Gen1BoxIntl {
     pub box_index: BoxIndexIntl,
     pub bytes: Vec<u8>,
@@ -240,7 +240,7 @@ impl Gen1BoxIntl {
                 let offset = Self::get_raw_box_data_offset(i);
                 vec.push(Self {
                     box_index: BoxIndexIntl::check_bound(i).expect("index is bounded"),
-                    bytes: bytes[offset..offset + BOX_DATA_SIZE_INTL].to_vec(),
+                    bytes: array_ref![bytes, offset, BOX_DATA_SIZE_INTL].to_vec(),
                 });
             }
             if current_box_index < BOX_COUNT_INTL {
@@ -248,7 +248,7 @@ impl Gen1BoxIntl {
                 vec.push(Self {
                     box_index: BoxIndexIntl::check_bound(current_box_index)
                         .expect("index is bounded"),
-                    bytes: bytes[current_index..current_index + BOX_DATA_SIZE_INTL].to_vec(),
+                    bytes: array_ref![bytes, current_index, BOX_DATA_SIZE_INTL].to_vec(),
                 });
             }
         }
@@ -261,5 +261,15 @@ impl Gen1BoxIntl {
             return 0x4000 + (index * BOX_DATA_SIZE_INTL as u8) as usize;
         }
         0x6000 + ((index - (BOX_COUNT_INTL / 2)) * BOX_DATA_SIZE_INTL as u8) as usize
+    }
+
+    fn get_mon_bytes_raw(&self, box_slot: BoxSlotIntl) -> &[u8; BOX_SIZE_INTL] {
+        let byte_offset = box_slot.to_usize();
+
+        array_ref![self.bytes, byte_offset, BOX_SIZE_INTL]
+    }
+
+    fn mon_bytes_copied(&self, box_slot: BoxSlotIntl) -> [u8; BOX_SIZE_INTL] {
+        self.get_mon_bytes_raw(box_slot).clone()
     }
 }
