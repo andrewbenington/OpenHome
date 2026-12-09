@@ -11,7 +11,7 @@ mod wasm;
 
 pub use pk1_intl::*;
 
-pub(crate) const BOX_SIZE_INTL: usize = 33;
+pub(crate) const PK1_SIZE_BOX_INTL: usize = 33;
 
 pub const BOX_COUNT_INTL: u8 = 12;
 pub const BOX_ROWS_INTL: u8 = 4;

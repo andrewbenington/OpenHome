@@ -1,21 +1,19 @@
 use super::{
-    BOX_COLS_INTL, BOX_COUNT_INTL, BOX_ROWS_INTL, BOX_SIZE_INTL, BOX_SLOTS_INTL, BoxIndexIntl,
-    BoxSlotIntl, Pk1Intl,
+    BOX_COLS_INTL, BOX_COUNT_INTL, BOX_ROWS_INTL, BOX_SLOTS_INTL, BoxIndexIntl, BoxSlotIntl,
+    PK1_SIZE_BOX_INTL,
 };
-use crate::encryption;
-use crate::log;
+use crate::gen1::pk1_buffer::Pk1IntlBoxBuffer;
 use crate::result::{Error, Result};
-use crate::traits::{PkmBytes, SaveData};
 use crate::util;
 
+use arrayref::array_ref;
 use pkm_rs_types::BinaryGender;
 use pkm_rs_types::OriginGame;
 use pkm_rs_types::read_u16_le;
 
-use serde::Serialize;
-
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
+use zerocopy::transmute_ref;
 
 const SAVE_SIZE_BYTES: usize = 0x8000;
 const BOX_DATA_SIZE_INTL: usize = (((11 * 2) + 33 + 1) * BOX_SLOTS_INTL as usize) + 2; // 0x462
@@ -53,13 +51,14 @@ const STORED_PKM_SIZE_INTL: usize = 69;
 
 const OT_OFFSET: usize = 0x2598;
 
+const STRING_LENGTH_INTL: usize = 11;
+const SIZE_BOX_LIST: usize =
+    ((STRING_LENGTH_INTL * 2) + PK1_SIZE_BOX_INTL + 1) * (BOX_COUNT_INTL as usize) + 2;
+
+const BOX_COUNT_HALVED: u8 = BOX_COUNT_INTL / 2;
 #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = Gen1SaveIntlRust))]
-#[derive(Serialize, Debug)]
-pub struct Gen1SaveIntl {
-    #[serde(skip_serializing)]
-    bytes: Vec<u8>,
-    byte_length: usize,
-}
+#[derive(Debug)]
+pub struct Gen1SaveIntl(Vec<u8>);
 
 impl Gen1SaveIntl {
     pub fn from_bytes(bytes: &[u8]) -> Result<Self> {
@@ -73,44 +72,54 @@ impl Gen1SaveIntl {
             ));
         }
 
-        Ok(Self {
-            bytes: bytes.to_vec(),
-            byte_length,
-        })
+        Ok(Self(bytes.to_vec()))
     }
 
-    fn get_pc_data(&self) -> Vec<Gen1BoxIntl> {
-        Gen1BoxIntl::from_bytes(self.bytes.as_array::<SAVE_SIZE_BYTES>().unwrap())
+    fn current_box_index(&self) -> u8 {
+        self.0[IntlOffsets::CurrentBoxIndex as usize] & 0x7F
     }
 
-    fn get_box_data(&self, box_index: BoxIndexIntl) -> &[u8; BOX_DATA_SIZE_INTL] {
-        let box_data = &self.get_pc_data()[box_index.to_usize()];
-        box_data
-            .bytes
-            .clone()
-            .as_array::<BOX_DATA_SIZE_INTL>()
-            .unwrap()
+    fn get_raw_current_box(&self) -> &[u8; SIZE_BOX_LIST] {
+        array_ref![&self.0, IntlOffsets::CurrentBox as usize, SIZE_BOX_LIST]
     }
 
-    fn get_mon_bytes_raw(&self, box_index: BoxIndexIntl, box_slot: BoxSlotIntl) -> &[u8] {
-        let box_bytes = self.get_box_data(box_index);
-        let byte_offset = box_slot.to_usize();
-
-        &box_bytes[byte_offset..byte_offset + BOX_SIZE_INTL]
+    fn get_raw_box_data(&self, index: BoxIndexIntl) -> &[u8; SIZE_BOX_LIST] {
+        let offset = Self::get_raw_box_data_offset(index);
+        array_ref![self.0, offset, SIZE_BOX_LIST]
     }
 
-    //fn get_mon_at(
-    //    &self,
-    //    box_index: BoxIndexIntl,
-    //    box_slot: BoxSlotIntl,
-    //) -> Result<Option<Pk1Intl>> {
-    //    let pc_data = self.get_pc_data();
-    //}
+    fn get_raw_box_data_offset(index: BoxIndexIntl) -> usize {
+        if index < BOX_COUNT_HALVED {
+            Self::get_box_data_raw_first_half(index)
+        } else {
+            Self::get_box_data_raw_second_half(index)
+        }
+    }
 
-    //pub fn trainer_name(&self) {}
+    fn get_box_data_raw_first_half(index: BoxIndexIntl) -> usize {
+        0x4000 + (index * BOX_DATA_SIZE_INTL)
+    }
+
+    const fn get_box_data_raw_second_half(index: BoxIndexIntl) -> usize {
+        0x6000 + ((index.get() - BOX_COUNT_HALVED) as usize * BOX_DATA_SIZE_INTL)
+    }
+
+    fn current_box_is_flushed(&self) -> bool {
+        (self.0[IntlOffsets::CurrentBoxIndex as usize] & 0x80) != 0
+    }
+
+    fn get_box(&self, box_index: BoxIndexIntl) -> Gen1BoxIntl {
+        let bytes = if box_index.get() == self.current_box_index() {
+            self.get_raw_current_box().to_vec()
+        } else {
+            self.get_raw_box_data(box_index).to_vec()
+        };
+
+        Gen1BoxIntl { box_index, bytes }
+    }
 
     pub fn trainer_id(&self) -> u16 {
-        read_u16_le!(self.bytes, IntlOffsets::TID16 as usize)
+        read_u16_le!(self.0, IntlOffsets::TID16 as usize)
     }
 
     pub const fn trainer_gender(&self) -> BinaryGender {
@@ -118,18 +127,18 @@ impl Gen1SaveIntl {
     }
 
     pub fn is_yellow(&self) -> bool {
-        let starter = self.bytes[IntlOffsets::Starter as usize];
+        let starter = self.0[IntlOffsets::Starter as usize];
         if starter != 0 {
             return starter == 0x54; // Pikachu
         }
-        self.bytes[IntlOffsets::PikaFriendship as usize] != 0 // initial Pikachu friendship is nonzero
+        self.0[IntlOffsets::PikaFriendship as usize] != 0 // initial Pikachu friendship is nonzero
     }
 
     fn current_pc_box_idx(&self) -> usize {
-        if self.bytes[IntlOffsets::CurrentBoxIndex as usize] >= super::BOX_COUNT_INTL {
+        if self.0[IntlOffsets::CurrentBoxIndex as usize] >= super::BOX_COUNT_INTL {
             0
         } else {
-            self.bytes[IntlOffsets::CurrentBoxIndex as usize].into()
+            self.0[IntlOffsets::CurrentBoxIndex as usize].into()
         }
     }
 
@@ -151,6 +160,7 @@ impl Gen1SaveIntl {
 
 #[cfg(feature = "wasm")]
 #[cfg_attr(feature = "wasm", wasm_bindgen(js_class = Gen1SaveIntlRust))]
+#[allow(clippy::missing_const_for_fn)]
 impl Gen1SaveIntl {
     #[wasm_bindgen(js_name = fromBytes)]
     pub fn from_bytes_wasm(bytes: Box<[u8]>) -> Result<Self> {
@@ -220,46 +230,62 @@ impl Gen1SaveIntl {
     }
 }
 
+#[derive(Clone)]
 pub struct Gen1BoxIntl {
     pub box_index: BoxIndexIntl,
     pub bytes: Vec<u8>,
 }
+const BOX_PKM_DATA_OFFSET: usize = 0x16;
 
 impl Gen1BoxIntl {
-    pub fn from_bytes(bytes: &[u8; SAVE_SIZE_BYTES]) -> Vec<Self> {
-        let mut vec: Vec<Self> = vec![];
+    fn get_mon_bytes_raw(&self, box_slot: BoxSlotIntl) -> &[u8; PK1_SIZE_BOX_INTL] {
+        let byte_offset = BOX_PKM_DATA_OFFSET + (box_slot.to_usize()) * PK1_SIZE_BOX_INTL;
 
-        let current_box_index_raw = bytes[IntlOffsets::CurrentBoxIndex as usize];
-        let current_box_index = current_box_index_raw & 0x7F;
-        if (current_box_index_raw & 0x80) != 0 {
-            // current box has flushed to storage at least once; box contents are trustworthy
-            for i in 0..BOX_COUNT_INTL {
-                if i == current_box_index_raw {
-                    continue; // current box data is loaded outside of the loop
-                }
-                let offset = Self::get_raw_box_data_offset(i);
-                vec.push(Self {
-                    box_index: BoxIndexIntl::check_bound(i).expect("index is bounded"),
-                    bytes: bytes[offset..offset + BOX_DATA_SIZE_INTL].to_vec(),
-                });
-            }
-            if current_box_index < BOX_COUNT_INTL {
-                let current_index = current_box_index as usize;
-                vec.push(Self {
-                    box_index: BoxIndexIntl::check_bound(current_box_index)
-                        .expect("index is bounded"),
-                    bytes: bytes[current_index..current_index + BOX_DATA_SIZE_INTL].to_vec(),
-                });
-            }
-        }
-
-        vec
+        array_ref![self.bytes, byte_offset, PK1_SIZE_BOX_INTL]
     }
 
-    const fn get_raw_box_data_offset(index: u8) -> usize {
-        if index < BOX_COUNT_INTL / 2 {
-            return 0x4000 + (index * BOX_DATA_SIZE_INTL as u8) as usize;
+    fn pkm_buffer(&self, box_slot: BoxSlotIntl) -> &Pk1IntlBoxBuffer {
+        transmute_ref!(self.get_mon_bytes_raw(box_slot))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+
+    use pkm_rs_resources::lookup;
+    use pkm_rs_types::Language;
+
+    use super::*;
+    use crate::gen1::Pk1Intl;
+    use crate::tests;
+    use crate::tests::TestResult;
+
+    #[test]
+    fn all_mons() -> TestResult<()> {
+        let save_bytes = tests::save_bytes_from_file(&Path::new("gen1").join("blue.sav"))?;
+        let save = Gen1SaveIntl::from_bytes(&save_bytes)?;
+
+        for box_index in BoxIndexIntl::all() {
+            let pc_box = save.get_box(box_index);
+            for box_slot in BoxSlotIntl::all() {
+                let buffer = pc_box.pkm_buffer(box_slot);
+                let Ok(mon) = Pk1Intl::try_from(buffer) else {
+                    continue;
+                };
+                let Ok(ndex) = mon.species_index.into_ndex() else {
+                    continue;
+                };
+
+                println!(
+                    "box {box_index}, slot {box_slot}: {}",
+                    lookup::species_name(ndex, Language::English)
+                );
+                println!("{:x?}", pc_box.get_mon_bytes_raw(box_slot));
+                println!("{:#?}", mon);
+            }
         }
-        0x6000 + ((index - (BOX_COUNT_INTL / 2)) * BOX_DATA_SIZE_INTL as u8) as usize
+
+        Ok(())
     }
 }

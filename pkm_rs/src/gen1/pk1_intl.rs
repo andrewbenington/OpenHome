@@ -1,16 +1,13 @@
 use super::gen1_pokemon_index::SpeciesGen1;
 use crate::gen1::pk1_buffer::Pk1IntlBoxBuffer;
 
-use pkm_rs_resources::{
-    items::{Item, ItemGen1},
-    moves::MoveSlots,
-    species::SpeciesForm,
-};
-use pkm_rs_types::{Dvs, NationalDex, PkmType, StatsPreSplit};
+use pkm_rs_resources::{items::ItemGen1, moves::MoveSlots};
+use pkm_rs_types::{Dvs, PkmType, StatsPreSplit};
 
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
 
+#[derive(Debug)]
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
 pub struct Pk1Intl {
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
@@ -32,17 +29,17 @@ pub struct Pk1Intl {
     pub dvs: Dvs,
 }
 
-impl TryFrom<Pk1IntlBoxBuffer> for Pk1Intl {
+impl TryFrom<&Pk1IntlBoxBuffer> for Pk1Intl {
     type Error = crate::result::Error;
 
-    fn try_from(value: Pk1IntlBoxBuffer) -> Result<Self, Self::Error> {
+    fn try_from(value: &Pk1IntlBoxBuffer) -> Result<Self, Self::Error> {
         Ok(Self {
             species_index: value.species_index,
             current_hp: value.current_hp.get(),
             level_stored: value.level_stored,
             status_condition: value.status_condition,
-            type1: PkmType::from_byte_gen12(value.type1.0).expect(""),
-            type2: PkmType::from_byte_gen12(value.type2.0).expect(""),
+            type1: PkmType::from_byte_gen12(value.type1.0).unwrap_or_default(),
+            type2: PkmType::from_byte_gen12(value.type2.0).unwrap_or_default(),
             held_item_index: value.held_item.map(ItemGen1::from_nonzero),
             moves: value.move_slots(),
             trainer_id: value.trainer_id.get(),
