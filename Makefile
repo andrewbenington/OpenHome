@@ -139,17 +139,9 @@ generate/out/generate.js: generate/generate.ts generate/syncPKHexResources.ts ge
 	@cd generate && tsc
 
 .PHONY: generate
-generate: gen-wasm gen-tauri-commands
+generate: gen-tauri-commands
+	@pnpm generate
 	@pnpm wasm-compile-dev
-
-.PHONY: gen-wasm
-gen-wasm:
-	@node generate/gen_abilities.ts
-	@node generate/gen_items.ts
-	@node generate/gen_moves.ts
-	@node generate/gen_species_data.ts
-	@node generate/gen_megas.ts
-	@cd pkm_rs_resources && cargo fmt
 
 .PHONY: gen-tauri-commands
 gen-tauri-commands:
