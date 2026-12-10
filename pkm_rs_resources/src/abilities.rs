@@ -1582,4 +1582,8 @@ pub static ALL_ABILITIES: [&AbilityMetadata; ABILITY_MAX] = [
         id: 319,
         name: "Aura Guard",
     },
+    &AbilityMetadata {
+        id: 320,
+        name: "Special Order",
+    }
 ];
