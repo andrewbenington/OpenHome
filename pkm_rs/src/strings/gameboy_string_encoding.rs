@@ -1,4 +1,7 @@
 use wasm_bindgen::prelude::wasm_bindgen;
+use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
+
+use crate::gen1::STRING_LENGTH_INTL;
 
 pub const fn decode_international(key: u8) -> Option<char> {
     match key {
@@ -236,6 +239,58 @@ pub const fn encode_international(value: char, period_type: PeriodType) -> Optio
         '8' => Some(254),
         '9' => Some(255),
         _ => None,
+    }
+}
+
+#[derive(
+    Clone, Copy, Default, PartialEq, Eq, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned,
+)]
+#[repr(C, packed)]
+pub struct Gen1StringIntl([u8; STRING_LENGTH_INTL]);
+
+impl Gen1StringIntl {
+    pub fn from_bytes(bytes: &[u8; STRING_LENGTH_INTL]) -> Self {
+        Self(*bytes)
+    }
+
+    pub fn to_string_lossy(self) -> String {
+        self.0
+            .into_iter()
+            .filter_map(decode_international)
+            .collect()
+    }
+
+    pub fn from_string(s: &str) -> Self {
+        let mut gen1_str = Self::default();
+        let mut next_pos = 0usize;
+
+        for char in s.chars() {
+            if let Some(encoded) = encode_international(char, PeriodType::WesternGen1) {
+                gen1_str.0[next_pos] = encoded;
+                next_pos += 1;
+                if next_pos >= STRING_LENGTH_INTL {
+                    break;
+                }
+            }
+        }
+
+        gen1_str
+    }
+}
+
+impl std::fmt::Debug for Gen1StringIntl {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        use std::fmt::Write;
+
+        let mut byte_string = String::from("0x");
+        for byte in self.0 {
+            write!(byte_string, "{:02X}", byte)?;
+        }
+
+        f.debug_tuple("Gen1StringIntl")
+            .field(&self.to_string_lossy())
+            .field(&byte_string)
+            .finish()
     }
 }
 

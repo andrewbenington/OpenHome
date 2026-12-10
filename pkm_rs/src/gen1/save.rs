@@ -2,8 +2,10 @@ use super::{
     BOX_COLS_INTL, BOX_COUNT_INTL, BOX_ROWS_INTL, BOX_SLOTS_INTL, BoxIndexIntl, BoxSlotIntl,
     PK1_SIZE_BOX_INTL,
 };
-use crate::gen1::pk1_buffer::Pk1IntlBoxBuffer;
+use crate::gen1::STRING_LENGTH_INTL;
+use crate::gen1::pk1_buffer::{Pk1IntlBoxBuffer, Pk1IntlFile};
 use crate::result::{Error, Result};
+use crate::strings::Gen1StringIntl;
 use crate::util;
 
 use arrayref::array_ref;
@@ -16,7 +18,8 @@ use wasm_bindgen::prelude::*;
 use zerocopy::transmute_ref;
 
 const SAVE_SIZE_BYTES: usize = 0x8000;
-const BOX_DATA_SIZE_INTL: usize = (((11 * 2) + 33 + 1) * BOX_SLOTS_INTL as usize) + 2; // 0x462
+const BOX_DATA_SIZE_INTL: usize =
+    (((11 * 2) + PK1_SIZE_BOX_INTL + 1) * BOX_SLOTS_INTL as usize) + 2; // 0x462
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 #[repr(u32)]
@@ -51,7 +54,6 @@ const STORED_PKM_SIZE_INTL: usize = 69;
 
 const OT_OFFSET: usize = 0x2598;
 
-const STRING_LENGTH_INTL: usize = 11;
 const SIZE_BOX_LIST: usize =
     ((STRING_LENGTH_INTL * 2) + PK1_SIZE_BOX_INTL + 1) * (BOX_COUNT_INTL as usize) + 2;
 
@@ -79,28 +81,32 @@ impl Gen1SaveIntl {
         self.0[IntlOffsets::CurrentBoxIndex as usize] & 0x7F
     }
 
-    fn get_raw_current_box(&self) -> &[u8; SIZE_BOX_LIST] {
-        array_ref![&self.0, IntlOffsets::CurrentBox as usize, SIZE_BOX_LIST]
+    fn get_raw_current_box(&self) -> &[u8; BOX_DATA_SIZE_INTL] {
+        array_ref![
+            &self.0,
+            IntlOffsets::CurrentBox as usize,
+            BOX_DATA_SIZE_INTL
+        ]
     }
 
-    fn get_raw_box_data(&self, index: BoxIndexIntl) -> &[u8; SIZE_BOX_LIST] {
-        let offset = Self::get_raw_box_data_offset(index);
-        array_ref![self.0, offset, SIZE_BOX_LIST]
+    fn get_raw_box_data(&self, index: BoxIndexIntl) -> &[u8; BOX_DATA_SIZE_INTL] {
+        let offset = Self::get_box_data_offset(index);
+        array_ref![self.0, offset, BOX_DATA_SIZE_INTL]
     }
 
-    fn get_raw_box_data_offset(index: BoxIndexIntl) -> usize {
+    fn get_box_data_offset(index: BoxIndexIntl) -> usize {
         if index < BOX_COUNT_HALVED {
-            Self::get_box_data_raw_first_half(index)
+            Self::box_offset_first_half(index)
         } else {
-            Self::get_box_data_raw_second_half(index)
+            Self::box_offset_second_half(index)
         }
     }
 
-    fn get_box_data_raw_first_half(index: BoxIndexIntl) -> usize {
+    fn box_offset_first_half(index: BoxIndexIntl) -> usize {
         0x4000 + (index * BOX_DATA_SIZE_INTL)
     }
 
-    const fn get_box_data_raw_second_half(index: BoxIndexIntl) -> usize {
+    const fn box_offset_second_half(index: BoxIndexIntl) -> usize {
         0x6000 + ((index.get() - BOX_COUNT_HALVED) as usize * BOX_DATA_SIZE_INTL)
     }
 
@@ -109,13 +115,14 @@ impl Gen1SaveIntl {
     }
 
     fn get_box(&self, box_index: BoxIndexIntl) -> Gen1BoxIntl {
-        let bytes = if box_index.get() == self.current_box_index() {
-            self.get_raw_current_box().to_vec()
-        } else {
-            self.get_raw_box_data(box_index).to_vec()
-        };
-
-        Gen1BoxIntl { box_index, bytes }
+        Gen1BoxIntl {
+            bytes: if box_index.get() == self.current_box_index() {
+                self.get_raw_current_box()
+            } else {
+                self.get_raw_box_data(box_index)
+            }
+            .to_vec(),
+        }
     }
 
     pub fn trainer_id(&self) -> u16 {
@@ -232,26 +239,44 @@ impl Gen1SaveIntl {
 
 #[derive(Clone)]
 pub struct Gen1BoxIntl {
-    pub box_index: BoxIndexIntl,
     pub bytes: Vec<u8>,
 }
 const BOX_PKM_DATA_OFFSET: usize = 0x16;
+const BOX_TRAINER_NAME_OFFSET: usize = 0x2aa;
+const BOX_NICKNAME_OFFSET: usize = 0x386;
 
 impl Gen1BoxIntl {
     fn get_mon_bytes_raw(&self, box_slot: BoxSlotIntl) -> &[u8; PK1_SIZE_BOX_INTL] {
         let byte_offset = BOX_PKM_DATA_OFFSET + (box_slot.to_usize()) * PK1_SIZE_BOX_INTL;
-
         array_ref![self.bytes, byte_offset, PK1_SIZE_BOX_INTL]
     }
 
     fn pkm_buffer(&self, box_slot: BoxSlotIntl) -> &Pk1IntlBoxBuffer {
         transmute_ref!(self.get_mon_bytes_raw(box_slot))
     }
+
+    fn trainer_name(&self, box_slot: BoxSlotIntl) -> Gen1StringIntl {
+        let byte_offset = BOX_TRAINER_NAME_OFFSET + (box_slot.to_usize()) * STRING_LENGTH_INTL;
+        Gen1StringIntl::from_bytes(array_ref![self.bytes, byte_offset, STRING_LENGTH_INTL])
+    }
+
+    fn nickname(&self, box_slot: BoxSlotIntl) -> Gen1StringIntl {
+        let byte_offset = BOX_NICKNAME_OFFSET + (box_slot.to_usize()) * STRING_LENGTH_INTL;
+        Gen1StringIntl::from_bytes(array_ref![self.bytes, byte_offset, STRING_LENGTH_INTL])
+    }
+
+    fn get_pk1_at(&self, box_slot: BoxSlotIntl) -> Pk1IntlFile {
+        let box_data: Pk1IntlBoxBuffer = *transmute_ref!(self.get_mon_bytes_raw(box_slot));
+        let trainer_name = self.trainer_name(box_slot);
+        let nickname = self.nickname(box_slot);
+        Pk1IntlFile::assemble(box_data, trainer_name, nickname)
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use std::path::Path;
+    use std::sync::LazyLock;
 
     use pkm_rs_resources::lookup;
     use pkm_rs_types::Language;
@@ -261,13 +286,16 @@ mod tests {
     use crate::tests;
     use crate::tests::TestResult;
 
+    static BLUE_SAVE: LazyLock<Gen1SaveIntl> = LazyLock::new(|| {
+        let path = Path::new("gen1").join("blue.sav");
+        let bytes = tests::save_bytes_from_file(&path).expect("blue.sav exists");
+        Gen1SaveIntl::from_bytes(&bytes).expect("blue.sav loads successfully")
+    });
+
     #[test]
     fn all_mons() -> TestResult<()> {
-        let save_bytes = tests::save_bytes_from_file(&Path::new("gen1").join("blue.sav"))?;
-        let save = Gen1SaveIntl::from_bytes(&save_bytes)?;
-
         for box_index in BoxIndexIntl::all() {
-            let pc_box = save.get_box(box_index);
+            let pc_box = BLUE_SAVE.get_box(box_index);
             for box_slot in BoxSlotIntl::all() {
                 let buffer = pc_box.pkm_buffer(box_slot);
                 let Ok(mon) = Pk1Intl::try_from(buffer) else {
@@ -281,7 +309,27 @@ mod tests {
                     "box {box_index}, slot {box_slot}: {}",
                     lookup::species_name(ndex, Language::English)
                 );
-                println!("{:x?}", pc_box.get_mon_bytes_raw(box_slot));
+                println!("{:#?}", mon);
+            }
+        }
+
+        Ok(())
+    }
+
+    #[test]
+    fn all_mons_with_strings() -> TestResult<()> {
+        for box_index in BoxIndexIntl::all() {
+            let pc_box = BLUE_SAVE.get_box(box_index);
+            for box_slot in BoxSlotIntl::all() {
+                let mon = pc_box.get_pk1_at(box_slot);
+                let Ok(ndex) = mon.box_data.species_index.into_ndex() else {
+                    continue;
+                };
+
+                println!(
+                    "box {box_index}, slot {box_slot}: {}",
+                    lookup::species_name(ndex, Language::English)
+                );
                 println!("{:#?}", mon);
             }
         }

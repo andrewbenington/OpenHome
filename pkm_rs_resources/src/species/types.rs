@@ -14,6 +14,7 @@ use pkm_rs_types::{
     AbilityNumber, GameSetting, Generation, NationalDex, PkmType, TeraType, TryIntoTs,
 };
 use serde::Serialize;
+use strum::EnumIter;
 use strum_macros::{Display, EnumString};
 
 #[cfg(feature = "randomize")]
@@ -123,7 +124,7 @@ impl GenderRatio {
 }
 
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
-#[derive(Debug, Default, EnumString, Display, PartialEq, Eq, Clone, Copy)]
+#[derive(Debug, Default, EnumString, Display, PartialEq, Eq, Clone, Copy, EnumIter)]
 pub enum ExperienceGrowth {
     #[default]
     #[strum(serialize = "Medium Fast")]
@@ -136,6 +137,20 @@ pub enum ExperienceGrowth {
     Slow,
 }
 
+const fn min_exp_medium_fast(level: u8) -> u32 {
+    (level as u32).pow(3)
+}
+
+fn min_exp_medium_slow(level: u8) -> u32 {
+    if level <= 1 {
+        return 0;
+    }
+
+    let level = level as u32;
+    let third_power = (1.2 * (level as f64).powf(3.0)) as u32;
+    third_power - (15 * level.pow(2)) + (100 * level) - 140
+}
+
 impl ExperienceGrowth {
     pub fn calculate_level(&self, exp: u32) -> u8 {
         self.get_thresholds()
@@ -144,8 +159,8 @@ impl ExperienceGrowth {
             .unwrap_or(100) as u8
     }
 
-    pub const fn get_min_exp_for_level(&self, level: u8) -> u32 {
-        if level > 100 || level == 0 {
+    pub fn get_min_exp_for_level(&self, level: u8) -> u32 {
+        if level > 100 || level <= 1 {
             return 0;
         }
         self.get_thresholds()[level as usize - 1]
@@ -993,8 +1008,9 @@ mod tests {
 #[cfg(test)]
 mod test {
     use pkm_rs_types::NationalDex;
+    use strum::IntoEnumIterator;
 
-    use crate::species::SpeciesForm;
+    use crate::species::{ExperienceGrowth, SpeciesForm};
 
     const ROGGENROLA: SpeciesForm = SpeciesForm::base_form(NationalDex::Roggenrola);
     const BOLDORE: SpeciesForm = SpeciesForm::base_form(NationalDex::Boldore);
@@ -1013,5 +1029,21 @@ mod test {
         assert!(BOLDORE.is_or_evolves_from(ROGGENROLA));
         assert!(GIGALITH.is_or_evolves_from(ROGGENROLA));
         assert!(!ROGGENROLA.is_or_evolves_from(GIGALITH));
+    }
+
+    #[test]
+    fn thresholds_match() {
+        for exp_group in ExperienceGrowth::iter() {
+            let thresholds = exp_group.get_thresholds();
+            for level in 1..=100 {
+                println!("{exp_group}: level {level}",);
+                let min_exp = exp_group.get_min_exp_for_level(level);
+                assert_eq!(
+                    min_exp,
+                    thresholds[level as usize - 1],
+                    "{exp_group}: level {level} exp required: {min_exp}"
+                );
+            }
+        }
     }
 }

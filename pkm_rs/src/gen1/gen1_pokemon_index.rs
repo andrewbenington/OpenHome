@@ -340,4 +340,8 @@ impl SpeciesGen1 {
     pub fn from_ndex(v: NationalDex) -> Option<Self> {
         gen1_from_ndex_raw(v as u16).map(Self)
     }
+
+    pub fn to_u8(self) -> u8 {
+        self.0
+    }
 }

@@ -17,6 +17,7 @@ pub const BOX_COUNT_INTL: u8 = 12;
 pub const BOX_ROWS_INTL: u8 = 4;
 pub const BOX_COLS_INTL: u8 = 5;
 pub const BOX_SLOTS_INTL: u8 = BOX_ROWS_INTL * BOX_COLS_INTL;
+pub const STRING_LENGTH_INTL: usize = 11;
 
 type BoxIndexIntl = pkm_rs_types::BoundedU8<{ BOX_COUNT_INTL - 1 }>;
 type BoxSlotIntl = pkm_rs_types::BoundedU8<{ BOX_SLOTS_INTL - 1 }>;

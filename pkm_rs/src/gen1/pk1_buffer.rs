@@ -1,8 +1,12 @@
 use crate::gen1::gen1_zerocopy::MoveSlotZcpy;
 use crate::gen1::{gen1_pokemon_index::SpeciesGen1, gen1_zerocopy::MovePpData};
+use crate::result::Result;
+use crate::strings::Gen1StringIntl;
 
 use super::gen1_zerocopy::{BigEndianU16, BigEndianU24, StatsU16Zcpy, TypeGen1Zcpy};
 use pkm_rs_resources::moves::MoveSlots;
+use pkm_rs_resources::species::GetSpeciesMetadata;
+use pkm_rs_resources::stats::calculate_stats_gen1;
 use pkm_rs_types::{Dvs, StatsPreSplit};
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -66,6 +70,26 @@ pub struct Pk1IntlPartyData {
     stored_stats: StatsU16Zcpy,
 }
 
+impl Pk1IntlPartyData {
+    pub fn from_box_data(box_data: Pk1IntlBoxBuffer) -> Result<Self> {
+        let national_dex = box_data.species_index.into_ndex()?;
+        let level = national_dex
+            .get_species_metadata()
+            .calculate_level(box_data.exp());
+        Ok(Self {
+            level,
+            stored_stats: calculate_stats_gen1(
+                national_dex,
+                box_data.dvs(),
+                &box_data.evs(),
+                level as u16,
+            )
+            .unwrap_or_default()
+            .into(),
+        })
+    }
+}
+
 #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
 #[repr(C, packed)]
 pub struct Pk1IntlFile {
@@ -75,10 +99,28 @@ pub struct Pk1IntlFile {
     _header_end: u8, // seems to always be 0xff. this byte can be used to detect whether a file is a Pk1File (as opposed to just box data)
 
     // DATA
-    box_data: Pk1IntlBoxBuffer,
+    pub box_data: Pk1IntlBoxBuffer,
     party_data: Pk1IntlPartyData,
-    trainer_name: [u8; 11],
-    nickname: [u8; 11],
+    pub trainer_name: Gen1StringIntl,
+    pub nickname: Gen1StringIntl,
+}
+
+impl Pk1IntlFile {
+    pub fn assemble(
+        box_data: Pk1IntlBoxBuffer,
+        trainer_name: Gen1StringIntl,
+        nickname: Gen1StringIntl,
+    ) -> Self {
+        Self {
+            _count: 1,
+            _species: box_data.species_index.to_u8(),
+            _header_end: 0xFF,
+            box_data,
+            party_data: Pk1IntlPartyData::from_box_data(box_data).unwrap_or_default(),
+            trainer_name,
+            nickname,
+        }
+    }
 }
 
 use static_assertions::const_assert_eq;
