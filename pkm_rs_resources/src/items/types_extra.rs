@@ -4,7 +4,7 @@ use std::num::NonZeroU16;
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
 
-use crate::items::{Item, ItemMetadataPastGen, radical_red, unbound};
+use crate::items::{Item, ItemMetadataPastGen, items_radical_red, items_unbound};
 
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
@@ -12,7 +12,7 @@ pub struct ItemRadicalRed(NonZeroU16);
 
 impl ItemRadicalRed {
     pub fn new(index: u16) -> Option<Self> {
-        if (index as usize) > radical_red::ALL_ITEMS_RADICAL_RED.len() {
+        if (index as usize) > items_radical_red::ALL_ITEMS_RADICAL_RED.len() {
             return None;
         }
         NonZeroU16::new(index).map(Self)
@@ -30,7 +30,7 @@ impl ItemRadicalRed {
     }
 
     pub const fn get_metadata(&self) -> &ItemMetadataPastGen {
-        radical_red::ALL_ITEMS_RADICAL_RED[(self.get() - 1) as usize]
+        items_radical_red::ALL_ITEMS_RADICAL_RED[(self.get() - 1) as usize]
     }
 
     pub const fn to_le_bytes(self) -> [u8; 2] {
@@ -78,7 +78,7 @@ pub struct ItemUnbound(NonZeroU16);
 
 impl ItemUnbound {
     pub fn new(index: u16) -> Option<Self> {
-        if (index as usize) > unbound::ALL_ITEMS_UNBOUND.len() {
+        if (index as usize) > items_unbound::ALL_ITEMS_UNBOUND.len() {
             return None;
         }
         NonZeroU16::new(index).map(Self)
@@ -96,7 +96,7 @@ impl ItemUnbound {
     }
 
     pub const fn get_metadata(&self) -> &ItemMetadataPastGen {
-        unbound::ALL_ITEMS_UNBOUND[(self.get() - 1) as usize]
+        items_unbound::ALL_ITEMS_UNBOUND[(self.get() - 1) as usize]
     }
 
     pub const fn to_le_bytes(self) -> [u8; 2] {

@@ -7,14 +7,14 @@ use super::OhpkmConvert;
 use crate::convert_strategy::{ConvertStrategy, PkmConverter, ShinyOdds};
 use crate::gen3::{Gen3PokemonIndex, PK3_MAX_ABILITY, Pk3};
 use crate::ohpkm::OhpkmV2;
-use crate::ohpkm::v2_sections::pkm_bytes::StoredPkmBytes;
+use crate::ohpkm::data_sections::pkm_bytes::StoredPkmBytes;
 use crate::result::{Error, Result};
 use crate::strings::{Gen3Encoding, Gen3NicknameString, Gen3TrainerString};
 use crate::{format::PkmFormat, traits::HasSpeciesAndForm};
 use crate::{gen3, ohpkm, util::personality_value};
 
 impl OhpkmConvert for Pk3 {
-    fn to_main_data(&self) -> ohpkm::v2_sections::MainDataV2 {
+    fn to_main_data(&self) -> ohpkm::data_sections::MainDataV2 {
         let form_metadata = self.get_form_metadata();
 
         let ability_index_unchecked = form_metadata.get_ability(self.ability_num.into());
@@ -48,7 +48,7 @@ impl OhpkmConvert for Pk3 {
             species_name.to_owned()
         };
 
-        ohpkm::v2_sections::MainDataV2 {
+        ohpkm::data_sections::MainDataV2 {
             personality_value: adjusted_pid,
             pid_bit_flipped_for_shiny: self.personality_value != adjusted_pid,
             encryption_constant: self.personality_value, // Mirror Poké Transporter's behavior of using the personality value as the encryption constant
@@ -96,7 +96,7 @@ impl OhpkmConvert for Pk3 {
         }
     }
 
-    fn to_gen_67_data(&self) -> Option<ohpkm::v2_sections::Gen67Data> {
+    fn to_gen_67_data(&self) -> Option<ohpkm::data_sections::Gen67Data> {
         None
     }
 

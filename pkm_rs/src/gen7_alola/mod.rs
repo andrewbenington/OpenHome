@@ -2,10 +2,9 @@ mod pk7;
 
 mod pk7_buffer;
 use pk7_buffer::Pk7Buffer;
-
-mod save;
+mod gen7_alola_save;
+pub use gen7_alola_save::Gen7AlolaSave;
 use pkm_rs_resources::metadata_source::MetadataSource;
-pub use save::Gen7AlolaSave;
 
 pub use pk7::*;
 use pkm_rs_resources;
