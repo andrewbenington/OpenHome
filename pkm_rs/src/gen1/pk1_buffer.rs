@@ -1,15 +1,14 @@
+use crate::gen1::PK1_SIZE_BOX_INTL;
 use crate::gen1::gen1_zerocopy::MoveSlotZcpy;
 use crate::gen1::{gen1_pokemon_index::SpeciesGen1, gen1_zerocopy::MovePpData};
 use crate::result::Result;
 use crate::strings::Gen1StringIntl;
-use crate::traits::HasSpeciesAndForm;
 
-use super::gen1_zerocopy::{BigEndianU16, BigEndianU24, StatsU16Zcpy, TypeGen1Zcpy};
+use super::gen1_zerocopy::{BigEndianU16, BigEndianU24, StatsU16Zcpy, TypeGen1};
 use pkm_rs_resources::moves::MoveSlots;
-use pkm_rs_resources::species::{FormMetadata, GetSpeciesMetadata, SpeciesMetadata};
+use pkm_rs_resources::species::GetSpeciesMetadata;
 use pkm_rs_resources::stats::calculate_stats_gen1;
 use pkm_rs_types::{Dvs, StatsPreSplit};
-use serde::Serialize;
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
@@ -19,8 +18,8 @@ pub struct Pk1IntlBoxBuffer {
     pub(crate) current_hp: BigEndianU16,
     pub(crate) level_stored: u8,
     pub(crate) status_condition: u8,
-    pub(crate) type1: TypeGen1Zcpy,
-    pub(crate) type2: TypeGen1Zcpy,
+    pub(crate) type1: TypeGen1,
+    pub(crate) type2: TypeGen1,
     pub(crate) held_item: Option<NonZeroU8>,
     pub(crate) moves: [MoveSlotZcpy; 4],
     pub(crate) trainer_id: BigEndianU16,
@@ -63,13 +62,17 @@ impl Pk1IntlBoxBuffer {
             self.moves[3].with_pp(self.move_pp_data[3]),
         )
     }
+
+    pub fn is_empty_slot(&self) -> bool {
+        self.species_index.to_u8() == 0
+    }
 }
 
 #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
 #[repr(C, packed)]
 pub struct Pk1IntlPartyData {
-    level: u8,
-    stored_stats: StatsU16Zcpy,
+    pub level: u8,
+    pub stats_stored: StatsU16Zcpy,
 }
 
 impl Pk1IntlPartyData {
@@ -80,7 +83,7 @@ impl Pk1IntlPartyData {
             .calculate_level(box_data.exp());
         Ok(Self {
             level,
-            stored_stats: calculate_stats_gen1(
+            stats_stored: calculate_stats_gen1(
                 national_dex,
                 box_data.dvs(),
                 &box_data.evs(),
@@ -92,6 +95,8 @@ impl Pk1IntlPartyData {
     }
 }
 
+pub const PK1_FILE_SIZE: usize = 69;
+
 #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
 #[repr(C, packed)]
 pub struct Pk1IntlFile {
@@ -102,7 +107,7 @@ pub struct Pk1IntlFile {
 
     // DATA
     pub box_data: Pk1IntlBoxBuffer,
-    party_data: Pk1IntlPartyData,
+    pub party_data: Pk1IntlPartyData,
     pub trainer_name: Gen1StringIntl,
     pub nickname: Gen1StringIntl,
 }
@@ -123,9 +128,23 @@ impl Pk1IntlFile {
             nickname,
         }
     }
+
+    // pub fn ref_from_bytes(bytes: &[u8]) -> Option<&Self> {
+    //     use arrayref::array_ref;
+    //     use zerocopy::transmute_ref;
+
+    //     if bytes.len() != PK1_FILE_SIZE {
+    //         return None;
+    //     }
+
+    //     let sized_array = array_ref![&bytes, 0, PK1_FILE_SIZE];
+    //     let pk1_file_buffer: &Pk1IntlFile = transmute_ref!(sized_array);
+
+    //     Some(pk1_file_buffer)
+    // }
 }
 
-use static_assertions::const_assert_eq;
+use static_assertions::{const_assert, const_assert_eq};
 use std::{mem::offset_of, num::NonZeroU8};
 
 const_assert_eq!(offset_of!(Pk1IntlBoxBuffer, evs), 0x11);

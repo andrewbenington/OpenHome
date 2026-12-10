@@ -340,8 +340,14 @@ impl SpeciesGen1 {
         }
     }
 
-    pub fn from_ndex(v: NationalDex) -> Option<Self> {
-        gen1_from_ndex_raw(v as u16).map(Self)
+    pub fn from_ndex(v: NationalDex) -> Result<Self> {
+        match gen1_from_ndex_raw(v as u16) {
+            Some(index) => Ok(Self(index)),
+            None => Err(Error::PokemonGameIndex {
+                value: v as u16,
+                converting_from: PokemonIndexType::Gen1,
+            }),
+        }
     }
 
     pub const fn from_byte(byte: u8) -> Self {

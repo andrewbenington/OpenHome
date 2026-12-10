@@ -8,6 +8,9 @@ use serde::{Serialize, Serializer};
 
 use crate::items::{items_gen1, items_gen2, items_gen3, items_modern};
 
+#[cfg(feature = "randomize")]
+use pkm_rs_types::randomize::Randomize;
+
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub struct Item(NonZeroU16);
@@ -187,6 +190,7 @@ impl ItemMetadataPastGen {
 }
 
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
+#[cfg_attr(feature = "randomize", derive(Randomize))]
 #[derive(Debug, PartialEq, Eq, Clone, Copy, Serialize)]
 // There are no held items in gen 1, but this represents what they become
 // when traded to gen 2
@@ -206,6 +210,10 @@ impl ItemGen1 {
 
     pub const fn get(&self) -> u8 {
         self.0.get()
+    }
+
+    pub const fn idx_nonzero(&self) -> NonZeroU8 {
+        self.0
     }
 
     pub const fn get_metadata(&self) -> &ItemMetadataPastGen {

@@ -275,7 +275,7 @@ const gbEncodeMaps: Record<GBEncoding, Map<string, number>> = (() => {
 export const utf16StringToGen12 = (
   str: string,
   length: number,
-  terminate: boolean,
+  terminate: true,
   encoding: GBEncoding = 'Int'
 ) => {
   const bufView = new Uint8Array(length)

@@ -81,6 +81,7 @@ pub mod la_tutor;
 pub mod lza_plus;
 pub mod lza_tm;
 mod max_pp;
+mod move_errors;
 pub mod sv_tm;
 pub mod swsh_tr;
 
@@ -96,6 +97,7 @@ use wasm_bindgen::prelude::*;
 
 pub use max_pp::adjust_pp_between_games;
 pub use max_pp::get_base_max_pp;
+pub use move_errors::{MoveConversionError, MoveIncompatible};
 
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
 #[cfg_attr(feature = "randomize", derive(Randomize))]

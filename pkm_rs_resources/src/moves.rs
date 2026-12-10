@@ -4,6 +4,7 @@ pub mod la_tutor;
 pub mod lza_plus;
 pub mod lza_tm;
 mod max_pp;
+mod move_errors;
 pub mod sv_tm;
 pub mod swsh_tr;
 
@@ -19,6 +20,7 @@ use wasm_bindgen::prelude::*;
 
 pub use max_pp::adjust_pp_between_games;
 pub use max_pp::get_base_max_pp;
+pub use move_errors::{MoveConversionError, MoveIncompatible};
 
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
 #[cfg_attr(feature = "randomize", derive(Randomize))]
@@ -342,6 +344,10 @@ impl MoveIndex {
 
     pub const fn from_inner(value: NonZeroU16) -> Self {
         Self(value)
+    }
+
+    pub const fn into_inner(self) -> NonZeroU16 {
+        self.0
     }
 
     pub const fn from_u16(value: u16) -> Option<Self> {

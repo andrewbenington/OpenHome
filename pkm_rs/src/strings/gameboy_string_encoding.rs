@@ -243,6 +243,11 @@ pub const fn encode_international(value: char, period_type: PeriodType) -> Optio
     }
 }
 
+const STRING_TERMINATOR: u8 = 0x50;
+const TRAINER_TRADE_CODE: u8 = 0x5D;
+const TRAINER_ENGLISH: &str = "Trainer";
+const PLACEHOLDER_CHAR: char = '\u{FFFD}';
+
 #[derive(
     Clone,
     Copy,
@@ -269,27 +274,37 @@ impl Gen1StringIntl {
     }
 
     pub fn to_string_lossy(self) -> String {
+        if self.0[0] == TRAINER_TRADE_CODE {
+            return TRAINER_ENGLISH.to_owned();
+        }
+
         self.0
             .into_iter()
-            .filter_map(decode_international)
+            .take_while(|v| *v != STRING_TERMINATOR)
+            .map(decode_international)
+            .map(|o| o.unwrap_or(PLACEHOLDER_CHAR))
             .collect()
     }
 
-    pub fn from_string(s: &str) -> Self {
-        let mut gen1_str = Self::default();
+    pub fn from_string<S>(s: impl ToString) -> Self {
+        let mut encoded = [0u8; STRING_LENGTH_INTL];
         let mut next_pos = 0usize;
 
-        for char in s.chars() {
-            if let Some(encoded) = encode_international(char, PeriodType::WesternGen1) {
-                gen1_str.0[next_pos] = encoded;
-                next_pos += 1;
-                if next_pos >= STRING_LENGTH_INTL {
-                    break;
-                }
+        let encode = |c: char| encode_international(c, PeriodType::WesternGen1);
+
+        for encoded_byte in s.chars().filter_map(encode) {
+            encoded[next_pos] = encoded_byte;
+            next_pos += 1;
+            if next_pos >= STRING_LENGTH_INTL {
+                break;
             }
         }
 
-        gen1_str
+        if next_pos < STRING_LENGTH_INTL {
+            encoded[next_pos] = STRING_TERMINATOR;
+        }
+
+        Self(encoded)
     }
 }
 
@@ -306,6 +321,18 @@ impl std::fmt::Debug for Gen1StringIntl {
             .field(&self.to_string_lossy())
             .field(&byte_string)
             .finish()
+    }
+}
+#[cfg(feature = "randomize")]
+use pkm_rs_types::randomize::Randomize;
+
+#[cfg(feature = "randomize")]
+impl Randomize for Gen1StringIntl {
+    fn randomized<R: rand::Rng>(rng: &mut R) -> Self {
+        use rand::distr::{Alphanumeric, SampleString};
+
+        let utf8: String = Alphanumeric.sample_string(rng, STRING_LENGTH_INTL);
+        Self::from_string(&utf8)
     }
 }
 

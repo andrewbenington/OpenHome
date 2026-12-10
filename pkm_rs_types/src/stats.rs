@@ -587,6 +587,8 @@ impl StatsPreSplit {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub struct Dvs(u16);
 
+const DV_BITMASK: u16 = 0x0f;
+
 impl Dvs {
     pub const fn zero() -> Self {
         Self(0)
@@ -616,7 +618,10 @@ impl Dvs {
     }
 
     pub const fn set_all(&mut self, atk: u16, def: u16, spe: u16, spc: u16) {
-        self.0 = (atk & 0x0f) << 12 | (def & 0x0f) << 8 | (spe & 0x0f) << 4 | (spc & 0x0f)
+        self.0 = (atk & DV_BITMASK) << 12
+            | (def & DV_BITMASK) << 8
+            | (spe & DV_BITMASK) << 4
+            | (spc & DV_BITMASK)
     }
 
     pub const fn from_stored_u16(v: u16) -> Self {
@@ -660,13 +665,12 @@ impl Dvs {
                 spe: 10,
             })
         } else {
-            Dvs::from(StatsPreSplit {
-                hp: iv_to_dv(ivs.get_hp()),
-                atk: iv_to_dv(ivs.get_atk()),
-                def: iv_to_dv(ivs.get_def()),
-                spc: iv_to_dv(ivs.get_spa().midpoint(ivs.get_spd())),
-                spe: iv_to_dv(ivs.get_spe()),
-            })
+            Dvs::from_all(
+                iv_to_dv(ivs.0.atk),
+                iv_to_dv(ivs.0.def),
+                iv_to_dv(ivs.0.spe),
+                iv_to_dv(ivs.0.spa.midpoint(ivs.0.spd)),
+            )
         };
 
         if let Some(letter) = unown_letter
@@ -677,6 +681,17 @@ impl Dvs {
             dvs.make_not_shiny();
             dvs
         }
+    }
+
+    pub const fn to_ivs(&self) -> Ivs {
+        Ivs(Stats8 {
+            hp: dv_to_iv(self.get_hp()),
+            atk: dv_to_iv(self.get_atk()),
+            def: dv_to_iv(self.get_def()),
+            spa: dv_to_iv(self.get_spc()),
+            spd: dv_to_iv(self.get_spc()),
+            spe: dv_to_iv(self.get_spe()),
+        })
     }
 
     pub const fn shiny(&self) -> bool {
@@ -814,21 +829,19 @@ impl Randomize for Dvs {
 }
 
 #[cfg(test)]
-const IV_MAX: u16 = 31;
-#[cfg(any(test, feature = "randomize"))]
+const IV_MAX: u8 = 31;
 const DV_MAX: u16 = 15;
 
-const fn iv_to_dv(iv: u16) -> u16 {
-    iv.saturating_sub(1).div_ceil(2)
+const fn iv_to_dv(iv: u8) -> u16 {
+    iv.saturating_sub(1).div_ceil(2) as u16
 }
 
 /// Converts a 0-15 DV value to a 0-31 IV value the same way Pokémon GO mons are treated,
 /// by multiplying by two and adding 1. This way a max DV corresponds to a max IV, with the
 /// side effect of the minimum possible IV from a DV being 1.
-#[cfg(test)]
-const fn dv_to_iv(dv: u16) -> u16 {
+const fn dv_to_iv(dv: u16) -> u8 {
     match dv {
-        0..=DV_MAX => (dv * 2) + 1,
+        0..=DV_MAX => (dv as u8 * 2) + 1,
         _ => 0,
     }
 }

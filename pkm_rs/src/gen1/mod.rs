@@ -10,8 +10,13 @@ mod save;
 mod wasm;
 
 pub use pk1_intl::*;
+use static_assertions::const_assert;
+
+use crate::gen1::pk1_buffer::Pk1IntlBoxBuffer;
 
 pub(crate) const PK1_SIZE_BOX_INTL: usize = 33;
+
+const_assert!(PK1_SIZE_BOX_INTL == size_of::<Pk1IntlBoxBuffer>());
 
 pub const BOX_COUNT_INTL: u8 = 12;
 pub const BOX_ROWS_INTL: u8 = 4;

@@ -2,6 +2,8 @@
 mod pa9_convert;
 #[cfg(feature = "wasm")]
 mod ph4_convert;
+// #[cfg(feature = "wasm")]
+// mod pk1_convert;
 #[cfg(feature = "wasm")]
 mod pk3_convert;
 #[cfg(feature = "wasm")]
@@ -14,6 +16,7 @@ mod pk8_convert;
 mod pk9_convert;
 
 use crate::convert_strategy::ConvertStrategy;
+use crate::ohpkm::data_sections::GameboyData;
 use crate::ohpkm::data_sections::LearnedMoves;
 use crate::ohpkm::data_sections::LegendsArceusData;
 use crate::ohpkm::data_sections::LegendsZaData;
@@ -28,6 +31,10 @@ use super::data_sections::{Gen67Data, MainDataV2};
 
 pub trait OhpkmConvert: Pkm {
     fn to_main_data(&self) -> MainDataV2;
+
+    fn to_gameboy_data(&self) -> Option<GameboyData> {
+        None
+    }
 
     fn to_gen_67_data(&self) -> Option<Gen67Data> {
         None
