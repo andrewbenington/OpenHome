@@ -1,11 +1,11 @@
-mod gen1;
-mod gen2;
-mod gen3;
-mod modern;
-mod radical_red;
+mod items_gen1;
+mod items_gen2;
+mod items_gen3;
+mod items_modern;
+mod items_radical_red;
+mod items_unbound;
 mod types;
 pub mod types_extra;
-mod unbound;
 
-pub use modern::ITEM_MAX;
+pub use items_modern::ITEM_MAX;
 pub use types::*;

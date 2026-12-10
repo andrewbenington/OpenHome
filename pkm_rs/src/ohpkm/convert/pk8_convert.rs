@@ -10,13 +10,13 @@ use crate::gen8_swsh;
 use crate::gen8_swsh::Pk8;
 use crate::ohpkm;
 use crate::ohpkm::OhpkmV2;
-use crate::ohpkm::v2_sections::pkm_bytes::StoredPkmBytes;
+use crate::ohpkm::data_sections::pkm_bytes::StoredPkmBytes;
 use crate::result::{Error, Result};
 use crate::traits::HasSpeciesAndForm;
 
 impl OhpkmConvert for Pk8 {
-    fn to_main_data(&self) -> ohpkm::v2_sections::MainDataV2 {
-        ohpkm::v2_sections::MainDataV2 {
+    fn to_main_data(&self) -> ohpkm::data_sections::MainDataV2 {
+        ohpkm::data_sections::MainDataV2 {
             personality_value: self.personality_value,
             encryption_constant: self.encryption_constant,
             species_form: self.species_and_form.into_inner(),
@@ -111,8 +111,8 @@ impl OhpkmConvert for Pk8 {
         }
     }
 
-    fn to_swsh_data(&self) -> Option<ohpkm::v2_sections::SwordShieldData> {
-        Some(ohpkm::v2_sections::SwordShieldData {
+    fn to_swsh_data(&self) -> Option<ohpkm::data_sections::SwordShieldData> {
+        Some(ohpkm::data_sections::SwordShieldData {
             can_gigantamax: self.can_gigantamax,
             dynamax_level: self.dynamax_level,
             palma: self.palma,

@@ -9,12 +9,11 @@ use serde::Serialize;
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
 
-use crate::{
-    ohpkm::{v2::OhpkmSectionTag, v2_sections::MainDataV2},
-    result::{Error, Result},
-    sectioned_data::DataSection,
-    traits::IsShiny,
-};
+use crate::ohpkm::data_sections::MainDataV2;
+use crate::ohpkm::ohpkm_v2::OhpkmSectionTag;
+use crate::result::{Error, Result};
+use crate::sectioned_data::DataSection;
+use crate::traits::IsShiny;
 
 #[cfg_attr(feature = "wasm", derive(tsify::Tsify))]
 #[cfg_attr(feature = "randomize", derive(Randomize))]
