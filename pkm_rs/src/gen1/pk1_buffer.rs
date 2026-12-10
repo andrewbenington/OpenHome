@@ -2,12 +2,14 @@ use crate::gen1::gen1_zerocopy::MoveSlotZcpy;
 use crate::gen1::{gen1_pokemon_index::SpeciesGen1, gen1_zerocopy::MovePpData};
 use crate::result::Result;
 use crate::strings::Gen1StringIntl;
+use crate::traits::HasSpeciesAndForm;
 
 use super::gen1_zerocopy::{BigEndianU16, BigEndianU24, StatsU16Zcpy, TypeGen1Zcpy};
 use pkm_rs_resources::moves::MoveSlots;
-use pkm_rs_resources::species::GetSpeciesMetadata;
+use pkm_rs_resources::species::{FormMetadata, GetSpeciesMetadata, SpeciesMetadata};
 use pkm_rs_resources::stats::calculate_stats_gen1;
 use pkm_rs_types::{Dvs, StatsPreSplit};
+use serde::Serialize;
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]

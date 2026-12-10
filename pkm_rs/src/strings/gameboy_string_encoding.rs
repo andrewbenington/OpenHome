@@ -1,3 +1,4 @@
+use serde::Serialize;
 use wasm_bindgen::prelude::wasm_bindgen;
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -243,14 +244,28 @@ pub const fn encode_international(value: char, period_type: PeriodType) -> Optio
 }
 
 #[derive(
-    Clone, Copy, Default, PartialEq, Eq, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned,
+    Clone,
+    Copy,
+    Default,
+    PartialEq,
+    Eq,
+    FromBytes,
+    IntoBytes,
+    KnownLayout,
+    Immutable,
+    Unaligned,
+    Serialize,
 )]
 #[repr(C, packed)]
 pub struct Gen1StringIntl([u8; STRING_LENGTH_INTL]);
 
 impl Gen1StringIntl {
-    pub fn from_bytes(bytes: &[u8; STRING_LENGTH_INTL]) -> Self {
+    pub const fn from_bytes(bytes: &[u8; STRING_LENGTH_INTL]) -> Self {
         Self(*bytes)
+    }
+
+    pub const fn bytes(&self) -> &[u8; STRING_LENGTH_INTL] {
+        &self.0
     }
 
     pub fn to_string_lossy(self) -> String {

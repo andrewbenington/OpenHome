@@ -187,7 +187,7 @@ impl ItemMetadataPastGen {
 }
 
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
-#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy, Serialize)]
 // There are no held items in gen 1, but this represents what they become
 // when traded to gen 2
 pub struct ItemGen1(NonZeroU8);

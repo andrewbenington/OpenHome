@@ -297,17 +297,14 @@ mod tests {
         for box_index in BoxIndexIntl::all() {
             let pc_box = BLUE_SAVE.get_box(box_index);
             for box_slot in BoxSlotIntl::all() {
-                let buffer = pc_box.pkm_buffer(box_slot);
-                let Ok(mon) = Pk1Intl::try_from(buffer) else {
-                    continue;
-                };
-                let Ok(ndex) = mon.species_index.into_ndex() else {
+                let pk1_file = pc_box.get_pk1_at(box_slot);
+                let Ok(mon) = Pk1Intl::try_from(&pk1_file) else {
                     continue;
                 };
 
                 println!(
                     "box {box_index}, slot {box_slot}: {}",
-                    lookup::species_name(ndex, Language::English)
+                    lookup::species_name(mon.national_dex, Language::English)
                 );
                 println!("{:#?}", mon);
             }

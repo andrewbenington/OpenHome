@@ -1,0 +1,62 @@
+{
+  "pokemon_index": 8,
+  "held_item_index": null,
+  "trainer_id": 409,
+  "exp": 0,
+  "evs": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 30755,
+    "spd": 30755,
+    "spe": 3
+  },
+  "nickname": "",
+  "nickname_trash": "0000000000000000000000",
+  "moves": [
+    {
+      "move_index": "\u003Cempty\u003E",
+      "pp": 0,
+      "pp_ups": 0
+    },
+    {
+      "move_index": "\uC624\uBB3C\uD3ED\uD0C4",
+      "pp": 8,
+      "pp_ups": 0
+    },
+    {
+      "move_index": "\uC2E0\uC18D",
+      "pp": 0,
+      "pp_ups": 0
+    },
+    {
+      "move_index": "\u003Cempty\u003E",
+      "pp": 30,
+      "pp_ups": 0
+    }
+  ],
+  "dvs": {
+    "hp": 0,
+    "atk": 2,
+    "def": 8,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+  },
+  "trainer_name": "",
+  "trainer_name_trash": "0000000000000000000000",
+  "language": "Korean",
+  "status_condition": 0,
+  "type1": 1,
+  "type2": 45,
+  "level_stored": 1,
+  "current_hp": 12,
+  "stats": {
+    "hp": 12,
+    "atk": 6,
+    "def": 7,
+    "spa": 7,
+    "spd": 7,
+    "spe": 5
+  }
+}

@@ -10,6 +10,7 @@ var pkmFileDirs = Directory.EnumerateDirectories(Path.Join("test-files", "pkm-fi
 
 var pkmClassByDir = new Dictionary<string, Func<byte[], PKM>>
 {
+    { "pk1", bytes => PokeList1.ReadFromSingle(bytes) },
     { "pk3", bytes => new PK3(bytes) },
     { "pk6", bytes => new PK6(bytes) },
     { "pk7", bytes => new PK7(bytes) },
@@ -21,7 +22,11 @@ var pkmClassByDir = new Dictionary<string, Func<byte[], PKM>>
 
 static object PkmToJsonObject(PKM pk)
 {
-    if (pk is PK3 pk3)
+    if (pk is PK1 pk1)
+    {
+        return Pk1Object.Build(pk1);
+    }
+    else if (pk is PK3 pk3)
     {
         return Pk3Object.Build(pk3);
     }
@@ -96,7 +101,10 @@ foreach (var dir in pkmFileDirs)
     foreach (var path in Directory.EnumerateFiles(dir, "*.p*", SearchOption.AllDirectories))
     {
         Console.WriteLine($"Processing: {path}");
-        var pk = factory(File.ReadAllBytes(path));
+        var bytes = File.ReadAllBytes(path);
+        Console.WriteLine($"Size: {bytes.Length}");
+        var pk = factory(bytes);
+
         var dto = PkmToJsonObject(pk);
         var json = JsonSerializer.Serialize(dto, new JsonSerializerOptions { WriteIndented = true });
 

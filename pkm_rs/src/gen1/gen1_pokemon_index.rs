@@ -1,4 +1,5 @@
 use pkm_rs_types::NationalDex;
+use serde::Serialize;
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::result::{Error, PokemonIndexType, Result};
@@ -319,7 +320,9 @@ const fn gen1_from_ndex_raw(national_dex: u16) -> Option<u8> {
     }
 }
 
-#[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
+#[derive(
+    Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned, Serialize,
+)]
 #[repr(C, packed)]
 pub struct SpeciesGen1(u8);
 
