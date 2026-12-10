@@ -6,7 +6,7 @@ use wasm_bindgen::prelude::*;
 
 use serde::{Serialize, Serializer};
 
-use crate::items::{gen1, gen2, gen3, modern};
+use crate::items::{items_gen1, items_gen2, items_gen3, items_modern};
 
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
@@ -14,7 +14,7 @@ pub struct Item(NonZeroU16);
 
 impl Item {
     pub fn new(index: u16) -> Option<Item> {
-        if (index as usize) > modern::ALL_ITEMS.len() {
+        if (index as usize) > items_modern::ALL_ITEMS.len() {
             return None;
         }
         NonZeroU16::new(index).map(Item)
@@ -32,7 +32,7 @@ impl Item {
     }
 
     pub const fn get_metadata(&self) -> &ItemMetadata {
-        &modern::ALL_ITEMS[(self.get() - 1) as usize]
+        &items_modern::ALL_ITEMS[(self.get() - 1) as usize]
     }
 
     pub const fn to_le_bytes(self) -> [u8; 2] {
@@ -194,7 +194,7 @@ pub struct ItemGen1(NonZeroU8);
 
 impl ItemGen1 {
     pub fn new(index: u8) -> Option<ItemGen1> {
-        if (index as usize) > gen1::ALL_ITEMS_GEN1.len() {
+        if (index as usize) > items_gen1::ALL_ITEMS_GEN1.len() {
             return None;
         }
         NonZeroU8::new(index).map(ItemGen1)
@@ -209,7 +209,7 @@ impl ItemGen1 {
     }
 
     pub const fn get_metadata(&self) -> &ItemMetadataPastGen {
-        gen1::ALL_ITEMS_GEN1[(self.get() - 1) as usize]
+        items_gen1::ALL_ITEMS_GEN1[(self.get() - 1) as usize]
     }
 }
 
@@ -253,7 +253,7 @@ pub struct ItemGen2(NonZeroU16);
 
 impl ItemGen2 {
     pub fn new(index: u16) -> Option<Self> {
-        if (index as usize) > gen2::ALL_ITEMS_GEN2.len() {
+        if (index as usize) > items_gen2::ALL_ITEMS_GEN2.len() {
             return None;
         }
         NonZeroU16::new(index).map(Self)
@@ -271,7 +271,7 @@ impl ItemGen2 {
     }
 
     pub const fn get_metadata(&self) -> &ItemMetadataPastGen {
-        gen2::ALL_ITEMS_GEN2[(self.get() - 1) as usize]
+        items_gen2::ALL_ITEMS_GEN2[(self.get() - 1) as usize]
     }
 
     pub const fn to_le_bytes(self) -> [u8; 2] {
@@ -319,7 +319,7 @@ pub struct ItemGen3(NonZeroU16);
 
 impl ItemGen3 {
     pub fn new(index: u16) -> Option<Self> {
-        if (index as usize) > gen3::ALL_ITEMS_GEN3.len() {
+        if (index as usize) > items_gen3::ALL_ITEMS_GEN3.len() {
             return None;
         }
         NonZeroU16::new(index).map(Self)
@@ -337,7 +337,7 @@ impl ItemGen3 {
     }
 
     pub const fn get_metadata(&self) -> &ItemMetadataPastGen {
-        gen3::ALL_ITEMS_GEN3[(self.get() - 1) as usize]
+        items_gen3::ALL_ITEMS_GEN3[(self.get() - 1) as usize]
     }
 
     pub const fn to_le_bytes(self) -> [u8; 2] {

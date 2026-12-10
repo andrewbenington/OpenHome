@@ -5,7 +5,7 @@ use pkm_rs_types::{AbilityNumber, Stats16Le};
 use crate::convert_strategy::ConvertStrategy;
 use crate::convert_strategy::PkmConverter;
 use crate::format::PkmFormat;
-use crate::ohpkm::v2_sections::pkm_bytes::StoredPkmBytes;
+use crate::ohpkm::data_sections::pkm_bytes::StoredPkmBytes;
 use crate::result::{Error, Result};
 use crate::{
     gen7_alola::{self, Pk7},
@@ -17,8 +17,8 @@ use super::OhpkmConvert;
 use crate::ohpkm;
 
 impl OhpkmConvert for Pk7 {
-    fn to_main_data(&self) -> ohpkm::v2_sections::MainDataV2 {
-        ohpkm::v2_sections::MainDataV2 {
+    fn to_main_data(&self) -> ohpkm::data_sections::MainDataV2 {
+        ohpkm::data_sections::MainDataV2 {
             personality_value: self.personality_value,
             encryption_constant: self.encryption_constant,
             species_form: self.species_and_form.into_inner(),
@@ -82,8 +82,8 @@ impl OhpkmConvert for Pk7 {
         }
     }
 
-    fn to_gen_67_data(&self) -> Option<ohpkm::v2_sections::Gen67Data> {
-        Some(ohpkm::v2_sections::Gen67Data {
+    fn to_gen_67_data(&self) -> Option<ohpkm::data_sections::Gen67Data> {
+        Some(ohpkm::data_sections::Gen67Data {
             country: self.country,
             region: self.region,
             geolocations: self.geolocations,

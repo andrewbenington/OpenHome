@@ -4,8 +4,8 @@ use pkm_rs_resources::ribbons::OpenHomeRibbonSet;
 
 use crate::convert_strategy::ConvertStrategy;
 use crate::home::{self, GameData, Ph4};
-use crate::ohpkm::v2_sections::pkm_bytes::StoredPkmBytes;
-use crate::ohpkm::v2_sections::{
+use crate::ohpkm::data_sections::pkm_bytes::StoredPkmBytes;
+use crate::ohpkm::data_sections::{
     Gen67Data, LearnedMoves, LegendsArceusData, LegendsZaData, MainDataV2, ScarletVioletData,
     SwordShieldData,
 };
