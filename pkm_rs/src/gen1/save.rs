@@ -3,15 +3,16 @@ use super::{
     PK1_SIZE_BOX_INTL,
 };
 use crate::gen1::STRING_LENGTH_INTL;
+use crate::gen1::gen1_pokemon_index::SpeciesGen1;
 use crate::gen1::pk1_buffer::{Pk1IntlBoxBuffer, Pk1IntlFile};
 use crate::result::{Error, Result};
 use crate::strings::Gen1StringIntl;
 use crate::util;
 
 use arrayref::array_ref;
-use pkm_rs_types::BinaryGender;
 use pkm_rs_types::OriginGame;
 use pkm_rs_types::read_u16_le;
+use pkm_rs_types::{BinaryGender, NationalDex};
 
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
@@ -23,7 +24,7 @@ const BOX_DATA_SIZE_INTL: usize =
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 #[repr(u32)]
-enum IntlOffsets {
+enum Offsets {
     //DexCaught = 0x25A3,
     //DexSeen = 0x25B6,
     Items = 0x25C9,
@@ -77,16 +78,12 @@ impl Gen1SaveIntl {
         Ok(Self(bytes.to_vec()))
     }
 
-    fn current_box_index(&self) -> u8 {
-        self.0[IntlOffsets::CurrentBoxIndex as usize] & 0x7F
+    fn current_box_index_raw(&self) -> u8 {
+        self.0[Offsets::CurrentBoxIndex as usize] & 0x7F
     }
 
     fn get_raw_current_box(&self) -> &[u8; BOX_DATA_SIZE_INTL] {
-        array_ref![
-            &self.0,
-            IntlOffsets::CurrentBox as usize,
-            BOX_DATA_SIZE_INTL
-        ]
+        array_ref![&self.0, Offsets::CurrentBox as usize, BOX_DATA_SIZE_INTL]
     }
 
     fn get_raw_box_data(&self, index: BoxIndexIntl) -> &[u8; BOX_DATA_SIZE_INTL] {
@@ -111,12 +108,12 @@ impl Gen1SaveIntl {
     }
 
     fn current_box_is_flushed(&self) -> bool {
-        (self.0[IntlOffsets::CurrentBoxIndex as usize] & 0x80) != 0
+        (self.0[Offsets::CurrentBoxIndex as usize] & 0x80) != 0
     }
 
     fn get_box(&self, box_index: BoxIndexIntl) -> Gen1BoxIntl {
         Gen1BoxIntl {
-            bytes: if box_index.get() == self.current_box_index() {
+            bytes: if box_index.get() == self.current_box_index_raw() {
                 self.get_raw_current_box()
             } else {
                 self.get_raw_box_data(box_index)
@@ -126,27 +123,28 @@ impl Gen1SaveIntl {
     }
 
     pub fn trainer_id(&self) -> u16 {
-        read_u16_le!(self.0, IntlOffsets::TID16 as usize)
+        read_u16_le!(self.0, Offsets::TID16 as usize)
     }
 
     pub const fn trainer_gender(&self) -> BinaryGender {
         BinaryGender::Male
     }
 
-    pub fn is_yellow(&self) -> bool {
-        let starter = self.0[IntlOffsets::Starter as usize];
-        if starter != 0 {
-            return starter == 0x54; // Pikachu
-        }
-        self.0[IntlOffsets::PikaFriendship as usize] != 0 // initial Pikachu friendship is nonzero
+    pub fn pikachu_friendship(&self) -> u8 {
+        self.0[Offsets::PikaFriendship as usize]
     }
 
-    fn current_pc_box_idx(&self) -> usize {
-        if self.0[IntlOffsets::CurrentBoxIndex as usize] >= super::BOX_COUNT_INTL {
-            0
-        } else {
-            self.0[IntlOffsets::CurrentBoxIndex as usize].into()
-        }
+    pub fn starter(&self) -> Option<NationalDex> {
+        let starter_raw = self.0[Offsets::Starter as usize];
+        SpeciesGen1::from_byte(starter_raw).into_ndex().ok()
+    }
+
+    pub fn is_yellow(&self) -> bool {
+        self.starter() == Some(NationalDex::Pikachu) || self.pikachu_friendship() > 0
+    }
+
+    fn current_pc_box_idx(&self) -> Option<BoxIndexIntl> {
+        BoxIndexIntl::check_bound(self.current_box_index_raw()).ok()
     }
 
     const fn is_save(bytes: &[u8]) -> bool {
@@ -217,8 +215,8 @@ impl Gen1SaveIntl {
     }
 
     #[wasm_bindgen(getter = currentPcBoxIdx)]
-    pub fn current_pc_box_idx_wasm(&self) -> usize {
-        self.current_pc_box_idx()
+    pub fn current_pc_box_idx_wasm(&self) -> u8 {
+        self.current_box_index_raw()
     }
 
     #[wasm_bindgen(getter = isYellow)]
