@@ -132,12 +132,6 @@ release:
 	@source .env && npx tauri build --target x86_64-apple-darwin
 	@source .env && ./scripts/upload-bin.sh $(shell pwd)/target/x86_64-apple-darwin/release/bundle/dmg OpenHome
 
-
-
-generate/out/generate.js: generate/generate.ts generate/syncPKHexResources.ts generate/enums.ts generate/parseFunctions/*
-	@echo "compiling generate/*.ts..."
-	@cd generate && tsc
-
 .PHONY: generate
 generate: gen-tauri-commands
 	@pnpm generate
