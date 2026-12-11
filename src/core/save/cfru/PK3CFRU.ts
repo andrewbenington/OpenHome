@@ -254,11 +254,10 @@ export default abstract class PK3CFRU implements PluginPKMInterface {
       const converter = new PkmConverter(this.getFormat(), options.strategy)
       const metData = converter.metData(other)
 
-      this.personalityValue =
-        generatePersonalityValuePreservingAttributes(
-          other,
-          options.strategy ?? ConvertStrategies.getDefault()
-        )
+      this.personalityValue = generatePersonalityValuePreservingAttributes(
+        other,
+        options.strategy ?? ConvertStrategies.getDefault()
+      )
       this.trainerID = other.trainerID
       this.secretID = other.secretID
       this.language = other.language

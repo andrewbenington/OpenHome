@@ -173,19 +173,25 @@ impl ConvertStrategy {
             keep_unown_letter: self.preserve_pid_unown_form,
         }
     }
-}
 
-impl Default for ConvertStrategy {
-    fn default() -> Self {
+    pub const fn default_strat() -> Self {
         Self {
             nickname_capitalization: NicknameCapitalization::GameDefault,
             met_data_origin_location: MetDataStrategy::MaximizeLegality,
             max_iv_if_hyper_trained: true,
             preserve_pid_gender: true,
             preserve_pid_shiny: true,
-            preserve_pid_nature: Default::default(),
+            preserve_pid_nature: NatureStrategy::default_strat(),
             preserve_pid_unown_form: true,
         }
+    }
+}
+
+pub const DEFAULT_CONVERT_STRAT: ConvertStrategy = ConvertStrategy::default_strat();
+
+impl Default for ConvertStrategy {
+    fn default() -> Self {
+        Self::default_strat()
     }
 }
 

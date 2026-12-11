@@ -411,7 +411,7 @@ export class OHPKM extends OhpkmWasm implements PKMInterface {
   }
 
   private static fromWasmImpl(mon: WasmPkmFormat, convertStrategy: ConvertStrategy): OHPKM {
-    return new OHPKM(mon.intoOhpkmWasm().toByteArray(), convertStrategy)
+    return new OHPKM(mon.intoOhpkmWasm(convertStrategy).toByteArray(), convertStrategy)
   }
 
   // getters / setters

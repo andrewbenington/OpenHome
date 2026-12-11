@@ -211,11 +211,10 @@ export default class PK4 {
       const other = arg
       const metData = converter.metData(other)
 
-      this.personalityValue =
-        generatePersonalityValuePreservingAttributes(
-          other,
-          options.strategy ?? ConvertStrategies.getDefault()
-        )
+      this.personalityValue = generatePersonalityValuePreservingAttributes(
+        other,
+        options.strategy ?? ConvertStrategies.getDefault()
+      )
       this.nationalDex = other.nationalDex
       this.heldItemIndex = other.heldItemIndex
       this.trainerID = other.trainerID
@@ -226,7 +225,7 @@ export default class PK4 {
       this.markings = types.markingsSixShapesNoColorFromOther(other.markings)
       this.language = other.language
       this.evs = other.evs
-      this.contest = other.contest 
+      this.contest = other.contest
 
       const moveFilter = MoveFilter.fromPkmClass(PK4)
       this.moves = moveFilter.moves(other)

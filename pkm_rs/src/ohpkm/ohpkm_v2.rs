@@ -4,7 +4,7 @@ use super::data_sections::{
     ScarletVioletData, SwordShieldData,
 };
 use crate::convert_strategy::{
-    PidGenerationParameters, PidInitialization, PidModificationStrategy,
+    ConvertStrategy, PidGenerationParameters, PidInitialization, PidModificationStrategy,
 };
 use crate::gen9_lza::{LZA_BASE_TM_BYTES, LZA_DLC_TM_BYTES, PlusMoveFlags};
 use crate::ohpkm::OhpkmConvert;
@@ -213,7 +213,10 @@ pub struct OhpkmV2 {
 type DataUpdated = bool;
 
 impl OhpkmV2 {
-    pub fn convert_without_backup<PKM: OhpkmConvert>(other: &PKM) -> Self {
+    pub fn convert_without_backup<PKM: OhpkmConvert>(
+        other: &PKM,
+        _convert_strategy: &ConvertStrategy,
+    ) -> Self {
         let mut ohpkm = Self {
             main_data: other.to_main_data(),
             gen67_data: other.to_gen_67_data(),
@@ -241,8 +244,9 @@ impl OhpkmV2 {
     pub fn convert_with_backup<PKM: OhpkmConvert>(
         other: &PKM,
         original_bytes: &[u8],
+        convert_strategy: &ConvertStrategy,
     ) -> Result<Self> {
-        let mut ohpkm = Self::convert_without_backup(other);
+        let mut ohpkm = Self::convert_without_backup(other, convert_strategy);
         let stored_bytes = PKM::bytes_to_stored(original_bytes)?;
         ohpkm.set_original_data_bytes(stored_bytes);
 

@@ -59,8 +59,8 @@ export default class PH4 implements PKMInterface {
     return new PH4(pkh, {})
   }
 
-  intoOhpkmWasm(): OhpkmWasm {
-    return this.inner.toOhpkm()
+  intoOhpkmWasm(convertStrategy: ConvertStrategy): OhpkmWasm {
+    return this.inner.toOhpkm(convertStrategy)
   }
 
   get dataVersion() {

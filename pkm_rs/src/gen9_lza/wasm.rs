@@ -11,6 +11,7 @@ use pkm_rs_types::{
     ContestStats, HyperTraining, JsResult, MarkingsSixShapesColors, Stats16Le, TrainerMemory,
     TryIntoTs, TsResult,
 };
+use tsify::Ts;
 use wasm_bindgen::prelude::*;
 
 use super::pa9::Pa9;
@@ -175,8 +176,8 @@ impl Pa9 {
     }
 
     #[wasm_bindgen(js_name = toOhpkm)]
-    pub fn to_ohpkm(&self) -> Result<OhpkmV2> {
-        OhpkmV2::convert_with_backup(self, &self.to_party_bytes())
+    pub fn to_ohpkm(&self, convert_strategy: Ts<ConvertStrategy>) -> Result<OhpkmV2> {
+        OhpkmV2::convert_with_backup(self, &self.to_party_bytes(), &convert_strategy.to_rust()?)
     }
 
     #[wasm_bindgen(js_name = isEmptySlot)]

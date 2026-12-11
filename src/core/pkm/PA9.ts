@@ -69,8 +69,8 @@ export default class PA9 implements WasmPkmInterface {
     return new PA9(pa9, {})
   }
 
-  intoOhpkmWasm(): OhpkmWasm {
-    return this.inner.toOhpkm()
+  intoOhpkmWasm(convertStrategy: ConvertStrategy): OhpkmWasm {
+    return this.inner.toOhpkm(convertStrategy)
   }
 
   get encryptionConstant() {

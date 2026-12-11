@@ -2,7 +2,7 @@ use assert_json_diff::{CompareMode, Config, assert_json_matches_no_panic};
 use pkm_rs_types::FlagSet;
 use serde::Serialize;
 
-use crate::convert_strategy::ConvertStrategy;
+use crate::convert_strategy::{ConvertStrategy, DEFAULT_CONVERT_STRAT};
 use crate::ohpkm::{OhpkmConvert, OhpkmV2};
 use crate::result::{Error, StdResult};
 use crate::traits::{Pkm, PkmBytes};
@@ -341,9 +341,9 @@ fn find_inconsistencies_from_to_ohpkm<PKM: OhpkmConvert>(
     mon: OhpkmV2,
     path: Option<PathBuf>,
 ) -> TestResult<()> {
-    let first_pass = PKM::from_ohpkm(&mon, ConvertStrategy::default())?;
+    let first_pass = PKM::from_ohpkm(&mon, DEFAULT_CONVERT_STRAT)?;
     let second_pass = PKM::from_ohpkm(
-        &OhpkmV2::convert_without_backup(&first_pass),
+        &OhpkmV2::convert_without_backup(&first_pass, &DEFAULT_CONVERT_STRAT),
         ConvertStrategy::default(),
     )?;
 
@@ -358,7 +358,7 @@ fn find_inconsistencies_to_from_ohpkm<PKM: OhpkmConvert + Debug>(
     path: Option<PathBuf>,
 ) -> TestResult<()> {
     let expected_bytes = mon.to_party_bytes();
-    let ohpkm = OhpkmV2::convert_with_backup(&mon, &expected_bytes)?;
+    let ohpkm = OhpkmV2::convert_with_backup(&mon, &expected_bytes, &DEFAULT_CONVERT_STRAT)?;
     let actual = PKM::from_ohpkm(&ohpkm, ConvertStrategy::default())?;
     let actual_bytes: Box<[u8]> = actual.to_party_bytes();
 

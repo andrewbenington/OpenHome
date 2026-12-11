@@ -547,8 +547,8 @@ impl Pk8 {
     }
 
     #[wasm_bindgen(js_name = toOhpkm)]
-    pub fn to_ohpkm(&self) -> Result<OhpkmV2> {
-        OhpkmV2::convert_with_backup(self, &self.to_party_bytes())
+    pub fn to_ohpkm_wasm(&self, convert_strategy: Ts<ConvertStrategy>) -> Result<OhpkmV2> {
+        OhpkmV2::convert_with_backup(self, &self.to_party_bytes(), &convert_strategy.to_rust()?)
     }
 
     #[wasm_bindgen(js_name = isEmptySlot)]
@@ -645,7 +645,7 @@ mod tests {
     use std::path::PathBuf;
 
     use crate::checksum::Checksum;
-    use crate::convert_strategy::ConvertStrategy;
+    use crate::convert_strategy::{ConvertStrategy, DEFAULT_CONVERT_STRAT};
     use crate::gen8_swsh::Pk8;
     use crate::gen8_swsh::pk8_buffer::Pk8Buffer;
     use crate::ohpkm::{OhpkmConvert, OhpkmV2};
@@ -702,7 +702,7 @@ mod tests {
         )?;
 
         let mon_recreated = Pk8::from_ohpkm(
-            &OhpkmV2::convert_with_backup(&mon, &bytes)?,
+            &OhpkmV2::convert_with_backup(&mon, &bytes, &DEFAULT_CONVERT_STRAT)?,
             ConvertStrategy::default(),
         )?;
 
@@ -752,10 +752,10 @@ mod tests {
     #[test]
     fn to_from_ohpkm_keeps_dynamax_level() -> TestResult<()> {
         let path = PathBuf::from("pk8").join("mienshao.pk8");
-        let mon = tests::pkm_from_file::<Pk8>(&path)?.0;
+        let (mon, bytes) = tests::pkm_from_file::<Pk8>(&path)?;
         assert!(mon.dynamax_level > 0);
 
-        let ohpkm = mon.to_ohpkm()?;
+        let ohpkm = mon.to_ohpkm(&bytes, &DEFAULT_CONVERT_STRAT)?;
         assert_eq!(ohpkm.dynamax_level(), Some(mon.dynamax_level));
 
         let roundtrip = Pk8::from_ohpkm(&ohpkm, ConvertStrategy::default())?;

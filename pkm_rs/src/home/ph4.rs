@@ -637,8 +637,8 @@ impl Ph4 {
     }
 
     #[wasm_bindgen(js_name = toOhpkm)]
-    pub fn to_ohpkm(&self) -> Result<OhpkmV2> {
-        OhpkmV2::convert_with_backup(self, &self.to_box_bytes())
+    pub fn to_ohpkm_wasm(&self, convert_strategy: Ts<ConvertStrategy>) -> Result<OhpkmV2> {
+        self.to_ohpkm(&self.to_box_bytes(), &convert_strategy.to_rust()?)
     }
 }
 
@@ -678,6 +678,8 @@ impl crate::tests::PkhexJson for Ph4 {
 #[cfg(test)]
 mod tests {
     use super::Ph4;
+    use crate::convert_strategy::DEFAULT_CONVERT_STRAT;
+    use crate::ohpkm::OhpkmConvert;
     use crate::tests::{self, TestResult};
     use crate::traits::IsShiny;
     use std::path::PathBuf;
@@ -700,12 +702,11 @@ mod tests {
 
     #[test]
     fn ohpkm_preserves_moves() -> TestResult<()> {
-        let mon = tests::pkm_from_file::<Ph4>(
+        let (mon, bytes) = tests::pkm_from_file::<Ph4>(
             &PathBuf::from("ph4").join("0447 ★ - Citra 4FD4CD0A5AF75E4B.ph4"),
-        )?
-        .0;
+        )?;
 
-        let ohpkm = mon.to_ohpkm()?;
+        let ohpkm = mon.to_ohpkm(&bytes, &DEFAULT_CONVERT_STRAT)?;
 
         if let Some(data) = mon.pb7_data {
             for lgpe_move in data.moves {
@@ -773,11 +774,10 @@ mod tests {
 
     #[test]
     fn ohpkm_preserves_alpha() -> TestResult<()> {
-        let pla_ph4 = tests::pkm_from_file::<Ph4>(
+        let (pla_ph4, pla_bytes) = tests::pkm_from_file::<Ph4>(
             &PathBuf::from("ph4").join("0067 - Machoke 21BA513FF9AC69EE.ph4"),
-        )?
-        .0;
-        let pla_ohpkm = pla_ph4.to_ohpkm()?;
+        )?;
+        let pla_ohpkm = pla_ph4.to_ohpkm(&pla_bytes, &DEFAULT_CONVERT_STRAT)?;
         if let Some(data) = pla_ph4.pa8_data {
             assert_eq!(
                 data.is_alpha,
@@ -786,11 +786,10 @@ mod tests {
             )
         }
 
-        let za_ph4 = tests::pkm_from_file::<Ph4>(
+        let (za_ph4, za_bytes) = tests::pkm_from_file::<Ph4>(
             &PathBuf::from("ph4").join("0583 ★ - Vanillish 0275338D6E345BEE.ph4"),
-        )?
-        .0;
-        let za_ohpkm = za_ph4.to_ohpkm()?;
+        )?;
+        let za_ohpkm = za_ph4.to_ohpkm(&za_bytes, &DEFAULT_CONVERT_STRAT)?;
         if let Some(data) = za_ph4.pa9_data {
             assert_eq!(
                 data.is_alpha,

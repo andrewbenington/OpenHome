@@ -43,7 +43,7 @@ export type PKM =
   | PH4
 
 export interface WasmPkmInterface extends PKMInterface {
-  intoOhpkmWasm(): OhpkmWasm
+  intoOhpkmWasm(convertStrategy: ConvertStrategy): OhpkmWasm
 }
 type WasmPkmClass = {
   new (arg: OHPKM, options: PkmBuildOptions): WasmPkmInterface
