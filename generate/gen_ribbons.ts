@@ -25,7 +25,11 @@ function generateModern() {
     .readFileSync('text_source/ribbons_modern.txt', 'utf-8')
     .split('\n')
   const enumValues = modernRibbons.map(removeDiacritics).map(convertToPascalCase)
-  let output = `use std::fmt::Display;
+  let output = `// THIS FILE WAS GENERATED VIA generate/gen_ribbons.ts
+// DO NOT EDIT!
+// To update this file, make the appropriate changes in generate/pkm.db (sqlite) and rerun 'pnpm generate'
+
+use std::fmt::Display;
 use pkm_rs_types::FlagSet;
 use serde::{Serialize, Serializer};
 

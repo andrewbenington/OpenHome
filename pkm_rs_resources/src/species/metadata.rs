@@ -1,3 +1,7 @@
+// THIS FILE WAS GENERATED VIA generate/gen_species_data.ts
+// DO NOT EDIT!
+// To update this file, make the appropriate changes in generate/pkm.db (sqlite) and rerun 'pnpm generate'
+
 use crate::abilities::AbilityIndexBounded;
 use crate::species::{
     EggGroup, ExperienceGrowth, FormMetadata, GenderRatio, MegaEvolutionMetadata, SpeciesForm,
