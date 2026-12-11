@@ -1,4 +1,4 @@
-use crate::ohpkm::v2::OhpkmSectionTag;
+use crate::ohpkm::ohpkm_v2::OhpkmSectionTag;
 use crate::result::{Error, Result};
 use crate::sectioned_data::DataSection;
 use pkm_rs_resources::moves::{MoveIndex, MoveSlot, bdsp_tm, la_tutor, sv_tm, swsh_tr};

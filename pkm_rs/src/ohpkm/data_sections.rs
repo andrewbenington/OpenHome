@@ -1,4 +1,4 @@
-use crate::ohpkm::v2::OhpkmSectionTag;
+use crate::ohpkm::ohpkm_v2::OhpkmSectionTag;
 use crate::result::{Error, Result, StringErrorSource};
 use crate::sectioned_data::DataSection;
 

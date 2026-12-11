@@ -9,16 +9,16 @@ use crate::format::PkmFormat;
 use crate::gen9_sv::{CompassPk9, Pk9};
 use crate::ohpkm;
 use crate::ohpkm::OhpkmV2;
+use crate::ohpkm::data_sections::pkm_bytes::StoredPkmBytes;
+use crate::ohpkm::data_sections::{PluginData, ScarletVioletData};
 use crate::ohpkm::id::OpenHomeId;
-use crate::ohpkm::v2_sections::pkm_bytes::StoredPkmBytes;
-use crate::ohpkm::v2_sections::{PluginData, ScarletVioletData};
 use crate::result::{Error, Result};
 use crate::traits::HasSpeciesAndForm;
 use crate::{PluginIdentifier, gen8_swsh};
 
 impl OhpkmConvert for Pk9 {
-    fn to_main_data(&self) -> ohpkm::v2_sections::MainDataV2 {
-        ohpkm::v2_sections::MainDataV2 {
+    fn to_main_data(&self) -> ohpkm::data_sections::MainDataV2 {
+        ohpkm::data_sections::MainDataV2 {
             openhome_id: OpenHomeId::new(
                 self.species_and_form.into_inner().get_ndex(),
                 self.trainer_id,
@@ -242,7 +242,7 @@ impl OhpkmConvert for Pk9 {
 }
 
 impl OhpkmConvert for CompassPk9 {
-    fn to_main_data(&self) -> ohpkm::v2_sections::MainDataV2 {
+    fn to_main_data(&self) -> ohpkm::data_sections::MainDataV2 {
         self.into_pk9().to_main_data()
     }
 
