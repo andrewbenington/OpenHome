@@ -1,5 +1,6 @@
+use crate::gen1::gen1_save::Gen1SaveIntl;
 use crate::gen1::pk1_buffer::Pk1IntlFile;
-use crate::result::Result;
+use crate::result::{Error, Result};
 use crate::traits::{HasSpeciesAndForm, IsShiny};
 #[cfg(feature = "wasm")]
 use pkm_rs_types::{BinaryGender, Gender};
@@ -8,7 +9,9 @@ use wasm_bindgen::prelude::*;
 use zerocopy::FromBytes;
 
 use crate::convert_strategy::ConvertStrategy;
-use crate::gen1::{Pk1Intl, Pk1SaveFileData};
+use crate::gen1::{
+    BOX_COLS_INTL, BOX_COUNT_INTL, BOX_ROWS_INTL, BOX_SLOTS_INTL, Pk1Intl, Pk1SaveFileData,
+};
 
 use serde::{Deserialize, Serialize};
 use tsify::{Ts, Tsify};
@@ -197,5 +200,97 @@ impl Pk1Intl {
     #[wasm_bindgen(js_name = isSquareShiny)]
     pub fn is_square_shiny_wasm(&self) -> bool {
         self.is_square_shiny()
+    }
+}
+
+#[wasm_bindgen(js_class = Gen1SaveIntlRust)]
+#[allow(clippy::missing_const_for_fn)]
+impl Gen1SaveIntl {
+    #[wasm_bindgen(js_name = getMonAt)]
+    pub fn get_mon_at_wasm(&self, box_index: u8, box_slot: u8) -> Result<Option<Pk1Intl>> {
+        self.get_mon_at(
+            box_index.try_into().or(Err(Error::BoxIndex(box_index)))?,
+            box_slot.try_into().or(Err(Error::BoxSlot(box_index)))?,
+        )
+    }
+
+    // #[wasm_bindgen(js_name = setMonAt)]
+    // pub fn set_mon_at_wasm(&mut self, box_index: u8, box_slot: u8, mon: Option<Pk7>) {
+    //     if let Ok(box_index) = box_index.try_into()
+    //         && let Ok(box_slot) = box_slot.try_into()
+    //     {
+    //         self.set_mon_at(box_index, box_slot, mon)
+    //     }
+    // }
+
+    #[wasm_bindgen(js_name = fromBytes)]
+    pub fn from_bytes_wasm(
+        bytes: Box<[u8]>,
+        game: Option<OriginGame>,
+        language: Language,
+    ) -> Result<Self> {
+        Self::from_bytes(&bytes, game, language)
+    }
+
+    #[wasm_bindgen(js_name = isValidSave)]
+    pub fn is_valid_save_wasm(bytes: &[u8]) -> bool {
+        Self::is_save(bytes)
+    }
+
+    #[wasm_bindgen(getter = displayId)]
+    pub fn display_tid_wasm(&self) -> String {
+        self.display_tid()
+    }
+
+    //pub fn trainer_name_wasm(&self) -> String
+
+    #[wasm_bindgen(getter = trainerId)]
+    pub fn trainer_id_wasm(&self) -> u16 {
+        self.trainer_id()
+    }
+
+    #[wasm_bindgen(getter = trainerGender)]
+    pub fn trainer_gender_wasm(&self) -> u16 {
+        self.trainer_gender() as u16
+    }
+
+    #[wasm_bindgen(getter = MAX_BOX_COUNT)]
+    pub fn max_box_count_wasm() -> u8 {
+        BOX_COUNT_INTL
+    }
+
+    #[wasm_bindgen(getter = BOX_ROWS)]
+    pub fn box_rows_wasm() -> u8 {
+        BOX_ROWS_INTL
+    }
+
+    #[wasm_bindgen(getter = BOX_COLS)]
+    pub fn box_cols_wasm() -> u8 {
+        BOX_COLS_INTL
+    }
+
+    #[wasm_bindgen(getter = SLOTS_PER_BOX)]
+    pub fn box_size() -> u8 {
+        BOX_SLOTS_INTL
+    }
+
+    #[wasm_bindgen(getter = currentPcBoxIdx)]
+    pub fn current_pc_box_idx_wasm(&self) -> u8 {
+        self.current_box_index_raw()
+    }
+
+    #[wasm_bindgen(getter = isYellow)]
+    pub fn is_yellow_wasm(&self) -> bool {
+        self.has_yellow_data()
+    }
+
+    #[wasm_bindgen(js_name = includesOrigin)]
+    pub fn includes_origin_wasm(origin: OriginGame) -> bool {
+        Self::includes_origin(origin)
+    }
+
+    #[wasm_bindgen(js_name = fileIsSave)]
+    pub fn file_is_save_wasm(bytes: &[u8]) -> bool {
+        Self::is_save(bytes)
     }
 }

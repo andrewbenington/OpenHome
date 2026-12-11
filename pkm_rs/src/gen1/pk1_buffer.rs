@@ -153,8 +153,12 @@ impl Pk1IntlFile {
         self._header = Pk1IntlFileHeader::for_species(self.box_data.species_index)
     }
 
-    pub fn into_bytes(self) -> [u8; PK1_FILE_SIZE] {
+    pub const fn into_bytes(self) -> [u8; PK1_FILE_SIZE] {
         transmute!(self)
+    }
+
+    pub const fn empty_slot() -> Self {
+        transmute!([0u8; PK1_FILE_SIZE])
     }
 
     pub fn from_bytes_no_header(bytes: &[u8; PK1_FILE_SIZE_NO_HEADER]) -> Self {
