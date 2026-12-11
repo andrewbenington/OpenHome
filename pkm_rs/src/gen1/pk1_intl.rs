@@ -2,8 +2,10 @@ use std::hash::{DefaultHasher, Hasher};
 
 use crate::gen1::PK1_SIZE_BOX_INTL;
 use crate::gen1::gen1_pokemon_index::SpeciesGen1;
+use crate::gen1::gen1_save::Gen1SaveIntl;
 use crate::gen1::gen1_zerocopy::{BigEndianU24, MovePpData, MoveSlotZcpy, TypeGen1};
 use crate::gen1::pk1_buffer::{PK1_FILE_SIZE, Pk1IntlBoxBuffer};
+use crate::ohpkm::OhpkmV2;
 use crate::result::{Error, Result, StdResult};
 use crate::strings::Gen1StringIntl;
 use crate::traits::{IsShiny, PkmBytes};
@@ -68,11 +70,44 @@ impl Pk1Intl {
         .expect("national dex in Pk1Intl should always have metadata")
     }
 
-    pub fn from_file_bytes(buf: &[u8]) -> Result<Self> {
+    pub fn try_from_file_and_save(
+        mon: &Pk1IntlFile,
+        save: Option<&impl Pk1SaveFileData>,
+    ) -> Result<Self> {
+        Ok(Self {
+            national_dex: mon.box_data.species_index.into_ndex()?,
+            current_hp: mon.box_data.current_hp.get(),
+            level_stored: mon.box_data.level_stored,
+            status_condition: mon.box_data.status_condition,
+            type1: PkmType::from_byte_gen12(mon.box_data.type1.0).unwrap_or_default(),
+            type2: PkmType::from_byte_gen12(mon.box_data.type2.0).unwrap_or_default(),
+            held_item_index: mon.box_data.held_item.map(ItemGen1::from_nonzero),
+            moves: mon.box_data.move_slots(),
+            trainer_id: mon.box_data.trainer_id.get(),
+            exp: mon.box_data.exp(),
+            evs: mon.box_data.evs(),
+            dvs: mon.box_data.dvs(),
+            nickname: mon.nickname,
+            trainer_name: mon.trainer_name,
+            language: save.map(Pk1SaveFileData::language).unwrap_or_default(),
+            origin_game: save
+                .and_then(Pk1SaveFileData::game)
+                .unwrap_or(OriginGame::Red),
+            pikachu_friendship: match save {
+                Some(save) if save.is_trainers_starter_pikachu(mon) => save.pikachu_friendship(),
+                _ => 0,
+            },
+        })
+    }
+
+    pub fn from_file_bytes_and_save(
+        buf: &[u8],
+        save: Option<&impl Pk1SaveFileData>,
+    ) -> Result<Self> {
         let pk1_file_data = Pk1IntlFile::ref_from_bytes(buf)
             .or(Err(Error::buffer_size(PK1_FILE_SIZE, buf.len())))?;
 
-        pk1_file_data.try_into()
+        Self::try_from_file_and_save(pk1_file_data, save)
     }
 
     pub fn to_box_bytes(&self) -> Result<Box<[u8; PK1_SIZE_BOX_INTL]>> {
@@ -135,6 +170,57 @@ impl Pk1Intl {
     }
 }
 
+pub trait Pk1SaveFileData {
+    fn game(&self) -> Option<OriginGame>;
+    fn language(&self) -> Language;
+    fn pikachu_friendship(&self) -> u8;
+    fn is_trainers_starter_pikachu(&self, mon: &Pk1IntlFile) -> bool;
+}
+
+impl Pk1SaveFileData for Gen1SaveIntl {
+    fn game(&self) -> Option<OriginGame> {
+        self.game()
+    }
+
+    fn language(&self) -> Language {
+        self.language()
+    }
+
+    fn pikachu_friendship(&self) -> u8 {
+        self.pikachu_friendship()
+    }
+
+    fn is_trainers_starter_pikachu(&self, mon: &Pk1IntlFile) -> bool {
+        self.is_trainers_starter_pikachu(mon)
+    }
+}
+
+impl Pk1SaveFileData for OhpkmV2 {
+    fn game(&self) -> Option<OriginGame> {
+        Some(self.game_of_origin())
+    }
+
+    fn language(&self) -> Language {
+        self.language()
+    }
+
+    fn pikachu_friendship(&self) -> u8 {
+        match (self.species_and_form().get_ndex(), self.game_of_origin()) {
+            (NationalDex::Pikachu | NationalDex::Raichu, OriginGame::Yellow) => {
+                self.trainer_friendship()
+            }
+            _ => 0,
+        }
+    }
+
+    fn is_trainers_starter_pikachu(&self, mon: &Pk1IntlFile) -> bool {
+        let national_dex = self.species_and_form().get_ndex();
+        matches!(national_dex, NationalDex::Pikachu | NationalDex::Raichu)
+            && self.game_of_origin() == OriginGame::Yellow
+            && self.trainer_id() == mon.box_data.trainer_id.get()
+    }
+}
+
 impl HasSpeciesAndForm for Pk1Intl {
     fn get_species_metadata(&self) -> &'static SpeciesMetadata {
         self.national_dex.get_species_metadata()
@@ -162,11 +248,11 @@ impl IsShiny for Pk1Intl {
 }
 
 impl PkmBytes for Pk1Intl {
-    const BOX_SIZE: usize = 232;
-    const PARTY_SIZE: usize = 260;
+    const BOX_SIZE: usize = PK1_SIZE_BOX_INTL;
+    const PARTY_SIZE: usize = PK1_SIZE_BOX_INTL;
 
     fn from_bytes(bytes: &[u8]) -> Result<Self> {
-        Self::from_file_bytes(bytes)
+        Self::from_file_bytes_and_save(bytes, None::<&Gen1SaveIntl>)
     }
 
     fn write_box_bytes(&self, bytes: &mut [u8]) {
@@ -194,32 +280,6 @@ impl PkmBytes for Pk1Intl {
         self.write_party_bytes(bytes.as_mut_slice());
 
         bytes
-    }
-}
-
-impl TryFrom<&Pk1IntlFile> for Pk1Intl {
-    type Error = crate::result::Error;
-
-    fn try_from(value: &Pk1IntlFile) -> StdResult<Self, Self::Error> {
-        Ok(Self {
-            national_dex: value.box_data.species_index.into_ndex()?,
-            current_hp: value.box_data.current_hp.get(),
-            level_stored: value.box_data.level_stored,
-            status_condition: value.box_data.status_condition,
-            type1: PkmType::from_byte_gen12(value.box_data.type1.0).unwrap_or_default(),
-            type2: PkmType::from_byte_gen12(value.box_data.type2.0).unwrap_or_default(),
-            held_item_index: value.box_data.held_item.map(ItemGen1::from_nonzero),
-            moves: value.box_data.move_slots(),
-            trainer_id: value.box_data.trainer_id.get(),
-            exp: value.box_data.exp(),
-            evs: value.box_data.evs(),
-            dvs: value.box_data.dvs(),
-            nickname: value.nickname,
-            trainer_name: value.trainer_name,
-            language: Language::English,
-            origin_game: OriginGame::Red, // this is stored in the save file, so a plain pk1 file doesnt have it. this trait should maybe be removed in favor of a function that forces the caller to provide this
-            pikachu_friendship: 0,
-        })
     }
 }
 

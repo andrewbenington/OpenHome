@@ -1,15 +1,15 @@
 use super::{BOX_COUNT_INTL, BOX_SLOTS_INTL, BoxIndexIntl, BoxSlotIntl, PK1_SIZE_BOX_INTL};
-use crate::gen1::STRING_LENGTH_INTL;
 use crate::gen1::gen1_pokemon_index::SpeciesGen1;
 use crate::gen1::pk1_buffer::{Pk1IntlBoxBuffer, Pk1IntlFile};
+use crate::gen1::{Pk1Intl, STRING_LENGTH_INTL};
 use crate::result::{Error, Result};
 use crate::strings::Gen1StringIntl;
 use crate::util;
 
 use arrayref::array_ref;
-use pkm_rs_types::OriginGame;
 use pkm_rs_types::read_u16_le;
 use pkm_rs_types::{BinaryGender, NationalDex};
+use pkm_rs_types::{Language, OriginGame};
 use zerocopy::transmute_ref;
 
 #[cfg(feature = "wasm")]
@@ -60,10 +60,14 @@ const SIZE_BOX_LIST: usize =
 const BOX_COUNT_HALVED: u8 = BOX_COUNT_INTL / 2;
 #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = Gen1SaveIntlRust))]
 #[derive(Debug)]
-pub struct Gen1SaveIntl(Vec<u8>);
+pub struct Gen1SaveIntl {
+    bytes: Vec<u8>,
+    game: Option<OriginGame>,
+    language: Language,
+}
 
 impl Gen1SaveIntl {
-    pub fn from_bytes(bytes: &[u8]) -> Result<Self> {
+    pub fn from_bytes(bytes: &[u8], game: Option<OriginGame>, language: Language) -> Result<Self> {
         let byte_length = bytes.len();
 
         if byte_length != SAVE_SIZE_BYTES {
@@ -74,20 +78,41 @@ impl Gen1SaveIntl {
             ));
         }
 
-        Ok(Self(bytes.to_vec()))
+        let mut save = Self {
+            bytes: bytes.to_vec(),
+            game,
+            language,
+        };
+        if save.game.is_none() && save.has_yellow_data() {
+            save.game = Some(OriginGame::Yellow)
+        }
+
+        Ok(save)
+    }
+
+    pub const fn game(&self) -> Option<OriginGame> {
+        self.game
+    }
+
+    pub const fn language(&self) -> Language {
+        self.language
     }
 
     fn current_box_index_raw(&self) -> u8 {
-        self.0[Offsets::CurrentBoxIndex as usize] & 0x7F
+        self.bytes[Offsets::CurrentBoxIndex as usize] & 0x7F
     }
 
     fn get_raw_current_box(&self) -> &[u8; BOX_DATA_SIZE_INTL] {
-        array_ref![&self.0, Offsets::CurrentBox as usize, BOX_DATA_SIZE_INTL]
+        array_ref![
+            &self.bytes,
+            Offsets::CurrentBox as usize,
+            BOX_DATA_SIZE_INTL
+        ]
     }
 
     fn get_raw_box_data(&self, index: BoxIndexIntl) -> &[u8; BOX_DATA_SIZE_INTL] {
         let offset = Self::get_box_data_offset(index);
-        array_ref![self.0, offset, BOX_DATA_SIZE_INTL]
+        array_ref![self.bytes, offset, BOX_DATA_SIZE_INTL]
     }
 
     fn get_box_data_offset(index: BoxIndexIntl) -> usize {
@@ -107,7 +132,7 @@ impl Gen1SaveIntl {
     }
 
     fn current_box_is_flushed(&self) -> bool {
-        (self.0[Offsets::CurrentBoxIndex as usize] & 0x80) != 0
+        (self.bytes[Offsets::CurrentBoxIndex as usize] & 0x80) != 0
     }
 
     fn get_box(&self, box_index: BoxIndexIntl) -> Gen1BoxIntl {
@@ -121,8 +146,46 @@ impl Gen1SaveIntl {
         }
     }
 
+    fn get_mon_at(
+        &self,
+        box_index: BoxIndexIntl,
+        box_slot: BoxSlotIntl,
+    ) -> Result<Option<Pk1Intl>> {
+        let pc_box = self.get_box(box_index);
+        let mon_buffer = pc_box.get_pk1_at(box_slot);
+        if mon_buffer.is_empty_slot() {
+            return Ok(None);
+        }
+
+        Some(Pk1Intl::try_from_file_and_save(&mon_buffer, Some(self))).transpose()
+    }
+
+    // fn set_mon_at(
+    //     &mut self,
+    //     box_index: BoxIndexIntl,
+    //     box_slot: BoxSlotIntl,
+    //     mut mon: Option<Pk1Intl>,
+    // ) {
+    //     let mon_bytes = if let Some(mon) = &mut mon {
+    //         // checksum should always be up-to-date in the box data
+    //         mon.refresh_checksum();
+    //         mon.to_box_bytes_encrypted()
+    //     } else {
+    //         Pk7::empty_box_slot_bytes(&self.get_trainer_data().trainer_name)
+    //     };
+
+    //     // write bytes to box slot
+    //     self.copy_pokemon_bytes_to(box_index, box_slot, &mon_bytes);
+
+    //     // refresh pc checksum
+    //     let checksum_offset = self.save_type.pc_checksum_offset();
+    //     let calculated_checksum = self.calculate_pc_checksum();
+    //     self.bytes[checksum_offset..checksum_offset + 2]
+    //         .copy_from_slice(&calculated_checksum.to_le_bytes());
+    // }
+
     pub fn trainer_id(&self) -> u16 {
-        read_u16_le!(self.0, Offsets::TID16 as usize)
+        read_u16_le!(self.bytes, Offsets::TID16 as usize)
     }
 
     pub const fn trainer_gender(&self) -> BinaryGender {
@@ -130,16 +193,24 @@ impl Gen1SaveIntl {
     }
 
     pub fn pikachu_friendship(&self) -> u8 {
-        self.0[Offsets::PikaFriendship as usize]
+        self.bytes[Offsets::PikaFriendship as usize]
     }
 
     pub fn starter(&self) -> Option<NationalDex> {
-        let starter_raw = self.0[Offsets::Starter as usize];
+        let starter_raw = self.bytes[Offsets::Starter as usize];
         SpeciesGen1::from_byte(starter_raw).into_ndex().ok()
     }
 
-    pub fn is_yellow(&self) -> bool {
+    pub fn has_yellow_data(&self) -> bool {
         self.starter() == Some(NationalDex::Pikachu) || self.pikachu_friendship() > 0
+    }
+
+    pub fn is_trainers_starter_pikachu(&self, mon: &Pk1IntlFile) -> bool {
+        let national_dex = mon.box_data.species_index.into_ndex();
+
+        matches!(national_dex, Ok(NationalDex::Pikachu | NationalDex::Raichu))
+            && matches!(self.game(), Some(OriginGame::Yellow))
+            && mon.box_data.trainer_id.get() == self.trainer_id()
     }
 
     fn current_pc_box_idx(&self) -> Option<BoxIndexIntl> {
@@ -167,8 +238,12 @@ impl Gen1SaveIntl {
 #[allow(clippy::missing_const_for_fn)]
 impl Gen1SaveIntl {
     #[wasm_bindgen(js_name = fromBytes)]
-    pub fn from_bytes_wasm(bytes: Box<[u8]>) -> Result<Self> {
-        Self::from_bytes(&bytes)
+    pub fn from_bytes_wasm(
+        bytes: Box<[u8]>,
+        game: Option<OriginGame>,
+        language: Language,
+    ) -> Result<Self> {
+        Self::from_bytes(&bytes, game, language)
     }
 
     #[wasm_bindgen(js_name = isValidSave)]
@@ -220,7 +295,7 @@ impl Gen1SaveIntl {
 
     #[wasm_bindgen(getter = isYellow)]
     pub fn is_yellow_wasm(&self) -> bool {
-        self.is_yellow()
+        self.has_yellow_data()
     }
 
     #[wasm_bindgen(js_name = includesOrigin)]
@@ -286,7 +361,8 @@ mod tests {
     static BLUE_SAVE: LazyLock<Gen1SaveIntl> = LazyLock::new(|| {
         let path = Path::new("gen1").join("blue.sav");
         let bytes = tests::save_bytes_from_file(&path).expect("blue.sav exists");
-        Gen1SaveIntl::from_bytes(&bytes).expect("blue.sav loads successfully")
+        Gen1SaveIntl::from_bytes(&bytes, Some(OriginGame::BlueGreen), Language::English)
+            .expect("blue.sav loads successfully")
     });
 
     #[test]
@@ -295,7 +371,9 @@ mod tests {
             let pc_box = BLUE_SAVE.get_box(box_index);
             for box_slot in BoxSlotIntl::all() {
                 let pk1_file = pc_box.get_pk1_at(box_slot);
-                let Ok(mon) = Pk1Intl::try_from(&pk1_file) else {
+                let Ok(mon) =
+                    Pk1Intl::try_from_file_and_save(&pk1_file, Some::<&Gen1SaveIntl>(&BLUE_SAVE))
+                else {
                     continue;
                 };
 

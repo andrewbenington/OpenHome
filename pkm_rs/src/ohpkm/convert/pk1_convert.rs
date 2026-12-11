@@ -99,7 +99,8 @@ impl OhpkmConvert for Pk1Intl {
         // if the nickname has been otherwise unchanged, use a copy of the original data's nickname
         // to preserve trash bytes
         if let Some(StoredPkmBytes::Pk1(original_bytes)) = ohpkm.original_data_bytes()
-            && let Ok(original_pk1) = Pk1Intl::from_file_bytes(original_bytes.as_ref())
+            && let Ok(original_pk1) =
+                Pk1Intl::from_file_bytes_and_save(original_bytes.as_ref(), Some(ohpkm))
             && original_pk1.nickname.identical_until_terminator(&nickname)
         {
             nickname = original_pk1.nickname;
@@ -134,8 +135,9 @@ impl OhpkmConvert for Pk1Intl {
 
         let origin_game = met_data.origin;
         let pikachu_friendship = match (national_dex, origin_game) {
-            (NationalDex::Pikachu, OriginGame::Yellow)
-            | (NationalDex::Raichu, OriginGame::Yellow) => ohpkm.trainer_friendship(),
+            (NationalDex::Pikachu | NationalDex::Raichu, OriginGame::Yellow) => {
+                ohpkm.trainer_friendship()
+            }
             _ => 0,
         };
 

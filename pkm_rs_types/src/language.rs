@@ -1,4 +1,4 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use strum_macros::Display;
 #[cfg(feature = "wasm")]
@@ -17,6 +17,7 @@ pub const LANGUAGE_MAX: u8 = Language::SpanishLatinAmerica as u8;
     Debug,
     Default,
     Serialize,
+    Deserialize,
     Clone,
     Copy,
     PartialEq,

@@ -2,21 +2,45 @@ use crate::gen1::pk1_buffer::Pk1IntlFile;
 use crate::result::Result;
 use crate::traits::{HasSpeciesAndForm, IsShiny};
 #[cfg(feature = "wasm")]
-use pkm_rs_resources::items::Item;
-#[cfg(feature = "wasm")]
 use pkm_rs_types::{BinaryGender, Gender};
-use pkm_rs_types::{JsResult, StatsPreSplit, TryIntoTs, TsResult};
+use pkm_rs_types::{JsResult, Language, OriginGame, StatsPreSplit, TryIntoTs, TsResult};
 use wasm_bindgen::prelude::*;
 use zerocopy::FromBytes;
 
 use crate::convert_strategy::ConvertStrategy;
-use crate::gen1::Pk1Intl;
+use crate::gen1::{Pk1Intl, Pk1SaveFileData};
 
-use tsify::Ts;
+use serde::{Deserialize, Serialize};
+use tsify::{Ts, Tsify};
 
 use crate::ohpkm::{OhpkmConvert, OhpkmV2};
 
-#[cfg(feature = "wasm")]
+#[derive(Debug, Clone, Copy, Tsify, Serialize, Deserialize)]
+pub struct Gen1SaveFileDataWasm {
+    game: Option<OriginGame>,
+    language: Language,
+    pikachu_friendship: u8,
+    is_trainers_starter_pikachu: bool,
+}
+
+impl Pk1SaveFileData for Gen1SaveFileDataWasm {
+    fn game(&self) -> Option<OriginGame> {
+        self.game
+    }
+
+    fn language(&self) -> Language {
+        self.language
+    }
+
+    fn pikachu_friendship(&self) -> u8 {
+        self.pikachu_friendship
+    }
+
+    fn is_trainers_starter_pikachu(&self, _mon: &Pk1IntlFile) -> bool {
+        self.is_trainers_starter_pikachu
+    }
+}
+
 #[wasm_bindgen(js_class = Pk1IntlWasm)]
 #[allow(clippy::missing_const_for_fn)]
 impl Pk1Intl {
@@ -27,8 +51,12 @@ impl Pk1Intl {
     }
 
     #[wasm_bindgen(js_name = fromPk1FileBytes)]
-    pub fn from_pk1_file_bytes_wasm(bytes: Box<[u8]>) -> Result<Self> {
-        Self::from_file_bytes(&bytes)
+    pub fn from_pk1_file_bytes_wasm(
+        bytes: Box<[u8]>,
+        save_data: Option<Ts<Gen1SaveFileDataWasm>>,
+    ) -> Result<Self> {
+        let save_data = save_data.map(|data| data.to_rust()).transpose()?;
+        Self::from_file_bytes_and_save(&bytes, save_data.as_ref())
     }
 
     #[wasm_bindgen(js_name = toPk1FileBytes)]

@@ -166,6 +166,10 @@ impl Pk1IntlFile {
 
         pk1_file
     }
+
+    pub const fn is_empty_slot(&self) -> bool {
+        self.box_data.species_index.to_u8() == 0
+    }
 }
 
 const_assert_eq!(size_of::<Pk1IntlFile>(), PK1_FILE_SIZE);

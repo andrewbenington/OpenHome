@@ -36,7 +36,7 @@ export default class PK1INTL implements PKMInterface {
 
   static fromBytes(buffer: ArrayBuffer, _options: PkmFromBytesOptions = {}): PK1INTL {
     const bytes = new Uint8Array(buffer)
-    return PK1INTL.fromWasm(Pk1IntlWasm.fromPk1FileBytes(bytes))
+    return PK1INTL.fromWasm(Pk1IntlWasm.fromPk1FileBytes(bytes, undefined))
   }
 
   static fromOhpkm(ohpkm: OHPKM, strategy: ConvertStrategy): Errorable<PK1INTL> {
