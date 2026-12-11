@@ -132,7 +132,7 @@ test('gen 3 contest stats are updated', () => {
 })
 
 test('gen 3 conversion to OHPKM and back is lossless', () => {
-  const ohPKM = OHPKM.fromMonUnknownSave(blazikenPk3)
+  const ohPKM = OHPKM.fromMonUnknownSave(blazikenPk3, ConvertStrategies.getDefault())
   // gaining cool contest points
   const gen3PKM = R.assert(PK3.fromOhpkm(ohPKM, ConvertStrategies.getDefault()))
 
@@ -140,7 +140,7 @@ test('gen 3 conversion to OHPKM and back is lossless', () => {
 })
 
 test('pk3 and ohpkm have the same gen345Lookup key', () => {
-  const ohPKM = OHPKM.fromMonUnknownSave(blazikenPk3)
+  const ohPKM = OHPKM.fromMonUnknownSave(blazikenPk3, ConvertStrategies.getDefault())
 
   expect(getMonGen345Identifier(ohPKM)).toEqual(getMonGen345Identifier(blazikenPk3))
 })

@@ -20,7 +20,13 @@ import { isThenable, NowOrLater } from '@openhome-core/util/promise'
 import { filterUndefined } from '@openhome-core/util/sort'
 import { FourMoves } from '@openhome-core/util/types'
 import { useDisplayError } from '@openhome-ui/hooks/displayError'
-import { Lookup, MarkingsSixShapesColors, ModernRibbon, OriginGames } from '@pkm-rs/pkg/pkm_rs'
+import {
+  ConvertStrategy,
+  Lookup,
+  MarkingsSixShapesColors,
+  ModernRibbon,
+  OriginGames,
+} from '@pkm-rs/pkg/pkm_rs'
 import dayjs from 'dayjs'
 import { OhpkmStoreData } from '.'
 import { useConvertStrategies } from '../convert-strategies'
@@ -346,9 +352,12 @@ export function useOhpkmStore() {
   function startTrackingNewMon<P extends PKMInterface>(
     mon: P,
     sourceSave: Option<SAV<P>>,
-    destSave: Option<SAV>
+    destSave: Option<SAV>,
+    convertStrategy: ConvertStrategy
   ) {
-    const ohpkm = sourceSave ? OHPKM.fromMonInSave(mon, sourceSave) : OHPKM.fromMonUnknownSave(mon)
+    const ohpkm = sourceSave
+      ? OHPKM.fromMonInSave(mon, sourceSave, convertStrategy)
+      : OHPKM.fromMonUnknownSave(mon, convertStrategy)
     ohpkm.startedTrackingTimestamp = dayjs()
 
     backend
@@ -456,7 +465,10 @@ export function useOhpkmStore() {
     sourceSave: Option<SAV>,
     destSave: Option<SAV>
   ) {
-    return (await loadIfTracked(mon)) ?? startTrackingNewMon(mon, sourceSave, destSave)
+    return (
+      (await loadIfTracked(mon)) ??
+      startTrackingNewMon(mon, sourceSave, destSave, defaultConvertStrategy)
+    )
   }
 
   async function monOrOhpkmIfTracked<P extends PKMInterface>(mon: P): Promise<OHPKM | P> {

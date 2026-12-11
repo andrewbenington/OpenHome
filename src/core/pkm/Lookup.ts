@@ -7,7 +7,14 @@ import {
   utf16StringToGen12,
 } from '@openhome-core/util/stringConversion'
 import { PKMFormRef } from '@openhome-core/util/types'
-import { Language, MetadataSummaryLookup, OpenHomeId, OriginGame, OriginGames } from '@pkm-rs/pkg'
+import {
+  ConvertStrategies,
+  Language,
+  MetadataSummaryLookup,
+  OpenHomeId,
+  OriginGame,
+  OriginGames,
+} from '@pkm-rs/pkg'
 
 export type OhpkmIdentifier = string
 
@@ -105,7 +112,10 @@ export const getMonGen345Identifier = (
       if (mon instanceof OHPKM) {
         pk3CompatiblePID = mon.generatePk3CompatiblePid()
       } else {
-        pk3CompatiblePID = OHPKM.fromMonUnknownSave(mon).generatePk3CompatiblePid()
+        pk3CompatiblePID = OHPKM.fromMonUnknownSave(
+          mon,
+          ConvertStrategies.getDefault()
+        ).generatePk3CompatiblePid()
       }
     } else if (mon.personalityValue !== undefined) {
       pk3CompatiblePID = mon.personalityValue

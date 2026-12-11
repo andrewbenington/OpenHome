@@ -1,6 +1,6 @@
 import { PA9 } from '@openhome-core/pkm'
 import { R } from '@openhome-core/util/functional'
-import { getDefaultConvertStrategy } from '@pkm-rs/pkg'
+import { ConvertStrategies } from '@pkm-rs/pkg'
 import fs from 'fs'
 import { TextDecoder } from 'node:util' // (ESM style imports)
 import { assert, beforeAll, describe, expect, test } from 'vitest'
@@ -71,8 +71,9 @@ describe('legends z-a conversion to ohpkm and back is lossless', async () => {
 
   for (const file of files) {
     const original = pa9FromTestFile(file)
+    const convertStrategy = ConvertStrategies.getDefault()
     const roundTrip = R.assert(
-      PA9.fromOhpkm(OHPKM.fromMonUnknownSave(original), getDefaultConvertStrategy())
+      PA9.fromOhpkm(OHPKM.fromMonUnknownSave(original, convertStrategy), convertStrategy)
     )
 
     test(`round trip game of origin match - ${file}`, () => {

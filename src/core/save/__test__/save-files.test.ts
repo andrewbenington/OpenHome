@@ -117,7 +117,7 @@ describe('Handler trainers', () => {
     }
 
     expect(pk3.trainerID).toBe(emeraldSave.tid)
-    const original = OHPKM.fromMonInSave(pk3, emeraldSave)
+    const original = OHPKM.fromMonInSave(pk3, emeraldSave, ConvertStrategies.getDefault())
 
     // Trade to Ultra Sun
     original.tradeToSave(ultraSunSave)

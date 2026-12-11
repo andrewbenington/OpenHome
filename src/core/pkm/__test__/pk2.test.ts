@@ -1,7 +1,7 @@
 import { G2SAV } from '@openhome-core/save/G2SAV'
 import { emptyPathData } from '@openhome-core/save/util/path'
 import { R } from '@openhome-core/util/functional'
-import { getDefaultConvertStrategy } from '@pkm-rs/pkg'
+import { ConvertStrategies } from '@pkm-rs/pkg'
 import fs from 'fs'
 import { TextDecoder } from 'node:util' // (ESM style imports)
 import path from 'path'
@@ -31,7 +31,7 @@ describe('gen 2 shininess preserved', () => {
 
     expect(mon.isShiny()).toBe(true)
 
-    const ohpkm = OHPKM.fromMonInSave(mon, save)
+    const ohpkm = OHPKM.fromMonInSave(mon, save, ConvertStrategies.getDefault())
 
     expect(ohpkm.dvs).toStrictEqual(mon.dvs)
     expect(ohpkm.isShiny()).toBe(true)
@@ -44,7 +44,7 @@ describe('gen 2 shininess preserved', () => {
 
     expect(ohpkm.isShiny()).toBe(true)
 
-    const pk2 = R.assert(PK2.fromOhpkm(ohpkm, getDefaultConvertStrategy()))
+    const pk2 = R.assert(PK2.fromOhpkm(ohpkm, ConvertStrategies.getDefault()))
     expect(pk2.isShiny()).toBe(true)
   })
 
@@ -55,7 +55,7 @@ describe('gen 2 shininess preserved', () => {
 
     expect(ohpkm.isShiny()).toBe(true)
 
-    const pk2 = R.assert(PK2.fromOhpkm(ohpkm, getDefaultConvertStrategy()))
+    const pk2 = R.assert(PK2.fromOhpkm(ohpkm, ConvertStrategies.getDefault()))
     expect(pk2.isShiny()).toBe(true)
   })
 })

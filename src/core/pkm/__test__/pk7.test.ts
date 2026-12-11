@@ -6,7 +6,7 @@ import {
 } from '@openhome-core/resources/consts/TransferRestrictions'
 import { isRestricted } from '@openhome-core/save/util/TransferRestrictions'
 import { R } from '@openhome-core/util/functional'
-import { getDefaultConvertStrategy } from '@pkm-rs/pkg/pkm_rs'
+import { ConvertStrategies } from '@pkm-rs/pkg'
 import fs from 'fs'
 import { TextDecoder } from 'node:util' // (ESM style imports)
 import path from 'path'
@@ -33,8 +33,8 @@ describe('convert to gen 3 and back keeps 345 id', async () => {
       continue
     }
 
-    const ohpkm = OHPKM.fromMonUnknownSave(original)
-    const pk3 = R.assert(PK3.fromOhpkm(ohpkm, getDefaultConvertStrategy()))
+    const ohpkm = OHPKM.fromMonUnknownSave(original, ConvertStrategies.getDefault())
+    const pk3 = R.assert(PK3.fromOhpkm(ohpkm, ConvertStrategies.getDefault()))
 
     test(`OHPKM and PK4 gen 3/4/5 id matches - ${file}`, () => {
       if (getMonGen345Identifier(ohpkm) !== getMonGen345Identifier(pk3)) {
@@ -57,8 +57,8 @@ describe('convert to gen 4 and back keeps 345 id', async () => {
       continue
     }
 
-    const ohpkm = OHPKM.fromMonUnknownSave(original)
-    const pk4 = R.assert(PK4.fromOhpkm(ohpkm, getDefaultConvertStrategy()))
+    const ohpkm = OHPKM.fromMonUnknownSave(original, ConvertStrategies.getDefault())
+    const pk4 = R.assert(PK4.fromOhpkm(ohpkm, ConvertStrategies.getDefault()))
 
     test(`OHPKM and PK4 gen 3/4/5 id matches - ${file}`, () => {
       if (getMonGen345Identifier(ohpkm) !== getMonGen345Identifier(pk4)) {
@@ -81,8 +81,8 @@ describe('convert to gen 5 and back keeps 345 id', async () => {
       continue
     }
 
-    const ohpkm = OHPKM.fromMonUnknownSave(original)
-    const pk5 = R.assert(PK5.fromOhpkm(ohpkm, getDefaultConvertStrategy()))
+    const ohpkm = OHPKM.fromMonUnknownSave(original, ConvertStrategies.getDefault())
+    const pk5 = R.assert(PK5.fromOhpkm(ohpkm, ConvertStrategies.getDefault()))
 
     test(`OHPKM and PK5 gen 3/4/5 id matches - ${file}`, () => {
       if (getMonGen345Identifier(ohpkm) !== getMonGen345Identifier(pk5)) {

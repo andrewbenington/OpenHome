@@ -1,7 +1,7 @@
 import { ConvertStrategyEntries, NamedStrategy } from '@openhome-core/tauri/spectaCommands'
 import { Errorable, R } from '@openhome-core/util/functional'
 import { filterUndefined } from '@openhome-core/util/sort'
-import { ConvertStrategy, getDefaultConvertStrategy } from '@pkm-rs/pkg'
+import { ConvertStrategy, ConvertStrategies as PkmRsConvertStrats } from '@pkm-rs/pkg'
 import { createContext, useContext } from 'react'
 
 const ZERO_UUID = '00000000-0000-0000-0000-000000000000'
@@ -22,14 +22,14 @@ export function useConvertStrategies(): ConvertStrategiesController {
   const [convertStrategies, updateConvertStrategies] = useContext(ConversionSettingsContext)
   const defaultConvertStrategy =
     convertStrategies.strategies_by_id[convertStrategies.default_strategy_id]?.strategy ??
-    getDefaultConvertStrategy()
+    PkmRsConvertStrats.getDefault()
 
   async function updateDefaultConvertStrategy(updatedStrategy: Partial<ConvertStrategy>) {
     const currentDefault = convertStrategies.strategies_by_id[convertStrategies.default_strategy_id]
     const newDefault: NamedStrategy = {
       name: currentDefault?.name ?? 'Default',
       strategy: {
-        ...(currentDefault?.strategy ?? getDefaultConvertStrategy()),
+        ...(currentDefault?.strategy ?? PkmRsConvertStrats.getDefault()),
         ...updatedStrategy,
       },
     }

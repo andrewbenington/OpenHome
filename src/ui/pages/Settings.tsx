@@ -12,7 +12,6 @@ import {
   ConvertStrategies,
   ConvertStrategy,
   getConvertSettingsSchema,
-  getDefaultConvertStrategy,
   NumberOption,
   SettingType,
   StringOption,
@@ -269,7 +268,7 @@ interface PKMConversionSettingControlProps {
 }
 
 function PKMConversionSettingControl({ identifier, descriptor }: PKMConversionSettingControlProps) {
-  const defaultStrategy = getDefaultConvertStrategy()
+  const defaultStrategy = ConvertStrategies.getDefault()
   return (
     <div>
       <span className="settings-checkbox-flex">

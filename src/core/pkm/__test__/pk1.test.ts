@@ -1,7 +1,7 @@
 import { G1SAVJP } from '@openhome-core/save/G1SAVJP'
 import { emptyPathData } from '@openhome-core/save/util/path'
 import { R } from '@openhome-core/util/functional'
-import { getDefaultConvertStrategy, Language } from '@pkm-rs/pkg'
+import { ConvertStrategies, Language } from '@pkm-rs/pkg'
 import fs from 'fs'
 import { assert } from 'node:console'
 import { TextDecoder } from 'node:util' // (ESM style imports)
@@ -35,7 +35,7 @@ test('gen 1 transfer shininess preserved', () => {
 
   expect(ohpkm.isShiny()).toBe(true)
 
-  const pk1 = R.assert(PK1.fromOhpkm(ohpkm, getDefaultConvertStrategy()))
+  const pk1 = R.assert(PK1.fromOhpkm(ohpkm, ConvertStrategies.getDefault()))
   expect(pk1.isShiny()).toBe(true)
 })
 
@@ -48,9 +48,9 @@ test('mons with the same species and trainer but different DVs are given differe
 
   assert(clefairy1.dvs.hp !== clefairy2.dvs.hp) // just checking one to make sure the DVs arent identical
 
-  expect(OHPKM.fromMonUnknownSave(clefairy1).personalityValue).not.toBe(
-    OHPKM.fromMonUnknownSave(clefairy2).personalityValue
-  )
+  expect(
+    OHPKM.fromMonUnknownSave(clefairy1, ConvertStrategies.getDefault()).personalityValue
+  ).not.toBe(OHPKM.fromMonUnknownSave(clefairy2, ConvertStrategies.getDefault()).personalityValue)
 })
 
 describe('Gen 1 Japanese encoding preserves リ', () => {
@@ -61,12 +61,12 @@ describe('Gen 1 Japanese encoding preserves リ', () => {
 
     expect(pk1.nickname).toBe('ワンリキー')
 
-    const ohpkm = OHPKM.fromMonUnknownSave(pk1)
+    const ohpkm = OHPKM.fromMonUnknownSave(pk1, ConvertStrategies.getDefault())
 
     expect(ohpkm.nickname).toBe('ワンリキー')
     expect(ohpkm.isNicknamed).toBe(false)
 
-    const roundTrip = R.assert(PK1.fromOhpkm(ohpkm, getDefaultConvertStrategy()))
+    const roundTrip = R.assert(PK1.fromOhpkm(ohpkm, ConvertStrategies.getDefault()))
 
     expect(roundTrip.nickname).toBe('ワンリキー')
   })

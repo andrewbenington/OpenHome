@@ -189,12 +189,6 @@ impl Default for ConvertStrategy {
     }
 }
 
-#[cfg(feature = "wasm")]
-#[wasm_bindgen(js_name = "getDefaultConvertStrategy")]
-pub fn default_convert_strategy() -> TsResult<ConvertStrategy> {
-    ConvertStrategy::default().try_into_ts()
-}
-
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
 pub struct ConvertStrategies;
 
@@ -204,7 +198,7 @@ pub struct ConvertStrategies;
 impl ConvertStrategies {
     #[wasm_bindgen(js_name = "getDefault")]
     pub fn default_strategy() -> TsResult<ConvertStrategy> {
-        default_convert_strategy()
+        ConvertStrategy::default().try_into_ts()
     }
 
     #[wasm_bindgen(js_name = "getCategoryName")]

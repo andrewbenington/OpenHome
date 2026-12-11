@@ -71,7 +71,7 @@ describe('gen 5 conversion to OHPKM and back is lossless', async () => {
   for (const file of files) {
     const bytes = new Uint8Array(fs.readFileSync(pkmTestFilePath('pk5', file)))
     const original = PK5.fromBytes(bytes.buffer)
-    const ohpkm = OHPKM.fromMonUnknownSave(original)
+    const ohpkm = OHPKM.fromMonUnknownSave(original, ConvertStrategies.getDefault())
 
     test(`ohpkm pid matches - ${file}`, () => {
       expect(ohpkm.personalityValue).toBe(original.personalityValue)
