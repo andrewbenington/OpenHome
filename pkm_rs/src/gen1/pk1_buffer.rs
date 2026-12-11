@@ -1,4 +1,3 @@
-use crate::gen1::PK1_SIZE_BOX_INTL;
 use crate::gen1::gen1_zerocopy::MoveSlotZcpy;
 use crate::gen1::{gen1_pokemon_index::SpeciesGen1, gen1_zerocopy::MovePpData};
 use crate::result::Result;
@@ -9,7 +8,7 @@ use pkm_rs_resources::moves::MoveSlots;
 use pkm_rs_resources::species::GetSpeciesMetadata;
 use pkm_rs_resources::stats::calculate_stats_gen1;
 use pkm_rs_types::{Dvs, StatsPreSplit};
-use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
+use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned, transmute};
 
 #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
 #[repr(C, packed)]
@@ -63,7 +62,7 @@ impl Pk1IntlBoxBuffer {
         )
     }
 
-    pub fn is_empty_slot(&self) -> bool {
+    pub const fn is_empty_slot(&self) -> bool {
         self.species_index.to_u8() == 0
     }
 }
@@ -96,14 +95,37 @@ impl Pk1IntlPartyData {
 }
 
 pub const PK1_FILE_SIZE: usize = 69;
+pub const PK1_HEADER_SIZE: usize = 3;
+pub const PK1_FILE_SIZE_NO_HEADER: usize = PK1_FILE_SIZE - PK1_HEADER_SIZE;
+
+use static_assertions::const_assert_eq;
+use std::{mem::offset_of, num::NonZeroU8};
+
+#[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
+#[repr(C, packed)]
+pub struct Pk1IntlFileHeader {
+    // HEADER - present only in .pk1 files, seems to mimic the header used in the game's party buffer
+    count: u8,      // always 1
+    species: u8,    // should mirror species in box_data
+    header_end: u8, // seems to always be 0xff. this byte can be used to detect whether a file is a Pk1File (as opposed to just box data)
+}
+
+impl Pk1IntlFileHeader {
+    pub const fn for_species(species_index: SpeciesGen1) -> Self {
+        Self {
+            count: 1,
+            species: species_index.to_u8(),
+            header_end: 0xFF,
+        }
+    }
+}
+
+const_assert_eq!(size_of::<Pk1IntlFileHeader>(), PK1_HEADER_SIZE);
 
 #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
 #[repr(C, packed)]
 pub struct Pk1IntlFile {
-    // HEADER - present only in .pk1 files, seems to mimic the header used in the game's party buffer
-    _count: u8,      // always 1
-    _species: u8,    // should mirror species in box_data
-    _header_end: u8, // seems to always be 0xff. this byte can be used to detect whether a file is a Pk1File (as opposed to just box data)
+    _header: Pk1IntlFileHeader,
 
     // DATA
     pub box_data: Pk1IntlBoxBuffer,
@@ -119,9 +141,7 @@ impl Pk1IntlFile {
         nickname: Gen1StringIntl,
     ) -> Self {
         Self {
-            _count: 1,
-            _species: box_data.species_index.to_u8(),
-            _header_end: 0xFF,
+            _header: Pk1IntlFileHeader::for_species(box_data.species_index),
             box_data,
             party_data: Pk1IntlPartyData::from_box_data(box_data).unwrap_or_default(),
             trainer_name,
@@ -129,24 +149,26 @@ impl Pk1IntlFile {
         }
     }
 
-    // pub fn ref_from_bytes(bytes: &[u8]) -> Option<&Self> {
-    //     use arrayref::array_ref;
-    //     use zerocopy::transmute_ref;
+    const fn refresh_header(&mut self) {
+        self._header = Pk1IntlFileHeader::for_species(self.box_data.species_index)
+    }
 
-    //     if bytes.len() != PK1_FILE_SIZE {
-    //         return None;
-    //     }
+    pub fn into_bytes(self) -> [u8; PK1_FILE_SIZE] {
+        transmute!(self)
+    }
 
-    //     let sized_array = array_ref![&bytes, 0, PK1_FILE_SIZE];
-    //     let pk1_file_buffer: &Pk1IntlFile = transmute_ref!(sized_array);
+    pub fn from_bytes_no_header(bytes: &[u8; PK1_FILE_SIZE_NO_HEADER]) -> Self {
+        let mut bytes_with_header = [0u8; PK1_FILE_SIZE];
+        bytes_with_header[HEADER_SIZE..].copy_from_slice(bytes);
 
-    //     Some(pk1_file_buffer)
-    // }
+        let mut pk1_file: Pk1IntlFile = transmute!(bytes_with_header);
+        pk1_file.refresh_header();
+
+        pk1_file
+    }
 }
 
-use static_assertions::{const_assert, const_assert_eq};
-use std::{mem::offset_of, num::NonZeroU8};
-
+const_assert_eq!(size_of::<Pk1IntlFile>(), PK1_FILE_SIZE);
 const_assert_eq!(offset_of!(Pk1IntlBoxBuffer, evs), 0x11);
 
 const HEADER_SIZE: usize = 3;

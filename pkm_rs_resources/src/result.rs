@@ -1,6 +1,5 @@
 use pkm_rs_types::NationalDex;
 use serde::{Serialize, Serializer};
-use std::fmt::Display;
 
 use crate::abilities::ABILITY_MAX;
 use crate::items::ITEM_MAX;

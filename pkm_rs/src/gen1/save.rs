@@ -1,5 +1,5 @@
 use super::{
-    BOX_COLS_INTL, BOX_COUNT_INTL, BOX_ROWS_INTL, BOX_SLOTS_INTL, BoxIndexIntl, BoxSlotIntl,
+    BOX_COUNT_INTL, BOX_SLOTS_INTL, BoxIndexIntl, BoxSlotIntl,
     PK1_SIZE_BOX_INTL,
 };
 use crate::gen1::STRING_LENGTH_INTL;

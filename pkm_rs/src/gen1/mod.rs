@@ -9,6 +9,7 @@ mod save;
 #[cfg(feature = "wasm")]
 mod wasm;
 
+pub use pk1_buffer::{PK1_FILE_SIZE, PK1_FILE_SIZE_NO_HEADER, PK1_HEADER_SIZE, Pk1IntlFile};
 pub use pk1_intl::*;
 use static_assertions::const_assert;
 

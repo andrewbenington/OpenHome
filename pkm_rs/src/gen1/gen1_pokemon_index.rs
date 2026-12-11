@@ -340,7 +340,7 @@ impl SpeciesGen1 {
         }
     }
 
-    pub fn from_ndex(v: NationalDex) -> Result<Self> {
+    pub const fn from_ndex(v: NationalDex) -> Result<Self> {
         match gen1_from_ndex_raw(v as u16) {
             Some(index) => Ok(Self(index)),
             None => Err(Error::PokemonGameIndex {

@@ -1,8 +1,12 @@
+use arrayref::array_ref;
 use pkm_rs_resources::metadata_source::MetadataSource;
 use pkm_rs_resources::natures::NatureIndex;
+use pkm_rs_resources::species::{BaseForm, SpeciesForm};
+use pkm_rs_resources::stats::calculate_stats_gen1;
 use pkm_rs_resources::{items::ItemGen1, lookup};
 use pkm_rs_types::{
-    AbilityNumber, BinaryGender, Generation, Ivs, PokeDate, SimpleAbilityNumber, Stats8, Stats16Le,
+    AbilityNumber, BinaryGender, Generation, Ivs, Language, NationalDex, OriginGame, PokeDate,
+    SimpleAbilityNumber, Stats8, Stats16Le,
 };
 
 use super::OhpkmConvert;
@@ -10,10 +14,11 @@ use crate::convert_strategy::{
     ConvertStrategy, PidGenerationParameters, PidInitialization, PidModificationStrategy,
     PkmConverter, ShinyOdds, generate_pk3_compatible_pid,
 };
-use crate::gen1::Pk1Intl;
+use crate::gen1::{PK1_FILE_SIZE, PK1_FILE_SIZE_NO_HEADER, PK1_HEADER_SIZE};
+use crate::gen1::{Pk1Intl, Pk1IntlFile};
 use crate::ohpkm::OhpkmV2;
 use crate::ohpkm::data_sections::GameboyData;
-use crate::ohpkm::data_sections::pkm_bytes::StoredPkmBytes;
+use crate::ohpkm::data_sections::pkm_bytes::{StoredPkmBytes, copy_to_sized_array_pk1};
 use crate::result::{Error, Result};
 use crate::strings::Gen1StringIntl;
 use crate::traits::IsShiny;
@@ -80,7 +85,7 @@ impl OhpkmConvert for Pk1Intl {
             is_nicknamed,
             game_of_origin: self.origin_game,
             language: self.language,
-            trainer_name: self.trainer_name.to_string().into(),
+            trainer_name: self.trainer_name.to_string_lossy().into(),
             trainer_friendship: self.pikachu_friendship,
             met_date: PokeDate::today(),
             trainer_gender: BinaryGender::Male,
@@ -100,42 +105,55 @@ impl OhpkmConvert for Pk1Intl {
         let converter = PkmConverter::new(PkmFormat::PK1, strategy);
         let met_data = converter.met_data(ohpkm);
 
-        let mut nickname_gen1 = Gen1StringIntl::from_string(converter.nickname(ohpkm));
+        let mut nickname = Gen1StringIntl::from_string(converter.nickname(ohpkm));
 
         // if the nickname has been otherwise unchanged, use a copy of the original data's nickname
         // to preserve trash bytes
         if let Some(StoredPkmBytes::Pk1(original_bytes)) = ohpkm.original_data_bytes()
-            && let Ok(original_pk1) = Pk1::try_from_bytes(original_bytes.as_ref())
-            && original_pk1
-                .nickname
-                .identical_until_terminator(&nickname_gen1)
+            && let Ok(original_pk1) = Pk1Intl::from_file_bytes(original_bytes.as_ref())
+            && original_pk1.nickname.identical_until_terminator(&nickname)
         {
-            nickname_gen1 = original_pk1.nickname;
+            nickname = original_pk1.nickname;
         }
-
-        let personality_value = if ohpkm.game_of_origin().generation() != Generation::G3 {
-            converter.personality_value(ohpkm, ShinyOdds::Odds8192)
-        } else if ohpkm.pid_bit_flipped_for_shiny() {
-            personality_value::flip_most_significant_bit(ohpkm.personality_value())
-        } else {
-            ohpkm.personality_value()
-        };
 
         let form_metadata = ohpkm.get_form_metadata();
 
-        let ability_index_unchecked = form_metadata.get_ability(ohpkm.ability_num());
-        let ability_num = if ability_index_unchecked.to_u16() <= PK1_MAX_ABILITY {
-            SimpleAbilityNumber::from(ohpkm.ability_num())
-        } else {
-            SimpleAbilityNumber::First
+        let type1 = form_metadata.type_1();
+
+        // Gen 1/2 can't support level 1 mons with medium slow growth rate
+        let level = ohpkm.calculate_level().max(2);
+        let exp = ohpkm.exp().max(
+            ohpkm
+                .species_metadata()
+                .experience_growth
+                .get_min_exp_for_level(level),
+        );
+
+        let national_dex = ohpkm.species_and_form().get_ndex();
+        let dvs = ohpkm.dvs();
+        let evs = ohpkm.evs_g12().unwrap_or_default();
+        let current_hp = match calculate_stats_gen1(national_dex, dvs, &evs, level as u16) {
+            Some(stats) => stats.hp,
+            None => 0,
         };
 
-        let type1 = form_metadata.type_1();
+        let language = if ohpkm.language().translation_exists_for(OriginGame::Yellow) {
+            ohpkm.language()
+        } else {
+            Language::None
+        };
+
+        let origin_game = met_data.origin;
+        let pikachu_friendship = match (national_dex, origin_game) {
+            (NationalDex::Pikachu, OriginGame::Yellow)
+            | (NationalDex::Raichu, OriginGame::Yellow) => ohpkm.trainer_friendship(),
+            _ => 0,
+        };
 
         let mut mon = Self {
             national_dex: ohpkm.species_and_form().get_ndex(),
-            current_hp: todo!(),
-            level_stored: ohpkm.calculate_level().max(2), // Gen 1/2 can't support level 1 mons with medium slow growth rate
+            current_hp,
+            level_stored: level,
             status_condition: 0,
             type1,
             type2: form_metadata.type_2().unwrap_or(type1),
@@ -144,14 +162,14 @@ impl OhpkmConvert for Pk1Intl {
                 .moves()
                 .to_pp_adjusted(ohpkm::MOVE_METADATA_SOURCE, MetadataSource::Yellow),
             trainer_id: ohpkm.trainer_id(),
-            exp: todo!(), // should match new level if adjusted from level 1
-            evs: ohpkm.evs_g12().unwrap_or_default(),
-            dvs: ohpkm.dvs(),
-            nickname: Gen1StringIntl::from_string(ohpkm.nickname()),
+            exp,
+            evs,
+            dvs,
+            nickname,
             trainer_name: Gen1StringIntl::from_string(ohpkm.trainer_name()),
-            language: todo!(),
-            origin_game: todo!(),
-            pikachu_friendship: todo!(),
+            language,
+            origin_game,
+            pikachu_friendship,
         };
 
         mon.current_hp = mon.calculate_stats().hp;
@@ -160,47 +178,8 @@ impl OhpkmConvert for Pk1Intl {
     }
 
     fn bytes_to_stored(bytes: &[u8]) -> Result<StoredPkmBytes> {
-        if bytes.len() == gen1::BOX_SIZE {
-            let mut extended = bytes.to_vec();
-            extended.resize(gen1::PARTY_SIZE, 0);
-            return extended
-                .try_into()
-                .map_err(|_| {
-                    Error::buffer_size_with_source(
-                        "Pk1::OhpkmConvert::bytes_to_stored",
-                        gen1::PARTY_SIZE,
-                        bytes.len(),
-                    )
-                })
-                .map(StoredPkmBytes::Pk1);
-        }
-        bytes
-            .as_array()
-            .ok_or(Error::buffer_size_with_source(
-                "Pk1::OhpkmConvert::bytes_to_stored",
-                gen1::PARTY_SIZE,
-                bytes.len(),
-            ))
-            .copied()
-            .map(Box::new)
-            .map(StoredPkmBytes::Pk1)
-    }
-}
+        let sized_array = copy_to_sized_array_pk1(bytes)?;
 
-#[cfg(test)]
-mod tests {
-    use crate::{gen1::Pk1, tests, traits::IsShiny};
-    use std::path::PathBuf;
-
-    #[test]
-    fn xor_gt_8_lt_16_doesnt_make_shiny() -> tests::TestResult<()> {
-        let path = PathBuf::from("pk1").join("z006 - Salamence.pkm");
-        let pk1 = tests::pkm_from_file::<Pk1>(&path)?.0;
-
-        let ohpkm = pk1.to_ohpkm()?;
-
-        assert_eq!(pk1.is_shiny(), ohpkm.is_shiny());
-
-        Ok(())
+        Ok(StoredPkmBytes::Pk1(Box::new(sized_array)))
     }
 }

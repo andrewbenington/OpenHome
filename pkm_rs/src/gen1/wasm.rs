@@ -9,40 +9,6 @@ use zerocopy::FromBytes;
 use crate::convert_strategy::ConvertStrategy;
 use crate::gen1::{Pk1Intl, pk1_buffer::Pk1IntlBoxBuffer};
 
-#[cfg_attr(feature = "wasm", wasm_bindgen)]
-pub struct Pk1IntlWasm {
-    pub national_dex: NationalDex,
-    pub current_hp: u16,
-    pub held_item: Option<Item>,
-    // #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
-    // pub moves: MoveSlots,
-    pub trainer_id: u16,
-    pub exp: u32,
-    #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
-    pub evs: StatsPreSplit,
-    pub dvs: Dvs,
-}
-
-impl TryFrom<Pk1IntlBoxBuffer> for Pk1IntlWasm {
-    type Error = crate::result::Error;
-
-    fn try_from(value: Pk1IntlBoxBuffer) -> StdResult<Self, Self::Error> {
-        Ok(Self {
-            national_dex: value.species_index.into_ndex()?,
-            current_hp: value.current_hp.get(),
-            held_item: value
-                .held_item
-                .map(ItemGen1::from_nonzero)
-                .and_then(|g1| g1.to_modern()),
-            // moves: MoveSlots::from_arrays(value.moves, pp, pp_ups),
-            trainer_id: value.trainer_id.get(),
-            exp: value.exp(),
-            evs: value.evs(),
-            dvs: value.dvs(),
-        })
-    }
-}
-
 use tsify::Ts;
 use wasm_bindgen::prelude::*;
 
@@ -50,7 +16,7 @@ use crate::ohpkm::{OhpkmConvert, OhpkmV2};
 use pkm_rs_resources::abilities::AbilityIndexWasm;
 
 #[cfg(feature = "wasm")]
-#[wasm_bindgen(js_class = Pk6Wasm)]
+#[wasm_bindgen(js_class = Pk1IntlWasm)]
 #[allow(clippy::missing_const_for_fn)]
 impl Pk1Intl {
     #[wasm_bindgen(js_name = fromOhpkmBytes)]
@@ -115,8 +81,8 @@ impl Pk1Intl {
     }
 
     #[wasm_bindgen(js_name = toOhpkm)]
-    pub fn to_ohpkm(&self) -> Result<OhpkmV2> {
-        OhpkmV2::convert_with_backup(self, &self.to_party_bytes())
+    pub fn to_ohpkm_wasm(&self) -> Result<OhpkmV2> {
+        OhpkmV2::convert_with_backup(self, self.to_file_bytes()?.as_ref())
     }
 
     #[wasm_bindgen(js_name = isEmptySlot)]

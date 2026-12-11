@@ -1,5 +1,6 @@
 use serde::Serialize;
-use wasm_bindgen::prelude::wasm_bindgen;
+#[cfg(feature = "wasm")]
+use wasm_bindgen::prelude::*;
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::gen1::STRING_LENGTH_INTL;
@@ -286,13 +287,13 @@ impl Gen1StringIntl {
             .collect()
     }
 
-    pub fn from_string<S>(s: impl ToString) -> Self {
+    pub fn from_string(s: impl ToString) -> Self {
         let mut encoded = [0u8; STRING_LENGTH_INTL];
         let mut next_pos = 0usize;
 
         let encode = |c: char| encode_international(c, PeriodType::WesternGen1);
 
-        for encoded_byte in s.chars().filter_map(encode) {
+        for encoded_byte in s.to_string().chars().filter_map(encode) {
             encoded[next_pos] = encoded_byte;
             next_pos += 1;
             if next_pos >= STRING_LENGTH_INTL {
@@ -305,6 +306,15 @@ impl Gen1StringIntl {
         }
 
         Self(encoded)
+    }
+
+    // because both have the same N, both are enforced to be the same length and no length check is needed
+    pub fn identical_until_terminator(&self, other: &Self) -> bool {
+        self.0
+            .into_iter()
+            .take_while(|byte| *byte != STRING_TERMINATOR)
+            .enumerate()
+            .all(|(index, byte)| other.0[index] == byte)
     }
 }
 

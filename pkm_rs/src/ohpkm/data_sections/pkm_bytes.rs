@@ -1,11 +1,16 @@
 use crate::format::PkmFormat;
+use crate::gen1::Pk1IntlFile;
 use crate::ohpkm::ohpkm_v2::OhpkmSectionTag;
 use crate::result::{Error, Result};
 use crate::sectioned_data::DataSection;
 
+use arrayref::array_ref;
 use strum_macros::Display;
 
-const PK1_PARTY_SIZE: usize = 66;
+const PK1_FILE_SIZE: usize = 69;
+const PK1_HEADER_SIZE: usize = 3;
+const PK1_FILE_SIZE_NO_HEADER: usize = PK1_FILE_SIZE - PK1_HEADER_SIZE;
+
 const PK2_PARTY_SIZE: usize = 73;
 const PK3_PARTY_SIZE: usize = 100;
 const PK4_PARTY_SIZE: usize = 236;
@@ -118,9 +123,9 @@ impl From<PkmFormat> for Option<Tag> {
 }
 
 impl Tag {
-    pub const fn data_size(&self) -> usize {
+    pub const fn max_data_size(&self) -> usize {
         match self {
-            Self::Pk1 => PK1_PARTY_SIZE,
+            Self::Pk1 => PK1_FILE_SIZE,
             Self::Pk2 => PK2_PARTY_SIZE,
             Self::Pk3 => PK3_PARTY_SIZE,
             Self::Pk4 => PK4_PARTY_SIZE,
@@ -145,7 +150,7 @@ impl Tag {
 
 #[derive(Clone, PartialEq, Eq, Hash, Display, Debug)]
 pub enum StoredPkmBytes {
-    Pk1(Box<[u8; PK1_PARTY_SIZE]>),
+    Pk1(Box<[u8; PK1_FILE_SIZE]>),
     Pk2(Box<[u8; PK2_PARTY_SIZE]>),
     Pk3(Box<[u8; PK3_PARTY_SIZE]>),
     Pk4(Box<[u8; PK4_PARTY_SIZE]>),
@@ -219,16 +224,16 @@ impl StoredPkmBytes {
     }
 
     pub fn new(tag: Tag, data: &[u8]) -> Result<Self> {
-        if data.len() > tag.data_size() {
+        if data.len() > tag.max_data_size() {
             return Err(Error::BufferSize {
                 requirement_source: Some(format!("OriginalBackup({tag})")),
-                expected: tag.data_size(),
+                expected: tag.max_data_size(),
                 received: data.len(),
             });
         }
 
         match tag {
-            Tag::Pk1 => Ok(Self::Pk1(Box::new(copy_to_sized_array(data)))),
+            Tag::Pk1 => Ok(Self::Pk1(Box::new(copy_to_sized_array_pk1(data)?))),
             Tag::Pk2 => Ok(Self::Pk2(Box::new(copy_to_sized_array(data)))),
             Tag::Pk3 => Ok(Self::Pk3(Box::new(copy_to_sized_array(data)))),
             Tag::Pk4 => Ok(Self::Pk4(Box::new(copy_to_sized_array(data)))),
@@ -271,10 +276,26 @@ impl StoredPkmBytes {
     }
 
     pub fn to_bytes(&self) -> Vec<u8> {
-        let mut bytes = Vec::with_capacity(2 + self.tag().data_size());
+        let mut bytes = Vec::with_capacity(2 + self.tag().max_data_size());
         bytes.extend_from_slice(&self.tag().to_le_bytes());
         bytes.extend_from_slice(self.data_as_bytes());
         bytes
+    }
+}
+
+// the stored pk1 bytes used to omit the first 3 bytes (header), so this ensures the header is generated for older files
+pub fn copy_to_sized_array_pk1(slice: &[u8]) -> Result<[u8; PK1_FILE_SIZE]> {
+    match slice.len() {
+        PK1_FILE_SIZE => Ok(*array_ref![slice, 0, PK1_FILE_SIZE]),
+        PK1_FILE_SIZE_NO_HEADER => {
+            let array = array_ref![slice, 0, PK1_FILE_SIZE_NO_HEADER];
+            Ok(Pk1IntlFile::from_bytes_no_header(array).into_bytes())
+        }
+        other_len => Err(Error::buffer_size_with_source(
+            "PK1 original bytes",
+            PK1_FILE_SIZE,
+            other_len,
+        )),
     }
 }
 

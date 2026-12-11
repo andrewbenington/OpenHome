@@ -70,7 +70,7 @@ impl LookupState {
     ) {
         for ohpkm in ohpkms {
             self.gen_345
-                .insert(ohpkm.gen_345_id(strategy), ohpkm.openhome_id());
+                .insert(ohpkm.gen_345_id(*strategy), ohpkm.openhome_id());
         }
     }
 

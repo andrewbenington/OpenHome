@@ -6,7 +6,7 @@ use crate::gen1::gen1_zerocopy::{BigEndianU24, MovePpData, MoveSlotZcpy, TypeGen
 use crate::gen1::pk1_buffer::{PK1_FILE_SIZE, Pk1IntlBoxBuffer};
 use crate::result::{Error, Result, StdResult};
 use crate::strings::Gen1StringIntl;
-use crate::traits::IsShiny;
+use crate::traits::{IsShiny, PkmBytes};
 use crate::{gen1::pk1_buffer::Pk1IntlFile, traits::HasSpeciesAndForm};
 
 use pkm_rs_resources::species::{BaseForm, FormMetadata, GetSpeciesMetadata, SpeciesForm};
@@ -19,7 +19,7 @@ use pkm_rs_types::{Dvs, Language, NationalDex, OriginGame, PkmType, StatsPreSpli
 use serde::Serialize;
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
-use zerocopy::{FromBytes, transmute_ref};
+use zerocopy::{FromBytes, IntoBytes, transmute_ref};
 
 #[derive(Debug, Clone, Copy, Serialize)]
 #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = Pk1IntlWasm))]
@@ -80,7 +80,28 @@ impl Pk1Intl {
         Ok(Box::new(*bytes_ref))
     }
 
-    pub fn species_form(&self) -> SpeciesForm {
+    pub fn write_to_file_bytes(&self, bytes: &mut [u8]) -> Result<()> {
+        let box_data = Pk1IntlBoxBuffer::try_from(self)?;
+        let pk1_file = Pk1IntlFile::assemble(box_data, self.trainer_name, self.nickname);
+
+        pk1_file.write_to(bytes).map_err(|_| {
+            Error::buffer_size_with_source(
+                "Pk1Intl::write_to_file_bytes",
+                PK1_FILE_SIZE,
+                bytes.len(),
+            )
+        })
+    }
+
+    pub fn to_file_bytes(&self) -> Result<Box<[u8; PK1_FILE_SIZE]>> {
+        let box_data = Pk1IntlBoxBuffer::try_from(self)?;
+        let pk1_file = Pk1IntlFile::assemble(box_data, self.trainer_name, self.nickname);
+        let bytes_ref: &[u8; PK1_FILE_SIZE] = transmute_ref!(&pk1_file);
+
+        Ok(Box::new(*bytes_ref))
+    }
+
+    pub const fn species_form(&self) -> SpeciesForm {
         SpeciesForm::base_form(self.national_dex)
     }
 
@@ -119,6 +140,42 @@ impl IsShiny for Pk1Intl {
 
     fn is_square_shiny(&self) -> bool {
         false
+    }
+}
+
+impl PkmBytes for Pk1Intl {
+    const BOX_SIZE: usize = 232;
+    const PARTY_SIZE: usize = 260;
+
+    fn from_bytes(bytes: &[u8]) -> Result<Self> {
+        Self::from_file_bytes(bytes)
+    }
+
+    fn write_box_bytes(&self, bytes: &mut [u8]) {
+        if bytes.len() != PK1_FILE_SIZE {
+            return;
+        }
+
+        self.write_to_file_bytes(bytes)
+            .expect("bytes has length PK1_FILE_BYTES")
+    }
+
+    fn write_party_bytes(&self, bytes: &mut [u8]) {
+        self.write_box_bytes(bytes);
+    }
+
+    fn to_box_bytes(&self) -> Box<[u8]> {
+        let mut bytes = Box::new([0u8; Self::BOX_SIZE]);
+        self.write_box_bytes(bytes.as_mut_slice());
+
+        bytes
+    }
+
+    fn to_party_bytes(&self) -> Box<[u8]> {
+        let mut bytes = Box::new([0u8; Self::PARTY_SIZE]);
+        self.write_party_bytes(bytes.as_mut_slice());
+
+        bytes
     }
 }
 
