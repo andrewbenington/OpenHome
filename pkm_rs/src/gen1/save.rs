@@ -1,7 +1,4 @@
-use super::{
-    BOX_COUNT_INTL, BOX_SLOTS_INTL, BoxIndexIntl, BoxSlotIntl,
-    PK1_SIZE_BOX_INTL,
-};
+use super::{BOX_COUNT_INTL, BOX_SLOTS_INTL, BoxIndexIntl, BoxSlotIntl, PK1_SIZE_BOX_INTL};
 use crate::gen1::STRING_LENGTH_INTL;
 use crate::gen1::gen1_pokemon_index::SpeciesGen1;
 use crate::gen1::pk1_buffer::{Pk1IntlBoxBuffer, Pk1IntlFile};
@@ -13,10 +10,12 @@ use arrayref::array_ref;
 use pkm_rs_types::OriginGame;
 use pkm_rs_types::read_u16_le;
 use pkm_rs_types::{BinaryGender, NationalDex};
+use zerocopy::transmute_ref;
 
 #[cfg(feature = "wasm")]
+use crate::gen1::{BOX_COLS_INTL, BOX_ROWS_INTL};
+#[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
-use zerocopy::transmute_ref;
 
 const SAVE_SIZE_BYTES: usize = 0x8000;
 const BOX_DATA_SIZE_INTL: usize =

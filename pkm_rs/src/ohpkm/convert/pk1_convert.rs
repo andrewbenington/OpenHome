@@ -1,38 +1,31 @@
-use arrayref::array_ref;
+use pkm_rs_resources::items::ItemGen1;
+use pkm_rs_resources::lookup;
 use pkm_rs_resources::metadata_source::MetadataSource;
 use pkm_rs_resources::natures::NatureIndex;
-use pkm_rs_resources::species::{BaseForm, SpeciesForm};
 use pkm_rs_resources::stats::calculate_stats_gen1;
-use pkm_rs_resources::{items::ItemGen1, lookup};
-use pkm_rs_types::{
-    AbilityNumber, BinaryGender, Generation, Ivs, Language, NationalDex, OriginGame, PokeDate,
-    SimpleAbilityNumber, Stats8, Stats16Le,
-};
+use pkm_rs_types::{AbilityNumber, BinaryGender, Language, NationalDex, OriginGame, PokeDate};
 
 use super::OhpkmConvert;
 use crate::convert_strategy::{
     ConvertStrategy, PidGenerationParameters, PidInitialization, PidModificationStrategy,
-    PkmConverter, ShinyOdds, generate_pk3_compatible_pid,
+    PkmConverter, generate_pk3_compatible_pid,
 };
-use crate::gen1::{PK1_FILE_SIZE, PK1_FILE_SIZE_NO_HEADER, PK1_HEADER_SIZE};
-use crate::gen1::{Pk1Intl, Pk1IntlFile};
+use crate::gen1::Pk1Intl;
+use crate::ohpkm;
 use crate::ohpkm::OhpkmV2;
 use crate::ohpkm::data_sections::GameboyData;
 use crate::ohpkm::data_sections::pkm_bytes::{StoredPkmBytes, copy_to_sized_array_pk1};
-use crate::result::{Error, Result};
+use crate::result::Result;
 use crate::strings::Gen1StringIntl;
 use crate::traits::IsShiny;
 use crate::{format::PkmFormat, traits::HasSpeciesAndForm};
-use crate::{gen1, ohpkm, util::personality_value};
 
 impl OhpkmConvert for Pk1Intl {
     fn to_main_data(&self) -> ohpkm::data_sections::MainDataV2 {
         let form_metadata = self.get_form_metadata();
 
-        let pid_seed: u32 = ((self.trainer_id as u32) << 16) | self.dvs.into_stored_u16() as u32;
-
         let nature = NatureIndex::new_from_modulo(self.exp);
-        let gender = form_metadata.gender_from_atk_dv(self.dvs.get_atk() as u8);
+        let gender = self.gen2_gender_from_dvs();
 
         let pid_parameters = PidGenerationParameters {
             species_form: self.species_form(),
@@ -57,18 +50,14 @@ impl OhpkmConvert for Pk1Intl {
         let adjusted_nickname: String = if is_nicknamed {
             stored_nickname
         } else {
-            species_name.to_owned()
+            species_name.to_uppercase()
         };
 
         ohpkm::data_sections::MainDataV2 {
             personality_value,
             encryption_constant: personality_value, // Mirror Poké Transporter's behavior of using the personality value as the encryption constant
             species_form: self.species_form(),
-            held_item_index: self
-                .held_item_index
-                .and_then(|item_g1| item_g1.to_modern())
-                .map(|item| item.get())
-                .unwrap_or(0),
+            held_item_index: self.modern_held_item().map(|item| item.get()).unwrap_or(0),
             trainer_id: self.trainer_id,
             secret_id: 0,
             exp: self.exp,

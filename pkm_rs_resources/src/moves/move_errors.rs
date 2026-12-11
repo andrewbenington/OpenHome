@@ -15,7 +15,7 @@ pub struct MoveConversionError {
 }
 
 impl From<MoveConversionError> for Error {
-    fn from(value: MoveConversionError) -> Self {
+    fn from(_value: MoveConversionError) -> Self {
         todo!()
     }
 }

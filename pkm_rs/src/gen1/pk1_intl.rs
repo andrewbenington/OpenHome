@@ -9,12 +9,14 @@ use crate::strings::Gen1StringIntl;
 use crate::traits::{IsShiny, PkmBytes};
 use crate::{gen1::pk1_buffer::Pk1IntlFile, traits::HasSpeciesAndForm};
 
+use pkm_rs_resources::items::Item;
+use pkm_rs_resources::lookup;
 use pkm_rs_resources::species::{BaseForm, FormMetadata, GetSpeciesMetadata, SpeciesForm};
 use pkm_rs_resources::stats::calculate_stats_gen1;
 use pkm_rs_resources::{items::ItemGen1, moves::MoveSlots, species::SpeciesMetadata};
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
-use pkm_rs_types::{Dvs, Language, NationalDex, OriginGame, PkmType, StatsPreSplit};
+use pkm_rs_types::{Dvs, Gender, Language, NationalDex, OriginGame, PkmType, StatsPreSplit};
 
 use serde::Serialize;
 #[cfg(feature = "wasm")]
@@ -103,6 +105,22 @@ impl Pk1Intl {
 
     pub const fn species_form(&self) -> SpeciesForm {
         SpeciesForm::base_form(self.national_dex)
+    }
+
+    pub fn gen2_gender_from_dvs(&self) -> Gender {
+        self.get_form_metadata()
+            .gender_from_atk_dv(self.dvs.get_atk() as u8)
+    }
+
+    pub fn modern_held_item(&self) -> Option<Item> {
+        self.held_item_index.and_then(|item_g1| item_g1.to_modern())
+    }
+
+    pub fn is_nicknamed(&self) -> bool {
+        let species_name = lookup::species_name(self.national_dex, self.language);
+
+        let stored_nickname = self.nickname.to_string_lossy();
+        !species_name.eq_ignore_ascii_case(&stored_nickname)
     }
 
     pub fn seed_u32(&self) -> u32 {

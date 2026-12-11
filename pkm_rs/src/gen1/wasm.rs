@@ -1,19 +1,20 @@
 use crate::gen1::pk1_buffer::Pk1IntlFile;
-use crate::result::{Result, StdResult};
+use crate::result::Result;
 use crate::traits::{HasSpeciesAndForm, IsShiny};
-use pkm_rs_resources::items::{Item, ItemGen1};
-use pkm_rs_types::{Dvs, JsResult, NationalDex, StatsPreSplit, TryIntoTs, TsResult};
+#[cfg(feature = "wasm")]
+use pkm_rs_resources::items::Item;
+#[cfg(feature = "wasm")]
+use pkm_rs_types::{BinaryGender, Gender};
+use pkm_rs_types::{JsResult, StatsPreSplit, TryIntoTs, TsResult};
 use wasm_bindgen::prelude::*;
 use zerocopy::FromBytes;
 
 use crate::convert_strategy::ConvertStrategy;
-use crate::gen1::{Pk1Intl, pk1_buffer::Pk1IntlBoxBuffer};
+use crate::gen1::Pk1Intl;
 
 use tsify::Ts;
-use wasm_bindgen::prelude::*;
 
 use crate::ohpkm::{OhpkmConvert, OhpkmV2};
-use pkm_rs_resources::abilities::AbilityIndexWasm;
 
 #[cfg(feature = "wasm")]
 #[wasm_bindgen(js_class = Pk1IntlWasm)]
@@ -28,6 +29,11 @@ impl Pk1Intl {
     #[wasm_bindgen(js_name = fromPk1FileBytes)]
     pub fn from_pk1_file_bytes_wasm(bytes: Box<[u8]>) -> Result<Self> {
         Self::from_file_bytes(&bytes)
+    }
+
+    #[wasm_bindgen(js_name = toPk1FileBytes)]
+    pub fn to_pk1_file_bytes_wasm(&self) -> Result<Vec<u8>> {
+        self.to_file_bytes().map(|b| b.to_vec())
     }
 
     #[wasm_bindgen(getter)]
@@ -78,6 +84,58 @@ impl Pk1Intl {
     #[wasm_bindgen(getter = ivs)]
     pub fn dvs_wasm(&self) -> TsResult<StatsPreSplit> {
         StatsPreSplit::from(self.dvs).try_into_ts()
+    }
+
+    #[wasm_bindgen(getter = isFatefulEncounter)]
+    pub fn is_fateful_encounter_wasm(&self) -> bool {
+        use pkm_rs_resources::species::BaseForm;
+
+        self.national_dex
+            .base_form()
+            .get_form_metadata()
+            .is_mythical
+    }
+
+    #[wasm_bindgen(getter = gender)]
+    pub fn gender_wasm(&self) -> Gender {
+        self.gen2_gender_from_dvs()
+    }
+
+    #[wasm_bindgen(getter = nickname)]
+    pub fn nickname_wasm(&self) -> String {
+        self.nickname.to_string_lossy()
+    }
+
+    #[wasm_bindgen(setter = nickname)]
+    pub fn set_nickname_wasm(&mut self, v: String) {
+        use crate::strings::Gen1StringIntl;
+
+        self.nickname = Gen1StringIntl::from_string(v);
+    }
+
+    #[wasm_bindgen(getter = trainerName)]
+    pub fn trainer_name_wasm(&self) -> String {
+        self.trainer_name.to_string_lossy()
+    }
+
+    #[wasm_bindgen(getter = trainerGender)]
+    pub fn trainer_gender_wasm(&self) -> BinaryGender {
+        BinaryGender::Male
+    }
+
+    #[wasm_bindgen(getter = heldItemIndex)]
+    pub fn held_item_index_wasm(&self) -> Option<u16> {
+        self.modern_held_item().map(|item| item.get())
+    }
+
+    #[wasm_bindgen(getter = heldItemName)]
+    pub fn held_item_name_wasm(&self) -> Option<String> {
+        self.held_item_index.map(|item| item.get_metadata().name())
+    }
+
+    #[wasm_bindgen(getter = isNicknamed)]
+    pub fn is_nicknamed_wasm(&self) -> bool {
+        self.is_nicknamed()
     }
 
     #[wasm_bindgen(js_name = toOhpkm)]
