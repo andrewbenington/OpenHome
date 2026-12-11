@@ -110,22 +110,22 @@
     "ability_num": "First",
     "moves": [
       {
-        "move_index": "Hydro Pump",
+        "move_slot": "Hydro Pump",
         "pp": 5,
         "pp_ups": 0
       },
       {
-        "move_index": "Weather Ball",
+        "move_slot": "Weather Ball",
         "pp": 10,
         "pp_ups": 0
       },
       {
-        "move_index": "Body Slam",
+        "move_slot": "Body Slam",
         "pp": 15,
         "pp_ups": 0
       },
       {
-        "move_index": "Earth Power",
+        "move_slot": "Earth Power",
         "pp": 10,
         "pp_ups": 0
       }

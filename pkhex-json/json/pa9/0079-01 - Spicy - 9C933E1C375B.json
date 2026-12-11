@@ -49,22 +49,22 @@
   "nickname_trash": "5300700069006300790000006B00650000000000000000000000",
   "moves": [
     {
-      "move_index": "Water Pulse",
+      "move_slot": "Water Pulse",
       "pp": 20,
       "pp_ups": 0
     },
     {
-      "move_index": "Amnesia",
+      "move_slot": "Amnesia",
       "pp": 20,
       "pp_ups": 0
     },
     {
-      "move_index": "Zen Headbutt",
+      "move_slot": "Zen Headbutt",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_index": "Headbutt",
+      "move_slot": "Headbutt",
       "pp": 15,
       "pp_ups": 0
     }

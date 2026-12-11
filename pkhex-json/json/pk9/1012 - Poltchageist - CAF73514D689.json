@@ -48,22 +48,22 @@
   "nickname_trash": "50006F006C007400630068006100670065006900730074000000",
   "moves": [
     {
-      "move_index": "Hex",
+      "move_slot": "Hex",
       "pp": 10,
       "pp_ups": 0
     },
     {
-      "move_index": "Mega Drain",
+      "move_slot": "Mega Drain",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_index": "Stun Spore",
+      "move_slot": "Stun Spore",
       "pp": 30,
       "pp_ups": 0
     },
     {
-      "move_index": "Scald",
+      "move_slot": "Scald",
       "pp": 15,
       "pp_ups": 0
     }

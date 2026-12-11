@@ -48,22 +48,22 @@
   "nickname_trash": "4C0061007200780065006E006500000000000000000000000000",
   "moves": [
     {
-      "move_index": "Outrage",
+      "move_slot": "Outrage",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_index": "Thunder",
+      "move_slot": "Thunder",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_index": "Electro Drift",
+      "move_slot": "Electro Drift",
       "pp": 8,
       "pp_ups": 3
     },
     {
-      "move_index": "Power Gem",
+      "move_slot": "Power Gem",
       "pp": 32,
       "pp_ups": 3
     }

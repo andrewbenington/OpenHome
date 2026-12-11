@@ -49,22 +49,22 @@
   "nickname_trash": "4700610062007200690065006C00000065000000000000000000",
   "moves": [
     {
-      "move_index": "Blaze Kick",
+      "move_slot": "Blaze Kick",
       "pp": 12,
       "pp_ups": 1
     },
     {
-      "move_index": "Low Sweep",
+      "move_slot": "Low Sweep",
       "pp": 32,
       "pp_ups": 3
     },
     {
-      "move_index": "Acrobatics",
+      "move_slot": "Acrobatics",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_index": "Gunk Shot",
+      "move_slot": "Gunk Shot",
       "pp": 7,
       "pp_ups": 2
     }

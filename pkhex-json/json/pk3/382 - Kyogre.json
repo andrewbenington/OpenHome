@@ -40,22 +40,22 @@
   "nickname_trash": "C5D3C9C1CCBFFF000000",
   "moves": [
     {
-      "move_index": "Hydro Pump",
+      "move_slot": "Hydro Pump",
       "pp": 5,
       "pp_ups": 0
     },
     {
-      "move_index": "Rest",
+      "move_slot": "Rest",
       "pp": 10,
       "pp_ups": 0
     },
     {
-      "move_index": "Sheer Cold",
+      "move_slot": "Sheer Cold",
       "pp": 5,
       "pp_ups": 0
     },
     {
-      "move_index": "Double-Edge",
+      "move_slot": "Double-Edge",
       "pp": 15,
       "pp_ups": 0
     }

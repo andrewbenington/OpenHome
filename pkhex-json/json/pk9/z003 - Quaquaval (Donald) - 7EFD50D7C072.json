@@ -48,22 +48,22 @@
   "nickname_trash": "44006F006E0061006C0064000000000000000000000000000000",
   "moves": [
     {
-      "move_index": "Aqua Step",
+      "move_slot": "Aqua Step",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_index": "Air Slash",
+      "move_slot": "Air Slash",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_index": "Close Combat",
+      "move_slot": "Close Combat",
       "pp": 8,
       "pp_ups": 3
     },
     {
-      "move_index": "Low Sweep",
+      "move_slot": "Low Sweep",
       "pp": 32,
       "pp_ups": 3
     }

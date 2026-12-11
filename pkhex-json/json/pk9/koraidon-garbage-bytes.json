@@ -48,22 +48,22 @@
   "nickname_trash": "4100780065006C00000064006F006E0000000000000000000000",
   "moves": [
     {
-      "move_index": "Outrage",
+      "move_slot": "Outrage",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_index": "Dragon Claw",
+      "move_slot": "Dragon Claw",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_index": "Collision Course",
+      "move_slot": "Collision Course",
       "pp": 8,
       "pp_ups": 3
     },
     {
-      "move_index": "Flamethrower",
+      "move_slot": "Flamethrower",
       "pp": 24,
       "pp_ups": 3
     }

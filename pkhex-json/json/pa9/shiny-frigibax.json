@@ -49,22 +49,22 @@
   "nickname_trash": "4600720069006700690062006100780000000000000000000000",
   "moves": [
     {
-      "move_index": "Freeze-Dry",
+      "move_slot": "Freeze-Dry",
       "pp": 20,
       "pp_ups": 0
     },
     {
-      "move_index": "Crunch",
+      "move_slot": "Crunch",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_index": "Ice Beam",
+      "move_slot": "Ice Beam",
       "pp": 10,
       "pp_ups": 0
     },
     {
-      "move_index": "Take Down",
+      "move_slot": "Take Down",
       "pp": 20,
       "pp_ups": 0
     }

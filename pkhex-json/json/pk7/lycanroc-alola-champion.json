@@ -52,22 +52,22 @@
   "nickname_trash": "520065006D007500730000006F00630000000000000000000000",
   "moves": [
     {
-      "move_index": "Crunch",
+      "move_slot": "Crunch",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_index": "Sand Attack",
+      "move_slot": "Sand Attack",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_index": "Stone Edge",
+      "move_slot": "Stone Edge",
       "pp": 8,
       "pp_ups": 3
     },
     {
-      "move_index": "Double Team",
+      "move_slot": "Double Team",
       "pp": 24,
       "pp_ups": 3
     }

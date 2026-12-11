@@ -54,22 +54,22 @@
   "nickname_trash": "4A006F0079000000730065007900000000000000000000000000",
   "moves": [
     {
-      "move_index": "Toxic",
+      "move_slot": "Toxic",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_index": "Soft-Boiled",
+      "move_slot": "Soft-Boiled",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_index": "Protect",
+      "move_slot": "Protect",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_index": "Flamethrower",
+      "move_slot": "Flamethrower",
       "pp": 24,
       "pp_ups": 3
     }

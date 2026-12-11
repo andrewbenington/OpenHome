@@ -52,22 +52,22 @@
   "nickname_trash": "560065006E006F006D006F007400680000007200000000000000",
   "moves": [
     {
-      "move_index": "Psybeam",
+      "move_slot": "Psybeam",
       "pp": 20,
       "pp_ups": 0
     },
     {
-      "move_index": "Sleep Powder",
+      "move_slot": "Sleep Powder",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_index": "Gust",
+      "move_slot": "Gust",
       "pp": 35,
       "pp_ups": 0
     },
     {
-      "move_index": "Signal Beam",
+      "move_slot": "Signal Beam",
       "pp": 15,
       "pp_ups": 0
     }

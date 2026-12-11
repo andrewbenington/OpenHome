@@ -52,22 +52,22 @@
   "nickname_trash": "4300610065007300610072000000720000000000000000000000",
   "moves": [
     {
-      "move_index": "Hydro Pump",
+      "move_slot": "Hydro Pump",
       "pp": 5,
       "pp_ups": 0
     },
     {
-      "move_index": "Hail",
+      "move_slot": "Hail",
       "pp": 10,
       "pp_ups": 0
     },
     {
-      "move_index": "Roost",
+      "move_slot": "Roost",
       "pp": 10,
       "pp_ups": 0
     },
     {
-      "move_index": "Wing Attack",
+      "move_slot": "Wing Attack",
       "pp": 35,
       "pp_ups": 0
     }

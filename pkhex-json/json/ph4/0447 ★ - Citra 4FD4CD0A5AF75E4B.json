@@ -112,22 +112,22 @@
     "ability_num": "First",
     "moves": [
       {
-        "move_index": "Aura Sphere",
+        "move_slot": "Aura Sphere",
         "pp": 10,
         "pp_ups": 0
       },
       {
-        "move_index": "Crunch",
+        "move_slot": "Crunch",
         "pp": 10,
         "pp_ups": 0
       },
       {
-        "move_index": "Bulk Up",
+        "move_slot": "Bulk Up",
         "pp": 10,
         "pp_ups": 0
       },
       {
-        "move_index": "Close Combat",
+        "move_slot": "Close Combat",
         "pp": 5,
         "pp_ups": 0
       }
@@ -164,22 +164,22 @@
     "ability_num": "First",
     "moves": [
       {
-        "move_index": "Swords Dance",
+        "move_slot": "Swords Dance",
         "pp": 20,
         "pp_ups": 0
       },
       {
-        "move_index": "Helping Hand",
+        "move_slot": "Helping Hand",
         "pp": 20,
         "pp_ups": 0
       },
       {
-        "move_index": "Copycat",
+        "move_slot": "Copycat",
         "pp": 20,
         "pp_ups": 0
       },
       {
-        "move_index": "Final Gambit",
+        "move_slot": "Final Gambit",
         "pp": 5,
         "pp_ups": 0
       }

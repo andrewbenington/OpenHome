@@ -49,22 +49,22 @@
   "nickname_trash": "4500660072006100000072000000000000000000000000000000",
   "moves": [
     {
-      "move_index": "Earthquake",
+      "move_slot": "Earthquake",
       "pp": 10,
       "pp_ups": 0
     },
     {
-      "move_index": "Close Combat",
+      "move_slot": "Close Combat",
       "pp": 5,
       "pp_ups": 0
     },
     {
-      "move_index": "Fire Punch",
+      "move_slot": "Fire Punch",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_index": "Head Smash",
+      "move_slot": "Head Smash",
       "pp": 5,
       "pp_ups": 0
     }

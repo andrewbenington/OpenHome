@@ -52,22 +52,22 @@
   "nickname_trash": "52006800790068006F0072006E00000000000000000000000000",
   "moves": [
     {
-      "move_index": "Horn Attack",
+      "move_slot": "Horn Attack",
       "pp": 25,
       "pp_ups": 0
     },
     {
-      "move_index": "Tail Whip",
+      "move_slot": "Tail Whip",
       "pp": 30,
       "pp_ups": 0
     },
     {
-      "move_index": "Stomp",
+      "move_slot": "Stomp",
       "pp": 20,
       "pp_ups": 0
     },
     {
-      "move_index": "\u003Cempty\u003E",
+      "move_slot": "\u003Cempty\u003E",
       "pp": 0,
       "pp_ups": 0
     }

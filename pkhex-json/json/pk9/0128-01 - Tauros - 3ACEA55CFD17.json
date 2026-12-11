@@ -48,22 +48,22 @@
   "nickname_trash": "54006100750072006F0073000000000000000000000000000000",
   "moves": [
     {
-      "move_index": "Raging Bull",
+      "move_slot": "Raging Bull",
       "pp": 10,
       "pp_ups": 0
     },
     {
-      "move_index": "Wild Charge",
+      "move_slot": "Wild Charge",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_index": "Double-Edge",
+      "move_slot": "Double-Edge",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_index": "Close Combat",
+      "move_slot": "Close Combat",
       "pp": 5,
       "pp_ups": 0
     }

@@ -40,22 +40,22 @@
   "nickname_trash": "BCC6BBD4C3C5BFC8FF00",
   "moves": [
     {
-      "move_index": "Aerial Ace",
+      "move_slot": "Aerial Ace",
       "pp": 32,
       "pp_ups": 3
     },
     {
-      "move_index": "Sky Uppercut",
+      "move_slot": "Sky Uppercut",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_index": "Blaze Kick",
+      "move_slot": "Blaze Kick",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_index": "Earthquake",
+      "move_slot": "Earthquake",
       "pp": 16,
       "pp_ups": 3
     }

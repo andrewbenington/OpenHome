@@ -54,22 +54,22 @@
   "nickname_trash": "4300610079006D0061006E000000740000000000000000000000",
   "moves": [
     {
-      "move_index": "Surf",
+      "move_slot": "Surf",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_index": "Waterfall",
+      "move_slot": "Waterfall",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_index": "Dive",
+      "move_slot": "Dive",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_index": "Earthquake",
+      "move_slot": "Earthquake",
       "pp": 16,
       "pp_ups": 3
     }

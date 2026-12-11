@@ -15,22 +15,22 @@
   "nickname_trash": "0000000000000000000000",
   "moves": [
     {
-      "move_index": "\u003Cempty\u003E",
+      "move_slot": "\u003Cempty\u003E",
       "pp": 0,
       "pp_ups": 0
     },
     {
-      "move_index": "\uC624\uBB3C\uD3ED\uD0C4",
+      "move_slot": "\uC624\uBB3C\uD3ED\uD0C4",
       "pp": 8,
       "pp_ups": 0
     },
     {
-      "move_index": "\uC2E0\uC18D",
+      "move_slot": "\uC2E0\uC18D",
       "pp": 0,
       "pp_ups": 0
     },
     {
-      "move_index": "\u003Cempty\u003E",
+      "move_slot": "\u003Cempty\u003E",
       "pp": 29,
       "pp_ups": 0
     }

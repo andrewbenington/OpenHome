@@ -48,22 +48,22 @@
   "nickname_trash": "4F006C006C006900650000000000000000000000000000000000",
   "moves": [
     {
-      "move_index": "Aqua Tail",
+      "move_slot": "Aqua Tail",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_index": "Crunch",
+      "move_slot": "Crunch",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_index": "Ice Fang",
+      "move_slot": "Ice Fang",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_index": "Swift",
+      "move_slot": "Swift",
       "pp": 32,
       "pp_ups": 3
     }

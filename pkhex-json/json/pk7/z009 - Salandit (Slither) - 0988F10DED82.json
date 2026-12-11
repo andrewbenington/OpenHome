@@ -52,22 +52,22 @@
   "nickname_trash": "53006C0069007400680065007200000000000000000000000000",
   "moves": [
     {
-      "move_index": "Flamethrower",
+      "move_slot": "Flamethrower",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_index": "Shadow Claw",
+      "move_slot": "Shadow Claw",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_index": "Dragon Pulse",
+      "move_slot": "Dragon Pulse",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_index": "Venoshock",
+      "move_slot": "Venoshock",
       "pp": 16,
       "pp_ups": 3
     }

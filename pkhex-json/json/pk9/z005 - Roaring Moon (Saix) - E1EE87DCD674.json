@@ -48,22 +48,22 @@
   "nickname_trash": "530061006900780000006E00670020004D006F006F006E000000",
   "moves": [
     {
-      "move_index": "Zen Headbutt",
+      "move_slot": "Zen Headbutt",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_index": "Flamethrower",
+      "move_slot": "Flamethrower",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_index": "Jaw Lock",
+      "move_slot": "Jaw Lock",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_index": "Dragon Claw",
+      "move_slot": "Dragon Claw",
       "pp": 24,
       "pp_ups": 3
     }

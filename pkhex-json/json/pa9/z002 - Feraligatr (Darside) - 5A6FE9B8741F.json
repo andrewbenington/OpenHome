@@ -49,22 +49,22 @@
   "nickname_trash": "4400610072007300690064006500000074007200000000000000",
   "moves": [
     {
-      "move_index": "Ice Fang",
+      "move_slot": "Ice Fang",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_index": "Outrage",
+      "move_slot": "Outrage",
       "pp": 10,
       "pp_ups": 0
     },
     {
-      "move_index": "Liquidation",
+      "move_slot": "Liquidation",
       "pp": 10,
       "pp_ups": 0
     },
     {
-      "move_index": "Crunch",
+      "move_slot": "Crunch",
       "pp": 15,
       "pp_ups": 0
     }

@@ -48,22 +48,22 @@
   "nickname_trash": "5000610077006D006F0000000000000000000000000000000000",
   "moves": [
     {
-      "move_index": "Nuzzle",
+      "move_slot": "Nuzzle",
       "pp": 20,
       "pp_ups": 0
     },
     {
-      "move_index": "Dig",
+      "move_slot": "Dig",
       "pp": 10,
       "pp_ups": 0
     },
     {
-      "move_index": "Bite",
+      "move_slot": "Bite",
       "pp": 25,
       "pp_ups": 0
     },
     {
-      "move_index": "Spark",
+      "move_slot": "Spark",
       "pp": 20,
       "pp_ups": 0
     }

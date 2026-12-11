@@ -40,22 +40,22 @@
   "nickname_trash": "CDD1BBC7CABFCCCEFF00",
   "moves": [
     {
-      "move_index": "Waterfall",
+      "move_slot": "Waterfall",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_index": "Earthquake",
+      "move_slot": "Earthquake",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_index": "Dive",
+      "move_slot": "Dive",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_index": "Muddy Water",
+      "move_slot": "Muddy Water",
       "pp": 16,
       "pp_ups": 3
     }

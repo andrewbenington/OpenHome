@@ -52,22 +52,22 @@
   "nickname_trash": "5300740061006E0066006F007200640000000000000000000000",
   "moves": [
     {
-      "move_index": "Thunderbolt",
+      "move_slot": "Thunderbolt",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_index": "Focus Blast",
+      "move_slot": "Focus Blast",
       "pp": 8,
       "pp_ups": 3
     },
     {
-      "move_index": "Psychic",
+      "move_slot": "Psychic",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_index": "Volt Switch",
+      "move_slot": "Volt Switch",
       "pp": 32,
       "pp_ups": 3
     }

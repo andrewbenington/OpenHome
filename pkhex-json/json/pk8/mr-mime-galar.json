@@ -49,22 +49,22 @@
   "nickname_trash": "4D0072002E0020004D0069006D00650000000000000000000000",
   "moves": [
     {
-      "move_index": "Hypnosis",
+      "move_slot": "Hypnosis",
       "pp": 20,
       "pp_ups": 0
     },
     {
-      "move_index": "Mirror Coat",
+      "move_slot": "Mirror Coat",
       "pp": 20,
       "pp_ups": 0
     },
     {
-      "move_index": "Sucker Punch",
+      "move_slot": "Sucker Punch",
       "pp": 5,
       "pp_ups": 0
     },
     {
-      "move_index": "Freeze-Dry",
+      "move_slot": "Freeze-Dry",
       "pp": 20,
       "pp_ups": 0
     }

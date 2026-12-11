@@ -116,22 +116,22 @@
     "resort_event_status": 0,
     "moves": [
       {
-        "move_index": "Drill Peck",
+        "move_slot": "Drill Peck",
         "pp": 20,
         "pp_ups": 0
       },
       {
-        "move_index": "Thunderbolt",
+        "move_slot": "Thunderbolt",
         "pp": 15,
         "pp_ups": 0
       },
       {
-        "move_index": "Agility",
+        "move_slot": "Agility",
         "pp": 30,
         "pp_ups": 0
       },
       {
-        "move_index": "Light Screen",
+        "move_slot": "Light Screen",
         "pp": 30,
         "pp_ups": 0
       }

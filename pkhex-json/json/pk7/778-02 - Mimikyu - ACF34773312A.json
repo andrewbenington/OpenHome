@@ -52,22 +52,22 @@
   "nickname_trash": "4D0069006D0069006B0079007500000000000000000000000000",
   "moves": [
     {
-      "move_index": "Feint Attack",
+      "move_slot": "Feint Attack",
       "pp": 20,
       "pp_ups": 0
     },
     {
-      "move_index": "Charm",
+      "move_slot": "Charm",
       "pp": 20,
       "pp_ups": 0
     },
     {
-      "move_index": "Slash",
+      "move_slot": "Slash",
       "pp": 20,
       "pp_ups": 0
     },
     {
-      "move_index": "Shadow Claw",
+      "move_slot": "Shadow Claw",
       "pp": 15,
       "pp_ups": 0
     }

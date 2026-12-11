@@ -111,22 +111,22 @@
     "ability_num": "Second",
     "moves": [
       {
-        "move_index": "Tackle",
+        "move_slot": "Tackle",
         "pp": 35,
         "pp_ups": 0
       },
       {
-        "move_index": "\u003Cempty\u003E",
+        "move_slot": "\u003Cempty\u003E",
         "pp": 0,
         "pp_ups": 0
       },
       {
-        "move_index": "\u003Cempty\u003E",
+        "move_slot": "\u003Cempty\u003E",
         "pp": 0,
         "pp_ups": 0
       },
       {
-        "move_index": "\u003Cempty\u003E",
+        "move_slot": "\u003Cempty\u003E",
         "pp": 0,
         "pp_ups": 0
       }

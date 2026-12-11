@@ -49,22 +49,22 @@
   "nickname_trash": "4700720065006E0069006E006A00610000000000000000000000",
   "moves": [
     {
-      "move_index": "Blizzard",
+      "move_slot": "Blizzard",
       "pp": 5,
       "pp_ups": 0
     },
     {
-      "move_index": "Night Slash",
+      "move_slot": "Night Slash",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_index": "Substitute",
+      "move_slot": "Substitute",
       "pp": 10,
       "pp_ups": 0
     },
     {
-      "move_index": "Shadow Sneak",
+      "move_slot": "Shadow Sneak",
       "pp": 30,
       "pp_ups": 0
     }

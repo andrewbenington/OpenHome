@@ -40,22 +40,22 @@
   "nickname_trash": "C4C3CCBBBDC2C3FF0870",
   "moves": [
     {
-      "move_index": "Wish",
+      "move_slot": "Wish",
       "pp": 10,
       "pp_ups": 0
     },
     {
-      "move_index": "Confusion",
+      "move_slot": "Confusion",
       "pp": 25,
       "pp_ups": 0
     },
     {
-      "move_index": "Rest",
+      "move_slot": "Rest",
       "pp": 10,
       "pp_ups": 0
     },
     {
-      "move_index": "\u003Cempty\u003E",
+      "move_slot": "\u003Cempty\u003E",
       "pp": 0,
       "pp_ups": 0
     }

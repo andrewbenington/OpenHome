@@ -48,22 +48,22 @@
   "nickname_trash": "470072006F0077006C0069007400680065000000000000000000",
   "moves": [
     {
-      "move_index": "Ember",
+      "move_slot": "Ember",
       "pp": 25,
       "pp_ups": 0
     },
     {
-      "move_index": "Howl",
+      "move_slot": "Howl",
       "pp": 40,
       "pp_ups": 0
     },
     {
-      "move_index": "Bite",
+      "move_slot": "Bite",
       "pp": 25,
       "pp_ups": 0
     },
     {
-      "move_index": "Flame Wheel",
+      "move_slot": "Flame Wheel",
       "pp": 25,
       "pp_ups": 0
     }

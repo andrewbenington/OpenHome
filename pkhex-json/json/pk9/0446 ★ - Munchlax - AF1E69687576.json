@@ -48,22 +48,22 @@
   "nickname_trash": "4D0075006E00630068006C006100780000000000000000000000",
   "moves": [
     {
-      "move_index": "Tackle",
+      "move_slot": "Tackle",
       "pp": 35,
       "pp_ups": 0
     },
     {
-      "move_index": "Lick",
+      "move_slot": "Lick",
       "pp": 30,
       "pp_ups": 0
     },
     {
-      "move_index": "\u003Cempty\u003E",
+      "move_slot": "\u003Cempty\u003E",
       "pp": 0,
       "pp_ups": 0
     },
     {
-      "move_index": "\u003Cempty\u003E",
+      "move_slot": "\u003Cempty\u003E",
       "pp": 0,
       "pp_ups": 0
     }

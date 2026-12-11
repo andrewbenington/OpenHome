@@ -52,22 +52,22 @@
   "nickname_trash": "5A00790067006100720064006500000000000000000000000000",
   "moves": [
     {
-      "move_index": "Crunch",
+      "move_slot": "Crunch",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_index": "Earthquake",
+      "move_slot": "Earthquake",
       "pp": 10,
       "pp_ups": 0
     },
     {
-      "move_index": "Camouflage",
+      "move_slot": "Camouflage",
       "pp": 20,
       "pp_ups": 0
     },
     {
-      "move_index": "Dragon Pulse",
+      "move_slot": "Dragon Pulse",
       "pp": 10,
       "pp_ups": 0
     }

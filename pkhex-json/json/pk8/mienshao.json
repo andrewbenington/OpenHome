@@ -49,22 +49,22 @@
   "nickname_trash": "4D00690065006E007300680061006F0000000000000000000000",
   "moves": [
     {
-      "move_index": "Acrobatics",
+      "move_slot": "Acrobatics",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_index": "High Jump Kick",
+      "move_slot": "High Jump Kick",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_index": "Swords Dance",
+      "move_slot": "Swords Dance",
       "pp": 32,
       "pp_ups": 3
     },
     {
-      "move_index": "Blaze Kick",
+      "move_slot": "Blaze Kick",
       "pp": 16,
       "pp_ups": 3
     }

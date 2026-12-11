@@ -52,22 +52,22 @@
   "nickname_trash": "41007400740065006E0062006F0072006F007500670068000000",
   "moves": [
     {
-      "move_index": "False Swipe",
+      "move_slot": "False Swipe",
       "pp": 64,
       "pp_ups": 3
     },
     {
-      "move_index": "Drill Peck",
+      "move_slot": "Drill Peck",
       "pp": 32,
       "pp_ups": 3
     },
     {
-      "move_index": "Roost",
+      "move_slot": "Roost",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_index": "Double Team",
+      "move_slot": "Double Team",
       "pp": 24,
       "pp_ups": 3
     }

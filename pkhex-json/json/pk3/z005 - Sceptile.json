@@ -40,22 +40,22 @@
   "nickname_trash": "CDBDBFCACEC3C6BFFF00",
   "moves": [
     {
-      "move_index": "Leaf Blade",
+      "move_slot": "Leaf Blade",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_index": "Aerial Ace",
+      "move_slot": "Aerial Ace",
       "pp": 32,
       "pp_ups": 3
     },
     {
-      "move_index": "Dig",
+      "move_slot": "Dig",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_index": "Flash",
+      "move_slot": "Flash",
       "pp": 32,
       "pp_ups": 3
     }

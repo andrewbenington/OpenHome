@@ -48,22 +48,22 @@
   "nickname_trash": "53006F0072006100000061007400690074006F00000000000000",
   "moves": [
     {
-      "move_index": "Energy Ball",
+      "move_slot": "Energy Ball",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_index": "Bite",
+      "move_slot": "Bite",
       "pp": 40,
       "pp_ups": 3
     },
     {
-      "move_index": "U-turn",
+      "move_slot": "U-turn",
       "pp": 32,
       "pp_ups": 3
     },
     {
-      "move_index": "Play Rough",
+      "move_slot": "Play Rough",
       "pp": 16,
       "pp_ups": 3
     }

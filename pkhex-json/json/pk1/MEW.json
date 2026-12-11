@@ -15,22 +15,22 @@
   "nickname_trash": "8C84965000000000000000",
   "moves": [
     {
-      "move_index": "Pound",
+      "move_slot": "Pound",
       "pp": 35,
       "pp_ups": 0
     },
     {
-      "move_index": "\u003Cempty\u003E",
+      "move_slot": "\u003Cempty\u003E",
       "pp": 0,
       "pp_ups": 0
     },
     {
-      "move_index": "\u003Cempty\u003E",
+      "move_slot": "\u003Cempty\u003E",
       "pp": 0,
       "pp_ups": 0
     },
     {
-      "move_index": "\u003Cempty\u003E",
+      "move_slot": "\u003Cempty\u003E",
       "pp": 0,
       "pp_ups": 0
     }

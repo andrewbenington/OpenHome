@@ -52,22 +52,22 @@
   "nickname_trash": "43006100700019206E0020004300720075006E00630068000000",
   "moves": [
     {
-      "move_index": "Swords Dance",
+      "move_slot": "Swords Dance",
       "pp": 20,
       "pp_ups": 0
     },
     {
-      "move_index": "Waterfall",
+      "move_slot": "Waterfall",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_index": "Crunch",
+      "move_slot": "Crunch",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_index": "Ice Punch",
+      "move_slot": "Ice Punch",
       "pp": 15,
       "pp_ups": 0
     }
