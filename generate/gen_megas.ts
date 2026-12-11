@@ -19,7 +19,11 @@ async function generateMegaData() {
     (data) => data.megaStoneId
   )
 
-  let output = `use crate::species::SpeciesForm;
+  let output = `// THIS FILE WAS GENERATED VIA generate/gen_megas.ts
+// DO NOT EDIT!
+// To update this file, make the appropriate changes in generate/pkm.db (sqlite) and rerun 'pnpm generate'
+
+use crate::species::SpeciesForm;
 
   pub const fn mega_forms_for_stone(stone_item_index: u16) -> &'static [SpeciesForm] {
     match stone_item_index {
