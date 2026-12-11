@@ -38,7 +38,7 @@
     "test-vite": "pnpm wasm-compile-dev && vitest run",
     "test": "pnpm test-cargo && pnpm test-vite",
     "test:ci": "pnpm test-cargo:ci && pnpm test-vite",
-    "generate": "node generate/gen_abilities.ts && node generate/gen_items.ts node generate/gen_moves.ts && node generate/gen_species_data.ts && node generate/gen_megas.ts && cd pkm_rs_resources && cargo fmt",
+    "generate": "pnpm i --dir generate && node generate/gen_abilities.ts && node generate/gen_items.ts node generate/gen_moves.ts && node generate/gen_species_data.ts && node generate/gen_megas.ts && cd pkm_rs_resources && cargo fmt",
     "wasm-compile-dev": "wasm-pack build --dev  --panic-unwind ./pkm_rs --target web -- --features wasm && node scripts/patch-types.mjs",
     "wasm-compile": "wasm-pack build --release ./pkm_rs --target web -- --features wasm && node scripts/patch-types.mjs",
     "precommit": "pnpm typecheck && pnpm format && pnpm lint",

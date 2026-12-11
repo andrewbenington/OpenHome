@@ -31,7 +31,11 @@ function convertItem(index: number, name: string): string {
 async function generateModern() {
   const allItems = await itemGetAll(new Database('generate/pkm.db'))
 
-  let output = `use crate::items::ItemMetadata;
+  let output = `// THIS FILE WAS GENERATED VIA generate/gen_items.ts
+// DO NOT EDIT!
+// To update this file, make the appropriate changes in generate/pkm.db (sqlite) and rerun 'pnpm generate'
+
+use crate::items::ItemMetadata;
 
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
@@ -70,7 +74,11 @@ function convertItemPastGen(
 async function generateGen1() {
   const allItems = await itemGen1GetAll(new Database('generate/pkm.db'))
 
-  let output = `use crate::items::{ItemGen1, ItemMetadataPastGen};
+  let output = `// THIS FILE WAS GENERATED VIA generate/gen_items.ts
+// DO NOT EDIT!
+// To update this file, make the appropriate changes in generate/pkm.db (sqlite) and rerun 'pnpm generate'
+
+use crate::items::{ItemGen1, ItemMetadataPastGen};
 
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
@@ -116,7 +124,11 @@ impl ItemGen1 {
 async function generateGen2() {
   const allItems = await itemGen2GetAll(new Database('generate/pkm.db'))
 
-  let output = `use crate::items::{ItemGen2, ItemMetadataPastGen};
+  let output = `// THIS FILE WAS GENERATED VIA generate/gen_items.ts
+// DO NOT EDIT!
+// To update this file, make the appropriate changes in generate/pkm.db (sqlite) and rerun 'pnpm generate'
+
+use crate::items::{ItemGen2, ItemMetadataPastGen};
 
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
@@ -162,7 +174,11 @@ impl ItemGen2 {
 async function generateGen3() {
   const allItems = await itemGen3GetAll(new Database('generate/pkm.db'))
 
-  let output = `use crate::items::{ItemGen3, ItemMetadataPastGen};
+  let output = `// THIS FILE WAS GENERATED VIA generate/gen_items.ts
+// DO NOT EDIT!
+// To update this file, make the appropriate changes in generate/pkm.db (sqlite) and rerun 'pnpm generate'
+
+use crate::items::{ItemGen3, ItemMetadataPastGen};
 
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
@@ -221,7 +237,11 @@ impl Randomize for ItemGen3 {
 async function generateRadicalRed() {
   const allItems = await itemRadicalRedGetAll(new Database('generate/pkm.db'))
 
-  let output = `use crate::items::ItemMetadataPastGen;
+  let output = `// THIS FILE WAS GENERATED VIA generate/gen_items.ts
+// DO NOT EDIT!
+// To update this file, make the appropriate changes in generate/pkm.db (sqlite) and rerun 'pnpm generate'
+
+use crate::items::ItemMetadataPastGen;
 use crate::items::types_extra::ItemRadicalRed;
 
 pub const ITEM_MAX_RADICAL_RED: usize = ${allItems.length};
@@ -258,7 +278,11 @@ impl ItemRadicalRed {
 async function generateUnbound() {
   const allItems = await itemUnboundGetAll(new Database('generate/pkm.db'))
 
-  let output = `use crate::items::ItemMetadataPastGen;
+  let output = `// THIS FILE WAS GENERATED VIA generate/gen_items.ts
+// DO NOT EDIT!
+// To update this file, make the appropriate changes in generate/pkm.db (sqlite) and rerun 'pnpm generate'
+
+use crate::items::ItemMetadataPastGen;
 use crate::items::types_extra::ItemUnbound;
 
 pub const ITEM_MAX_UNBOUND: usize = ${allItems.length};
@@ -296,7 +320,11 @@ impl ItemUnbound {
 async function generateEmeraldExpn() {
   const allItems = await itemEmeraldExpnGetAll(new Database('generate/pkm.db'))
 
-  let output = `use crate::items::ItemMetadataPastGen;
+  let output = `// THIS FILE WAS GENERATED VIA generate/gen_items.ts
+// DO NOT EDIT!
+// To update this file, make the appropriate changes in generate/pkm.db (sqlite) and rerun 'pnpm generate'
+
+use crate::items::ItemMetadataPastGen;
 use crate::items::types_extra::ItemEmeraldExpn;
 
 pub const ITEM_MAX_EMERALD_EXPN: usize = ${allItems.length};

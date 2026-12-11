@@ -75,7 +75,11 @@ async function getAllMoves() {
 async function main() {
   const allMoves: Move[] = await getAllMoves()
 
-  let output = `pub mod bdsp_tm;
+  let output = `// THIS FILE WAS GENERATED VIA generate/gen_moves.ts
+// DO NOT EDIT!
+// To update this file, make the appropriate changes in generate/pkm.db (sqlite) and rerun 'pnpm generate'
+
+pub mod bdsp_tm;
 mod index_lookup;
 pub mod la_tutor;
 pub mod lza_plus;

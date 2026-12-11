@@ -1,3 +1,7 @@
+// THIS FILE WAS GENERATED VIA generate/gen_abilities.ts
+// DO NOT EDIT!
+// To update this file, make the appropriate changes in generate/pkm.db (sqlite) and rerun 'pnpm generate'
+
 use serde::{Serialize, Serializer};
 use std::fmt::Debug;
 use std::num::NonZeroU16;
