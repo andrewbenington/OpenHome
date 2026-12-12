@@ -1,5 +1,7 @@
 // https://github.com/rh-hideout/pokeemerald-expansion/blob/master/include/pokemon.h
 
+// TODO: switch to using zerocopy, as this code is very likely to be referenced later
+
 use crate::bytes::{AsBytes, AsBytesMut};
 use crate::result::Result;
 use crate::strings::{Gen3Encoding, Gen3TrainerString};

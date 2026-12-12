@@ -1,3 +1,10 @@
+/*
+  This module is for Emerald Expansion-based ROM hacks that do not change the save or PKM structure compared to the base project.
+  ROM hacks that have different save or PKM structures (changed, or significantly outdated) should have their own save and PKM code.
+
+  Based on: https://github.com/rh-hideout/pokeemerald-expansion/tree/expansion/1.18.0
+*/
+
 mod conversion;
 #[cfg(feature = "wasm")]
 mod pk3expn;

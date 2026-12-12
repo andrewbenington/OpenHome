@@ -1,3 +1,5 @@
+// https://github.com/rh-hideout/pokeemerald-expansion/blob/expansion/1.18.0/include/constants/species.h
+
 use std::sync::LazyLock;
 
 use bimap::BiHashMap;
