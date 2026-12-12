@@ -70,9 +70,9 @@ impl Pk1Intl {
         .expect("national dex in Pk1Intl should always have metadata")
     }
 
-    pub fn try_from_file_and_save(
+    pub fn try_from_file_and_save<T: Pk1SaveFileData>(
         mon: &Pk1IntlFile,
-        save: Option<&impl Pk1SaveFileData>,
+        save: Option<&T>,
     ) -> Result<Self> {
         Ok(Self {
             national_dex: mon.box_data.species_index.into_ndex()?,

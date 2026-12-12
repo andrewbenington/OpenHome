@@ -1,14 +1,16 @@
 use crate::gen1::gen1_zerocopy::MoveSlotZcpy;
 use crate::gen1::{gen1_pokemon_index::SpeciesGen1, gen1_zerocopy::MovePpData};
-use crate::result::Result;
+use crate::result::{Error, Result};
 use crate::strings::Gen1StringIntl;
+use crate::traits::PkmBytes;
 
 use super::gen1_zerocopy::{BigEndianU16, BigEndianU24, StatsU16Zcpy, TypeGen1};
+use arrayref::array_ref;
 use pkm_rs_resources::moves::MoveSlots;
 use pkm_rs_resources::species::GetSpeciesMetadata;
 use pkm_rs_resources::stats::calculate_stats_gen1;
 use pkm_rs_types::{Dvs, StatsPreSplit};
-use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned, transmute};
+use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned, transmute, transmute_ref};
 
 #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
 #[repr(C, packed)]
@@ -101,6 +103,8 @@ pub const PK1_FILE_SIZE_NO_HEADER: usize = PK1_FILE_SIZE - PK1_HEADER_SIZE;
 use static_assertions::const_assert_eq;
 use std::{mem::offset_of, num::NonZeroU8};
 
+const HEADER_END: u8 = 0xFF;
+
 #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
 #[repr(C, packed)]
 pub struct Pk1IntlFileHeader {
@@ -115,8 +119,13 @@ impl Pk1IntlFileHeader {
         Self {
             count: 1,
             species: species_index.to_u8(),
-            header_end: 0xFF,
+            header_end: HEADER_END,
         }
+    }
+
+    pub fn is_valid(&self) -> bool {
+        dbg!(self.header_end);
+        self.header_end == HEADER_END
     }
 }
 
@@ -171,8 +180,41 @@ impl Pk1IntlFile {
         pk1_file
     }
 
+    pub fn from_bytes_possible_header(bytes: &[u8; PK1_FILE_SIZE]) -> Self {
+        let pk1_file: &Pk1IntlFile = transmute_ref!(bytes);
+        dbg!(pk1_file._header.is_valid());
+        if pk1_file._header.is_valid() {
+            *pk1_file
+        } else {
+            dbg!(pk1_file._header.is_valid());
+            Self::from_bytes_no_header(array_ref!(bytes, 0, PK1_FILE_SIZE_NO_HEADER))
+        }
+    }
+
     pub const fn is_empty_slot(&self) -> bool {
         self.box_data.species_index.to_u8() == 0
+    }
+}
+
+impl PkmBytes for Pk1IntlFile {
+    const BOX_SIZE: usize = PK1_FILE_SIZE;
+
+    fn from_bytes(bytes: &[u8]) -> Result<Self> {
+        if let Some(no_header_array) = bytes.as_array::<PK1_FILE_SIZE_NO_HEADER>() {
+            Ok(Pk1IntlFile::from_bytes_no_header(no_header_array))
+        } else if let Some(possible_header_array) = bytes.as_array::<PK1_FILE_SIZE>() {
+            Ok(Self::from_bytes_possible_header(possible_header_array))
+        } else {
+            Err(Error::buffer_size_with_source(
+                "Pk1IntlFile",
+                PK1_FILE_SIZE,
+                bytes.len(),
+            ))
+        }
+    }
+
+    fn write_box_bytes(&self, bytes: &mut [u8]) {
+        let _ = self.write_to(bytes); // TODO: make this trait method fallible?
     }
 }
 

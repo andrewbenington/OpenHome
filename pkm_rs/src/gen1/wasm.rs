@@ -149,6 +149,13 @@ impl Pk1Intl {
         self.trainer_name.to_string_lossy()
     }
 
+    #[wasm_bindgen(setter = trainerName)]
+    pub fn set_trainer_name_wasm(&mut self, v: String) {
+        use crate::strings::Gen1StringIntl;
+
+        self.nickname = Gen1StringIntl::from_string(v);
+    }
+
     #[wasm_bindgen(getter = trainerGender)]
     pub fn trainer_gender_wasm(&self) -> BinaryGender {
         BinaryGender::Male

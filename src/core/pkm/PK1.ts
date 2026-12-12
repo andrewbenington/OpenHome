@@ -156,6 +156,10 @@ export default class PK1INTL implements PKMInterface {
     return this.inner.trainerName
   }
 
+  set trainerName(v: string) {
+    this.inner.trainerName = v
+  }
+
   get trainerFriendship() {
     return this.inner.pikachu_friendship
   }

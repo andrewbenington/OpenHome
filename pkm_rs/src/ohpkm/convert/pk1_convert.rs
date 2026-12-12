@@ -174,3 +174,36 @@ impl OhpkmConvert for Pk1Intl {
         Ok(StoredPkmBytes::Pk1(Box::new(sized_array)))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::path::PathBuf;
+
+    use crate::gen1::{Pk1Intl, Pk1IntlFile};
+    use crate::ohpkm::OhpkmV2;
+    use crate::ohpkm::convert::OhpkmConvert;
+    use crate::tests::{self, TestResult};
+
+    #[test]
+    fn same_species_and_trainer_generate_different_pids() -> TestResult<()> {
+        let clef1_file =
+            tests::pkm_from_file::<Pk1IntlFile>(&PathBuf::from("pk1").join("CLEFAIRY1.pk1"))?.0;
+        let clef2_file =
+            tests::pkm_from_file::<Pk1IntlFile>(&PathBuf::from("pk1").join("CLEFAIRY2.pk1"))?.0;
+
+        let clef1_pk1 = Pk1Intl::try_from_file_and_save::<OhpkmV2>(&clef1_file, None)?;
+        let clef2_pk1 = Pk1Intl::try_from_file_and_save::<OhpkmV2>(&clef2_file, None)?;
+
+        assert_ne!(
+            clef1_pk1.dvs, clef2_pk1.dvs,
+            "the clefairy files should have different DVs, which will cause different PIDs to be generated"
+        );
+
+        assert_ne!(
+            clef1_pk1.to_main_data().personality_value,
+            clef2_pk1.to_main_data().personality_value
+        );
+
+        Ok(())
+    }
+}
