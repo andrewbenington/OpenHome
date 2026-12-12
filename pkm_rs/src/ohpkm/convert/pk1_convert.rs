@@ -191,8 +191,10 @@ mod tests {
         let clef2_file =
             tests::pkm_from_file::<Pk1IntlFile>(&PathBuf::from("pk1").join("CLEFAIRY2.pk1"))?.0;
 
-        let clef1_pk1 = Pk1Intl::try_from_file_and_save::<OhpkmV2>(&clef1_file, None)?;
-        let clef2_pk1 = Pk1Intl::try_from_file_and_save::<OhpkmV2>(&clef2_file, None)?;
+        let clef1_pk1 = Pk1Intl::try_from_file_and_save::<OhpkmV2>(&clef1_file, None)
+            .expect("file is valid pk1");
+        let clef2_pk1 = Pk1Intl::try_from_file_and_save::<OhpkmV2>(&clef2_file, None)
+            .expect("file is valid pk1");
 
         assert_ne!(
             clef1_pk1.dvs, clef2_pk1.dvs,
