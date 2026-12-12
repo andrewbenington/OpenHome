@@ -17,6 +17,7 @@ use static_assertions::const_assert;
 use crate::gen1::pk1_buffer::Pk1IntlBoxBuffer;
 
 pub(crate) const PK1_BOXDATA_SIZE_INTL: usize = 33;
+pub(crate) const PK1_SIZE_INTL: usize = 69;
 
 const_assert!(PK1_BOXDATA_SIZE_INTL == size_of::<Pk1IntlBoxBuffer>());
 

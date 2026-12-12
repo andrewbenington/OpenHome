@@ -3,7 +3,7 @@ use std::mem::offset_of;
 use super::{BoxIndexIntl, BoxSlotIntl};
 use crate::gen1::gen1_pokemon_index::SpeciesGen1;
 use crate::gen1::pk1_buffer::{Pk1IntlBoxBuffer, Pk1IntlFile};
-use crate::gen1::{BOX_COUNT_INTL, BOX_DATA_SIZE_INTL, BOX_SLOTS_INTL, Pk1Intl};
+use crate::gen1::{BOX_COUNT_INTL, BOX_DATA_SIZE_INTL, BOX_SLOTS_INTL, PK1_SIZE_INTL, Pk1Intl};
 use crate::strings::Gen1StringIntl;
 
 use pkm_rs_types::{Language, NationalDex, OriginGame};
@@ -32,18 +32,25 @@ impl BoxSpeciesIndex {
     }
 }
 
-#[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
+const HEADER_END: u8 = 0xFF;
+
+#[derive(Debug, Clone, Copy, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
 #[repr(C, packed)]
-pub struct Gen1BoxIntl {
-    _padding: u8,
-    species_indexes: [BoxSpeciesIndex; BOX_SLOTS_INTL],
-    _gap: u8,
-    pub pkm_box_data: [Pk1IntlBoxBuffer; BOX_SLOTS_INTL],
-    pub trainer_names: [Gen1StringIntl; BOX_SLOTS_INTL],
-    pub nicknames: [Gen1StringIntl; BOX_SLOTS_INTL],
+pub struct Pk1List<const SLOTS: usize, const PKM_SIZE: usize> {
+    count: u8,
+    species_indexes: [BoxSpeciesIndex; SLOTS],
+    _header_end: u8, // seems to always be 0xff
+    pub pkm_box_data: [Pk1IntlBoxBuffer; SLOTS],
+    pub trainer_names: [Gen1StringIntl; SLOTS],
+    pub nicknames: [Gen1StringIntl; SLOTS],
 }
 
-impl Gen1BoxIntl {
+pub type Gen1BoxIntl = Pk1List<BOX_SLOTS_INTL, { PK1_SIZE_INTL }>;
+
+impl<const SLOTS: usize, const PKM_SIZE: usize> Pk1List<SLOTS, PKM_SIZE> {
+    const HEADER_SIZE: usize = SLOTS + 2;
+    const BOX_DATA_SIZE: usize = ((Self::HEADER_SIZE + PKM_SIZE + 1) * SLOTS) + 2;
+
     pub(crate) const fn new(bytes: &[u8; BOX_DATA_SIZE_INTL]) -> &Self {
         transmute_ref!(bytes)
     }

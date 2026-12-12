@@ -182,9 +182,7 @@ impl Gen1SaveIntl {
         box_slot: BoxSlotIntl,
     ) -> Option<Result<Pk1Intl>> {
         let pc_box = self.get_box(box_index);
-        let Some(mon_buffer) = pc_box.get_pk1_at(box_slot) else {
-            return None;
-        };
+        let mon_buffer = pc_box.get_pk1_at(box_slot)?;
 
         Pk1Intl::try_from_file_and_save(&mon_buffer, Some(self)).map(Ok)
     }
