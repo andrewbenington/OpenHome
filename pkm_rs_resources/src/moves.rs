@@ -7,11 +7,13 @@ mod max_pp;
 pub mod sv_tm;
 pub mod swsh_tr;
 
+use std::collections::HashMap;
 use crate::metadata_source::MetadataSource;
 use pkm_rs_types::{Generation, PkmType, read_u16_le};
 use serde::{Deserialize, Serialize, Serializer};
 use std::num::NonZeroU16;
-
+use std::sync::LazyLock;
+use bimap::BiMap;
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
 #[cfg(feature = "wasm")]
@@ -19,6 +21,7 @@ use wasm_bindgen::prelude::*;
 
 pub use max_pp::adjust_pp_between_games;
 pub use max_pp::get_base_max_pp;
+use crate::polished_crystal_moves::PolishedCrystalMove;
 
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
 #[cfg_attr(feature = "randomize", derive(Randomize))]
@@ -96,6 +99,12 @@ impl MoveSlotWithPp {
 #[cfg_attr(feature = "randomize", derive(Randomize))]
 #[derive(Debug, Default, Clone, Copy, Serialize)]
 pub struct MoveSlots([MoveSlotWithPp; 4]);
+
+impl MoveSlots {
+    pub fn new(move_slots_with_pp: [MoveSlotWithPp; 4]) -> MoveSlots {
+        MoveSlots(move_slots_with_pp)
+    }
+}
 
 impl MoveSlots {
     pub fn from_bytes<T: Into<usize> + Copy>(
@@ -299,7 +308,7 @@ impl PpUpStorage {
         bytes[pp_ups_offset] = (current_byte & mask) | (value << shift_val);
     }
 
-    fn write_pp_ups(
+    pub fn write_pp_ups(
         &self,
         bytes: &mut [u8],
         offsets: MoveDataOffsets<impl Into<usize>>,
@@ -348,7 +357,7 @@ impl MoveIndex {
 }
 
 impl Serialize for MoveIndex {
-    fn serialize<S>(&self, serializer: S) -> core::result::Result<S::Ok, S::Error>
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
         S: Serializer,
     {
@@ -407,7 +416,7 @@ impl MoveSlot {
 }
 
 impl Serialize for MoveSlot {
-    fn serialize<S>(&self, serializer: S) -> core::result::Result<S::Ok, S::Error>
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
         S: Serializer,
     {
@@ -436,6 +445,7 @@ impl From<arbitrary_int::u2> for MoveSlot {
     }
 }
 
+#[derive(Copy, Clone, Eq, Hash, PartialEq)]
 pub struct MoveMetadata {
     pub id: u16,
     pub name: &'static str,
@@ -453,6 +463,8 @@ impl MoveMetadata {
     }
 }
 
+#[derive(Copy, Clone, Eq, PartialEq)]
+#[derive(Hash)]
 pub enum MoveClass {
     Physical,
     Special,
@@ -11501,3 +11513,267 @@ const ALL_MOVES: [&MoveMetadata; 920] = [
     &MALIGNANT_CHAIN,
     &NIHIL_LIGHT,
 ];
+
+pub fn get_move(index : &u16) -> &MoveMetadata {
+    ALL_MOVES[*index as usize]
+}
+
+type LazyBiMap<K, V> = LazyLock<BiMap<K, V>>;
+
+pub const POLISHED_CRYSTAL_TO_GLOBAL_MOVE_BIMAPPING: LazyBiMap<PolishedCrystalMove, &MoveMetadata> =
+LazyLock::new(|| BiMap::from_iter ([
+    (PolishedCrystalMove::Acrobatics, &ACROBATICS),
+    (PolishedCrystalMove::KarateChop, &KARATE_CHOP),
+    (PolishedCrystalMove::DoubleSlap, &DOUBLE_SLAP),
+    (PolishedCrystalMove::AerialAce, &AERIAL_ACE),
+    (PolishedCrystalMove::DragonClaw, &DRAGON_CLAW),
+    (PolishedCrystalMove::PayDay, &PAY_DAY),
+    (PolishedCrystalMove::FirePunch, &FIRE_PUNCH),
+    (PolishedCrystalMove::IcePunch, &ICE_PUNCH),
+    (PolishedCrystalMove::Thunderpunch, &THUNDER_PUNCH),
+    (PolishedCrystalMove::Scratch, &SCRATCH),
+    (PolishedCrystalMove::XScissor, &X_SCISSOR),
+    (PolishedCrystalMove::NightSlash, &NIGHT_SLASH),
+    (PolishedCrystalMove::AirSlash, &AIR_SLASH),
+    (PolishedCrystalMove::SwordsDance, &SWORDS_DANCE),
+    (PolishedCrystalMove::Cut, &CUT),
+    (PolishedCrystalMove::Gust, &GUST),
+    (PolishedCrystalMove::WingAttack, &WING_ATTACK),
+    (PolishedCrystalMove::SuckerPunch, &SUCKER_PUNCH),
+    (PolishedCrystalMove::Fly, &FLY),
+    (PolishedCrystalMove::Dazzlingleam, &DAZZLING_GLEAM),
+    (PolishedCrystalMove::VoltSwitch, &VOLT_SWITCH),
+    (PolishedCrystalMove::VineWhip, &VINE_WHIP),
+    (PolishedCrystalMove::Stomp, &STOMP),
+    (PolishedCrystalMove::DoubleKick, &DOUBLE_KICK),
+    (PolishedCrystalMove::FlareBlitz, &FLARE_BLITZ),
+    (PolishedCrystalMove::StoneEdge, &STONE_EDGE),
+    (PolishedCrystalMove::FocusBlast, &FOCUS_BLAST),
+    (PolishedCrystalMove::ToxicSpikes, &TOXIC_SPIKES),
+    (PolishedCrystalMove::Headbutt, &HEADBUTT),
+    (PolishedCrystalMove::HornAttack, &HORN_ATTACK),
+    (PolishedCrystalMove::Trick, &TRICK),
+    (PolishedCrystalMove::Hex, &HEX),
+    (PolishedCrystalMove::Tackle, &TACKLE),
+    (PolishedCrystalMove::BodySlam, &BODY_SLAM),
+    (PolishedCrystalMove::Wrap, &WRAP),
+    (PolishedCrystalMove::TakeDown, &TAKE_DOWN),
+    (PolishedCrystalMove::Thrash, &THRASH),
+    (PolishedCrystalMove::DoubleEdge, &DOUBLE_EDGE),
+    (PolishedCrystalMove::Hail, &HAIL),
+    (PolishedCrystalMove::PoisonSting, &POISON_STING),
+    (PolishedCrystalMove::UTurn, &U_TURN),
+    (PolishedCrystalMove::PinMissile, &PIN_MISSILE),
+    (PolishedCrystalMove::Leer, &LEER),
+    (PolishedCrystalMove::Bite, &BITE),
+    (PolishedCrystalMove::Growl, &GROWL),
+    (PolishedCrystalMove::Roar, &ROAR),
+    (PolishedCrystalMove::Supersonic, &SUPERSONIC),
+    (PolishedCrystalMove::Sing, &SING),
+    (PolishedCrystalMove::SonicBoom, &SONIC_BOOM),
+    (PolishedCrystalMove::Disable, &DISABLE),
+    (PolishedCrystalMove::Acid, &ACID),
+    (PolishedCrystalMove::Ember, &EMBER),
+    (PolishedCrystalMove::Flamethrower, &FLAMETHROWER),
+    (PolishedCrystalMove::CalmMind, &CALM_MIND),
+    (PolishedCrystalMove::WaterGun, &WATER_GUN),
+    (PolishedCrystalMove::HydroPump, &HYDRO_PUMP),
+    (PolishedCrystalMove::Surf, &SURF),
+    (PolishedCrystalMove::IceBeam, &ICE_BEAM),
+    (PolishedCrystalMove::Blizzard, &BLIZZARD),
+    (PolishedCrystalMove::Psybeam, &PSYBEAM),
+    (PolishedCrystalMove::BubbleBeam, &BUBBLE_BEAM),
+    (PolishedCrystalMove::AuroraBeam, &AURORA_BEAM),
+    (PolishedCrystalMove::HyperBeam, &HYPER_BEAM),
+    (PolishedCrystalMove::Peck, &PECK),
+    (PolishedCrystalMove::DrillPeck, &DRILL_PECK),
+    (PolishedCrystalMove::CloseCombat, &CLOSE_COMBAT),
+    (PolishedCrystalMove::LowKick, &LOW_KICK),
+    (PolishedCrystalMove::Counter, &COUNTER),
+    (PolishedCrystalMove::SeismicToss, &SEISMIC_TOSS),
+    (PolishedCrystalMove::Strength, &STRENGTH),
+    (PolishedCrystalMove::Strength, &STRENGTH),
+    (PolishedCrystalMove::Absorb, &ABSORB),
+    (PolishedCrystalMove::MegaDrain, &MEGA_DRAIN),
+    (PolishedCrystalMove::LeechSeed, &LEECH_SEED),
+    (PolishedCrystalMove::Growth, &GROWTH),
+    (PolishedCrystalMove::RazorLeaf, &RAZOR_LEAF),
+    (PolishedCrystalMove::SolarBeam, &SOLAR_BEAM),
+    (PolishedCrystalMove::Poisonpowder, &POISON_POWDER),
+    (PolishedCrystalMove::StunSpore, &STUN_SPORE),
+    (PolishedCrystalMove::SleepPowder, &SLEEP_POWDER),
+    (PolishedCrystalMove::PetalDance, &PETAL_DANCE),
+    (PolishedCrystalMove::StringShot, &STRING_SHOT),
+    (PolishedCrystalMove::DragonRage, &DRAGON_RAGE),
+    (PolishedCrystalMove::FireSpin, &FIRE_SPIN),
+    (PolishedCrystalMove::FireSpin, &FIRE_SPIN),
+    (PolishedCrystalMove::Thundershock, &THUNDER_SHOCK),
+    (PolishedCrystalMove::Thunderbolt, &THUNDERBOLT),
+    (PolishedCrystalMove::ThunderWave, &THUNDER_WAVE),
+    (PolishedCrystalMove::Thunder, &THUNDER),
+    (PolishedCrystalMove::RockThrow, &ROCK_THROW),
+    (PolishedCrystalMove::Earthquake, &EARTHQUAKE),
+    (PolishedCrystalMove::Avalanche, &AVALANCHE),
+    (PolishedCrystalMove::Dig, &DIG),
+    (PolishedCrystalMove::Toxic, &TOXIC),
+    (PolishedCrystalMove::Confusion, &CONFUSION),
+    (PolishedCrystalMove::PsychicM, &PSYCHIC),
+    (PolishedCrystalMove::Hypnosis, &HYPNOSIS),
+    (PolishedCrystalMove::HoneClaws, &HONE_CLAWS),
+    (PolishedCrystalMove::Agility, &AGILITY),
+    (PolishedCrystalMove::QuickAttack, &QUICK_ATTACK),
+    (PolishedCrystalMove::Rage, &RAGE),
+    (PolishedCrystalMove::Teleport, &TELEPORT),
+    (PolishedCrystalMove::NightShade, &NIGHT_SHADE),
+    (PolishedCrystalMove::DragonPulse, &DRAGON_PULSE),
+    (PolishedCrystalMove::Screech, &SCREECH),
+    (PolishedCrystalMove::DoubleTeam, &DOUBLE_TEAM),
+    (PolishedCrystalMove::Recover, &RECOVER),
+    (PolishedCrystalMove::RockBlast, &ROCK_BLAST),
+    (PolishedCrystalMove::Minimize, &MINIMIZE),
+    (PolishedCrystalMove::Smokescreen, &SMOKESCREEN),
+    (PolishedCrystalMove::ConfuseRay, &CONFUSE_RAY),
+    (PolishedCrystalMove::AquaTail, &AQUA_TAIL),
+    (PolishedCrystalMove::DefenseCurl, &DEFENSE_CURL),
+    (PolishedCrystalMove::Barrier, &BARRIER),
+    (PolishedCrystalMove::LightScreen, &LIGHT_SCREEN),
+    (PolishedCrystalMove::Haze, &HAZE),
+    (PolishedCrystalMove::Reflect, &REFLECT),
+    (PolishedCrystalMove::FocusEnergy, &FOCUS_ENERGY),
+    (PolishedCrystalMove::FlashCannon, &FLASH_CANNON),
+    (PolishedCrystalMove::Metronome, &METRONOME),
+    (PolishedCrystalMove::Scald, &SCALD),
+    (PolishedCrystalMove::TrickRoom, &TRICK_ROOM),
+    (PolishedCrystalMove::SkillSwap, &SKILL_SWAP),
+    (PolishedCrystalMove::Lick, &LICK),
+    (PolishedCrystalMove::GunkShot, &GUNK_SHOT),
+    (PolishedCrystalMove::Venoshock, &VENOSHOCK),
+    (PolishedCrystalMove::EarthPower, &EARTH_POWER),
+    (PolishedCrystalMove::FireBlast, &FIRE_BLAST),
+    (PolishedCrystalMove::Waterfall, &WATERFALL),
+    (PolishedCrystalMove::IcicleCrash, &ICICLE_CRASH),
+    (PolishedCrystalMove::Swift, &SWIFT),
+    (PolishedCrystalMove::IronHead, &IRON_HEAD),
+    (PolishedCrystalMove::IcicleSpear, &ICICLE_SPEAR),
+    (PolishedCrystalMove::Bulldoze, &BULLDOZE),
+    (PolishedCrystalMove::Amnesia, &AMNESIA),
+    (PolishedCrystalMove::Roost, &ROOST),
+    (PolishedCrystalMove::HiJumpKick, &HIGH_JUMP_KICK),
+    (PolishedCrystalMove::Glare, &GLARE),
+    (PolishedCrystalMove::DreamEater, &DREAM_EATER),
+    (PolishedCrystalMove::PoisonJab, &POISON_JAB),
+    (PolishedCrystalMove::BulletPunch, &BULLET_PUNCH),
+    (PolishedCrystalMove::LeechLife, &LEECH_LIFE),
+    (PolishedCrystalMove::DrainingKiss, &DRAINING_KISS),
+    (PolishedCrystalMove::BraveBird, &BRAVE_BIRD),
+    (PolishedCrystalMove::Transform, &TRANSFORM),
+    (PolishedCrystalMove::WaterPulse, &WATER_PULSE),
+    (PolishedCrystalMove::DizzyPunch, &DIZZY_PUNCH),
+    (PolishedCrystalMove::Spore, &SPORE),
+    (PolishedCrystalMove::Flash, &FLASH),
+    (PolishedCrystalMove::Extrasensory, &EXTRASENSORY),
+    (PolishedCrystalMove::Splash, &SPLASH),
+    (PolishedCrystalMove::DragonDance, &DRAGON_DANCE),
+    (PolishedCrystalMove::Crabhammer, &CRABHAMMER),
+    (PolishedCrystalMove::Explosion, &EXPLOSION),
+    (PolishedCrystalMove::Bonemerang, &BONEMERANG),
+    (PolishedCrystalMove::Rest, &REST),
+    (PolishedCrystalMove::RockSlide, &ROCK_SLIDE),
+    (PolishedCrystalMove::HyperFang, &HYPER_FANG),
+    (PolishedCrystalMove::BulkUp, &BULK_UP),
+    (PolishedCrystalMove::Conversion, &CONVERSION),
+    (PolishedCrystalMove::TriAttack, &TRI_ATTACK),
+    (PolishedCrystalMove::SuperFang, &SUPER_FANG),
+    (PolishedCrystalMove::Slash, &SLASH),
+    (PolishedCrystalMove::Substitute, &SUBSTITUTE),
+    (PolishedCrystalMove::GigaImpact, &GIGA_IMPACT),
+    (PolishedCrystalMove::Sketch, &SKETCH),
+    (PolishedCrystalMove::DrainPunch, &DRAIN_PUNCH),
+    (PolishedCrystalMove::Thief, &THIEF),
+    (PolishedCrystalMove::WillOWisp, &WILL_O_WISP),
+    (PolishedCrystalMove::ZenHeadbutt, &ZEN_HEADBUTT),
+    (PolishedCrystalMove::Facade, &FACADE),
+    (PolishedCrystalMove::FlameCharge, &FLAME_CHARGE),
+    (PolishedCrystalMove::HyperVoice, &HYPER_VOICE),
+    (PolishedCrystalMove::Curse, &CURSE),
+    (PolishedCrystalMove::GyroBall, &GYRO_BALL),
+    (PolishedCrystalMove::EnergyBall, &ENERGY_BALL),
+    (PolishedCrystalMove::Aeroblast, &AEROBLAST),
+    (PolishedCrystalMove::SeedBomb, &SEED_BOMB),
+    (PolishedCrystalMove::Reversal, &REVERSAL),
+    (PolishedCrystalMove::Astonish, &ASTONISH),
+    (PolishedCrystalMove::IceShard, &ICE_SHARD),
+    (PolishedCrystalMove::Protect, &PROTECT),
+    (PolishedCrystalMove::MachPunch, &MACH_PUNCH),
+    (PolishedCrystalMove::ScaryFace, &SCARY_FACE),
+    (PolishedCrystalMove::FeintAttack, &FEINT_ATTACK),
+    (PolishedCrystalMove::SweetKiss, &SWEET_KISS),
+    (PolishedCrystalMove::BellyDrum, &BELLY_DRUM),
+    (PolishedCrystalMove::SludgeBomb, &SLUDGE_BOMB),
+    (PolishedCrystalMove::MudSlap, &MUD_SLAP),
+    (PolishedCrystalMove::Octazooka, &OCTAZOOKA),
+    (PolishedCrystalMove::Spikes, &SPIKES),
+    (PolishedCrystalMove::ZapCannon, &ZAP_CANNON),
+    (PolishedCrystalMove::Foresight, &FORESIGHT),
+    (PolishedCrystalMove::DestinyBond, &DESTINY_BOND),
+    (PolishedCrystalMove::PerishSong, &PERISH_SONG),
+    (PolishedCrystalMove::IcyWind, &ICY_WIND),
+    (PolishedCrystalMove::PowerGem, &POWER_GEM),
+    (PolishedCrystalMove::WildCharge, &WILD_CHARGE),
+    (PolishedCrystalMove::PowerWhip, &POWER_WHIP),
+    (PolishedCrystalMove::Outrage, &OUTRAGE),
+    (PolishedCrystalMove::Sandstorm, &SANDSTORM),
+    (PolishedCrystalMove::GigaDrain, &GIGA_DRAIN),
+    (PolishedCrystalMove::Endure, &ENDURE),
+    (PolishedCrystalMove::Charm, &CHARM),
+    (PolishedCrystalMove::Rollout, &ROLLOUT),
+    (PolishedCrystalMove::FalseSwipe, &FALSE_SWIPE),
+    (PolishedCrystalMove::Swagger, &SWAGGER),
+    (PolishedCrystalMove::ShellSmash, &SHELL_SMASH),
+    (PolishedCrystalMove::Spark, &SPARK),
+    (PolishedCrystalMove::BugBite, &BUG_BITE),
+    (PolishedCrystalMove::SteelWing, &STEEL_WING),
+    (PolishedCrystalMove::MeanLook, &MEAN_LOOK),
+    (PolishedCrystalMove::Attract, &ATTRACT),
+    (PolishedCrystalMove::SleepTalk, &SLEEP_TALK),
+    (PolishedCrystalMove::HealBell, &HEAL_BELL),
+    (PolishedCrystalMove::Return, &RETURN),
+    (PolishedCrystalMove::Psystrike, &PSYSTRIKE),
+    (PolishedCrystalMove::BugBuzz, &BUG_BUZZ),
+    (PolishedCrystalMove::Safeguard, &SAFEGUARD),
+    (PolishedCrystalMove::PainSplit, &PAIN_SPLIT),
+    (PolishedCrystalMove::SacredFire, &SACRED_FIRE),
+    (PolishedCrystalMove::Magnitude, &MAGNITUDE),
+    (PolishedCrystalMove::Dynamicpunch, &DYNAMIC_PUNCH),
+    (PolishedCrystalMove::Megahorn, &MEGAHORN),
+    (PolishedCrystalMove::Dragonbreath, &DRAGON_BREATH),
+    (PolishedCrystalMove::BatonPass, &BATON_PASS),
+    (PolishedCrystalMove::Encore, &ENCORE),
+    (PolishedCrystalMove::Pursuit, &PURSUIT),
+    (PolishedCrystalMove::RapidSpin, &RAPID_SPIN),
+    (PolishedCrystalMove::ShadowClaw, &SHADOW_CLAW),
+    (PolishedCrystalMove::IronTail, &IRON_TAIL),
+    (PolishedCrystalMove::MetalClaw, &METAL_CLAW),
+    (PolishedCrystalMove::AuraSphere, &AURA_SPHERE),
+    (PolishedCrystalMove::Hurricane, &HURRICANE),
+    (PolishedCrystalMove::KnockOff, &KNOCK_OFF),
+    (PolishedCrystalMove::HiddenPower, &HIDDEN_POWER),
+    (PolishedCrystalMove::CrossChop, &CROSS_CHOP),
+    (PolishedCrystalMove::AquaJet, &AQUA_JET),
+    (PolishedCrystalMove::RainDance, &RAIN_DANCE),
+    (PolishedCrystalMove::SunnyDay, &SUNNY_DAY),
+    (PolishedCrystalMove::Crunch, &CRUNCH),
+    (PolishedCrystalMove::MirrorCoat, &MIRROR_COAT),
+    (PolishedCrystalMove::NastyPlot, &NASTY_PLOT),
+    (PolishedCrystalMove::Extremespeed, &EXTREME_SPEED),
+    (PolishedCrystalMove::Ancientpower, &ANCIENT_POWER),
+    (PolishedCrystalMove::ShadowBall, &SHADOW_BALL),
+    (PolishedCrystalMove::FutureSight, &FUTURE_SIGHT),
+    (PolishedCrystalMove::RockSmashOrBrickBreak, &BRICK_BREAK),
+    (PolishedCrystalMove::Whirlpool, &WHIRLPOOL),
+    (PolishedCrystalMove::DarkPulse, &DARK_PULSE),
+    (PolishedCrystalMove::Moonblast, &MOONBLAST),
+    (PolishedCrystalMove::PlayRough, &PLAY_ROUGH),
+    (PolishedCrystalMove::DisarmVoice, &DISARMING_VOICE),
+    (PolishedCrystalMove::Struggle, &STRUGGLE),
+]));

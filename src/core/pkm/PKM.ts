@@ -64,6 +64,6 @@ export type PkmClass<P extends PKMInterface> = {
   getFormat(): PkmFormat
 }
 
-export function isRomHackFormat(format: string): format is 'PK3RR' | 'PK3UB' | 'PB8LUMI' {
-  return format === 'PK3RR' || format === 'PK3UB' || format === 'PB8LUMI'
+export function isRomHackFormat(format: string): format is 'PK3RR' | 'PK3UB' | 'PB8LUMI' | 'PK9COMPASS' | 'PK2PolishedCrystal' {
+  return format === 'PK3RR' || format === 'PK3UB' || format === 'PB8LUMI' || format === 'PK9COMPASS' || format === 'PK2PolishedCrystal'
 }

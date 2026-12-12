@@ -44,6 +44,7 @@ pub enum MetadataSource {
     #[default]
     ScarletViolet,
     LegendsZa,
+
 }
 
 impl MetadataSource {

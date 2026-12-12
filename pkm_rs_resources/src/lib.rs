@@ -18,6 +18,8 @@ pub mod species;
 pub mod stats;
 pub mod text_resource;
 pub mod variants;
+pub mod move_data;
+pub mod polished_crystal_moves;
 
 pub use pkhex_text::species_names::*;
 pub use result::*;

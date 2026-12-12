@@ -45,7 +45,7 @@ use crate::species::metadata_table::{
     gen8_la::METADATA_TABLE_LA,
     gen8_swsh::METADATA_TABLE_SWSH,
     gen9_sv::METADATA_TABLE_SV,
-    gen9_za::METADATA_TABLE_LZA,
+    gen9_za::METADATA_TABLE_LZA
 };
 
 #[derive(Clone, Copy)]
@@ -474,6 +474,7 @@ pub fn source_has_form_metadata(
     national_dex: u16,
     form_index: u16,
 ) -> bool {
+
     metadata_table_by_source(source).form_is_present(national_dex, form_index)
 }
 

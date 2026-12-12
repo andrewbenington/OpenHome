@@ -1,10 +1,11 @@
 use std::collections::HashSet;
 
 use proc_macro::TokenStream;
+use proc_macro2::Ident;
 use quote::quote;
-use syn::{
-    Data, DeriveInput, Fields, FnArg, ItemImpl, PatType, parse_macro_input, spanned::Spanned,
-};
+use syn::{Data, DeriveInput, Fields, FnArg, ItemImpl, PatType, parse_macro_input, spanned::Spanned, Field};
+use syn::punctuated::Punctuated;
+use syn::token::Comma;
 
 mod enums;
 
@@ -136,6 +137,78 @@ pub fn derive_is_shiny_8192(input: TokenStream) -> TokenStream {
 
     TokenStream::from(expanded)
 }
+
+#[proc_macro_derive(IsShinyPolishedCrystal)]
+pub fn derive_is_shiny_polished_crystal(input: TokenStream) -> TokenStream {
+
+    let input = parse_macro_input!(input as DeriveInput);
+    let struct_name = input.ident;
+
+    // Ensure it's a struct with named fields, otherwise return a compile error
+    let fields = match input.data {
+        Data::Struct(s) => match s.fields {
+            Fields::Named(f) => f.named,
+            _ => {
+                return syn::Error::new_spanned(
+                    struct_name,
+                    "IsShiny can only be derived for structs with named fields",
+                )
+                  .to_compile_error()
+                  .into();
+            }
+        },
+        _ => {
+            return syn::Error::new_spanned(struct_name, "IsShiny can only be derived for structs")
+              .to_compile_error()
+              .into();
+        }
+    };
+
+    // Check for required fields
+    let required = HashSet::from([
+        "shininess_ability_nature_byte".to_owned()
+    ]);
+
+    if let Some(value) = complain_if_fields_missing(&struct_name, fields, required) {
+        return value;
+    }
+
+    let expanded = quote! {
+        impl crate::traits::IsShiny for #struct_name {
+            fn is_shiny(&self) -> bool {
+                pkm_rs_types::extract_shininess_from_byte_polished_crystal(self.shininess_ability_nature_byte)
+            }
+
+            fn is_square_shiny(&self) -> bool {
+                false
+            }
+        }
+    };
+
+    // Shininess is determined using a simple bit shift in Polished Crystal.
+    TokenStream::from(expanded)
+}
+
+fn complain_if_fields_missing(struct_name: &Ident, fields: Punctuated<Field, Comma>, required: HashSet<String>) -> Option<TokenStream> {
+    let present_fields: HashSet<_> = fields
+      .iter()
+      .map(|f| f.ident.as_ref().unwrap().to_string())
+      .collect();
+
+    let missing: Vec<_> = required.difference(&present_fields).collect();
+
+    if !missing.is_empty() {
+        return Some(syn::Error::new_spanned(
+            struct_name,
+            format!("Missing required fields: {:?}", missing),
+        )
+          .to_compile_error()
+          .into());
+    }
+    None
+}
+
+
 
 #[proc_macro_derive(Stats)]
 pub fn derive_stats(input: TokenStream) -> TokenStream {
