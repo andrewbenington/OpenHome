@@ -678,6 +678,7 @@ impl crate::tests::PkhexJson for Ph4 {
 #[cfg(test)]
 mod tests {
     use super::Ph4;
+    use crate::ohpkm::OhpkmV2;
     use crate::tests::{self, TestResult};
     use crate::traits::IsShiny;
     use std::path::PathBuf;
@@ -798,6 +799,29 @@ mod tests {
                 "Z-A Alpha status is preserved"
             )
         }
+
+        Ok(())
+    }
+
+    #[test]
+    fn ohpkm_preserves_original() -> TestResult<()> {
+        let (pla_ph4, pla_bytes) = tests::pkm_from_file::<Ph4>(
+            &PathBuf::from("ph4").join("0067 - Machoke 21BA513FF9AC69EE.ph4"),
+        )?;
+        let pla_ohpkm = OhpkmV2::convert_with_backup(&pla_ph4, &pla_bytes)?;
+        assert!(
+            pla_ohpkm.original_data_bytes().is_some(),
+            "PH4 original data is preserved (LA)"
+        );
+
+        let (za_ph4, za_bytes) = tests::pkm_from_file::<Ph4>(
+            &PathBuf::from("ph4").join("0583 ★ - Vanillish 0275338D6E345BEE.ph4"),
+        )?;
+        let za_ohpkm = OhpkmV2::convert_with_backup(&za_ph4, &za_bytes)?;
+        assert!(
+            za_ohpkm.original_data_bytes().is_some(),
+            "PH4 original data is preserved (LZA)"
+        );
 
         Ok(())
     }
