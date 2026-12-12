@@ -4,6 +4,7 @@ mod gen1_pokemon_index;
 mod gen1_zerocopy;
 
 mod gen1_save;
+mod pk1_box_list;
 mod pk1_buffer;
 mod pk1_intl;
 #[cfg(feature = "wasm")]
@@ -26,6 +27,9 @@ pub const BOX_ROWS_INTL: u8 = 4;
 pub const BOX_COLS_INTL: u8 = 5;
 pub const BOX_SLOTS_INTL_U8: u8 = BOX_ROWS_INTL * BOX_COLS_INTL;
 pub const BOX_SLOTS_INTL: usize = BOX_SLOTS_INTL_U8 as usize;
+
+pub const SAVE_SIZE_BYTES: usize = 0x8000;
+pub const BOX_DATA_SIZE_INTL: usize = (((11 * 2) + PK1_BOXDATA_SIZE_INTL + 1) * BOX_SLOTS_INTL) + 2; // 0x462
 
 pub const STRING_LENGTH_INTL: usize = 11;
 

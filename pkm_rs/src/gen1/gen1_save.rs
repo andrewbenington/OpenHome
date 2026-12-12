@@ -2,8 +2,12 @@ use std::mem::offset_of;
 
 use super::{BOX_COUNT_INTL_U8, BoxIndexIntl, BoxSlotIntl, PK1_BOXDATA_SIZE_INTL};
 use crate::gen1::gen1_pokemon_index::SpeciesGen1;
+use crate::gen1::pk1_box_list::Gen1BoxIntl;
 use crate::gen1::pk1_buffer::{Pk1IntlBoxBuffer, Pk1IntlFile};
-use crate::gen1::{BOX_COUNT_INTL, BOX_SLOTS_INTL, Pk1Intl, STRING_LENGTH_INTL};
+use crate::gen1::{
+    BOX_COUNT_INTL, BOX_DATA_SIZE_INTL, BOX_SLOTS_INTL, Pk1Intl, SAVE_SIZE_BYTES,
+    STRING_LENGTH_INTL,
+};
 use crate::result::{Error, Result};
 use crate::strings::Gen1StringIntl;
 use crate::util;
@@ -15,8 +19,8 @@ use zerocopy::{
     FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned, transmute_mut, transmute_ref,
 };
 
-const SAVE_SIZE_BYTES: usize = 0x8000;
-const BOX_DATA_SIZE_INTL: usize = (((11 * 2) + PK1_BOXDATA_SIZE_INTL + 1) * BOX_SLOTS_INTL) + 2; // 0x462
+#[cfg(feature = "wasm")]
+use wasm_bindgen::prelude::*;
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 #[repr(u32)]
@@ -148,7 +152,7 @@ impl Gen1SaveIntl {
         (self.bytes[Offsets::CurrentBoxIndex as usize] & 0x80) != 0
     }
 
-    fn get_box(&self, box_index: BoxIndexIntl) -> Gen1BoxIntl {
+    pub(super) fn get_box(&self, box_index: BoxIndexIntl) -> Gen1BoxIntl {
         let box_bytes = if box_index.get() == self.current_box_index_raw() {
             self.current_box_bytes()
         } else {
@@ -282,72 +286,6 @@ impl Gen1SaveIntl {
         Pk1Intl::from_ohpkm(&ohpkm, strategy)
     }
 }
-
-const TOTAL_PC_MON_COUNT: usize = BOX_SLOTS_INTL * BOX_COUNT_INTL;
-
-#[cfg(feature = "wasm")]
-use wasm_bindgen::prelude::*;
-
-#[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
-#[repr(C, packed)]
-pub struct BoxSpeciesIndex(u8);
-
-const EMPTY_BOX_INDEX: u8 = 0xff;
-
-impl BoxSpeciesIndex {
-    pub const fn parse(self) -> Option<SpeciesGen1> {
-        match self.0 {
-            EMPTY_BOX_INDEX => None,
-            other_byte => SpeciesGen1::from_byte(other_byte),
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
-#[repr(C, packed)]
-pub struct Gen1BoxIntl {
-    _padding: u8,
-    species_indexes: [BoxSpeciesIndex; BOX_SLOTS_INTL],
-    _gap: u8,
-    pub pkm_box_data: [Pk1IntlBoxBuffer; BOX_SLOTS_INTL],
-    pub trainer_names: [Gen1StringIntl; BOX_SLOTS_INTL],
-    pub nicknames: [Gen1StringIntl; BOX_SLOTS_INTL],
-}
-
-impl Gen1BoxIntl {
-    const fn new(bytes: &[u8; BOX_DATA_SIZE_INTL]) -> &Self {
-        transmute_ref!(bytes)
-    }
-
-    fn new_mut(bytes: &mut [u8; BOX_DATA_SIZE_INTL]) -> &mut Self {
-        transmute_mut!(bytes)
-    }
-
-    fn get_pk1_at(&self, box_slot: BoxSlotIntl) -> Option<Pk1IntlFile> {
-        let box_data: Pk1IntlBoxBuffer = self.pkm_box_data[box_slot.to_usize()];
-        let trainer_name = self.trainer_names[box_slot.to_usize()];
-        let nickname = self.nicknames[box_slot.to_usize()];
-        Pk1IntlFile::from_box_data(box_data, trainer_name, nickname)
-    }
-
-    const fn set_pk1_at(&mut self, box_slot: BoxSlotIntl, mon: &Pk1IntlFile) {
-        self.pkm_box_data[box_slot.to_usize()] = mon.box_data;
-        self.trainer_names[box_slot.to_usize()] = mon.trainer_name;
-        self.nicknames[box_slot.to_usize()] = mon.nickname;
-    }
-}
-
-const_assert_eq!(size_of::<Gen1BoxIntl>(), BOX_DATA_SIZE_INTL);
-const_assert_eq!(offset_of!(Gen1BoxIntl, pkm_box_data), BOX_PKM_DATA_OFFSET);
-const_assert_eq!(
-    offset_of!(Gen1BoxIntl, trainer_names),
-    BOX_TRAINER_NAME_OFFSET
-);
-const_assert_eq!(offset_of!(Gen1BoxIntl, nicknames), BOX_NICKNAME_OFFSET);
-
-const BOX_PKM_DATA_OFFSET: usize = 0x16;
-const BOX_TRAINER_NAME_OFFSET: usize = 0x2aa;
-const BOX_NICKNAME_OFFSET: usize = 0x386;
 
 #[cfg(test)]
 mod tests {
