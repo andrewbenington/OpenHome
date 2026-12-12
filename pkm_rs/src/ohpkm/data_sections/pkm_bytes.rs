@@ -56,7 +56,7 @@ pub enum Tag {
     Pb8Lumi = 0xfffc,
     Pk9Compass = 0xfffb,
     // Pk3PolCrystal = 0xfffa,
-    // Pk3EmeraldExp = 0xfff9,
+    // Pk3EmeraldExpn = 0xfff9,
     // PkxCobblemon = 0xfff8,
 }
 
@@ -116,7 +116,7 @@ impl Tag {
 
             Self::Pk3Rr => PK3CFRU_PARTY_SIZE,
             Self::Pk3Ub => PK3CFRU_PARTY_SIZE,
-            // Self::Pk3EmeraldExp => PK3_PARTY_SIZE,
+            // Self::Pk3EmeraldExpn => PK3_PARTY_SIZE,
             Self::Pb8Lumi => PB8LUMI_SIZE,
             Self::Pk9Compass => PK9_SIZE,
         }
@@ -195,7 +195,7 @@ impl StoredPkmBytes {
 
             Self::Pk3Rr(_) => Tag::Pk3Rr,
             Self::Pk3Ub(_) => Tag::Pk3Ub,
-            // Self::Pk3EmeraldExpn(_) => Tag::Pk3EmeraldExp,
+            // Self::Pk3EmeraldExpn(_) => Tag::Pk3EmeraldExpn,
             Self::Pb8Lumi(_) => Tag::Pb8Lumi,
             Self::Pk9Compass(_) => Tag::Pk9Compass,
         }
@@ -230,7 +230,7 @@ impl StoredPkmBytes {
 
             Tag::Pk3Rr => Ok(Self::Pk3Rr(Box::new(copy_to_sized_array(data)))),
             Tag::Pk3Ub => Ok(Self::Pk3Ub(Box::new(copy_to_sized_array(data)))),
-            // Tag::Pk3EmeraldExp => Ok(Self::Pk3EmeraldExpn(Box::new(copy_to_sized_array(data)))),
+            // Tag::Pk3EmeraldExpn => Ok(Self::Pk3EmeraldExpn(Box::new(copy_to_sized_array(data)))),
             Tag::Pb8Lumi => Ok(Self::Pb8Lumi(Box::new(copy_to_sized_array(data)))),
             Tag::Pk9Compass => Ok(Self::Pk9Compass(Box::new(copy_to_sized_array(data)))),
         }

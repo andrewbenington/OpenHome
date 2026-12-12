@@ -47,7 +47,7 @@ pub enum PkmFormat {
     PB8LUMI,
     PK9Compass,
     // Pk2PolCrystal,
-    // PK3EmeraldExp,
+    // Pk3EmeraldExpn,
     // PkxCobblemon
 }
 
