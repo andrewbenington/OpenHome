@@ -2,20 +2,20 @@
 use pkm_rs_resources::metadata_source::MetadataSource;
 
 mod convert;
+mod data_sections;
 #[allow(deprecated)]
 mod deprecated;
 mod id;
 mod issues;
-mod v2;
-mod v2_sections;
+mod ohpkm_v2;
 
 pub mod extra_form;
 pub mod v1;
 
 pub use convert::OhpkmConvert;
+pub use data_sections::UnknownHandlerSave;
 pub use id::OpenHomeId;
-pub use v2::OhpkmV2;
-pub use v2_sections::UnknownHandlerSave;
+pub use ohpkm_v2::OhpkmV2;
 
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;

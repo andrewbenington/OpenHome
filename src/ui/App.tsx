@@ -1,21 +1,17 @@
 import { BackendContext } from '@openhome-core/backend'
+import { AppBackend } from '@openhome-core/backend/appBackend'
 import BackendInterface from '@openhome-core/backend/backendInterface'
 import useBackend from '@openhome-core/backend/useBackend'
-import { TauriBackend } from '@openhome-core/tauri/backend'
 import { R } from '@openhome-core/util/functional'
 import AppTabs from '@openhome-ui/AppTabs'
 import useIsDarkMode from '@openhome-ui/hooks/darkMode'
 import { useTitledErrorDisplay } from '@openhome-ui/hooks/displayError'
-import { TransactionStateProvider } from '@openhome-ui/state/app-state'
+import { AppStateProvider } from '@openhome-ui/state/app-state'
 import { AppInfoContext, appInfoInitialState, appInfoReducer } from '@openhome-ui/state/appInfo'
 import PokemonDndContext from '@openhome-ui/state/drag-and-drop/PokemonDndContext'
 import { ErrorContext, errorReducer } from '@openhome-ui/state/error'
-import { ItemBagContext, itemBagReducer } from '@openhome-ui/state/items'
 import { LookupsProvider } from '@openhome-ui/state/lookups'
-import { MouseContext, mouseReducer } from '@openhome-ui/state/mouse'
 import { SavesProvider } from '@openhome-ui/state/saves'
-import ErrorMessageModal from '@openhome-ui/top-level/ErrorMessageModal'
-import UpdateMessageModal from '@openhome-ui/top-level/UpdateMessageModal'
 import { Flex, Text, Theme } from '@radix-ui/themes'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useCallback, useEffect, useEffectEvent, useReducer, useState } from 'react'
@@ -23,11 +19,8 @@ import './App.css'
 import BanksAndBoxesProvider from './state-zustand/banks-and-boxes/Provider'
 import { useBanksAndBoxes } from './state-zustand/banks-and-boxes/store'
 import ConvertStrategiesProvider from './state/convert-strategies/ConvertStrategiesProvider'
-import {
-  defaultMultiSelectState,
-  MultiSelectContext,
-  MultiSelectState,
-} from './state/drag-and-drop/useMultiSelect'
+import { useMultiSelectToggle } from './state/drag-and-drop/useMultiSelect'
+import { ItemBagProvider } from './state/items/ItemBagProvider'
 import PluginsProvider from './state/plugin/PluginProvider'
 
 const ZOOM_CHANGE_PCT = 5
@@ -51,7 +44,7 @@ export default function App() {
       radius="small"
     >
       <div id="app-container" className="root">
-        <BackendContext value={TauriBackend}>
+        <BackendContext value={AppBackend}>
           <ErrorContext value={[errorState, errorDispatch]}>
             <QueryClientProvider client={queryClient}>
               <BanksAndBoxesProvider>
@@ -66,17 +59,10 @@ export default function App() {
 }
 
 function AppWithBackend() {
-  const [mouseState, mouseDispatch] = useReducer(mouseReducer, { shift: false })
-  const [multiSelectState, setMultiSelectState] =
-    useState<MultiSelectState>(defaultMultiSelectState())
   const [appInfoState, appInfoDispatch] = useReducer(appInfoReducer, appInfoInitialState)
   const [settingsLoading, setSettingsLoading] = useState(false)
   const { saveChanges } = useBanksAndBoxes()
-  const [bagState, bagDispatch] = useReducer(itemBagReducer, {
-    itemCounts: {},
-    modified: false,
-    loaded: false,
-  })
+  const MultiSelect = useMultiSelectToggle()
 
   const backend = useBackend()
   const displayTitledError = useTitledErrorDisplay()
@@ -162,6 +148,17 @@ function AppWithBackend() {
     }
   }, [appInfoState.settings.zoomLevel])
 
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        MultiSelect.setEnabled(false)
+      }
+    }
+    window.addEventListener('keydown', handler, true)
+    return () => window.removeEventListener('keydown', handler, true)
+  }, [MultiSelect])
+
   const getEnabledSaveTypes = useCallback(() => {
     return appInfoState.officialSaveTypes
       .concat(appInfoState.extraSaveTypes)
@@ -175,33 +172,27 @@ function AppWithBackend() {
   return (
     <AppInfoContext value={[appInfoState, appInfoDispatch, getEnabledSaveTypes]}>
       <PluginsProvider>
-        <TransactionStateProvider>
-          <MouseContext value={[mouseState, mouseDispatch]}>
-            <LookupsProvider>
-              <ConvertStrategiesProvider>
-                <ItemBagContext value={[bagState, bagDispatch]}>
-                  <SavesProvider>
-                    <MultiSelectContext value={[multiSelectState, setMultiSelectState]}>
-                      <PokemonDndContext>
-                        {settingsLoading ? (
-                          <Flex width="100%" height="100vh" align="center" justify="center">
-                            <Text size="9" weight="bold">
-                              OpenHome
-                            </Text>
-                          </Flex>
-                        ) : (
-                          <AppTabs />
-                        )}
-                        <ErrorMessageModal />
-                        <UpdateMessageModal />
-                      </PokemonDndContext>
-                    </MultiSelectContext>
-                  </SavesProvider>
-                </ItemBagContext>
-              </ConvertStrategiesProvider>
-            </LookupsProvider>
-          </MouseContext>
-        </TransactionStateProvider>
+        <AppStateProvider>
+          <LookupsProvider>
+            <ConvertStrategiesProvider>
+              <ItemBagProvider>
+                <SavesProvider>
+                  <PokemonDndContext>
+                    {settingsLoading ? (
+                      <Flex width="100%" height="100vh" align="center" justify="center">
+                        <Text size="9" weight="bold">
+                          OpenHome
+                        </Text>
+                      </Flex>
+                    ) : (
+                      <AppTabs />
+                    )}
+                  </PokemonDndContext>
+                </SavesProvider>
+              </ItemBagProvider>
+            </ConvertStrategiesProvider>
+          </LookupsProvider>
+        </AppStateProvider>
       </PluginsProvider>
     </AppInfoContext>
   )

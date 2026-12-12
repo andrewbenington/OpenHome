@@ -551,7 +551,7 @@ impl BlockData {
 )]
 #[derive(Debug, Clone, Hash)]
 pub struct ObjectBlock {
-    #[serde(with = "serde_bytes")]
+    #[cfg_attr(feature = "wasm", serde(with = "serde_bytes"))]
     #[tsify(type = "Uint8Array<ArrayBuffer>")]
     bytes: Vec<u8>,
 }
@@ -559,6 +559,10 @@ pub struct ObjectBlock {
 impl ObjectBlock {
     pub const fn new(bytes: Vec<u8>) -> Self {
         Self { bytes }
+    }
+
+    pub fn into_bytes(self) -> Vec<u8> {
+        self.bytes
     }
 
     pub fn bytes(&self) -> &[u8] {

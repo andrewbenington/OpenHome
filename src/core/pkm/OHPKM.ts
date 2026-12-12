@@ -1,6 +1,6 @@
 import { PKMInterface } from '@openhome-core/pkm/interfaces'
 import { isWasmFormat, WasmPkmFormat } from '@openhome-core/pkm/PKM'
-import { Gen34ContestRibbons, Gen34TowerRibbons } from '@openhome-core/resources'
+import { Gen34ContestRibbons, Gen34TowerRibbons, Moves } from '@openhome-core/resources'
 import { NationalDex } from '@openhome-core/resources/consts/NationalDex'
 import {
   LZA_BASE_TM_BYTES,
@@ -12,6 +12,7 @@ import {
   movesFromSwshTrFlags,
   SWSH_TR_BYTE_COUNT,
 } from '@openhome-core/resources/moves/flags'
+import { PluginIdentifier } from '@openhome-core/tauri/spectaCommands'
 import {
   expectExhaustive,
   getFlag,
@@ -60,7 +61,7 @@ import {
 } from '@pkm-rs/pkg'
 import dayjs, { Dayjs } from 'dayjs'
 import Prando from 'prando'
-import { PluginIdentifier, SAV } from '../save/interfaces'
+import { SAV } from '../save/interfaces'
 import { PkmConverter } from './conversion/converter'
 import { isEvolution } from './Lookup'
 import {
@@ -88,6 +89,11 @@ export class OHPKM extends OhpkmWasm implements PKMInterface {
     } else {
       const other = arg
       super(new Uint8Array())
+
+      if (isWasmFormat(other)) {
+        // formats ported to wasm should build OHPKMs via  OHPKM.fromWasmImpl
+        throw new Error('Attempting to build OHPKM from WASM format mon')
+      }
 
       this.startedTrackingTimestamp = dayjs()
 
@@ -172,7 +178,7 @@ export class OHPKM extends OhpkmWasm implements PKMInterface {
         this.nature = other.nature ?? NatureIndex.newFromModulo(other.exp)
 
         this.personalityValue = generatePk3CompatiblePid(
-          PidGenerationParametersJs.new(
+          PidGenerationParametersJs.seeded_random_pid(
             other.nationalDex,
             other.formIndex,
             other.nature,
@@ -180,7 +186,10 @@ export class OHPKM extends OhpkmWasm implements PKMInterface {
             other.isShiny(),
             other.formIndex,
             other.trainerID,
-            other.secretID
+            other.secretID,
+            other.dvs
+              ? (other.dvs.atk << 12) | (other.dvs.def << 8) | (other.dvs.spc << 4) | other.dvs.spe // hp is derived from other dvs, and this needs to fit in a u32
+              : other.exp & 0xffffffff
           ),
           new PkmConverter(other.format, getDefaultConvertStrategy()).pidModificationStrategy(
             'Odds8192'
@@ -306,12 +315,7 @@ export class OHPKM extends OhpkmWasm implements PKMInterface {
       this.consoleRegion = other.consoleRegion ?? 0
       this.formArgument = other.formArgument ?? 0
 
-      this.geolocations = other.geolocations
-
       this.trainerAffection = other.trainerAffection ?? 0
-
-      this.trainingBagHits = other.trainingBagHits
-      this.trainingBag = other.trainingBag
 
       this.fullness = other.fullness ?? 0
       this.enjoyment = other.enjoyment ?? 0
@@ -325,7 +329,6 @@ export class OHPKM extends OhpkmWasm implements PKMInterface {
         this.weightScalar = other.weightScalar
       }
 
-      this.resortEventStatus = other.resortEventStatus
       this.avs = other.avs
 
       this.handlerLanguage = other.handlerLanguage ?? 0
@@ -353,10 +356,6 @@ export class OHPKM extends OhpkmWasm implements PKMInterface {
       this.flag2LA = other.flag2LA
       this.unknownA0 = other.unknownA0
       this.unknownF3 = other.unknownF3
-
-      this.tmFlagsLzaBase = other.tmFlagsLzaBase
-      this.tmFlagsLzaDlc = other.tmFlagsLzaDlc
-      this.plusMoveFlags = other.plusMoveFlags?.clone()
 
       if (other.heightScalar !== undefined && other.weightScalar !== undefined) {
         this.heightScalar = other.heightScalar
@@ -594,7 +593,7 @@ export class OHPKM extends OhpkmWasm implements PKMInterface {
   }
 
   get plusMovesLza() {
-    return this.plusMoveFlags?.getMoveIds() ?? []
+    return Array.from(this.plusMoveFlags?.getMoveIds() ?? []).map((id) => Moves[id])
   }
 
   unionPlusFlagsLza(otherPlusFlags: PlusMoveFlags) {
@@ -1127,6 +1126,8 @@ function monFormatToOriginalDataTag(format: PkmFormat): Option<Tag> {
       return Tag.Pb7
     case 'PK8':
       return Tag.Pk8
+    case 'PH4':
+      return Tag.Ph4
     case 'PA8':
       return Tag.Pa8
     case 'PB8':
@@ -1171,6 +1172,8 @@ export function originalDataTagToMonFormat(tag: Tag): PkmFormat {
       return 'PB7'
     case Tag.Pk8:
       return 'PK8'
+    case Tag.Ph4:
+      return 'PH4'
     case Tag.Pa8:
       return 'PA8'
     case Tag.Pb8:

@@ -3,7 +3,7 @@ import UTFToGen4Map from './utfToGen4Map'
 
 const G1_TERMINATOR = 0x50
 
-const GBStringDict: { [key: number]: string } = {
+export const GBStringDictInt: { [key: number]: string } = {
   0x7f: ' ',
   0x80: 'A',
   0x81: 'B',
@@ -135,7 +135,7 @@ export type GBEncoding = 'Int' | 'Jpn'
  *   hiragana + handakuten: plain byte - 0x86 (ぱ 0x44 ... ぽ 0x48)
  * ベ/ペ share the hiragana べ/ぺ glyphs (as ヘ shares へ).
  */
-const GBStringDictJpn: { [key: number]: string } = (() => {
+export const GBStringDictJpn: { [key: number]: string } = (() => {
   const dict: { [key: number]: string } = {
     0x7f: ' ',
     0xe3: 'ー',
@@ -149,7 +149,7 @@ const GBStringDictJpn: { [key: number]: string } = (() => {
   const katakana =
     'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフホマミムメモヤユヨラルレロワヲンッャュョィ'
   const hiragana =
-    'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんっゃゅょ'
+    'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらリるれろわをんっゃゅょ'
 
   Array.from(katakana).forEach((char, i) => {
     dict[0x80 + i] = char
@@ -227,7 +227,7 @@ const GBStringDictJpn: { [key: number]: string } = (() => {
 })()
 
 const getGBStringDict = (encoding: GBEncoding) =>
-  encoding === 'Jpn' ? GBStringDictJpn : GBStringDict
+  encoding === 'Jpn' ? GBStringDictJpn : GBStringDictInt
 
 const buildEncodeMap = (dict: { [key: number]: string }) => {
   const map = new Map<string, number>()
@@ -259,7 +259,7 @@ const gbEncodeMaps: Record<GBEncoding, Map<string, number>> = (() => {
       jpnMap.set(katakana, byte)
     }
   })
-  return { Int: buildEncodeMap(GBStringDict), Jpn: jpnMap }
+  return { Int: buildEncodeMap(GBStringDictInt), Jpn: jpnMap }
 })()
 
 /**

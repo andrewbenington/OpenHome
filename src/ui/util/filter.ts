@@ -2,7 +2,7 @@ import { OhpkmIdentifier } from '@openhome-core/pkm/Lookup'
 import { getTypes, isMegaStone, isZCrystal } from '@openhome-core/pkm/util'
 import { DisplayDataOhpkm, FormSpecifiersForFormat } from '@openhome-core/pkm/util/pkmInterface'
 import { Move } from '@openhome-core/resources'
-import { PluginIdentifier } from '@openhome-core/save/interfaces'
+import { PluginIdentifier } from '@openhome-core/tauri/spectaCommands'
 import * as types from '@openhome-core/util/types'
 import {
   AbilityIndex,
@@ -10,7 +10,6 @@ import {
   HyperTraining,
   OriginGame,
   PkmType,
-  PlusMoveFlags,
   ShinyLeaves,
   StatsPreSplit,
 } from '@pkm-rs/pkg'
@@ -60,7 +59,7 @@ export type FilterableMon = FormSpecifiersForFormat &
     isShiny: () => boolean
     isSquareShiny: () => boolean
 
-    plusMoveFlags?: PlusMoveFlags
+    plusMovesLza?: Move[]
     tmMovesLza?: Move[]
     tmMovesSv?: Move[]
     tmMovesSVDLC?: Move[]

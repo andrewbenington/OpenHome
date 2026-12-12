@@ -313,6 +313,14 @@ export const commands = {
       else return { status: 'error', error: e as any }
     }
   },
+  async getOhpkmCount(): Promise<Result<number, CommandError>> {
+    try {
+      return { status: 'ok', data: await TAURI_INVOKE('get_ohpkm_count') }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
   async getLogsToday(filter: LogFilterJs): Promise<Result<LogsResponse, CommandError>> {
     try {
       return { status: 'ok', data: await TAURI_INVOKE('get_logs_today', { filter }) }
@@ -502,7 +510,7 @@ export type PaginatedPage<T> = {
   totalCount: number
 }
 export type PaginationCursor = { pageSize: number; pageIndex: number }
-export type PathData = { raw: string; name: string; dir: string; ext: string; separator: string }
+export type PathData = { raw: string; name: string; dir: string; ext: string; sep: string }
 export type PkmType =
   | 'Normal'
   | 'Fighting'

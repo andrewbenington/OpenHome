@@ -134,7 +134,7 @@ export class BdspSave extends OfficialSAV<PB8> {
   getBoxCount = () => BOX_COUNT
 
   buildPKM(bytes: ArrayBuffer, encrypted: boolean): PB8 {
-    return PB8.fromBytes(bytes, encrypted)
+    return PB8.fromBytes(bytes, { encrypted })
   }
 
   getMonBoxSizeBytes(): number {

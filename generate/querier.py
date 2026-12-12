@@ -1,3 +1,4 @@
+import hashlib
 import logging
 import subprocess
 import urllib.request
@@ -7,10 +8,9 @@ from typing import Literal, Self
 
 import requests
 from bs4 import BeautifulSoup
-from pydantic import BaseModel
-
 from models import GENDER_DIFFERENCES, PokemonForm
 from national_dex import NationalDex
+from pydantic import BaseModel
 
 logger = logging.getLogger(__name__)
 
@@ -155,12 +155,12 @@ class PokemonSpriteGroup(BaseModel):
             elif form_name == "-Masterpiece" or "-Busted" in form_name:
                 form_name = ""
 
-        shiny_suffix = "_s" if self.is_shiny else ""
+        shiny_suffix = "_shiny" if self.is_shiny else ""
 
         if self.sprite_source == SpriteSource.HOME and "Vivillon" in form.name:
             form_name = form_name[1:4]
-            shiny_suffix = "_s" if self.is_shiny else ""
-
+            shiny_suffix = "_shiny" if self.is_shiny else ""
+            
         form_suffix = (
             ""
             if form.form_index == 0
@@ -169,6 +169,21 @@ class PokemonSpriteGroup(BaseModel):
             )
             else form_name
         )
+
+        if self.sprite_source == SpriteSource.CHAMPIONS and "Tatsugiri" in form.name and "Tatsugiri" in form.name:
+            form_name = form_name[1:4]
+            shiny_suffix = " shiny" if self.is_shiny else ""
+            if (
+                self.sprite_source == SpriteSource.CHAMPIONS
+                and "Tatsugiri" in form.name
+                and "Mega" in form.name
+            ):
+                # Tatsugiri's Mega sprites share one file regardless of Curly/Droopy/Stretchy
+                form_suffix = "-Mega"
+                shiny_suffix = "_shiny" if self.is_shiny else ""
+                filename = f"Menu_Champs_{978:04d}{form_suffix}{shiny_suffix}.png"
+                
+                bulbagarden_image_url_from_page(f"https://archives.bulbagarden.net/wiki/File:{filename}")
 
         bulbaFilePage = f"https://archives.bulbagarden.net/wiki/File:{self.sprite_source.prefix()}{str(form.national_dex).zfill(4)}{form_suffix}{shiny_suffix}.png"
 
@@ -188,7 +203,7 @@ class SpriteSource(StrEnum):
     def prefix(self) -> str | None:
         match self:
             case SpriteSource.CHAMPIONS:
-                return "Menu_CP_"
+                return "Menu_Champs_"
             case SpriteSource.HOME:
                 return "HOME"
 
@@ -254,6 +269,10 @@ class SpriteSource(StrEnum):
         return self != SpriteSource.RED_BLUE and self != SpriteSource.CHAMPIONS
 
 
+HEADERS = {
+    "User-Agent": "OpenHome generate/querier.py (https://github.com/andrewbenington/OpenHome)",
+}
+
 class SpriteArchive(StrEnum):
     BULBAGARDEN = "bulbagarden"
     POKEMON_DB = "pokemon_db"
@@ -261,11 +280,15 @@ class SpriteArchive(StrEnum):
     def search_for_image_url(
         self, form: PokemonForm, group: PokemonSpriteGroup
     ) -> str | None:
-        match self:
-            case SpriteArchive.BULBAGARDEN:
-                return group.bulbagarden_sprite_url(form)
-            case SpriteArchive.POKEMON_DB:
-                return group.build_pokemon_db_url(form)
+        try:
+            match self:
+                case SpriteArchive.BULBAGARDEN:
+                    return group.bulbagarden_sprite_url(form)
+                case SpriteArchive.POKEMON_DB:
+                    return group.build_pokemon_db_url(form)
+        except Exception as e:
+            logger.error(e)
+            return None
 
     def download_png_convert_webp(
         self,
@@ -282,7 +305,7 @@ class SpriteArchive(StrEnum):
                 f"{filename.replace("png", "webp")} already exists in {directory}"
             )
             return DownloadResult.SKIPPED
-
+        
         url = self.search_for_image_url(form, group)
         if not url:
             return DownloadResult.FAILED
@@ -290,7 +313,7 @@ class SpriteArchive(StrEnum):
         logger.info(f"Downloading {filename} from {url}...")
         try:
             opener = urllib.request.build_opener()
-            opener.addheaders = [("User-agent", "Mozilla/5.0")]
+            opener.addheaders = [("User-agent", HEADERS['User-Agent'])]
             urllib.request.install_opener(opener)
             png_path = subdirectory / filename
             urllib.request.urlretrieve(url, png_path)
@@ -301,32 +324,37 @@ class SpriteArchive(StrEnum):
             logger.error(f"\tError downloading: {e}")
 
             return DownloadResult.FAILED
+        
+CACHE_DIR = Path("~/.cache/bulbagarden")
+
+def _get_page_cached(url: str) -> str:
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    cache_file = CACHE_DIR / f"{hashlib.sha256(url.encode()).hexdigest()}.html"
+
+    if cache_file.exists():
+        return cache_file.read_text(encoding="utf-8")
+
+    session = requests.Session()
+    session.headers.update(HEADERS)
+    response = session.get(url)
+    
+    response.raise_for_status()  # don't cache error pages
+    cache_file.write_text(response.text, encoding="utf-8")
+    return response.text
 
 
 def bulbagarden_image_url_from_page(url: str) -> str | None:
-    # Send an HTTP request to the URL and get the page content
-    response = requests.get(url)
-    page_content = response.text
-
-    # Create a BeautifulSoup object to parse the page content
+    page_content = _get_page_cached(url)
     soup = BeautifulSoup(page_content, "html.parser")
 
     # Find the first image whose alt attribute starts with "File:"
-    target_img = None
-
     for img in soup.find_all("img"):
         alt_text = img.get("alt")
         if alt_text and str(alt_text).startswith("File:"):
-            target_img = img
-            break
-
-    # If a matching image is found, download it
-    if target_img:
-        return str(target_img.get("src"))
+            return str(img.get("src"))
 
     logger.error(f"no image found for {url}")
-
-
+    return None
 type Failed = Literal[False]
 type Downloaded = Literal[True]
 

@@ -15,7 +15,7 @@ import {
 } from '@pkm-rs/pkg'
 import { OHPKM } from '../pkm/OHPKM'
 import { Box, BoxAndSlot, OfficialSAV } from './interfaces'
-import { LookupType } from './util'
+import { LookupType } from './types'
 import {
   areGen2JapanCrystalChecksumsValid,
   areGen2JapanGoldSilverChecksumsValid,
@@ -49,7 +49,7 @@ export class G1SAV extends OfficialSAV<PK1> {
   BOX_NICKNAME_OFFSET = 0x386
 
   origin: OriginGame = OriginGame.Red
-  isPlugin: false = false
+  isPlugin = false as const
 
   boxRows = 4
   boxColumns = 5

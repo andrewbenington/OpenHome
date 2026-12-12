@@ -16,6 +16,7 @@ import {
   MarkingsSixShapes,
   MetadataSummaryLookup,
   NatureIndex,
+  OriginGame,
   OriginGames,
   SpeciesLookup,
 } from '@pkm-rs/pkg'
@@ -23,7 +24,7 @@ import * as stringLogic from '../util/stringConversion'
 import * as types from '../util/types'
 import { generatePersonalityValuePreservingAttributes, MoveFilter } from '../util/util'
 import { PkmConverter } from './conversion/converter'
-import { PkmConstructorOptions } from './PKM'
+import { PkmBuildOptions, PkmFromBytesOptions } from './types'
 import { modernStatCalc } from './util'
 import * as encryption from './util/encryption'
 import { filterRibbons } from './util/ribbonLogic'
@@ -78,7 +79,7 @@ export default class PK5 {
   checksum: number = 0
   originalBytes?: ArrayBuffer
 
-  constructor(arg: ArrayBuffer | OHPKM, options: PkmConstructorOptions) {
+  constructor(arg: ArrayBuffer | OHPKM, options: PkmBuildOptions) {
     const { encrypted } = options
     if (arg instanceof ArrayBuffer) {
       let buffer = arg
@@ -213,7 +214,24 @@ export default class PK5 {
       this.eggLocationIndex = other.eggLocationIndex ?? 0
 
       this.gameOfOrigin = metData.gameOfOrigin
-      this.metLocationIndex = metData.locationIndex
+      if (metData.locationIndex === 30001) {
+        // G3/G4 Pokemon transferred using Poke Transfer had their met location erased.
+        if (OriginGames.isGba(metData.locationIndex)) {
+          this.metLocationIndex = 254 // (in-game trade)
+        } else if (
+          (this.gameOfOrigin >= OriginGame.HeartGold && this.gameOfOrigin <= OriginGame.Platinum) ||
+          this.gameOfOrigin === OriginGame.BattleRevolution
+        ) {
+          this.metLocationIndex = 0x37 // Pal Park
+        } else if (this.gameOfOrigin === OriginGame.ColosseumXd) {
+          this.metLocationIndex = 0 // distant land
+        } else {
+          this.metLocationIndex = metData.locationIndex // not legal, just store as-is
+        }
+      } else {
+        this.metLocationIndex = metData.locationIndex // Gen 5 native
+      }
+
       this.pokerusByte = other.pokerusByte
       if (other.ball && PK5.maxValidBall() >= other.ball) {
         this.ball = other.ball
@@ -228,15 +246,15 @@ export default class PK5 {
       this.currentHP = other.currentHP ?? 0
       this.ribbons = filterRibbons(other.ribbons ?? [], [Gen4Ribbons], '')
       this.isFatefulEncounter = other.isFatefulEncounter ?? false
-      this.nickname = converter.nickname(other)
-      this.trainerName = other.trainerName
+      this.nickname = converter.nickname(other, 10)
+      this.trainerName = other.trainerName.slice(0, 7)
       this.trainerGender = other.trainerGender
     }
     this.checksum = this.calculateChecksum() // MUST GO AFTER ALL FIELDS ARE INITIALIZED
   }
 
-  static fromBytes(buffer: ArrayBuffer, encrypted?: boolean): PK5 {
-    return new PK5(buffer, { encrypted })
+  static fromBytes(buffer: ArrayBuffer, options: PkmFromBytesOptions = {}): PK5 {
+    return new PK5(buffer, options)
   }
 
   static fromOhpkm(ohpkm: OHPKM, strategy: ConvertStrategy): Errorable<PK5> {
@@ -322,7 +340,7 @@ export default class PK5 {
         .filter((index) => index > -1 && index < 20)
     )
     byteLogic.setFlag(dataView, 0x40, 0, this.isFatefulEncounter)
-    stringLogic.writeGen5StringToBytes(dataView, this.nickname, 0x48, 12)
+    stringLogic.writeGen5StringToBytes(dataView, this.nickname, 0x48, 10)
     stringLogic.writeGen5StringToBytes(dataView, this.trainerName, 0x68, 8)
     byteLogic.setGenderFlag(dataView, 0x84, 7, this.trainerGender)
     dataView.setUint16(0x6, this.checksum, true)

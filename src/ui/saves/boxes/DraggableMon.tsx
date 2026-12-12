@@ -27,7 +27,7 @@ const getBackgroundDetails = (disabled?: boolean) => {
 
 interface DraggableMonProps {
   className?: string
-  onClick: () => void
+  onClick: (e: React.MouseEvent) => void
   disabled?: boolean
   mon: DraggableMonData
   style: CSSProperties
@@ -107,7 +107,7 @@ const DraggableMon = (props: DraggableMonProps) => {
 
   return (
     <div
-      id={props.dragID}
+      id={`draggable-${props.dragID}`}
       className={cssClass('fill-parent flex-centered draggable-mon').with(className).build()}
       ref={ref}
       style={{

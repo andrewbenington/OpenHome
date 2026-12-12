@@ -209,7 +209,7 @@ export class G8LumiSAV extends PluginSAV<PB8LUMI> {
 
   // Builds a Luminescent Platinum Pokémon instance from raw bytes
   buildPKM(bytes: ArrayBuffer, encrypted: boolean): PB8LUMI {
-    return PB8LUMI.fromBytes(bytes, encrypted)
+    return PB8LUMI.fromBytes(bytes, { encrypted })
   }
 
   // Converts an OpenHome Pokémon into the Luminescent format

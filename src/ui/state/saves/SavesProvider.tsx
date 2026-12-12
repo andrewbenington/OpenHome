@@ -1,8 +1,7 @@
+import { AppBackend } from '@openhome-core/backend/appBackend'
 import useBackend from '@openhome-core/backend/useBackend'
-import { OhpkmIdentifier } from '@openhome-core/pkm/Lookup'
-import { OHPKM } from '@openhome-core/pkm/OHPKM'
-import { SAVClass } from '@openhome-core/save/util'
-import { $R, Option, R, range, Result } from '@openhome-core/util/functional'
+import { SAVClass } from '@openhome-core/save/types'
+import { $R, Option, partitionResults, R, range, Result } from '@openhome-core/util/functional'
 import { NowOrLater } from '@openhome-core/util/promise'
 import { Dialog } from '@openhome-ui/components/dialog/Dialog'
 import PromptDialog from '@openhome-ui/components/dialog/PromptDialog'
@@ -12,7 +11,6 @@ import { Button, Callout, Flex } from '@radix-ui/themes'
 import {
   ReactNode,
   useCallback,
-  useContext,
   useEffect,
   useEffectEvent,
   useReducer,
@@ -22,9 +20,10 @@ import {
 import { useNavigate } from 'react-router'
 import { useBanksAndBoxes } from '../../state-zustand/banks-and-boxes/store'
 import { useConvertStrategies } from '../convert-strategies'
-import { ItemBagContext } from '../items/reducer'
+import { useItemBag } from '../items'
 import { useOhpkmStore } from '../ohpkm'
 import { openSavesReducer, SavesContext } from './reducer'
+import { formatSaveError, SaveError } from './useSaves'
 
 export type SavesProviderProps = {
   children: ReactNode
@@ -34,7 +33,7 @@ type SaveTypeCallback = (saveType?: NowOrLater<SAVClass>) => unknown
 
 export default function SavesProvider({ children }: SavesProviderProps) {
   const backend = useBackend()
-  const [itemBagState, bagDispatch] = useContext(ItemBagContext)
+
   const [releaseWarningDisplayed, setReleaseWarningDisplayed] = useState(false)
   const [saving, setSaving] = useState(false)
   const [changesSavedDisplayed, setChangesSavedDisplayed] = useState(false)
@@ -50,6 +49,7 @@ export default function SavesProvider({ children }: SavesProviderProps) {
   const navigate = useNavigate()
   const ohpkmStore = useOhpkmStore()
   const { reloadBankStore } = useBanksAndBoxes()
+  const itemBag = useItemBag()
 
   const promptDisambiguation = useCallback(async (possibleSaveTypes: SAVClass[]) => {
     setDisambiguationSaveTypes(possibleSaveTypes)
@@ -79,7 +79,7 @@ export default function SavesProvider({ children }: SavesProviderProps) {
       if (R.isErr(result)) {
         displayError('Error Starting Save Transaction', result.error)
         setSaving(false)
-        return R.Err([TransactionStart(result.error)])
+        return R.Err([SaveError.TransactionStart(result.error)])
       }
 
       // Write appropriate trainer data to handler fields
@@ -96,7 +96,7 @@ export default function SavesProvider({ children }: SavesProviderProps) {
 
             const converted = save.convertOhpkm(trackedData, defaultConvertStrategy)
             if (R.isErr(converted)) {
-              return Promise.resolve(R.Err([PkmConversion(converted.error)]))
+              return Promise.resolve(R.Err([SaveError.PkmConversion(converted.error)]))
             }
             $R(save.convertOhpkm(trackedData, defaultConvertStrategy)).map((mon) =>
               save.setMonAt(boxNum, boxSlot, mon)
@@ -105,7 +105,15 @@ export default function SavesProvider({ children }: SavesProviderProps) {
         }
       }
 
-      const saveWriters = allOpenSaves.map((save) => save.prepareWriter())
+      const { successes: saveWriters, failures } = partitionResults(
+        allOpenSaves.map((save) => save.prepareWriter())
+      )
+
+      if (failures.length) {
+        await backend.rollbackTransaction()
+        setSaving(false)
+        return R.Err(failures.map(SaveError.SaveWriter))
+      }
 
       const promises = [
         backend.writeAllSaveFiles(saveWriters),
@@ -116,15 +124,15 @@ export default function SavesProvider({ children }: SavesProviderProps) {
         ),
       ]
 
-      if (itemBagState.modified) {
-        const saveBagResult = await backend.saveItemBag(itemBagState.itemCounts)
+      if (itemBag.modified) {
+        const saveBagResult = await backend.saveItemBag(itemBag.itemCounts)
         if (R.isErr(saveBagResult)) {
           displayError('Error Saving Bag', saveBagResult.error)
           await backend.rollbackTransaction()
           setSaving(false)
-          return R.Err([SaveItemBagData(saveBagResult.error)])
+          return R.Err([SaveError.SaveItemBagData(saveBagResult.error)])
         }
-        bagDispatch({ type: 'clear_modified' })
+        await itemBag.refetchStoredBag()
       }
 
       const results = (await Promise.all(promises)).flat()
@@ -134,20 +142,20 @@ export default function SavesProvider({ children }: SavesProviderProps) {
         displayError('Error Saving', errors)
         await backend.rollbackTransaction()
         setSaving(false)
-        return R.Err(errors.map(BackendSaveError))
+        return R.Err(errors.map(SaveError.Backend))
       }
 
       const syncedStateResult = await backend.saveSyncedState()
       if (R.isErr(syncedStateResult)) {
         displayError('Error Saving', syncedStateResult.error)
         setSaving(false)
-        return R.Err([BackendSaveError(syncedStateResult.error)])
+        return R.Err([SaveError.Backend(syncedStateResult.error)])
       }
 
       const commitResult = await backend.commitTransaction()
       if (R.isErr(commitResult)) {
         setSaving(false)
-        return R.Err([TransactionCommit(commitResult.error)])
+        return R.Err([SaveError.TransactionCommit(commitResult.error)])
       }
 
       openSavesDispatch({ type: 'clear_updated_box_slots' })
@@ -163,45 +171,29 @@ export default function SavesProvider({ children }: SavesProviderProps) {
       backend,
       allOpenSaves,
       openSavesState.monsToRelease,
-      itemBagState.modified,
-      itemBagState.itemCounts,
+      itemBag,
       displayError,
       ohpkmStore,
       defaultConvertStrategy,
-      bagDispatch,
     ]
   )
 
-  // load bag
-  useEffect(() => {
-    if (!itemBagState.loaded && !itemBagState.error) {
-      backend
-        .loadItemBag()
-        .then(
-          R.match(
-            (bagObj) => {
-              bagDispatch({ type: 'load_item_bag', payload: bagObj })
-            },
-            (err) => {
-              bagDispatch({ type: 'set_error', payload: err })
-            }
-          )
-        )
-        .catch((err) => {
-          bagDispatch({ type: 'set_error', payload: err })
-        })
-    }
-  }, [backend, itemBagState.loaded, itemBagState.error, bagDispatch])
-
   const clearOhpkmCache = useEffectEvent(ohpkmStore.clearCache)
+  const reloadItemBag = useEffectEvent(itemBag.refetchStoredBag)
+  const saveChangesEvent = useEffectEvent(saveChanges)
 
   useEffect(() => {
+    let ignore = false
     // returns a function to stop listening
-    const stopListening = backend.onMenuEvents({
-      save: () => saveChanges(false),
+    const stopListening = AppBackend.onMenuEvents({
+      save: async () =>
+        saveChangesEvent(false).then(
+          R.peekErr((errors) => displayError('Error saving changes', errors.map(formatSaveError)))
+        ),
       reset: async () => {
+        if (ignore) return
         openSavesDispatch({ type: 'clear_mons_to_release' })
-        await reloadBankStore()
+        await Promise.all([reloadBankStore(), reloadItemBag()])
         clearOhpkmCache()
         openSavesDispatch({ type: 'close_all_saves' })
       },
@@ -210,9 +202,10 @@ export default function SavesProvider({ children }: SavesProviderProps) {
     // the "stop listening" function should be called when the effect returns,
     // otherwise duplicate listeners will exist
     return () => {
+      ignore = true
       stopListening()
     }
-  }, [backend, saveChanges, openSavesDispatch, bagDispatch, reloadBankStore])
+  }, [openSavesDispatch, reloadBankStore, displayError])
 
   if (openSavesState.error) {
     return (
@@ -230,8 +223,9 @@ export default function SavesProvider({ children }: SavesProviderProps) {
   }
 
   async function saveChangesReleaseConfirmed() {
-    await saveChanges(true)
+    const result = await saveChanges(true)
     hideReleaseWarning()
+    return result
   }
 
   function dismissSavedMessage() {
@@ -290,42 +284,6 @@ export default function SavesProvider({ children }: SavesProviderProps) {
     </>
   )
 }
-
-type SaveError =
-  | { _SaveErrorType: 'TransactionStart'; message: string }
-  | { _SaveErrorType: 'TransactionCommit'; message: string }
-  | { _SaveErrorType: 'IdentifierNotTracked'; identifier: OhpkmIdentifier }
-  | { _SaveErrorType: 'PkmConversion'; message: string }
-  | { _SaveErrorType: 'GenG12Identifier'; mon: OHPKM }
-  | { _SaveErrorType: 'GenG345Identifier'; mon: OHPKM }
-  | { _SaveErrorType: 'SaveItemBagData'; message: string }
-  | { _SaveErrorType: 'BackendSaveError'; message: string }
-  | { _SaveErrorType: 'ReloadLookup'; message: string }
-
-const TransactionStart: (message: string) => SaveError = (message: string) => ({
-  _SaveErrorType: 'TransactionStart',
-  message,
-})
-
-const TransactionCommit: (message: string) => SaveError = (message: string) => ({
-  _SaveErrorType: 'TransactionCommit',
-  message,
-})
-
-const SaveItemBagData: (message: string) => SaveError = (message: string) => ({
-  _SaveErrorType: 'SaveItemBagData',
-  message,
-})
-
-const BackendSaveError: (message: string) => SaveError = (message: string) => ({
-  _SaveErrorType: 'BackendSaveError',
-  message,
-})
-
-const PkmConversion: (message: string) => SaveError = (message: string) => ({
-  _SaveErrorType: 'PkmConversion',
-  message,
-})
 
 interface SaveDisambiguationDialogProps {
   open: boolean

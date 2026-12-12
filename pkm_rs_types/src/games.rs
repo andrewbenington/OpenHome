@@ -1,7 +1,7 @@
 use std::str::FromStr;
 
 use serde::{Deserialize, Serialize};
-use strum_macros::{Display, EnumString};
+use strum_macros::{Display, EnumString, IntoStaticStr};
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
 
@@ -30,8 +30,8 @@ pub enum ColosseumOrXd {
     Copy,
     Serialize,
     Deserialize,
-    strum::EnumString,
-    strum::IntoStaticStr,
+    EnumString,
+    IntoStaticStr,
 )]
 #[repr(u8)]
 pub enum OriginGame {
@@ -232,7 +232,7 @@ impl OriginGame {
             LegendsArceus => Some(GameSetting::Hisui),
 
             Scarlet | Violet => Some(GameSetting::Paldea),
-            LegendsZa => Some(GameSetting::Lumiose),
+            LegendsZa => Some(GameSetting::Kalos),
 
             Go => Some(GameSetting::PokemonGo),
             BattleRevolution | Home => None,
@@ -451,28 +451,32 @@ impl OriginGame {
         self >= Self::X && self <= Self::UltraMoon
     }
 
+    pub const fn is_oras(self) -> bool {
+        matches!(self, Self::OmegaRuby | Self::AlphaSapphire)
+    }
+
     pub fn is_sm_usum(self) -> bool {
         self >= Self::Sun && self <= Self::UltraMoon
     }
 
-    pub fn is_lets_go(self) -> bool {
-        self == Self::LetsGoEevee || self == Self::LetsGoPikachu
+    pub const fn is_lets_go(self) -> bool {
+        matches!(self, Self::LetsGoEevee | Self::LetsGoPikachu)
     }
 
-    pub fn is_swsh(self) -> bool {
-        self == Self::Sword || self == Self::Shield
+    pub const fn is_swsh(self) -> bool {
+        matches!(self, Self::Sword | Self::Shield)
     }
 
-    pub fn is_bdsp(self) -> bool {
-        self == Self::BrilliantDiamond || self == Self::ShiningPearl
+    pub const fn is_bdsp(self) -> bool {
+        matches!(self, Self::BrilliantDiamond | Self::ShiningPearl)
     }
 
-    pub fn is_scarlet_violet(self) -> bool {
-        self == Self::Scarlet || self == Self::Violet
+    pub const fn is_scarlet_violet(self) -> bool {
+        matches!(self, Self::Scarlet | Self::Violet)
     }
 
-    pub fn is_frlg_switch(self) -> bool {
-        self == Self::FireRedSwitch || self == Self::LeafGreenSwitch
+    pub const fn is_frlg_switch(self) -> bool {
+        matches!(self, Self::FireRedSwitch | Self::LeafGreenSwitch)
     }
 
     pub fn is_origin_string(v: &str) -> bool {
@@ -664,6 +668,11 @@ impl OriginGames {
         OriginGame::from(value).is_gba()
     }
 
+    #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = "isOras"))]
+    pub fn is_oras(value: u8) -> bool {
+        OriginGame::from(value).is_oras()
+    }
+
     #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = "isLetsGo"))]
     pub fn is_lets_go(value: u8) -> bool {
         OriginGame::from(value).is_lets_go()
@@ -733,7 +742,6 @@ pub enum GameSetting {
     Galar,
     Hisui,
     Paldea,
-    Lumiose,
 
     Orre,
     PokemonGo,

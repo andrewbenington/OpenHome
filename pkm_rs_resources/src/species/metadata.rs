@@ -1,3 +1,7 @@
+// THIS FILE WAS GENERATED VIA generate/gen_species_data.ts
+// DO NOT EDIT!
+// To update this file, make the appropriate changes in generate/pkm.db (sqlite) and rerun 'pnpm generate'
+
 use crate::abilities::AbilityIndexBounded;
 use crate::species::{
     EggGroup, ExperienceGrowth, FormMetadata, GenderRatio, MegaEvolutionMetadata, SpeciesForm,
@@ -22107,8 +22111,8 @@ pub static ALL_SPECIES: [SpeciesMetadata; NationalDex::MAX] = [
                 is_battle_only: true,
                 is_cosmetic: false,
                 gender_ratio: GenderRatio::Equal,
-                abilities: (unsafe { AbilityIndexBounded::new_unchecked(18) }, unsafe {
-                    AbilityIndexBounded::new_unchecked(18)
+                abilities: (unsafe { AbilityIndexBounded::new_unchecked(195) }, unsafe {
+                    AbilityIndexBounded::new_unchecked(195)
                 }),
                 hidden_ability: None,
                 base_height: 28,
@@ -47323,8 +47327,8 @@ pub static ALL_SPECIES: [SpeciesMetadata; NationalDex::MAX] = [
                 is_battle_only: true,
                 is_cosmetic: false,
                 gender_ratio: GenderRatio::Equal,
-                abilities: (unsafe { AbilityIndexBounded::new_unchecked(279) }, unsafe {
-                    AbilityIndexBounded::new_unchecked(279)
+                abilities: (unsafe { AbilityIndexBounded::new_unchecked(314) }, unsafe {
+                    AbilityIndexBounded::new_unchecked(314)
                 }),
                 hidden_ability: None,
                 base_height: 6,
@@ -47353,8 +47357,8 @@ pub static ALL_SPECIES: [SpeciesMetadata; NationalDex::MAX] = [
                 is_battle_only: true,
                 is_cosmetic: false,
                 gender_ratio: GenderRatio::Equal,
-                abilities: (unsafe { AbilityIndexBounded::new_unchecked(279) }, unsafe {
-                    AbilityIndexBounded::new_unchecked(279)
+                abilities: (unsafe { AbilityIndexBounded::new_unchecked(314) }, unsafe {
+                    AbilityIndexBounded::new_unchecked(314)
                 }),
                 hidden_ability: None,
                 base_height: 6,
@@ -47383,8 +47387,8 @@ pub static ALL_SPECIES: [SpeciesMetadata; NationalDex::MAX] = [
                 is_battle_only: true,
                 is_cosmetic: false,
                 gender_ratio: GenderRatio::Equal,
-                abilities: (unsafe { AbilityIndexBounded::new_unchecked(279) }, unsafe {
-                    AbilityIndexBounded::new_unchecked(279)
+                abilities: (unsafe { AbilityIndexBounded::new_unchecked(314) }, unsafe {
+                    AbilityIndexBounded::new_unchecked(314)
                 }),
                 hidden_ability: None,
                 base_height: 6,

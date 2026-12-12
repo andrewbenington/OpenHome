@@ -13,6 +13,8 @@ body {
   min-height: 100vh;
   --dark-color: #333;
   padding-bottom: 32px;
+
+  --discord-blurple: #5865f2;
 }
 
 a {
@@ -160,15 +162,21 @@ td:nth-child(1) {
   text-decoration: none;
 }
 
-.header-links a:not(.github-button) {
+.header-links a:not(.header-button) {
   display: inline-block;
 }
 
-.header-links a:hover:not(.active):not(.github-button) {
+.header-links a:hover:not(.active):not(.header-button) {
   background-color: #688;
 }
 
-.github-button {
+.header-buttons {
+  display: flex;
+  flex-direction: row;
+  gap: 0.5rem;
+}
+
+.header-button {
   img {
     height: 24px;
   }
@@ -183,6 +191,14 @@ td:nth-child(1) {
   padding: 8px;
   border-radius: 8px;
   text-decoration: none;
+}
+
+.discord-button {
+  background-color: var(--discord-blurple);
+}
+
+.github-button {
+  background-color: #333;
 }
 
 .npm-button {

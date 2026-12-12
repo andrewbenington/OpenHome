@@ -1,4 +1,4 @@
-VERSION=1.18.1
+VERSION=1.19.2
 
 .PHONY: help
 help: # Display this help.
@@ -132,30 +132,17 @@ release:
 	@source .env && npx tauri build --target x86_64-apple-darwin
 	@source .env && ./scripts/upload-bin.sh $(shell pwd)/target/x86_64-apple-darwin/release/bundle/dmg OpenHome
 
-
-
-generate/out/generate.js: generate/generate.ts generate/syncPKHexResources.ts generate/enums.ts generate/parseFunctions/*
-	@echo "compiling generate/*.ts..."
-	@cd generate && tsc
-
 .PHONY: generate
-generate: gen-wasm gen-tauri-commands
+generate: gen-tauri-commands
+	@pnpm generate
 	@pnpm wasm-compile-dev
-
-.PHONY: gen-wasm
-gen-wasm:
-	@node generate/gen_abilities.ts
-	@node generate/gen_items.ts
-	@node generate/gen_moves.ts
-	@node generate/gen_species_data.ts
-	@cd pkm_rs_resources && cargo fmt
 
 .PHONY: gen-tauri-commands
 gen-tauri-commands:
 	@cargo test --package OpenHome --lib -- tests::export_typescript_bindings --exact --nocapture --include-ignored
 	@npx oxlint --fix --fix-suggestions --no-ignore ./src/core/tauri/spectaCommands.ts --suppress-all
 	@rm -f oxlint-suppressions.json
-	@npx oxfmt ./src/core/tauri/spectaCommands.ts
+	@pnpm oxfmt ./src/core/tauri/spectaCommands.ts
 
 .PHONY: pkhex-json
 pkhex-json:
@@ -163,7 +150,7 @@ pkhex-json:
 	@pnpm oxfmt --write pkhex-json
 
 .PHONY: test-pkhex-json
-test-pkhex-json:
+test-pkhex-json: pkhex-json
 	@cargo test --package pkm_rs --lib --all-features -- compare_pkhex_json
 
 .PHONY: download-item-sprites
@@ -187,7 +174,7 @@ git-fix-pnpm:
 
 .PHONY: run-ui-test-build
 run-ui-test-build:
-	@UI_TEST_DATA_FOLDER='ui-tests/ui-tests-data-dir' ./target/release/OpenHomeUiTesting
+	@UI_TEST_DATA_FOLDER='ui-tests/sample-data-dir' ./target/release/OpenHomeUiTesting
 
 rust_files = $(shell find src -type f -name '*.rs')
 ts_files = $(shell find src -type f -name '*.ts')

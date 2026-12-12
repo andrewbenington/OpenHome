@@ -1,4 +1,5 @@
 import { R } from '@openhome-core/util/functional'
+import { OriginGame } from '@pkm-rs/pkg'
 import assert, { fail } from 'assert'
 import fs from 'fs'
 import path from 'path'
@@ -7,10 +8,9 @@ import { G1SAV } from '../G1SAV'
 import { G1SAVJP } from '../G1SAVJP'
 import { G2SAV } from '../G2SAV'
 import { G2SAVJP } from '../G2SAVJP'
-import { OriginGame } from '@pkm-rs/pkg'
+import { isGen1JapanChecksumValid } from '../util/gbJapanChecksums'
 import { buildUnknownSaveFile } from '../util/load'
 import { emptyPathData } from '../util/path'
-import { isGen1JapanChecksumValid } from '../util/gbJapanChecksums'
 import { initializeWasm } from './init'
 
 let jpBlueSaveFile: G1SAVJP
@@ -18,7 +18,7 @@ let jpBlueSaveFile: G1SAVJP
 beforeAll(initializeWasm)
 
 function saveTestFilePath(...pathElements: string[]): string {
-  return path.join(__dirname, 'save-files', ...pathElements)
+  return path.join(__dirname, 'save-files', 'gen1', ...pathElements)
 }
 
 const ALL_GB_SAVE_TYPES = [G1SAV, G1SAVJP, G2SAV, G2SAVJP]

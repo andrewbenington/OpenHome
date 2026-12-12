@@ -16,6 +16,8 @@ import {
   MarkingsSixShapes,
   MetadataSummaryLookup,
   NatureIndex,
+  OriginGame,
+  OriginGames,
   ShinyLeaves,
   SpeciesLookup,
 } from '@pkm-rs/pkg'
@@ -23,11 +25,12 @@ import * as stringLogic from '../util/stringConversion'
 import * as types from '../util/types'
 import { generatePersonalityValuePreservingAttributes, MoveFilter } from '../util/util'
 import { PkmConverter } from './conversion/converter'
-import { PkmConstructorOptions } from './PKM'
+import { PkmBuildOptions, PkmFromBytesOptions } from './types'
 import { modernStatCalc } from './util'
 import * as encryption from './util/encryption'
 import { filterRibbons } from './util/ribbonLogic'
 
+const DP_PAL_PARK = 0x37
 const DP_FARAWAY_PLACE = 0xbba
 
 function validDPLocation(index: number): boolean {
@@ -86,7 +89,7 @@ export default class PK4 {
   checksum: number = 0
   originalBytes?: ArrayBuffer
 
-  constructor(arg: ArrayBuffer | OHPKM, options: PkmConstructorOptions) {
+  constructor(arg: ArrayBuffer | OHPKM, options: PkmBuildOptions) {
     const { encrypted } = options
     if (arg instanceof ArrayBuffer) {
       let buffer = arg
@@ -175,6 +178,14 @@ export default class PK4 {
       } else {
         this.metLocationIndex = this.metLocationIndexDP
       }
+      // G3 mons transferred via Pal Park had their met location erased.
+      if (this.metLocationIndex === DP_PAL_PARK) {
+        if (OriginGames.isGba(this.gameOfOrigin)) {
+          this.metLocationIndex = 0xfe // (in-game trade)
+        } else if (this.gameOfOrigin === OriginGame.ColosseumXd) {
+          this.metLocationIndex = 0x0 // will display in-game as distant land
+        }
+      }
 
       this.ribbons = byteLogic
         .getFlagsInBitRange(dataView, 0x24, 0, 28)
@@ -189,7 +200,7 @@ export default class PK4 {
             .getFlagsInBitRange(dataView, 0x60, 0, 20)
             .map((index) => Gen4Ribbons[index + 60])
         )
-      this.nickname = stringLogic.readGen4StringFromBytes(dataView, 0x48, 12)
+      this.nickname = stringLogic.readGen4StringFromBytes(dataView, 0x48, 10)
       this.trainerName = stringLogic.readGen4StringFromBytes(dataView, 0x68, 8)
       this.trainerGender = byteLogic.getGenderFlag(dataView, 0x84, 7)
       this.isFatefulEncounter = byteLogic.getFlag(dataView, 0x40, 0)
@@ -299,16 +310,16 @@ export default class PK4 {
       this.metLevel = other.metLevel
 
       this.ribbons = filterRibbons(other.ribbons ?? [], [Gen4Ribbons], '') ?? []
-      this.nickname = converter.nickname(other)
-      this.trainerName = other.trainerName
+      this.nickname = converter.nickname(other, 10)
+      this.trainerName = other.trainerName.slice(0, 7)
       this.trainerGender = other.trainerGender
       this.isFatefulEncounter = other.isFatefulEncounter ?? false
     }
     this.checksum = this.calculateChecksum() // MUST GO AFTER ALL FIELDS ARE INITIALIZED
   }
 
-  static fromBytes(buffer: ArrayBuffer, encrypted?: boolean): PK4 {
-    return new PK4(buffer, { encrypted })
+  static fromBytes(buffer: ArrayBuffer, options: PkmFromBytesOptions = {}): PK4 {
+    return new PK4(buffer, options)
   }
 
   static fromOhpkm(ohpkm: OHPKM, strategy: ConvertStrategy): Errorable<PK4> {
@@ -395,7 +406,7 @@ export default class PK4 {
         .map((ribbon) => Gen4Ribbons.indexOf(ribbon) - 60)
         .filter((index) => index > -1 && index < 20)
     )
-    stringLogic.writeGen4StringToBytes(dataView, this.nickname, 0x48, 24)
+    stringLogic.writeGen4StringToBytes(dataView, this.nickname, 0x48, 20)
     stringLogic.writeGen4StringToBytes(dataView, this.trainerName, 0x68, 16)
     byteLogic.setGenderFlag(dataView, 0x84, 7, this.trainerGender)
     byteLogic.setFlag(dataView, 0x40, 0, this.isFatefulEncounter)

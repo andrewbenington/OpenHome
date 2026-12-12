@@ -12,7 +12,8 @@ import { BinaryGender, ConvertStrategy, ExtraFormIndex, Language, OriginGame } f
 import { OHPKM } from '../pkm/OHPKM'
 import { gen45EmptySlotBytes } from './G4SAV'
 import { Box, BoxAndSlot, OfficialSAV } from './interfaces'
-import { hasDesmumeFooter, LookupType } from './util'
+import { LookupType } from './types'
+import { hasDesmumeFooter } from './util'
 import { PathData } from './util/path'
 
 const PC_OFFSET = 0x400
@@ -30,7 +31,7 @@ export abstract class G5SAV extends OfficialSAV<PK5> {
   static saveTypeID = 'G5SAV'
 
   origin: OriginGame = OriginGame.Black
-  isPlugin: false = false
+  isPlugin = false as const
 
   boxRows = 5
   boxColumns = 6
@@ -102,7 +103,7 @@ export abstract class G5SAV extends OfficialSAV<PK5> {
           const startByte = PC_OFFSET + BOX_SIZE * box + 136 * monIndex
           const endByte = PC_OFFSET + BOX_SIZE * box + 136 * (monIndex + 1)
           const monData = bytes.slice(startByte, endByte)
-          const mon = PK5.fromBytes(monData.buffer, true)
+          const mon = PK5.fromBytes(monData.buffer, { encrypted: true })
 
           if (mon.gameOfOrigin !== 0 && mon.nationalDex !== 0) {
             this.boxes[box].boxSlots[monIndex] = mon

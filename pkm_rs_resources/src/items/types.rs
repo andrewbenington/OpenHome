@@ -6,7 +6,7 @@ use wasm_bindgen::prelude::*;
 
 use serde::{Serialize, Serializer};
 
-use crate::items::{gen1, gen2, gen3, modern};
+use crate::items::{items_gen1, items_gen2, items_gen3, items_modern};
 
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
@@ -14,7 +14,7 @@ pub struct Item(NonZeroU16);
 
 impl Item {
     pub fn new(index: u16) -> Option<Item> {
-        if (index as usize) > modern::ALL_ITEMS.len() {
+        if (index as usize) > items_modern::ALL_ITEMS.len() {
             return None;
         }
         NonZeroU16::new(index).map(Item)
@@ -32,11 +32,71 @@ impl Item {
     }
 
     pub const fn get_metadata(&self) -> &ItemMetadata {
-        modern::ALL_ITEMS[(self.get() - 1) as usize]
+        &items_modern::ALL_ITEMS[(self.get() - 1) as usize]
     }
 
     pub const fn to_le_bytes(self) -> [u8; 2] {
         self.get().to_le_bytes()
+    }
+
+    pub const fn is_mega_stone(self) -> bool {
+        let index = self.get();
+
+        (index >= (ItemIndex::Gengarite as u16) && index <= (ItemIndex::Latiosite as u16))
+            || (index >= (ItemIndex::Swampertite as u16)
+                && index <= (ItemIndex::Beedrillite as u16))
+            || (index >= (ItemIndex::Clefablite as u16) && index <= (ItemIndex::Falinksite as u16))
+            || (index >= (ItemIndex::RaichuniteX as u16)
+                && index <= (ItemIndex::Glimmoranite as u16))
+    }
+
+    pub const fn is_z_crystal(self) -> bool {
+        let index = self.get();
+
+        (index >= (ItemIndex::NormaliumZ as u16) && index <= (ItemIndex::PikaniumZ as u16))
+            || (index >= (ItemIndex::DecidiumZ as u16)
+                && index <= (ItemIndex::PikashuniumZ2 as u16))
+            || (index >= (ItemIndex::SolganiumZ as u16) && index <= (ItemIndex::KommoniumZ2 as u16))
+    }
+
+    pub const fn is_mail(self) -> bool {
+        matches!(self.get(), 137..=148) // Greet Mail to Bridge Mail M
+    }
+
+    pub const fn is_berry(self) -> bool {
+        matches!(self.get(), 149..=212 | 686..=688 | 861..=866 | 1754 | 2651..=2683)
+    }
+
+    pub const fn is_tm(self) -> bool {
+        matches!(self.get(), 328..=419 | 618..=620 | 690..=694 | 1230)
+    }
+
+    pub const fn is_tr(self) -> bool {
+        matches!(self.get(), 1130..=1229)
+    }
+
+    pub const fn is_hm(self) -> bool {
+        matches!(self.get(), 420..=427 | 737)
+    }
+
+    pub const fn is_gem(self) -> bool {
+        matches!(self.get(), 548..=564 | 715)
+    }
+
+    pub const fn is_species_candy(self) -> bool {
+        matches!(self.get(), 978..=1057)
+    }
+
+    pub const fn is_curry_ingredient(self) -> bool {
+        matches!(self.get(), 1084..=1099 | 1256..=1264)
+    }
+
+    pub const fn is_mint(self) -> bool {
+        matches!(self.get(), 1231..=1251)
+    }
+
+    pub const fn is_dynamax_crystal(self) -> bool {
+        matches!(self.get(), 1279..=1578)
     }
 }
 
@@ -134,7 +194,7 @@ pub struct ItemGen1(NonZeroU16);
 
 impl ItemGen1 {
     pub fn new(index: u16) -> Option<ItemGen1> {
-        if (index as usize) > gen1::ALL_ITEMS_GEN1.len() {
+        if (index as usize) > items_gen1::ALL_ITEMS_GEN1.len() {
             return None;
         }
         NonZeroU16::new(index).map(ItemGen1)
@@ -152,7 +212,7 @@ impl ItemGen1 {
     }
 
     pub const fn get_metadata(&self) -> &ItemMetadataPastGen {
-        gen1::ALL_ITEMS_GEN1[(self.get() - 1) as usize]
+        items_gen1::ALL_ITEMS_GEN1[(self.get() - 1) as usize]
     }
 
     pub const fn to_le_bytes(self) -> [u8; 2] {
@@ -200,7 +260,7 @@ pub struct ItemGen2(NonZeroU16);
 
 impl ItemGen2 {
     pub fn new(index: u16) -> Option<Self> {
-        if (index as usize) > gen2::ALL_ITEMS_GEN2.len() {
+        if (index as usize) > items_gen2::ALL_ITEMS_GEN2.len() {
             return None;
         }
         NonZeroU16::new(index).map(Self)
@@ -218,7 +278,7 @@ impl ItemGen2 {
     }
 
     pub const fn get_metadata(&self) -> &ItemMetadataPastGen {
-        gen2::ALL_ITEMS_GEN2[(self.get() - 1) as usize]
+        items_gen2::ALL_ITEMS_GEN2[(self.get() - 1) as usize]
     }
 
     pub const fn to_le_bytes(self) -> [u8; 2] {
@@ -266,7 +326,7 @@ pub struct ItemGen3(NonZeroU16);
 
 impl ItemGen3 {
     pub fn new(index: u16) -> Option<Self> {
-        if (index as usize) > gen3::ALL_ITEMS_GEN3.len() {
+        if (index as usize) > items_gen3::ALL_ITEMS_GEN3.len() {
             return None;
         }
         NonZeroU16::new(index).map(Self)
@@ -284,7 +344,7 @@ impl ItemGen3 {
     }
 
     pub const fn get_metadata(&self) -> &ItemMetadataPastGen {
-        gen3::ALL_ITEMS_GEN3[(self.get() - 1) as usize]
+        items_gen3::ALL_ITEMS_GEN3[(self.get() - 1) as usize]
     }
 
     pub const fn to_le_bytes(self) -> [u8; 2] {
@@ -333,4 +393,106 @@ impl Serialize for ItemGen3 {
     {
         self.0.serialize(serializer)
     }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(u16)]
+pub enum ItemIndex {
+    EscapeRope = 78,
+    OddKeystone = 111,
+    ExpShare = 216,
+
+    SecretPotion = 464,
+    SecretKey = 467,
+    RageCandyBar = 504,
+    RedOrb = 534,
+    BlueOrb = 535,
+    EnigmaStone = 536,
+
+    Xtransceiver = 621,
+    RevealGlass = 638,
+
+    Gengarite = 656,
+    Latiosite = 685,
+
+    MegaGlove = 717,
+
+    Swampertite = 752,
+    Beedrillite = 770,
+
+    EonFlute = 775,
+
+    NormaliumZ = 776,
+    PikaniumZ = 794,
+    DecidiumZ = 798,
+    PikashuniumZ2 = 836,
+
+    FairyMemory = 920,
+
+    SolganiumZ = 921,
+    UltranecroziumZ1 = 923,
+    UltranecroziumZ2 = 929,
+    KommoniumZ2 = 932,
+
+    RotoCatch = 959,
+
+    MagmarCandy = 1057,
+
+    RustedSword = 1103,
+    RustedShield = 1104,
+
+    DynamaxCrystalAql7235 = 1578,
+    MarkCharm = 1589,
+    ReinsOfUnity3 = 1607,
+    AdamantCrystal = 1777,
+    LustrousGlobe = 1778,
+    GriseousCore = 1779,
+    DsSounds = 1822,
+    LegendPlate = 1828,
+
+    YellowDish = 2400,
+    GlimmeringCharm = 2481,
+    BriarsBook = 2557,
+
+    Clefablite = 2559,
+    Falinksite = 2587,
+
+    RaichuniteX = 2635,
+    Glimmoranite = 2650,
+}
+
+impl PartialEq<ItemIndex> for Item {
+    fn eq(&self, other: &ItemIndex) -> bool {
+        self.get() == *other as u16
+    }
+}
+
+impl PartialEq<u16> for ItemIndex {
+    fn eq(&self, other: &u16) -> bool {
+        *self as u16 == *other
+    }
+}
+
+impl PartialOrd<u16> for ItemIndex {
+    fn partial_cmp(&self, other: &u16) -> Option<std::cmp::Ordering> {
+        (*self as u16).partial_cmp(other)
+    }
+}
+impl PartialEq<ItemIndex> for u16 {
+    fn eq(&self, other: &ItemIndex) -> bool {
+        *self == *other as u16
+    }
+}
+
+impl PartialOrd<ItemIndex> for u16 {
+    fn partial_cmp(&self, other: &ItemIndex) -> Option<std::cmp::Ordering> {
+        self.partial_cmp(&(*other as u16))
+    }
+}
+
+pub fn is_mega_stone(item_index: u16) -> bool {
+    (item_index >= ItemIndex::Gengarite && item_index <= ItemIndex::Latiosite)
+        || (item_index >= ItemIndex::Swampertite && item_index <= ItemIndex::Beedrillite)
+        || (item_index >= ItemIndex::Clefablite && item_index <= ItemIndex::Falinksite)
+        || (item_index >= ItemIndex::RaichuniteX && item_index <= ItemIndex::Glimmoranite)
 }

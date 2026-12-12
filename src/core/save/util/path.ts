@@ -3,19 +3,19 @@ export type PathData = {
   name: string
   dir: string
   ext: string
-  separator: string
+  sep: string
 }
 
 export const emptyPathData: PathData = {
   raw: '',
   dir: '',
   name: '',
-  separator: '/',
+  sep: '/',
   ext: '',
 }
 
 export function splitPath(path: PathData) {
-  return [...path.dir.split(path.separator).filter((seg) => seg !== ''), path.name]
+  return [...path.dir.split(path.sep).filter((seg) => seg !== ''), path.name]
 }
 
 export type PossibleSaves = {

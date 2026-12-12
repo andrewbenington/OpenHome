@@ -1,6 +1,6 @@
-import { displayIndexAdder, isBattleFormItem } from '@openhome-core/pkm'
+import { displayIndexAdder, isBattleFormItem, isMegaStone } from '@openhome-core/pkm'
 import { PKMInterface } from '@openhome-core/pkm/interfaces'
-import { isPluginGame, PluginIdentifier, SAV } from '@openhome-core/save/interfaces'
+import { isPluginGame, SAV } from '@openhome-core/save/interfaces'
 import * as SpectaGenerated from '@openhome-core/tauri/spectaCommands'
 import { OriginGameStr } from '@openhome-core/tauri/spectaCommands'
 import { Option } from '@openhome-core/util/functional'
@@ -8,6 +8,8 @@ import {
   acquirableTotemBaseForm,
   Gender,
   isAcquirableTotemForm,
+  megaFormsForStone,
+  NationalDex,
   OriginGame,
   OriginGames,
 } from '@pkm-rs/pkg'
@@ -100,9 +102,11 @@ function pokedexFlagsFromMon(mon: PKMInterface): SpectaGenerated.PokedexFlag[] {
   return flags
 }
 
+const DRAGON_ASCENT = 620
+
 export function updatesFromMon(
   mon: PKMInterface,
-  game?: OriginGame | PluginIdentifier
+  game?: OriginGame | SpectaGenerated.PluginIdentifier
 ): PokedexUpdate[] {
   const pokedexUpdates: PokedexUpdate[] = []
   pokedexUpdates.push({
@@ -110,6 +114,29 @@ export function updatesFromMon(
     formIndex: mon.formIndex,
     data: pokedexCaughtEntryFromMon(mon, game),
   })
+
+  if (isMegaStone(mon.heldItemIndex)) {
+    const megasForStone = megaFormsForStone(mon.heldItemIndex)
+    if (megasForStone.length) {
+      const usePluginGame = game && isPluginGame(game)
+      const gameString = typeof game === 'number' ? OriginGame[game] : undefined
+      const originGame = gameString && isOriginGameStr(gameString) ? gameString : undefined
+
+      for (const mega of megasForStone) {
+        pokedexUpdates.push({
+          nationalDex: mega.nationalDex,
+          formIndex: mega.formIndex,
+          data: {
+            level: 'Caught',
+            games: originGame && !usePluginGame ? [originGame] : [],
+            extra: usePluginGame ? [game] : [],
+            flags: [],
+            shiny_leaves: 0,
+          },
+        })
+      }
+    }
+  }
 
   if (isBattleFormItem(mon.nationalDex, mon.heldItemIndex)) {
     pokedexUpdates.push({
@@ -127,9 +154,21 @@ export function updatesFromMon(
       pokedexUpdates.push({
         nationalDex: mon.nationalDex,
         formIndex: totemBaseForm.formIndex,
-        data: { ...pokedexCaughtEntryFromMon(mon, game) },
+        data: pokedexCaughtEntryFromMon(mon, game),
       })
     }
+  }
+
+  // Rayquaza has no mega stone, so use the Dragon Ascent move instead
+  if (
+    mon.nationalDex === NationalDex.Rayquaza &&
+    mon.moves.some((moveId) => moveId === DRAGON_ASCENT)
+  ) {
+    pokedexUpdates.push({
+      nationalDex: NationalDex.Rayquaza,
+      formIndex: 1,
+      data: pokedexCaughtEntryFromMon(mon, game),
+    })
   }
 
   return pokedexUpdates

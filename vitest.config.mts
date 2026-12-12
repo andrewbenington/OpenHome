@@ -1,4 +1,5 @@
 /// <reference types="vitest" />
+import path from 'path'
 import { fileURLToPath, URL } from 'url'
 import { defineConfig } from 'vitest/config'
 
@@ -9,6 +10,9 @@ export default defineConfig({
     setupFiles: ['src/test-setup.ts'],
     hideSkippedTests: true,
     include: ['src/**/*.test.ts'],
+    provide: {
+      projectRoot: path.resolve(__dirname),
+    },
   },
 
   resolve: {

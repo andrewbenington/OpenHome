@@ -48,7 +48,7 @@
 }
 
 .save-box-small {
-  --box-cell-size: calc(var(--base-cell-size) * 6/5);
+  --box-cell-size: calc(var(--base-cell-size) * 6 / 5);
 }
 
 .save-box-standard {
@@ -62,6 +62,7 @@
   border-radius: 3px;
   border-width: 1px;
   box-sizing: border-box;
+  outline: none;
 }
 
 .box-cell-loading {
@@ -177,6 +178,7 @@
   align-items: center;
   gap: var(--padding-radius-xs-sm);
   height: 100%;
+  padding-right: var(--padding-radius-sm-lg);
 }
 
 .save-header-game {
@@ -188,6 +190,7 @@
   align-items: center;
   border-top-left-radius: var(--border-radius-lg);
   height: 100%;
+  flex-shrink: 0;
 }
 
 .save-menu-buttons-right {

@@ -17,7 +17,7 @@ import {
 } from '@pkm-rs/pkg'
 import { OHPKM } from '../pkm/OHPKM'
 import { Box, BoxAndSlot, OfficialSAV } from './interfaces'
-import { LookupType } from './util'
+import { LookupType } from './types'
 import {
   areGen2JapanCrystalChecksumsValid,
   areGen2JapanGoldSilverChecksumsValid,
@@ -67,7 +67,7 @@ export class G2SAVJP extends OfficialSAV<PK2> {
   static lookupType: LookupType = 'gen12'
 
   origin: OriginGame = OriginGame.Gold
-  isPlugin: false = false
+  isPlugin = false as const
 
   boxRows = 5
   boxColumns = 6

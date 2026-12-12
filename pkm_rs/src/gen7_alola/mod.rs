@@ -2,10 +2,9 @@ mod pk7;
 
 mod pk7_buffer;
 use pk7_buffer::Pk7Buffer;
-
-mod save;
+mod gen7_alola_save;
+pub use gen7_alola_save::Gen7AlolaSave;
 use pkm_rs_resources::metadata_source::MetadataSource;
-pub use save::Gen7AlolaSave;
 
 pub use pk7::*;
 use pkm_rs_resources;
@@ -79,7 +78,7 @@ impl TryFrom<SpeciesForm> for Pk7SpeciesAndForm {
     type Error = Error;
 
     fn try_from(value: SpeciesForm) -> Result<Self, Self::Error> {
-        Self::try_new(value).ok_or(Error::form_index(value))
+        Self::try_new(value).ok_or(Error::species_form(value))
     }
 }
 
@@ -88,7 +87,9 @@ type BoxSlot = pkm_rs_types::BoundedU8<{ BOX_SLOTS - 1 }>;
 
 #[cfg(test)]
 mod tests {
-    use super::{BOX_COUNT, BOX_SLOTS, BoxIndex, BoxSlot};
+    use pkm_rs_types::NationalDex;
+
+    use super::*;
     use crate::result::{Error, Result};
 
     #[test]
@@ -101,6 +102,13 @@ mod tests {
             BoxSlot::check_bound(slot).or(Err(Error::BoxSlot(slot)))?;
         }
 
+        Ok(())
+    }
+
+    #[test]
+    fn vivillon_valid() -> Result<()> {
+        Pk7SpeciesAndForm::try_new(SpeciesForm::new_valid_ndex(NationalDex::Vivillon, 7).unwrap())
+            .expect("vivillon is valid");
         Ok(())
     }
 }

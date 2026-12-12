@@ -12,17 +12,16 @@ import { DPSAV } from '../DPSAV'
 import { G1SAV } from '../G1SAV'
 import { G2SAV } from '../G2SAV'
 import { G3SAV } from '../G3SAV'
+import { Gen6Save } from '../Gen6Save'
 import { Gen7AlolaSave } from '../Gen7AlolaSave'
 import { LegendsArceusSave } from '../Gen89/LegendsArceus'
 import { SwordShieldSave } from '../Gen89/SwordShieldSave'
 import { HGSSSAV } from '../HGSSSAV'
-import { ORASSAV } from '../ORASSAV'
 import { PtSAV } from '../PtSAV'
 import { G3RRSAV } from '../radicalred/G3RRSAV'
 import { G3UBSAV } from '../unbound/G3UBSAV'
 import { buildUnknownSaveFile } from '../util/load'
 import { emptyPathData, PathData } from '../util/path'
-import { XYSAV } from '../XYSAV'
 import { initializeWasm } from './init'
 
 beforeAll(initializeWasm)
@@ -32,18 +31,18 @@ function saveTestFilePath(...pathElements: string[]): string {
 }
 
 const saveTypesByFilename = {
-  'crystal.sav': 'Crystal',
-  'ruby.sav': 'Ruby',
-  'sapphire.sav': 'Sapphire',
-  'emerald.sav': 'Emerald',
-  'firered.sav': 'FireRed',
-  'radicalred.sav': 'Radical Red',
-  'unbound.sav': 'Unbound',
-  'black.sav': 'Black',
-  'white.sav': 'White',
-  ultrasun: 'Ultra Sun',
-  sword: 'Sword',
-  legendsarceus: 'Legends: Arceus',
+  'gen2/crystal.sav': 'Crystal',
+  'gen3/ruby.sav': 'Ruby',
+  'gen3/sapphire.sav': 'Sapphire',
+  'gen3/emerald.sav': 'Emerald',
+  'gen3/firered.sav': 'FireRed',
+  'gen3/radicalred.sav': 'Radical Red',
+  'gen3/unbound.sav': 'Unbound',
+  'gen5/black.sav': 'Black',
+  'gen5/white.sav': 'White',
+  'gen7-alola/ultrasun': 'Ultra Sun',
+  'gen8-swsh/sword': 'Sword',
+  'gen8-la/legendsarceus': 'Legends: Arceus',
 }
 
 const allSaveTypes = [
@@ -57,8 +56,7 @@ const allSaveTypes = [
   HGSSSAV,
   BWSAV,
   BW2SAV,
-  XYSAV,
-  ORASSAV,
+  Gen6Save,
   Gen7AlolaSave,
   SwordShieldSave,
   LegendsArceusSave,
@@ -90,7 +88,7 @@ describe('Handler trainers', () => {
   let saveBytes: Uint8Array
 
   beforeAll(() => {
-    const savePath = saveTestFilePath('ultrasun')
+    const savePath = saveTestFilePath('gen7-alola', 'ultrasun')
 
     saveBytes = new Uint8Array(readFileSync(savePath))
 
@@ -99,12 +97,12 @@ describe('Handler trainers', () => {
       name: 'ultrasun',
       dir: 'save-files',
       ext: '',
-      separator: '/',
+      sep: '/',
     }
 
     ultraSunSave = new Gen7AlolaSave(parsedPath, saveBytes)
 
-    emeraldSave = new G3SAV(emptyPathData, readFileSync(saveTestFilePath('emerald.sav')))
+    emeraldSave = new G3SAV(emptyPathData, readFileSync(saveTestFilePath('gen3', 'emerald.sav')))
 
     if (emeraldSave === undefined) {
       fail(`Failed to build save file: got undefined`)

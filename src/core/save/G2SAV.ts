@@ -18,7 +18,7 @@ import {
 } from '@pkm-rs/pkg'
 import { OHPKM } from '../pkm/OHPKM'
 import { Box, BoxAndSlot, OfficialSAV } from './interfaces'
-import { LookupType } from './util'
+import { LookupType } from './types'
 import { emptyPathData, PathData } from './util/path'
 
 const CURRENT_BOX_OFFSET_GS_INTL = 0x2724
@@ -34,7 +34,7 @@ export class G2SAV extends OfficialSAV<PK2> {
   static lookupType: LookupType = 'gen12'
 
   origin: OriginGame = OriginGame.Gold
-  isPlugin: false = false
+  isPlugin = false as const
 
   boxRows = 4
   boxColumns = 5

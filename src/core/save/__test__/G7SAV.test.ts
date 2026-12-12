@@ -1,5 +1,6 @@
 import { PK7 } from '@openhome-core/pkm'
 import { xorChecksum16BitLe } from '@openhome-core/util/byteLogic'
+import { R } from '@openhome-core/util/functional'
 import { readFileSync } from 'fs'
 import path from 'path'
 import { assert, beforeAll, describe, expect, test } from 'vitest'
@@ -11,7 +12,7 @@ import { initializeWasm } from './init'
 beforeAll(initializeWasm)
 
 function saveTestFilePath(...pathElements: string[]): string {
-  return path.join(__dirname, 'save-files', ...pathElements)
+  return path.join(__dirname, 'save-files', 'gen7-alola', ...pathElements)
 }
 
 describe('gen 7 save files', () => {
@@ -28,7 +29,7 @@ describe('gen 7 save files', () => {
       name: 'ultrasun',
       dir: 'save-files',
       ext: '',
-      separator: '/',
+      sep: '/',
     }
 
     ultraSunSave = new Gen7AlolaSave(parsedPath, saveBytes)
@@ -46,8 +47,8 @@ describe('gen 7 save files', () => {
     const bulbasaurBytes = ultraSunSave.getMonAt(0, 0)?.toPCBytes()
     assert(bulbasaurBytes !== undefined)
 
-    const firstPull = PK7.fromBytes(bulbasaurBytes, true)
-    const secondPull = PK7.fromBytes(bulbasaurBytes, true)
+    const firstPull = PK7.fromBytes(bulbasaurBytes, { encrypted: true })
+    const secondPull = PK7.fromBytes(bulbasaurBytes, { encrypted: true })
 
     expect(firstPull.calculateChecksum()).toBe(secondPull.calculateChecksum())
   })
@@ -66,7 +67,7 @@ describe('moon save file', () => {
       name: 'moon',
       dir: 'save-files',
       ext: '',
-      separator: '/',
+      sep: '/',
     }
 
     moonSav = new Gen7AlolaSave(parsedPath, saveBytes)
@@ -77,7 +78,7 @@ describe('moon save file', () => {
   })
 
   test('output of to_bytes doesnt change', () => {
-    const writer = moonSav.prepareWriter()
+    const writer = R.assert(moonSav.prepareWriter())
     expect(xorChecksum16BitLe(writer.bytes)).toBe(0x3065)
   })
 

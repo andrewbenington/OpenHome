@@ -23,7 +23,7 @@ import * as stringLogic from '../util/stringConversion'
 import * as types from '../util/types'
 import { MoveFilter } from '../util/util'
 import { PkmConverter } from './conversion/converter'
-import { PkmConstructorOptions } from './PKM'
+import { PkmBuildOptions, PkmFromBytesOptions } from './types'
 import { modernStatCalc } from './util'
 import * as encryption from './util/encryption'
 import { filterRibbons } from './util/ribbonLogic'
@@ -107,7 +107,7 @@ export default class PB8 {
   stats: types.Stats
   originalBytes?: ArrayBuffer
 
-  constructor(arg: ArrayBuffer | OHPKM, options: PkmConstructorOptions) {
+  constructor(arg: ArrayBuffer | OHPKM, options: PkmBuildOptions) {
     const { encrypted, strategy } = options
 
     if (arg instanceof ArrayBuffer) {
@@ -245,7 +245,7 @@ export default class PB8 {
       this.sociability = other.sociability
       this.heightScalar = other.heightScalar
       this.weightScalar = other.weightScalar
-      this.nickname = converter.nickname(other)
+      this.nickname = converter.nickname(other, 12)
 
       const moveFilter = MoveFilter.fromPkmClass(PB8)
       this.moves = moveFilter.moves(other)
@@ -303,8 +303,8 @@ export default class PB8 {
     this.checksum = this.calculateChecksum() // MUST GO AFTER ALL FIELDS ARE INITIALIZED
   }
 
-  static fromBytes(buffer: ArrayBuffer, encrypted?: boolean): PB8 {
-    return new PB8(buffer, { encrypted })
+  static fromBytes(buffer: ArrayBuffer, options: PkmFromBytesOptions = {}): PB8 {
+    return new PB8(buffer, options)
   }
 
   static fromOhpkm(ohpkm: OHPKM, strategy: ConvertStrategy): Errorable<PB8> {

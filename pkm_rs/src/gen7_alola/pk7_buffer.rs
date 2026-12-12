@@ -250,7 +250,7 @@ impl<S: AsRef<[u8]>> Pk7Buffer<S> {
     pub fn species_and_form(&self) -> Result<Pk7SpeciesAndForm> {
         let species_and_form = SpeciesForm::new(self.species_ndex(), self.form_index().into())?;
 
-        Pk7SpeciesAndForm::try_new(species_and_form).ok_or(Error::form_index(species_and_form))
+        Pk7SpeciesAndForm::try_new(species_and_form).ok_or(Error::species_form(species_and_form))
     }
 
     pub fn held_item_index(&self) -> u16 {

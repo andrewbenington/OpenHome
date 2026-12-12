@@ -1,21 +1,30 @@
 #[cfg(feature = "wasm")]
-mod pk3;
+mod pa9_convert;
 #[cfg(feature = "wasm")]
-mod pk7;
+mod ph4_convert;
 #[cfg(feature = "wasm")]
-mod pk8;
+mod pk3_convert;
 #[cfg(feature = "wasm")]
-mod pk9;
+mod pk6_convert;
+#[cfg(feature = "wasm")]
+mod pk7_convert;
+#[cfg(feature = "wasm")]
+mod pk8_convert;
+#[cfg(feature = "wasm")]
+mod pk9_convert;
 
 use crate::convert_strategy::ConvertStrategy;
-use crate::ohpkm::v2_sections::PluginData;
-use crate::ohpkm::v2_sections::ScarletVioletData;
-use crate::ohpkm::v2_sections::SwordShieldData;
-use crate::ohpkm::v2_sections::pkm_bytes::StoredPkmBytes;
+use crate::ohpkm::data_sections::LearnedMoves;
+use crate::ohpkm::data_sections::LegendsArceusData;
+use crate::ohpkm::data_sections::LegendsZaData;
+use crate::ohpkm::data_sections::PluginData;
+use crate::ohpkm::data_sections::ScarletVioletData;
+use crate::ohpkm::data_sections::SwordShieldData;
+use crate::ohpkm::data_sections::pkm_bytes::StoredPkmBytes;
 use crate::result::Result;
 use crate::traits::Pkm;
 
-use super::v2_sections::{Gen67Data, MainDataV2};
+use super::data_sections::{Gen67Data, MainDataV2};
 
 pub trait OhpkmConvert: Pkm {
     fn to_main_data(&self) -> MainDataV2;
@@ -28,7 +37,19 @@ pub trait OhpkmConvert: Pkm {
         None
     }
 
+    fn to_la_data(&self) -> Option<LegendsArceusData> {
+        None
+    }
+
     fn to_sv_data(&self) -> Option<ScarletVioletData> {
+        None
+    }
+
+    fn to_lza_data(&self) -> Option<LegendsZaData> {
+        None
+    }
+
+    fn to_learned_moves(&self) -> Option<LearnedMoves> {
         None
     }
 

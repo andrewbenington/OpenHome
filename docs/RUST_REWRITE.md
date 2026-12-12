@@ -1,0 +1,35 @@
+# Project Status
+
+## Rust Rewrite Progress
+
+| Symbol                                                                                                                 | Meaning                                      |
+| ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| ❌                                                                                                                     | Not yet implemented/supported                |
+| <img src="https://freepngdesign.com/content/uploads/images/javascript-logo-7539.png" alt="JavaScript logo" width="30"> | Implemented in JavaScript, not yet rewritten |
+| <img src="rust.png" alt="Rust logo" width="24">                                                                        | Rust implementation complete                 |
+
+| Game                                        | Pokémon Data Structure                                                                                                  | Save File                                                                                                               |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Red/Blue/Green/Yellow (Japan)               | <img src="https://freepngdesign.com/content/uploads/images/javascript-logo-7539.png" alt="JavaScript logo" width="30">  | <img src="https://freepngdesign.com/content/uploads/images/javascript-logo-7539.png" alt="JavaScript logo" width="30">  |
+| Red/Blue/Yellow (Western)                   | <img src="https://freepngdesign.com/content/uploads/images/javascript-logo-7539.png" alt="JavaScript logo" width="30">  | <img src="https://freepngdesign.com/content/uploads/images/javascript-logo-7539.png" alt="JavaScript logo" width="30">  |
+| Red/Blue/Green/Yellow (Korea)               | ❌                                                                                                                      | ❌                                                                                                                      |
+| Gold/Silver/Crystal (Japan)                 | <img src="https://freepngdesign.com/content/uploads/images/javascript-logo-7539.png" alt="JavaScript logo" width="30">  | <img src="https://freepngdesign.com/content/uploads/images/javascript-logo-7539.png" alt="JavaScript logo" width="30">  |
+| Gold/Silver/Crystal (Korea)                 | ❌                                                                                                                      | ❌                                                                                                                      |
+| Gold/Silver/Crystal (Western)               | <img src="https://freepngdesign.com/content/uploads/images/javascript-logo-7539.png" alt="JavaScript logo" width="30">  | <img src="https://freepngdesign.com/content/uploads/images/javascript-logo-7539.png" alt="JavaScript logo" width="30">  |
+| Ruby/Sapphire/Emerald/FireRed/LeafGreen     | <img src="rust.png" alt="Rust logo" width="24">                                                                         | <img src="https://freepngdesign.com/content/uploads/images/javascript-logo-7539.png" alt="JavaScript logo" width="30">  |
+| Colosseum†                                  | ❌                                                                                                                      | ❌                                                                                                                      |
+| XD: Gale of Darkness                        | ❌                                                                                                                      | ❌                                                                                                                      |
+| Diamond/Pearl/Platinum/HeartGold/SoulSilver | <img src="https://freepngdesign.com/content/uploads/images/javascript-logo-7539.png" alt="JavaScript logo" width="30">  | <img src="https://freepngdesign.com/content/uploads/images/javascript-logo-7539.png" alt="JavaScript logo" width="30">  |
+| Black/White/Black 2/White 2                 | <img src="https://freepngdesign.com/content/uploads/images/javascript-logo-7539.png" alt="JavaScript logo" width="30">  | <img src="https://freepngdesign.com/content/uploads/images/javascript-logo-7539.png" alt="JavaScript logo" width="30">  |
+| X/Y/Omega Ruby/Alpha Sapphire               | <img src="rust.png" alt="Rust logo" width="24">                                                                         | <img src="https://freepngdesign.com/content/uploads/images/javascript-logo-7539.png" alt="JavaScript logo" width="30">  |
+| Sun/Moon/Ultra Sun/Ultra Moon               | <img src="rust.png" alt="Rust logo" width="24">                                                                         | <img src="rust.png" alt="Rust logo" width="24">                                                                         |
+| Let's Go Pikachu/Eevee                      | <img src="https://freepngdesign.com/content/uploads/images/javascript-logo-7539.png" alt="JavaScript logo" width="30">  | <img src="https://freepngdesign.com/content/uploads/images/javascript-logo-7539.png" alt="JavaScript logo" width="30">  |
+| Sword/Shield                                | <img src="rust.png" alt="Rust logo" width="24">                                                                         | <img src="rust.png" alt="Rust logo" width="24">                                                                         |
+| Brilliant Diamond/Shining Pearl             | <img src="https://freepngdesign.com/content/uploads/images/javascript-logo-7539.png" alt="JavaScript logo" width="30">  | <img src="https://freepngdesign.com/content/uploads/images/javascript-logo-7539.png" alt="JavaScript logo" width="30">  |
+| Legends Arceus                              | <img src="https://freepngdesign.com/content/uploads/images/javascript-logo-7539.png" alt="JavaScript logo" width="30">* | <img src="https://freepngdesign.com/content/uploads/images/javascript-logo-7539.png" alt="JavaScript logo" width="30">* |
+| Scarlet/Violet                              | <img src="rust.png" alt="Rust logo" width="24">                                                                         | <img src="rust.png" alt="Rust logo" width="24">                                                                         |
+| Legends Z-A                                 | <img src="rust.png" alt="Rust logo" width="24">                                                                         | <img src="rust.png" alt="Rust logo" width="24">                                                                         |
+
+*Cryptography has already been rewritten in Rust, but the save file structure itself has not
+
+†Work is ongoing

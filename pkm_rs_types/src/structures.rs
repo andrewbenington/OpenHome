@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use arbitrary_int::{u2, u3, u4};
 use chrono::Datelike;
 use serde::{Deserialize, Serialize, Serializer};
@@ -198,12 +200,20 @@ impl<const N: usize, FLAG: Copy + Into<usize> + From<usize>> FlagSet<N, FLAG> {
         self.raw.iter()
     }
 
+    pub const fn set_flag_raw(&mut self, flag: usize, value: bool) {
+        util::set_flag(&mut self.raw, 0, flag, value);
+    }
+
     pub fn set_flag(&mut self, flag: FLAG, value: bool) {
         util::set_flag(&mut self.raw, 0, flag.into(), value);
     }
 
+    pub const fn get_flag_raw(&self, flag: usize) -> bool {
+        util::get_flag(&self.raw, 0, flag)
+    }
+
     pub fn get_flag(&self, flag: FLAG) -> bool {
-        util::get_flag(&self.raw, 0, flag.into())
+        self.get_flag_raw(flag.into())
     }
 
     pub const fn clear(&mut self) {
@@ -684,11 +694,11 @@ impl Geolocations {
 }
 
 pub trait BitSet {
-    fn set_bit(&mut self, bit_index: u8, value: bool);
+    fn set_bit_at(&mut self, bit_index: u8, value: bool);
 }
 
 impl BitSet for u8 {
-    fn set_bit(&mut self, bit_index: u8, value: bool) {
+    fn set_bit_at(&mut self, bit_index: u8, value: bool) {
         if value {
             *self |= 1 << bit_index;
         } else {
@@ -701,6 +711,13 @@ impl BitSet for u8 {
 #[cfg_attr(feature = "specta", derive(specta::Type))]
 #[derive(Default, Debug, Clone, Copy, Hash, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ShinyLeaves(u8);
+
+#[derive(Debug, Clone, Copy, Serialize, Display)]
+pub enum ShinyLeavesUpdate {
+    #[strum(to_string = "Leaf {0}")]
+    Leaf(u8),
+    Crown,
+}
 
 impl ShinyLeaves {
     pub const fn from_byte(byte: u8) -> Self {
@@ -722,6 +739,28 @@ impl ShinyLeaves {
         Self(0b100000)
     }
 
+    pub fn leaf_indexes(&self) -> impl Iterator<Item = u8> {
+        (0u8..=4).filter(|i| self.0 & (1 << i) != 0)
+    }
+
+    // if the value was changed, true is returned
+    pub fn updates_from(&self, other: &Self) -> Vec<ShinyLeavesUpdate> {
+        match (self.has_crown(), other.has_crown()) {
+            (true, _) => vec![],
+            (false, true) => vec![ShinyLeavesUpdate::Crown],
+            (false, false) => {
+                let self_leaves: HashSet<_> = self.leaf_indexes().collect();
+                let other_leaves: HashSet<_> = self.leaf_indexes().collect();
+                other_leaves
+                    .difference(&self_leaves)
+                    .copied()
+                    .map(ShinyLeavesUpdate::Leaf)
+                    .collect()
+            }
+        }
+    }
+
+    // if the value was changed, true is returned
     pub fn update_from(&mut self, other: &Self) {
         if !(self.has_crown() || other.has_crown()) {
             self.0 |= other.0;

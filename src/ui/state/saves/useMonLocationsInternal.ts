@@ -2,8 +2,9 @@ import { PKMInterface } from '@openhome-core/pkm/interfaces'
 import { OhpkmIdentifier } from '@openhome-core/pkm/Lookup'
 import { OHPKM } from '@openhome-core/pkm/OHPKM'
 import { SAV, SaveIdentifier } from '@openhome-core/save/interfaces'
-import { $R, Option, PromisedResultBox, R, Result } from '@openhome-core/util/functional'
+import { $R, Option, partition, PromisedResultBox, R, Result } from '@openhome-core/util/functional'
 import { isThenable } from '@openhome-core/util/promise'
+import { filterUndefined } from '@openhome-core/util/sort'
 import {
   OPENHOME_BOX_SLOTS,
   useBanksAndBoxes,
@@ -14,11 +15,11 @@ import {
   EMPTY_SLOT,
   EmptySlot,
   HomeMonLocation,
+  locationsEq,
   MonLocation,
   PendingMonLocation,
   SaveMonLocation,
   SavesContext,
-  locationsEq,
 } from './reducer'
 import { DisplacedMonOpenHomeId, MovedPokemonCount, moveMonWithinSave } from './useSaves'
 
@@ -63,10 +64,7 @@ export function useMonLocationsInternal() {
     openSavesDispatch({ type: 'remove_pending_mon_locations', payload: locations })
   }
 
-  async function moveHomeMonToHome(
-    source: HomeMonLocation,
-    dest: HomeMonLocation
-  ): Promise<Result<null>> {
+  function moveHomeMonToHome(source: HomeMonLocation, dest: HomeMonLocation): Result<null> {
     swapHomeLocations(source, dest)
     return R.Ok(null)
   }
@@ -169,6 +167,35 @@ export function useMonLocationsInternal() {
         return Promise.resolve($R(result).dropError())
       }
     }
+  }
+
+  const getLocationMonData = (locations: MonLocation[]) => {
+    const { matching: homeLocations, nonmatching: saveLocations } = partition(
+      locations,
+      (location) => location.isHome
+    )
+    const saveLocationMons = saveLocations.map(getMonAtSaveLocation).filter(filterUndefined)
+    const homeLocationIdentifiers: OhpkmIdentifier[] = homeLocations
+      .map(getMonAtHomeLocation)
+      .filter(filterUndefined)
+
+    return { saveLocationMons, homeLocationIdentifiers }
+  }
+
+  const getMonsAtLocations = async (locations: MonLocation[]): Promise<PKMInterface[]> => {
+    const { saveLocationMons, homeLocationIdentifiers } = getLocationMonData(locations)
+
+    const loaded = R.dropError(await ohpkmStore.tryLoadBatch(homeLocationIdentifiers))
+      ?.values()
+      ?.map(R.dropError)
+      .filter(filterUndefined)
+
+    return saveLocationMons.concat(Array.from(loaded ?? []))
+  }
+
+  const countMonsAtLocations = (locations: MonLocation[]): number => {
+    const { saveLocationMons, homeLocationIdentifiers } = getLocationMonData(locations)
+    return saveLocationMons.length + homeLocationIdentifiers.length
   }
 
   function getPendingMon(
@@ -417,6 +444,8 @@ export function useMonLocationsInternal() {
 
   return {
     getMonAtLocation,
+    getMonsAtLocations,
+    countMonsAtLocations,
     getPendingMon,
     moveOhpkmToHome,
     moveMon,

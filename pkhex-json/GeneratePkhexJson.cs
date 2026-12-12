@@ -11,20 +11,27 @@ var pkmFileDirs = Directory.EnumerateDirectories(Path.Join("test-files", "pkm-fi
 var pkmClassByDir = new Dictionary<string, Func<byte[], PKM>>
 {
     { "pk3", bytes => new PK3(bytes) },
+    { "pk6", bytes => new PK6(bytes) },
     { "pk7", bytes => new PK7(bytes) },
     { "pk8", bytes => new PK8(bytes) },
     { "pk9", bytes => new PK9(bytes) },
+    { "pa9", bytes => new PA9(bytes) },
+    { "ph4", bytes => new PKH(bytes) },
 };
 
 static object PkmToJsonObject(PKM pk)
 {
-    if (pk is PK7 pk7)
-    {
-        return Pk7Object.Build(pk7);
-    }
-    else if (pk is PK3 pk3)
+    if (pk is PK3 pk3)
     {
         return Pk3Object.Build(pk3);
+    }
+    else if (pk is PK6 pk6)
+    {
+        return Pk6Object.Build(pk6);
+    }
+    else if (pk is PK7 pk7)
+    {
+        return Pk7Object.Build(pk7);
     }
     else if (pk is PK8 pk8)
     {
@@ -34,6 +41,14 @@ static object PkmToJsonObject(PKM pk)
     {
         return Pk9Object.Build(pk9);
     }
+    else if (pk is PA9 pa9)
+    {
+        return Pa9Object.Build(pa9);
+    }
+    else if (pk is PKH pkh)
+    {
+        return PkhObject.Build(pkh);
+    }
     else
     {
         return new { };
@@ -42,7 +57,30 @@ static object PkmToJsonObject(PKM pk)
 
 static byte[] PkmToEncryptedBytes(PKM pk)
 {
-    return pk is PK9 pk9 ? pk9.EncryptedPartyData : null;
+    if (pk is PK6 pk6)
+    {
+        var data = new byte[pk.SIZE_STORED];
+        pk6.WriteEncryptedDataStored(data);
+        return data;
+
+    }
+    else if (pk is PK9 pk9)
+    {
+        var data = new byte[pk.SIZE_PARTY];
+        pk9.WriteEncryptedDataParty(data);
+        return data;
+
+    }
+    else if (pk is PA9 pa9)
+    {
+        var data = new byte[pk.SIZE_PARTY];
+        pa9.WriteEncryptedDataParty(data);
+        return data;
+    }
+    else
+    {
+        return null;
+    }
 }
 
 foreach (var dir in pkmFileDirs)
@@ -55,7 +93,7 @@ foreach (var dir in pkmFileDirs)
     }
     var factory = pkmClassByDir[Path.GetFileName(dir)];
 
-    foreach (var path in Directory.EnumerateFiles(dir, "*.pk*", SearchOption.AllDirectories))
+    foreach (var path in Directory.EnumerateFiles(dir, "*.p*", SearchOption.AllDirectories))
     {
         Console.WriteLine($"Processing: {path}");
         var pk = factory(File.ReadAllBytes(path));

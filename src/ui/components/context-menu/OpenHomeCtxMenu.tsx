@@ -1,7 +1,7 @@
 import { Option } from '@openhome-core/util/functional'
 import { filterUndefined } from '@openhome-core/util/sort'
-import { Inset, ContextMenu as RadixCtxMenu } from '@radix-ui/themes'
-import { ReactNode, useMemo } from 'react'
+import { Inset, ContextMenu as RadixCtxMenu, Spinner } from '@radix-ui/themes'
+import { MouseEvent, ReactNode, useState } from 'react'
 import './style.css'
 import {
   CtxMenuElement,
@@ -23,18 +23,6 @@ type ContextMenuProps = { onOpenChange?: (open: boolean) => void } & (
 export default function OpenHomeCtxMenu(props: ContextMenuProps) {
   const { elements, sections, onOpenChange, ...triggerProps } = props
 
-  const allElements = useMemo(() => {
-    const allBuilders =
-      elements?.filter(filterUndefined) ??
-      sections?.filter(filterUndefined).flatMap((section, i) => {
-        const builders = i > 0 ? [Separator, ...section] : section
-        return builders.filter(filterUndefined)
-      }) ??
-      []
-
-    return allBuilders.map(buildComponent)
-  }, [elements, sections])
-
   return (
     <RadixCtxMenu.Root modal={false} onOpenChange={onOpenChange}>
       <RadixCtxMenu.Trigger
@@ -46,9 +34,28 @@ export default function OpenHomeCtxMenu(props: ContextMenuProps) {
           }
         }}
       />
-      <CtxMenuContent>{allElements}</CtxMenuContent>
+      <CtxMenuContent>
+        <CtxMenuItems elements={elements} sections={sections} />
+      </CtxMenuContent>
     </RadixCtxMenu.Root>
   )
+}
+
+function CtxMenuItems(props: {
+  elements?: Option<CtxMenuElementBuilder>[]
+  sections?: Option<CtxMenuSectionBuilders>[]
+}) {
+  const { elements, sections } = props
+
+  const allBuilders =
+    elements?.filter(filterUndefined) ??
+    sections?.filter(filterUndefined).flatMap((section, i) => {
+      const builders = i > 0 ? [Separator, ...section] : section
+      return builders.filter(filterUndefined)
+    }) ??
+    []
+
+  return <>{allBuilders.flatMap(buildComponent)}</>
 }
 
 function CtxMenuContent(props: RadixCtxMenu.ContentProps) {
@@ -57,6 +64,20 @@ function CtxMenuContent(props: RadixCtxMenu.ContentProps) {
 
 function CtxMenuItem(props: RadixCtxMenu.ItemProps) {
   return <RadixCtxMenu.Item {...props} />
+}
+
+function CtxMenuLoadingItem(
+  props: RadixCtxMenu.ItemProps & { onClickAsync: (e: MouseEvent<HTMLDivElement>) => Promise<void> }
+) {
+  const [loading, setLoading] = useState(false)
+  const { onClickAsync } = props
+
+  function onClick(e: MouseEvent<HTMLDivElement>) {
+    setLoading(true)
+    void onClickAsync(e).then(() => setLoading(false))
+  }
+
+  return loading ? <Spinner /> : <RadixCtxMenu.Item {...props} onClick={onClick} />
 }
 
 function CtxMenuLabel(props: RadixCtxMenu.LabelProps) {
@@ -110,6 +131,20 @@ function componentsFromElement(element: CtxMenuElement, index: number): ReactNod
         >
           {renderContent(element.content)}
         </CtxMenuItem>
+      )
+    case 'loading_item':
+      return (
+        <CtxMenuLoadingItem
+          key={index}
+          onClickAsync={async (e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            await element.action?.()
+          }}
+          // disabled={element.disabled}
+        >
+          {renderContent(element.content)}
+        </CtxMenuLoadingItem>
       )
     case 'label':
       return <CtxMenuLabel key={index}>{renderContent(element.content)}</CtxMenuLabel>

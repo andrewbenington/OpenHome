@@ -184,6 +184,9 @@ pub enum SignificantUpdate {
     V1_17_1,
     V1_18_0,
     V1_18_1,
+    V1_19_0,
+    V1_19_1,
+    V1_19_2,
 }
 
 impl SignificantUpdate {
@@ -224,6 +227,9 @@ impl SignificantUpdate {
             Self::V1_17_1 => Version::parse("1.17.1"),
             Self::V1_18_0 => Version::parse("1.18.0"),
             Self::V1_18_1 => Version::parse("1.18.1"),
+            Self::V1_19_0 => Version::parse("1.19.0"),
+            Self::V1_19_1 => Version::parse("1.19.1"),
+            Self::V1_19_2 => Version::parse("1.19.2"),
         }
         .expect("all versions are valid semver")
     }
@@ -414,6 +420,44 @@ impl SignificantUpdate {
                 "Error indicators will now show when a Pokémon is considered malformed in a PC box for the following save files: Gen 3 (GBA), Radical Red, and Unbound.",
                 "A bug in preserving shininess when going to Gameboy formats has been fixed.",
                 "A bug causing bugged empty slots in Gen 5 games has been fixed.",
+            ]),
+            Self::V1_19_0 => Some(vec![
+                "You can now access the Bag in Scarlet and Violet, Sword and Shield, and Compass, and move items between those games' Bags and OpenHome's Item Bag. More games will support this feature in the future.",
+                "A button has been added to view extra data about a save file. (This could already be done by right-clicking, but a button is more obvious.)",
+                "You can now view (but not withdraw) the ride Koraidon/Miraidon in Scarlet and Violet.",
+                "You can now drag-and-drop Pokémon dumped from Pokémon HOME in .ph4 format. All data for that Pokémon is saved, including its per-game movesets.",
+                "Pokémon caught in the Gen 4 games now describe how they were encountered in the Met tab (e.g. \"Resurrected\" for fossil Pokémon) when viewed in the OpenHome format.",
+                "Pokémon caught in the Game Boy games now show special text in the Met tab for supported formats.",
+                "Certain Pokémon met in the GameCube games (starters and Duking's trades) now have special text in the Met tab when viewed in OpenHome format.",
+                "Save reading code for Scarlet and Violet and Compass have been fully migrated to Rust, improving performance.",
+                "Fixed moves not visually updating after being changed.",
+                "Fixed Hisuian Pokémon being incompatible with Legends: Arceus.",
+                "Fixed some Pokémon being incorrectly considered compatible with Legends: Arceus.",
+                "Hisuian Pokémon now have the Alpha indicator in the Pokédex. This was just a visual issue; if you obtained that Pokémon's Alpha variant in a previous version, it should now show as registered.",
+                "Fixed Arceus's forms not being tagged as Mythical, and showing the Alpha indicator in the Pokédex.",
+                "Fixed Mega Evolutions not being registered in the Pokédex when a Pokémon holding a Mega Stone is detected.",
+                "Fixed the Japanese character \"ー\" not being encoded correctly.",
+                "Pokémon from the Game Boy games that don't have a met location now show what region they're from in the Met tab.",
+                "Pokémon that were migrated to other games using Pal Park or Poké Transfer now have a \"default\" met location set.",
+                "Fixed Pokémon met in Legends: Z-A displaying as being met \"in the Lumiose region\".",
+                "Further improvements to overall system stability and other minor adjustments have been made to enhance the user experience.",
+            ]),
+            Self::V1_19_1 => Some(vec![
+                "A performance issue caused by the Pokédex in v1.19.0 has been fixed.",
+                "The OHPKM count display has been temporarily removed until an issue with it is fixed.",
+            ]),
+            Self::V1_19_2 => Some(vec![
+                "The 'Met Data' tab has been merged with the 'Summary' tab, and the 'Summary' tab has been made more visually pleasing.",
+                "When transferring items, clicking the total count will set the transfer count to that number. This makes it easier to transfer all instances of an item.",
+                "A bug that allowed moving more items than are present in the source save has been fixed.",
+                "A bug preventing toggle buttons from turning red has been fixed.",
+                "The Pokédex now registers mega evolutions if the corresponding mega stone is held by a Pokémon in the Home boxes.",
+                "Certain origin icons in the Pokédex no longer show for forms that are unobtainable with those origins.",
+                "Fixed a bug preventing 'Reveal in File Explorer' from working on Linux and Windows.",
+                "Nicknames and OT names are now truncated correctly for games with shorter character limits",
+                "Fixed a bug causing Gen 1/2 Pokémon from having identical generated personality values, which caused them to be incorrectly treated as clones.",
+                "Fixed an itermittent bug that would occur when saving after modifying a Gen 7 save file.",
+                "Optimizations have been made to prevent excess rerendering + lag.",
             ]),
             _ => None,
         }

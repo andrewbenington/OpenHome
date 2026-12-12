@@ -23,7 +23,7 @@ import * as stringLogic from '../util/stringConversion'
 import * as types from '../util/types'
 import { MoveFilter } from '../util/util'
 import { PkmConverter } from './conversion/converter'
-import { PkmConstructorOptions } from './PKM'
+import { PkmBuildOptions } from './types'
 import { modernStatCalc } from './util'
 import {
   filterRibbons,
@@ -69,7 +69,7 @@ export default class XDPKM {
   shadowID: number
   ribbons: Gen3Ribbon[]
 
-  constructor(arg: ArrayBuffer | OHPKM, options: PkmConstructorOptions) {
+  constructor(arg: ArrayBuffer | OHPKM, options: PkmBuildOptions) {
     if (arg instanceof ArrayBuffer) {
       const buffer = arg
       const dataView = new DataView(buffer)
@@ -149,7 +149,7 @@ export default class XDPKM {
       this.isFatefulEncounter = other.isFatefulEncounter
       this.language = other.language
       this.trainerName = other.trainerName
-      this.nickname = converter.nickname(other)
+      this.nickname = converter.nickname(other, 10)
 
       const moveFilter = MoveFilter.fromPkmClass(XDPKM)
       this.moves = moveFilter.moves(other)

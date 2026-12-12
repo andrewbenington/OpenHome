@@ -59,13 +59,8 @@ pub enum Error {
         value: u16,
         converting_from: PokemonIndexType,
     },
-    #[error(
-        "Invalid form index {form_index} for national dex {national_dex} (must be <= {form_index})"
-    )]
-    FormIndex {
-        national_dex: NationalDex,
-        form_index: u16,
-    },
+    #[error("Invalid form index {form_index} for national dex {national_dex}")]
+    FormIndex { national_dex: u16, form_index: u16 },
     #[error("Invalid ability index {0} (must be between 1 and 3)")]
     AbilityIndex(u16),
     #[error(transparent)]
@@ -99,9 +94,16 @@ impl Error {
         }
     }
 
-    pub const fn form_index(species_and_form: SpeciesForm) -> Self {
+    pub const fn form_index(national_dex: u16, form_index: u16) -> Self {
         Self::FormIndex {
-            national_dex: species_and_form.get_ndex(),
+            national_dex,
+            form_index,
+        }
+    }
+
+    pub const fn species_form(species_and_form: SpeciesForm) -> Self {
+        Self::FormIndex {
+            national_dex: species_and_form.get_ndex() as u16,
             form_index: species_and_form.get_form_index(),
         }
     }
@@ -161,7 +163,7 @@ pub enum PokemonIndexType {
     Gen5,
     Gen6,
     Gen7,
-    ScarletViolet,
+    Gen9,
     Gen3RR,
     Gen3UB,
     Gen3Expn,
@@ -178,7 +180,7 @@ impl Display for PokemonIndexType {
             PokemonIndexType::Gen5 => "Gen 5",
             PokemonIndexType::Gen6 => "Gen 6",
             PokemonIndexType::Gen7 => "Gen 7",
-            PokemonIndexType::ScarletViolet => "Scarlet/Violet",
+            PokemonIndexType::Gen9 => "Scarlet/Violet",
             PokemonIndexType::Gen3RR => "Radical Red",
             PokemonIndexType::Gen3UB => "Unbound",
             PokemonIndexType::Gen3Expn => "Emerald Expn.",

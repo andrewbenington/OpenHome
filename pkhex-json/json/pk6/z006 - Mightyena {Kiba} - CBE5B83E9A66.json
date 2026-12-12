@@ -1,0 +1,160 @@
+{
+  "encryption_constant": 3091110502,
+  "sanity": 0,
+  "checksum": 52197,
+  "species_form": {
+    "national_dex": 262,
+    "form_index": 0
+  },
+  "held_item_index": 240,
+  "trainer_id": 49207,
+  "secret_id": 62498,
+  "exp": 1000000,
+  "ability_index": "Quick Feet",
+  "ability_num": "Second",
+  "markings": {
+    "circle": false,
+    "square": false,
+    "triangle": false,
+    "heart": false,
+    "diamond": false,
+    "star": false
+  },
+  "personality_value": 69095468,
+  "nature": "Mild",
+  "is_fateful_encounter": false,
+  "gender": "Male",
+  "evs": {
+    "hp": 0,
+    "atk": 252,
+    "def": 1,
+    "spa": 0,
+    "spd": 5,
+    "spe": 252
+  },
+  "contest": {
+    "cool": 255,
+    "beauty": 255,
+    "cute": 255,
+    "smart": 255,
+    "tough": 255,
+    "sheen": 0
+  },
+  "training_bag": 0,
+  "training_bag_hits": 0,
+  "gen4_encounter_type": 0,
+  "pokerus": 0,
+  "super_training_flags": 0,
+  "ribbons": ["Kalos Champion Ribbon", "Alert Ribbon", "Careless Ribbon", "Hoenn Champion Ribbon"],
+  "contest_memory_count": 0,
+  "battle_memory_count": 0,
+  "super_training_dist_flags": 0,
+  "form_argument": 0,
+  "nickname": "Kiba",
+  "nickname_trash": "4B006900620061000000790065006E0061000000000000000000",
+  "moves": [
+    {
+      "move_index": "Ice Fang",
+      "pp": 24,
+      "pp_ups": 3
+    },
+    {
+      "move_index": "Secret Power",
+      "pp": 32,
+      "pp_ups": 3
+    },
+    {
+      "move_index": "Take Down",
+      "pp": 32,
+      "pp_ups": 3
+    },
+    {
+      "move_index": "Crunch",
+      "pp": 24,
+      "pp_ups": 3
+    }
+  ],
+  "relearn_moves": ["Ice Fang", "\u003Cempty\u003E", "\u003Cempty\u003E", "\u003Cempty\u003E"],
+  "secret_super_training_unlocked": false,
+  "secret_super_training_complete": false,
+  "ivs": {
+    "hp": 26,
+    "atk": 25,
+    "def": 20,
+    "spa": 18,
+    "spd": 30,
+    "spe": 23
+  },
+  "is_egg": false,
+  "is_nicknamed": true,
+  "handler_name": "RoC",
+  "handler_gender": "Male",
+  "is_current_handler": true,
+  "geolocations": [
+    {
+      "region": 0,
+      "country": 49
+    },
+    {
+      "region": 0,
+      "country": 0
+    },
+    {
+      "region": 0,
+      "country": 0
+    },
+    {
+      "region": 0,
+      "country": 0
+    },
+    {
+      "region": 0,
+      "country": 0
+    }
+  ],
+  "handler_friendship": 255,
+  "handler_affection": 255,
+  "handler_memory": {
+    "intensity": 7,
+    "memory": 26,
+    "feeling": 4,
+    "textVariables": 775
+  },
+  "fullness": 0,
+  "enjoyment": 0,
+  "trainer_name": "RoC",
+  "trainer_friendship": 255,
+  "trainer_affection": 255,
+  "trainer_memory": {
+    "intensity": 7,
+    "memory": 29,
+    "feeling": 4,
+    "textVariables": 377
+  },
+  "egg_date": null,
+  "met_date": "11/22/2014",
+  "egg_location_index": 0,
+  "met_location_index": 204,
+  "ball": "Pok\u00E9",
+  "met_level": 5,
+  "trainer_gender": "Male",
+  "game_of_origin": "OmegaRuby",
+  "country": 49,
+  "region": 0,
+  "console_region": 1,
+  "language": "English",
+  "status_condition": 0,
+  "stat_level": 100,
+  "form_argument_remain": 0,
+  "form_argument_elapsed": 0,
+  "current_hp": 276,
+  "stats": {
+    "hp": 276,
+    "atk": 273,
+    "def": 148,
+    "spa": 157,
+    "spd": 156,
+    "spe": 231
+  },
+  "level": 100
+}
