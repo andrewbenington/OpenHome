@@ -18,6 +18,7 @@ use strum::EnumProperty;
 
 use super::OhpkmConvert;
 use crate::ohpkm;
+use crate::rom_hacks::polished_crystal::pk2_polished_crystal_buffer::generate_shininess_ability_nature_byte;
 use crate::rom_hacks::polished_crystal::pkm_data::abilities::global_abilities::GlobalAbility;
 use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_abilities::PolishedAbility;
 use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_pkm_form_to_abilities_mapping::POLISHED_PKM_FORM_TO_ABILITIES_MAPPING;
@@ -191,35 +192,7 @@ fn get_move_pp(m: &&mut MoveSlotWithPp) -> u8 {
   option.unwrap().get_int("polishedPP").unwrap() as u8
 }
 
-fn generate_shininess_ability_nature_byte(is_shiny: bool, ability_number: AbilityNumber,
-                                          nature_index: NatureIndex) -> u8 {
 
-  // We must craft a byte that encodes information about the given parameters.
-  let mut ret_val = 0;
-
-  // Shiny:
-  // byte >> 7 == 1 for shiny
-  // byte >> 7 == 0 for non-shiny
-  // I.e. first big-endian bit is shininess X000 0000
-  if (is_shiny) {
-    ret_val = ret_val | 128;
-  }
-
-  // Nature:
-  // byte & 0x1f = nature_index (values: 0 - 24)
-  // I.e. last 5 bits dictate nature, so we encode that information too
-  ret_val = ret_val | nature_index.index();
-
-  // Ability
-  // The 2nd the 3rd most significant bit encode the ability number.
-  match ability_number {
-    AbilityNumber::First => { ret_val = ret_val | (1 << 5) }
-    AbilityNumber::Second => { ret_val = ret_val | (2 << 5) }
-    AbilityNumber::Hidden => { ret_val = ret_val | (3 << 5) }
-  }
-
-  ret_val
-}
 
 #[allow(unused_variables)]
 fn convert_to_polished_crystal_ivs(ivs: Ivs) -> PolishedCrystalIvs {

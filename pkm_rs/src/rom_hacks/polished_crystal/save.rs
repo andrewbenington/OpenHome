@@ -10,8 +10,9 @@ use crate::traits::PkmBytes;
 use arrayref::array_ref;
 use pkm_rs_types::strings::SizedUtf16String;
 use pkm_rs_types::OriginGame;
-use pkm_rs_types::{BinaryGender, BoundViolated};
+use pkm_rs_types::BoundViolated;
 use std::collections::HashMap;
+use std::path::Path;
 use std::sync::LazyLock;
 
 
@@ -176,7 +177,7 @@ impl Gen2PolishedCrystalSave {
   }
 
   fn copy_pokemon_bytes_to(&mut self, box_index: BoxIndex, box_slot: BoxSlot, data: &[u8]) {
-    let byte_offset : usize = self.get_box_slot_offset(box_index, box_slot);
+    let byte_offset : usize = Gen2PolishedCrystalSave::get_box_slot_address(self, box_index, box_slot);
     self.bytes[byte_offset..byte_offset + PK2PolishedCrystal::BOX_SIZE].copy_from_slice(data);
 
   }
@@ -234,7 +235,7 @@ impl Gen2PolishedCrystalSave {
     byte_location
   }
 
-  fn from_bytes(bytes: &[u8]) -> Result<Self> {
+  pub(crate) fn from_bytes(bytes: &[u8]) -> Result<Self> {
     match bytes.len() {
       POLISHED_CRYSTAL_SIZE_BYTES => Self::from_bytes_polished_crystal(bytes),
       _ => Err(Error::buffer_size_with_source(
@@ -246,7 +247,7 @@ impl Gen2PolishedCrystalSave {
   }
 
   #[cfg(feature = "wasm")]
-  fn get_mon_at(
+  pub(crate) fn get_mon_at(
     &self,
     box_index: BoxIndex,
     box_slot: BoxSlot,
@@ -359,7 +360,9 @@ impl Gen2PolishedCrystalSave {
     matches!(origin, OriginGame::Crystal)
   }
 
-
+  fn get_box_slot_address(&self, box_index: BoxIndex, box_slot: BoxSlot) -> usize {
+    todo!()
+  }
 }
 
 #[cfg(feature = "wasm")]
@@ -495,6 +498,7 @@ impl Gen2PolishedCrystalSave {
     self.current_pc_box_idx()
   }
 
+
   #[wasm_bindgen(js_name = includesOrigin)]
   pub fn includes_origin_wasm(origin: OriginGame) -> bool {
     Self::includes_origin(origin)
@@ -518,16 +522,22 @@ mod tests {
   use crate::rom_hacks::polished_crystal::convert_to_polished_species_and_form;
   use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_form::PolishedPkmForm;
   use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies;
-  use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_to_global_dex_bimapping::POLISHED_TO_GLOBAL_DEX_BIMAPPING;
   use crate::rom_hacks::polished_crystal::polished_form_index::PolishedFormIndex;
   use crate::rom_hacks::polished_crystal::polished_pkm_species_and_form::PolishedPkmSpeciesAndForm;
-  use crate::tests::save_bytes_from_file;
   use crate::traits::IsShiny;
   use pkm_rs_types::polished_crystal_ivs::{PolishedCrystalIv, PolishedCrystalIvs};
+  use pkm_rs_types::BinaryGender::Male;
   use pkm_rs_types::NationalDex;
-  use std::path::Path;
+  use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_to_global_dex_bimapping::POLISHED_TO_GLOBAL_DEX_BIMAPPING;
+  use crate::tests::save_bytes_from_file;
   // todo!() A UI test case that verifies we can open up a save file, move a single mon within the
   // file, and then close and save it.
+
+
+  pub fn mon_at(save: &Gen2PolishedCrystalSave, box_index_1: u8, box_slot_2: u8) -> crate::result::Result<Option<PK2PolishedCrystal>> {
+    save.get_mon_at(
+      get_box_index(box_index_1)?, get_box_slot(box_slot_2)?)
+  }
 
   #[test]
   fn can_access_all_pk2_polished_crystal_fields() -> std::result::Result<(), Box<dyn std::error::Error>> {
@@ -611,6 +621,17 @@ mod tests {
     Ok(())
   }
 
+  #[test]
+  fn verify_get_wasm() -> std::result::Result<(), Box<dyn std::error::Error>> {
+
+    let save = get_polished_crystal_save()?;
+
+    let heracross = mon_at(&save, 0, 0)?.unwrap();
+    heracross.get_bytes_wasm();
+
+    Ok(())
+  }
+
   // #[test]
   // fn valid_regional_forms()-> std::result::Result<(), Box<dyn std::error::Error>> {
   //
@@ -659,7 +680,14 @@ mod tests {
     Ok(())
   }
 
-  fn form_dex_of_mon_at(save: &Gen2PolishedCrystalSave, box_index: u8, box_slot: u8) -> Result<Option<PolishedPkmForm>> {
+  pub fn get_polished_crystal_save() -> crate::result::Result<Gen2PolishedCrystalSave> {
+    let bytes = save_bytes_from_file(&Path::new("gen2-polished-crystal").join("standard.sav"));
+
+    let save: Gen2PolishedCrystalSave = Gen2PolishedCrystalSave::from_bytes(&*bytes?)?;
+    Ok(save)
+  }
+
+  pub fn form_dex_of_mon_at(save: &Gen2PolishedCrystalSave, box_index: u8, box_slot: u8) -> crate::result::Result<Option<PolishedPkmForm>> {
     let option = mon_at(save, box_index, box_slot)?;
 
     if option.is_none() {
@@ -669,11 +697,11 @@ mod tests {
     Ok(Some(form_dex_at(option)))
   }
 
-  fn form_dex_at(pkm: Option<PK2PolishedCrystal>) -> PolishedPkmForm {
+  pub fn form_dex_at(pkm: Option<PK2PolishedCrystal>) -> PolishedPkmForm {
     convert_to_polished_species_and_form(&pkm.unwrap().species_and_form).form
   }
 
-  fn nat_dex_of_mon_at(save: &Gen2PolishedCrystalSave, box_index: u8, box_slot: u8) -> Result<Option<NationalDex>> {
+  pub fn nat_dex_of_mon_at(save: &Gen2PolishedCrystalSave, box_index: u8, box_slot: u8) -> crate::result::Result<Option<NationalDex>> {
     let option = mon_at(save, box_index, box_slot)?;
 
     if option.is_none() {
@@ -683,28 +711,22 @@ mod tests {
     Ok(Some(nat_dex_at(option)))
   }
 
-  fn nat_dex_at(target_mon: Option<PK2PolishedCrystal>) -> NationalDex {
+  pub fn nat_dex_at(target_mon: Option<PK2PolishedCrystal>) -> NationalDex {
     *(POLISHED_TO_GLOBAL_DEX_BIMAPPING.get_by_left(&convert_to_polished_species_and_form(
       &target_mon.unwrap().species_and_form).species).unwrap())
   }
 
-  fn mon_at(save: &Gen2PolishedCrystalSave, box_index_1: u8, box_slot_2: u8) -> Result<Option<PK2PolishedCrystal>> {
-    save.get_mon_at(
-      get_box_index(box_index_1)?, get_box_slot(box_slot_2)?)
-  }
 
-  fn get_box_slot(slot_index: u8) -> Result<BoxSlot> {
+
+  pub fn get_box_slot(slot_index: u8) -> crate::result::Result<BoxSlot> {
     slot_index.try_into().or(Err(Error::BoxSlot(slot_index)))
   }
 
-  fn get_box_index(ind: u8) -> Result<BoxIndex> {
+  pub fn get_box_index(ind: u8) -> crate::result::Result<BoxIndex> {
     ind.try_into().or(Err(Error::BoxIndex(ind)))
   }
 
-  fn get_polished_crystal_save() -> Result<Gen2PolishedCrystalSave> {
-    let bytes = save_bytes_from_file(&Path::new("gen2-polished-crystal").join("standard.sav"));
 
-    let save: Gen2PolishedCrystalSave = Gen2PolishedCrystalSave::from_bytes(&*bytes?)?;
-    Ok(save)
-  }
+
 }
+

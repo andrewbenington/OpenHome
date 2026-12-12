@@ -8,13 +8,13 @@ use pkm_rs_types::JsResult;
 use pkm_rs_derive::IsShinyPolishedCrystal;
 use pkm_rs_resources::ball::Ball;
 use pkm_rs_resources::natures::NatureIndex;
-use pkm_rs_resources::species::{get_ndex_species_metadata, SpeciesForm};
-use pkm_rs_resources::species::SpeciesForm as NationalSpeciesForm;
 use pkm_rs_resources::species::FormMetadata;
+use pkm_rs_resources::species::SpeciesForm as NationalSpeciesForm;
 use pkm_rs_resources::species::SpeciesMetadata;
+use pkm_rs_resources::species::{get_ndex_species_metadata, SpeciesForm};
 use pkm_rs_resources::stats;
 use pkm_rs_types::strings::SizedUtf16String;
-use pkm_rs_types::{AbilityNumber, BinaryGender, Dvs, Gender, MarkingsSixShapesColors, NationalDex, PokeDate};
+use pkm_rs_types::{AbilityNumber, BinaryGender, Dvs, Gender, MarkingsSixShapesColors, PokeDate};
 use pkm_rs_types::{
     HyperTraining, Language, OriginGame, Pokerus, Stats16Le, Stats8, TryIntoTs, TsResult,
 };
@@ -36,6 +36,7 @@ use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_abilities:
 use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_pkm_form_to_abilities_mapping::POLISHED_PKM_FORM_TO_ABILITIES_MAPPING;
 use crate::rom_hacks::polished_crystal::pkm_data::moves::moves_without_used_pp::PolishedCrystalMoveSlots;
 use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_form::PolishedPkmForm;
+use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies;
 use crate::rom_hacks::polished_crystal::polished_pkm_species_and_form;
 use crate::rom_hacks::polished_crystal::polished_pkm_species_and_form::PolishedPkmSpeciesAndForm;
 #[cfg(feature = "wasm")]
@@ -45,7 +46,6 @@ use pkm_rs_types::polished_crystal_ivs::PolishedCrystalIvs;
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
 use polished_pkm_species_and_form::convert_to_polished_form_index;
-use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies;
 
 #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = PK2PolishedCrystalWasm))]
 #[cfg_attr(feature = "randomize", derive(Randomize))]
@@ -212,19 +212,22 @@ impl PK2PolishedCrystal {
     }
 
     pub fn write_to_box_buffer(&self, buf: &mut PK2PolishedCrystalBufferMut) {
-        buf.set_species_and_form(convert_to_polished_species_and_form(&self.species_and_form));
+        buf.set_species_form_gender_egg_status(&self.species_and_form);
+
         buf.set_held_item_index(self.held_item_index);
         buf.set_trainer_id(self.trainer_id);
         buf.set_exp(self.exp);
-        buf.set_ability_index(self.ability);
-        buf.set_nature(self.nature);
-        buf.set_gender(self.gender);
+
+
+        buf.set_shininess_ability_nature(self);
+
+
         buf.set_evs(self.evs);
         buf.set_pokerus(self.pokerus);
         buf.set_nickname(&self.nickname);
         buf.set_move_slots(&self.moves);
         buf.set_ivs(&self.ivs);
-        buf.set_is_egg(self.is_egg);
+
         buf.set_handler_friendship(self.handler_friendship);
         buf.set_trainer_friendship(self.trainer_friendship);
         buf.set_egg_date(self.egg_date);
@@ -267,6 +270,8 @@ impl PK2PolishedCrystal {
     }
 
     pub fn calculate_checksum(&self) -> u16 {
+
+        // TODO implement
         let mut bytes = [0u8; Self::BOX_SIZE];
         self.write_box_bytes(&mut bytes);
         PK2PolishedCrystalBuffer::box_span(&bytes).calculate_checksum()
@@ -296,7 +301,6 @@ impl PK2PolishedCrystal {
         let mut bytes = Box::new([0u8; Self::BOX_SIZE]);
         let mut buffer = PK2PolishedCrystalBufferMut::box_span_mut(bytes.as_mut_slice());
 
-        buffer.set_is_current_handler(true);
         buffer.refresh_checksum();
 
         buffer.encrypt();

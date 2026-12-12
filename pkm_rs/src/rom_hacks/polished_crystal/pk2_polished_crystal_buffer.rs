@@ -5,26 +5,29 @@ use crate::bytes::{AsBytes, AsBytesMut};
 #[cfg(feature = "wasm")]
 use crate::checksum::{Checksum, ChecksumU16Le, RefreshChecksum};
 use crate::result::Result;
-use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_abilities::PolishedAbility;
-use crate::rom_hacks::polished_crystal::pkm_data::moves::moves_without_used_pp::{PolishedCrystalMoveSlot, PolishedCrystalMoveSlots};
+use crate::rom_hacks::polished_crystal::pkm_data::moves::moves_without_used_pp::{
+  PolishedCrystalMoveSlot, PolishedCrystalMoveSlots,
+};
 use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies;
 use crate::rom_hacks::polished_crystal::polished_form_index::PolishedFormIndex;
 use crate::rom_hacks::polished_crystal::polished_pkm_species_and_form::PolishedPkmSpeciesAndForm;
+use crate::rom_hacks::polished_crystal::{convert_to_polished_species_and_form, PK2PolishedCrystal};
 use crate::util;
 use array_concat::concat_arrays;
 use arrayref::array_ref;
+use intbits::Bits;
 use pkm_rs_resources::ball::Ball;
 use pkm_rs_resources::moves::{MoveDataOffsets, MoveSlot, PpUpStorage};
 use pkm_rs_resources::natures::NatureIndex;
-use pkm_rs_resources::species::GenderRatio;
+use pkm_rs_resources::species::{GenderRatio, SpeciesForm};
 use pkm_rs_types::polished_crystal_ivs::PolishedCrystalIvs;
 use pkm_rs_types::strings::SizedUtf16String;
-use pkm_rs_types::{read_u16_le, read_u32_le, Dvs, Stats};
-use pkm_rs_types::{
-  BinaryGender, Gender, HyperTraining, OriginGame, PokeDate, Pokerus, Stats8,
-};
+use pkm_rs_types::Gender::Female;
+use pkm_rs_types::{read_u16_le, read_u32_le, BoundedU8, Dvs, Stats};
+use pkm_rs_types::{AbilityNumber, BinaryGender, Gender, HyperTraining, OriginGame, PokeDate, Pokerus, Stats8};
 use pkm_rs_types::{Language, Stats16Le};
 use valued_enums::rust_enum;
+use Gender::{Genderless, Male};
 
 const CHECKSUM_OFFSET: usize = 6;
 const MOVE_DATA_OFFSETS: MoveDataOffsets = MoveDataOffsets {
@@ -34,6 +37,8 @@ const MOVE_DATA_OFFSETS: MoveDataOffsets = MoveDataOffsets {
 };
 
 rust_enum! {
+
+  #[derive(Copy, Clone)]
 pub enum PolishedCrystalMonDataOffset(u16) {
   Species = 0,
   HeldItem = 1,
@@ -107,13 +112,20 @@ pub type PK2PolishedCrystalBufferMut<'a> = PK2PolishedCrystalBuffer<&'a mut [u8]
 #[derive(Default, Clone, Copy)]
 pub struct PK2PolishedCrystalBuffer<S: AsRef<[u8]>>(S);
 
-impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
-  pub(crate) fn convert_to_dvs(&self, p0: PolishedCrystalIvs) -> Dvs {
-    Dvs::from_all(p0.get_atk(), p0.get_def(), p0.get_spe(), (p0.get_spa() + p0.get_spd()) / 2u16)
-  }
+impl<S: AsRef<[u8]> + AsMut<[u8]>> PK2PolishedCrystalBuffer<S> {
+
 }
 
-
+impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
+  pub(crate) fn convert_to_dvs(&self, p0: PolishedCrystalIvs) -> Dvs {
+    Dvs::from_all(
+      p0.get_atk(),
+      p0.get_def(),
+      p0.get_spe(),
+      (p0.get_spa() + p0.get_spd()) / 2u16,
+    )
+  }
+}
 
 // ------------------------------------------------------------------
 // Constructors — immutable
@@ -134,7 +146,6 @@ impl<'a> PK2PolishedCrystalBuffer<&'a [u8]> {
     Self(span)
   }
 }
-
 
 // ------------------------------------------------------------------
 // Constructors — mutable
@@ -187,7 +198,6 @@ impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
   }
 }
 
-
 #[cfg(feature = "wasm")]
 impl<S: AsRef<[u8]> + AsMut<[u8]>> PK2PolishedCrystalBuffer<S> {
   fn set_u8(&mut self, offset: PolishedCrystalMonDataOffset, v: u8) {
@@ -222,7 +232,6 @@ impl<S: AsRef<[u8]> + AsMut<[u8]>> PK2PolishedCrystalBuffer<S> {
 
 #[cfg(feature = "wasm")]
 impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
-
   pub(crate) fn set_trainer_friendship(&self, p0: u8) {
 
     // We only keep track of the current trainer's friendship, not the OT's friendship.
@@ -232,7 +241,6 @@ impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
   pub(crate) fn met_level(&self) -> u8 {
     self.get_u8(PolishedCrystalMonDataOffset::PcMonLevelCaught)
   }
-
 
   pub(crate) fn pc_mon_ot_nickname(&self) -> SizedUtf16String<26> {
     let padded_nickname = concat_arrays!([0u8; 19], self.ot_nickname_raw());
@@ -255,7 +263,6 @@ impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
     self.get_u8(PolishedCrystalMonDataOffset::ShininessAbilityNature)
   }
 
-
   pub fn bytes(&self) -> &[u8] {
     self.0.as_ref()
   }
@@ -272,14 +279,13 @@ impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
   }
 
   /**
-  * Trivial; no such thing for Polished mons.
-  */
-  pub fn encrypt(&self) { }
-
+   * Trivial; no such thing for Polished mons.
+   */
+  pub fn encrypt(&self) {}
 
   /**
-  * Trivial; no such thing for Polished mons.
-  */
+   * Trivial; no such thing for Polished mons.
+   */
   pub fn decrypt(&self) {}
 
   pub fn decrypted(&mut self) -> &mut Self {
@@ -340,17 +346,16 @@ impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
     let form_metadata = species_and_form.get_form_metadata();
 
     if form_metadata.gender_ratio == GenderRatio::Genderless {
-      Gender::Genderless
+      Genderless
     } else if form_metadata.gender_ratio == GenderRatio::AllMale {
-      Gender::Male
+      Male
     } else if form_metadata.gender_ratio == GenderRatio::AllFemale {
-      Gender::Female
-    }
-    else {
+      Female
+    } else {
       if self.get_u8(PolishedCrystalMonDataOffset::GenderEggForm) >> 7 == 1 {
-        Gender::Female
+        Female
       } else {
-        Gender::Male
+        Male
       }
     }
   }
@@ -377,11 +382,10 @@ impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
   }
 
   pub fn pc_mon_move_info(&self) -> PolishedCrystalMoveSlots {
-
     let move_1_index = self.get_u8(PolishedCrystalMonDataOffset::Move1);
-    let move_2_index =self.get_u8(PolishedCrystalMonDataOffset::Move2);
-    let move_3_index =self.get_u8(PolishedCrystalMonDataOffset::Move3);
-    let move_4_index =self.get_u8(PolishedCrystalMonDataOffset::Move4);
+    let move_2_index = self.get_u8(PolishedCrystalMonDataOffset::Move2);
+    let move_3_index = self.get_u8(PolishedCrystalMonDataOffset::Move3);
+    let move_4_index = self.get_u8(PolishedCrystalMonDataOffset::Move4);
 
     let pp_up_1_index = (self.get_u8(PolishedCrystalMonDataOffset::PcMonPpUps)) & 3;
     let pp_up_2_index = ((self.get_u8(PolishedCrystalMonDataOffset::PcMonPpUps)) >> 2) & 3;
@@ -439,7 +443,7 @@ impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
   }
 
   fn met_level_raw(&self) -> u8 {
-      self.get_u8(PolishedCrystalMonDataOffset::PcMonLevelCaught)
+    self.get_u8(PolishedCrystalMonDataOffset::PcMonLevelCaught)
   }
 
   pub fn level_caught(&self) -> u8 {
@@ -509,11 +513,10 @@ impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
   fn get_u24_le(&self, offset: PolishedCrystalMonDataOffset) -> u32 {
     let offset_as_usize = offset.1 as usize;
 
-    let prepended =concat_arrays!([0u8], *array_ref!(&self.bytes(), offset_as_usize, 3));
+    let prepended = concat_arrays!([0u8], *array_ref!(&self.bytes(), offset_as_usize, 3));
     u32::from_le_bytes(prepended)
   }
 }
-
 
 // ==================================================================
 // Setters  (available only on PK2PolishedCrystalBufferMut)
@@ -529,17 +532,39 @@ impl<S: AsRef<[u8]> + AsMut<[u8]>> PK2PolishedCrystalBuffer<S> {
     // Nonexistent for Polisher Crystal
   }
 
-  pub fn set_form_index(&mut self, v: u8) {
-    todo!("Set the form index for Polished Crystal mons without disrupting the other bits.")
-  }
+  pub fn set_species_form_gender_egg_status(&mut self, species_and_form: &SpeciesForm) {
 
-  pub fn set_species_and_form(&mut self, species_and_form: PolishedPkmSpeciesAndForm) {
-    self.set_species(species_and_form.species);
-    self.set_form_index(species_and_form.form_index.0);
-  }
+    // The species byte is stored in two bytes: one at the start of the byte buffer, and the
+    // second that also stores Pokémon form and egg information.
+    let species_form = convert_to_polished_species_and_form(species_and_form);
+    let species_byte: u16 = species_form.species.into();
+    self.set_u8(
+      PolishedCrystalMonDataOffset::Species,
+      (species_byte & 0xffu16) as u8,
+    );
 
-  fn set_species(&mut self, species: PolishedPkmSpecies) {
-    // todo(Set the species flag without disrupting any other bits.)
+    // Set remaining species info, form, egg and gender
+    self.set_flag(
+      PolishedCrystalMonDataOffset::GenderEggForm,
+      7,
+      self.gender() != Female,
+    );
+    self.set_flag(
+      PolishedCrystalMonDataOffset::GenderEggForm,
+      6,
+      self.is_egg(),
+    );
+    self.set_flag(
+      PolishedCrystalMonDataOffset::GenderEggForm,
+      5,
+      species_byte > 255,
+    );
+    self.set_flags_from_unsigned_int(
+      PolishedCrystalMonDataOffset::GenderEggForm,
+      BoundedU8::try_from(0u8).unwrap(),
+      BoundedU8::try_from(5u8).unwrap(),
+      species_and_form.get_form_index() & 32,
+    );
   }
 
   pub fn set_held_item_index(&mut self, v: u16) {
@@ -558,28 +583,8 @@ impl<S: AsRef<[u8]> + AsMut<[u8]>> PK2PolishedCrystalBuffer<S> {
     self.set_u32_le(PolishedCrystalMonDataOffset::Exp, v);
   }
 
-  fn set_ability_index_raw(&mut self, v: u8) {
-
-    // TODO Not quite correct; set the ability index without disrupting the other bits.
-    self.set_u8(PolishedCrystalMonDataOffset::ShininessAbilityNature, v);
-  }
-
-  pub fn set_ability_index(&mut self, v: PolishedAbility) {
-    self.set_ability_index_raw(v as u8);
-  }
-
-  fn set_nature_raw(&mut self, v: u8) {
-    self.set_u8(PolishedCrystalMonDataOffset::ShininessAbilityNature, v);
-  }
-
-  pub fn set_nature(&mut self, v: NatureIndex) {
-    self.set_nature_raw(v.to_byte());
-  }
 
 
-  pub fn set_gender(&mut self, v: Gender) {
-    todo!("Set gender of the buffer, without changing the other bits.")
-  }
 
   fn set_evs_raw(&mut self, v: &[u8; 6]) {
     self.set_array(PolishedCrystalMonDataOffset::Evs, v);
@@ -606,38 +611,26 @@ impl<S: AsRef<[u8]> + AsMut<[u8]>> PK2PolishedCrystalBuffer<S> {
   }
 
   pub fn set_ivs(&mut self, v: &PolishedCrystalIvs) {
-    todo!("Set Iv's for Polished Crystal mons")
+    // todo!("Set Iv's for Polished Crystal mons")
   }
 
-  pub fn set_is_egg(&mut self, v: bool) {
-    todo!("Set egg status for Polished Crystal mons")
+  pub(crate) fn set_shininess_ability_nature(&mut self, p0: &PK2PolishedCrystal) {
+    let ability_number = AbilityNumber::from(self.ability_index_raw() * 2);
+    let nature = self.nature().unwrap();
+
+    let byte_to_set = generate_shininess_ability_nature_byte(
+      self.shininess(),
+      ability_number, nature);
+
+    PK2PolishedCrystalBuffer::set_u8(self, PolishedCrystalMonDataOffset::ShininessAbilityNature,
+                                     byte_to_set);
   }
+
 
   pub fn set_is_nicknamed(&mut self, v: bool) {
     self.set_flag(PolishedCrystalMonDataOffset::PcMonNickname, 31, v);
   }
 
-  pub fn set_handler_name(&mut self, v: &SizedUtf16String<26>) {
-    self.set_handler_name_raw(&v.bytes());
-  }
-
-  pub fn set_handler_gender_raw(&mut self, v: bool) {
-
-    // No such field in Polished mons.
-    return;
-  }
-
-  pub fn set_handler_gender(&mut self, v: BinaryGender) {
-
-    // No such field in Polished mons.
-    return;
-  }
-
-  pub fn set_is_current_handler(&mut self, v: bool) {
-
-    // No such field in Polished mons.
-    return;
-  }
 
   pub fn set_handler_friendship(&mut self, v: u8) {
     self.set_u8(PolishedCrystalMonDataOffset::PcMonFriendship, v);
@@ -706,7 +699,6 @@ impl<S: AsRef<[u8]> + AsMut<[u8]>> PK2PolishedCrystalBuffer<S> {
     self.set_u8(PolishedCrystalMonDataOffset::GameOfOrigin, v);
   }
 
-
   pub fn set_game_of_origin(&mut self, v: OriginGame) {
     self.set_game_of_origin_raw(v as u8);
   }
@@ -743,6 +735,17 @@ impl<S: AsRef<[u8]> + AsMut<[u8]>> PK2PolishedCrystalBuffer<S> {
     self.set_array(PolishedCrystalMonDataOffset::PcMonOTNickname, handler_name)
   }
 
+  fn set_flags_from_unsigned_int(
+    &mut self,
+    offset: PolishedCrystalMonDataOffset,
+    start: BoundedU8<7>,
+    exclusive_end: BoundedU8<7>,
+    num: u16,
+  ) {
+    for i in start.to_usize()..exclusive_end.to_usize() {
+      self.set_flag(offset, i, num.bit(i as u16));
+    }
+  }
 }
 
 // ==================================================================
@@ -775,3 +778,52 @@ impl<S: AsRef<[u8]> + AsMut<[u8]>> RefreshChecksum for PK2PolishedCrystalBuffer<
   const STORED_OFFSET: usize = CHECKSUM_OFFSET;
 }
 
+pub fn generate_shininess_ability_nature_byte(is_shiny: bool, ability_number: AbilityNumber,
+                                              nature_index: NatureIndex) -> u8 {
+
+  // We must craft a byte that encodes information about the given parameters.
+  let mut ret_val = 0;
+
+  // Shiny:
+  // byte >> 7 == 1 for shiny
+  // byte >> 7 == 0 for non-shiny
+  // I.e. first big-endian bit is shininess X000 0000
+  if is_shiny {
+    ret_val = ret_val | 128;
+  }
+
+  // Nature:
+  // byte & 0x1f = nature_index (values: 0 - 24)
+  // I.e. last 5 bits dictate nature, so we encode that information too
+  ret_val = ret_val | nature_index.index();
+
+  // Ability
+  // The 2nd the 3rd most significant bit encode the ability number.
+  match ability_number {
+    AbilityNumber::First => { ret_val = ret_val | (1 << 5) }
+    AbilityNumber::Second => { ret_val = ret_val | (2 << 5) }
+    AbilityNumber::Hidden => { ret_val = ret_val | (3 << 5) }
+  }
+
+  ret_val
+}
+
+#[cfg(feature = "wasm")]
+#[cfg(test)]
+mod tests {
+  use pkm_rs_resources::polished_crystal_moves::PolishedCrystalMove;
+  use crate::rom_hacks::polished_crystal::{convert_to_polished_species_and_form, PK2PolishedCrystal};
+  use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies;
+  use crate::rom_hacks::polished_crystal::polished_form_index::PolishedFormIndex;
+  use crate::rom_hacks::polished_crystal::polished_pkm_species_and_form::PolishedPkmSpeciesAndForm;
+  use pkm_rs_types::polished_crystal_ivs::{PolishedCrystalIv, PolishedCrystalIvs};
+  use pkm_rs_types::NationalDex;
+  use crate::traits::PkmBytes;
+  // todo!() A UI test case that verifies we can open up a save file, move a single mon within the
+  // file, and then close and save it.
+
+
+  fn set_first_move(pkm: PK2PolishedCrystal, pkm_move: PolishedCrystalMove) {
+    todo!()
+  }
+}

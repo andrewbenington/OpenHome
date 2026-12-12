@@ -2028,6 +2028,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "intbits"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5170c2c8ecda29c1bccb9d95ccbe107bc75fa084dc0c9c6087e719f9d46330e5"
+
+[[package]]
 name = "ipnet"
 version = "2.12.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3170,6 +3176,7 @@ dependencies = [
  "console_error_panic_hook",
  "getrandom 0.4.3",
  "hex",
+ "intbits",
  "js-sys",
  "num",
  "num_enum",

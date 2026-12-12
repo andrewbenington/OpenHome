@@ -40,6 +40,7 @@ valued-enums = "1.1.9"
 array-concat = "0.5.5"
 bimap = "0.6.3"
 adv_random = "3.1.0"
+intbits = "0.2.0"
 
 [lib]
 name = "pkm_rs"
