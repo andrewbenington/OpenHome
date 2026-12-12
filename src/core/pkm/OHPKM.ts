@@ -1140,6 +1140,8 @@ function monFormatToOriginalDataTag(format: PkmFormat): Option<Tag> {
       return Tag.Pk3Rr
     case 'PK3UB':
       return Tag.Pk3Ub
+    case 'PK3EmeraldExpn':
+      return Tag.Pk3EmeraldExpn
     case 'PB8LUMI':
       return Tag.Pb8Lumi
     case 'PK9Compass':
@@ -1188,6 +1190,8 @@ export function originalDataTagToMonFormat(tag: Tag): PkmFormat {
       return 'PK3RR'
     case Tag.Pk3Ub:
       return 'PK3UB'
+    case Tag.Pk3EmeraldExpn:
+      return 'PK3EmeraldExpn'
     case Tag.Pk9Compass:
       return 'PK9Compass'
     default:

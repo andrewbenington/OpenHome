@@ -50,6 +50,7 @@ pub enum Tag {
     Pk3Ub = 0xfffd,
     Pb8Lumi = 0xfffc,
     Pk9Compass = 0xfffb,
+    Pk3EmeraldExpn = 0xfff9,
 }
 
 impl Tag {
@@ -111,6 +112,7 @@ impl From<PkmFormat> for Option<Tag> {
             PkmFormat::PA9 => Some(Tag::Pa9),
             PkmFormat::PK3RR => Some(Tag::Pk3Rr),
             PkmFormat::PK3UB => Some(Tag::Pk3Ub),
+            PkmFormat::PK3EmeraldExpn => Some(Tag::Pk3EmeraldExpn),
             PkmFormat::PB8LUMI => Some(Tag::Pb8Lumi),
             PkmFormat::PK9Compass => Some(Tag::Pk9Compass),
         }
@@ -137,6 +139,7 @@ impl Tag {
 
             Self::Pk3Rr => PK3CFRU_PARTY_SIZE,
             Self::Pk3Ub => PK3CFRU_PARTY_SIZE,
+            Self::Pk3EmeraldExpn => PK3_PARTY_SIZE,
             Self::Pb8Lumi => PB8LUMI_SIZE,
             Self::Pk9Compass => PK9_SIZE,
         }
@@ -162,6 +165,7 @@ pub enum StoredPkmBytes {
 
     Pk3Rr(Box<[u8; PK3CFRU_PARTY_SIZE]>),
     Pk3Ub(Box<[u8; PK3CFRU_PARTY_SIZE]>),
+    Pk3EmeraldExpn(Box<[u8; PK3_PARTY_SIZE]>),
     Pb8Lumi(Box<[u8; PB8_SIZE]>),
     Pk9Compass(Box<[u8; PK9_SIZE]>),
 }
@@ -188,6 +192,7 @@ impl StoredPkmBytes {
 
             Self::Pk3Rr(bytes) => bytes.as_ref(),
             Self::Pk3Ub(bytes) => bytes.as_ref(),
+            Self::Pk3EmeraldExpn(bytes) => bytes.as_ref(),
             Self::Pb8Lumi(bytes) => bytes.as_ref(),
             Self::Pk9Compass(bytes) => bytes.as_ref(),
         };
@@ -213,6 +218,7 @@ impl StoredPkmBytes {
 
             Self::Pk3Rr(_) => Tag::Pk3Rr,
             Self::Pk3Ub(_) => Tag::Pk3Ub,
+            Self::Pk3EmeraldExpn(_) => Tag::Pk3EmeraldExpn,
             Self::Pb8Lumi(_) => Tag::Pb8Lumi,
             Self::Pk9Compass(_) => Tag::Pk9Compass,
         }
@@ -245,6 +251,7 @@ impl StoredPkmBytes {
 
             Tag::Pk3Rr => Ok(Self::Pk3Rr(Box::new(copy_to_sized_array(data)))),
             Tag::Pk3Ub => Ok(Self::Pk3Ub(Box::new(copy_to_sized_array(data)))),
+            Tag::Pk3EmeraldExpn => Ok(Self::Pk3EmeraldExpn(Box::new(copy_to_sized_array(data)))),
             Tag::Pb8Lumi => Ok(Self::Pb8Lumi(Box::new(copy_to_sized_array(data)))),
             Tag::Pk9Compass => Ok(Self::Pk9Compass(Box::new(copy_to_sized_array(data)))),
         }

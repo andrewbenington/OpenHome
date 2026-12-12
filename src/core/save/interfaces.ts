@@ -373,6 +373,8 @@ export function pluginGameName(
       return 'Radical Red'
     case 'unbound':
       return 'Unbound'
+    case 'emerald_expn':
+      return type === 'full' ? 'Emerald Expansion' : 'Emerald Expn.'
     case 'luminescent_platinum':
       return type === 'full' ? 'Luminescent Platinum' : 'Lumi. Platinum'
     case 'compass':
@@ -390,6 +392,8 @@ export function pluginOriginMarkPath(identifier: PluginIdentifier): string | und
   switch (identifier) {
     case 'radical_red':
     case 'unbound':
+      return '/origin_marks/GameBoyAdvance.png'
+    case 'emerald_expn':
       return '/origin_marks/GameBoyAdvance.png'
     case 'luminescent_platinum':
       return '/origin_marks/Bdsp.png'

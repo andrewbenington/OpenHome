@@ -23,6 +23,7 @@ use std::str::FromStr;
 pub enum PluginIdentifier {
     RadicalRed,
     Unbound,
+    EmeraldExpn,
     LuminescentPlatinum,
     Compass,
 }

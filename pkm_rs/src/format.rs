@@ -44,6 +44,7 @@ pub enum PkmFormat {
 
     PK3RR,
     PK3UB,
+    PK3EmeraldExpn,
     PB8LUMI,
     PK9Compass,
 }
@@ -74,6 +75,7 @@ impl PkmFormat {
             Self::PA9 => OriginGame::LegendsZa,
             Self::PH4 => OriginGame::Home,
             Self::PK3RR | Self::PK3UB => OriginGame::FireRed,
+            Self::PK3EmeraldExpn => OriginGame::Emerald,
             Self::PB8LUMI => OriginGame::BrilliantDiamond,
             Self::PK9Compass => OriginGame::Scarlet,
         }
@@ -97,7 +99,9 @@ impl PkmFormat {
             Self::PA9 => origin == OriginGame::LegendsZa,
             Self::PH4 => origin == OriginGame::Home,
 
-            Self::PK3RR | Self::PK3UB | Self::PB8LUMI | Self::PK9Compass => false,
+            Self::PK3RR | Self::PK3UB | Self::PK3EmeraldExpn | Self::PB8LUMI | Self::PK9Compass => {
+                false
+            }
         }
     }
 
@@ -113,7 +117,7 @@ impl PkmFormat {
             Self::PK8 | Self::PA8 | Self::PB8 => Generation::G8,
             Self::PK9 | Self::PA9 | Self::PH4 => Generation::G9,
 
-            Self::PK3RR | Self::PK3UB => Generation::G3,
+            Self::PK3RR | Self::PK3UB | Self::PK3EmeraldExpn => Generation::G3,
             Self::PB8LUMI => Generation::G8,
             Self::PK9Compass => Generation::G9,
         }
@@ -121,7 +125,8 @@ impl PkmFormat {
 
     pub const fn supports_hyper_training(&self) -> bool {
         match self {
-            Self::PK7
+            Self::PK3EmeraldExpn
+            | Self::PK7
             | Self::PK8
             | Self::PA8
             | Self::PB8
@@ -170,7 +175,7 @@ impl PkmFormat {
             | Self::PA9
             | Self::PH4 => LinkTradeIndex::Pkm3dsSwitch as u16,
 
-            Self::PK3RR | Self::PK3UB => LinkTradeIndex::PkmGen3 as u16,
+            Self::PK3RR | Self::PK3UB | Self::PK3EmeraldExpn => LinkTradeIndex::PkmGen3 as u16,
             Self::PB8LUMI | Self::PK9Compass => LinkTradeIndex::Pkm3dsSwitch as u16,
         }
     }
@@ -196,6 +201,7 @@ impl PkmFormat {
             }
             Self::PK3RR => origin.generation() == Generation::G3,
             Self::PK3UB => origin.generation() == Generation::G3,
+            Self::PK3EmeraldExpn => origin.generation() == Generation::G3,
             Self::PB8LUMI => origin <= OriginGame::ShiningPearl,
             Self::PK9Compass => origin <= OriginGame::Violet,
         }
@@ -303,6 +309,7 @@ impl PkmFormat {
             Self::PA9 => LegendsZa,
             Self::PK3RR => FireRed,
             Self::PK3UB => FireRed,
+            Self::PK3EmeraldExpn => Emerald,
             Self::PB8LUMI => ShiningPearl,
             Self::PK9Compass => Scarlet,
         }
@@ -896,7 +903,7 @@ impl PkmFormat {
                 Location::LysandreLabs => Some(234),
                 _ => None,
             },
-            Self::PK3RR | Self::PK3UB => match location {
+            Self::PK3RR | Self::PK3UB | Self::PK3EmeraldExpn => match location {
                 Location::LinkTrade => Some(254),
                 Location::FatefulEncounter => Some(255),
                 _ => None,
@@ -953,7 +960,11 @@ impl PkmFormat {
 
                 MetData::new(legalized_origin, location_index)
             }
-            PkmFormat::PK3RR | PkmFormat::PK3UB | PkmFormat::PB8LUMI | PkmFormat::PK9Compass => {
+            PkmFormat::PK3RR
+            | PkmFormat::PK3UB
+            | PkmFormat::PK3EmeraldExpn
+            | PkmFormat::PB8LUMI
+            | PkmFormat::PK9Compass => {
                 let legalized_origin = self.legalize_origin(source_origin);
                 let location_index = self.legalize_met_location(
                     source_origin,
@@ -984,6 +995,7 @@ impl PkmFormat {
             Self::PA9 => MetadataSource::LegendsZa,
 
             Self::PK3RR | Self::PK3UB => MetadataSource::FireRedLeafGreen,
+            Self::PK3EmeraldExpn => MetadataSource::Emerald,
             Self::PB8LUMI => MetadataSource::BrilliantDiamondShiningPearl,
             Self::PK9Compass => MetadataSource::ScarletViolet,
         }
