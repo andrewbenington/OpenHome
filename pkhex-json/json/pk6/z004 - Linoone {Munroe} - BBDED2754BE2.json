@@ -54,22 +54,22 @@
   "nickname_trash": "4D0075006E0072006F006500000000006E000000000000000000",
   "moves": [
     {
-      "move_slot": "Strength",
+      "move_index": "Strength",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_slot": "Cut",
+      "move_index": "Cut",
       "pp": 48,
       "pp_ups": 3
     },
     {
-      "move_slot": "Rock Smash",
+      "move_index": "Rock Smash",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_slot": "Secret Power",
+      "move_index": "Secret Power",
       "pp": 20,
       "pp_ups": 0
     }

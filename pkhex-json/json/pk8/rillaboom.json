@@ -49,22 +49,22 @@
   "nickname_trash": "5A00610063006800000062006F006F006D000000000000000000",
   "moves": [
     {
-      "move_slot": "Wood Hammer",
+      "move_index": "Wood Hammer",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_slot": "Slam",
+      "move_index": "Slam",
       "pp": 32,
       "pp_ups": 3
     },
     {
-      "move_slot": "Knock Off",
+      "move_index": "Knock Off",
       "pp": 32,
       "pp_ups": 3
     },
     {
-      "move_slot": "Superpower",
+      "move_index": "Superpower",
       "pp": 8,
       "pp_ups": 3
     }

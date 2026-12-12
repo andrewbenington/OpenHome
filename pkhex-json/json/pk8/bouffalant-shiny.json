@@ -49,22 +49,22 @@
   "nickname_trash": "42006F0075006600660061006C0061006E007400000000000000",
   "moves": [
     {
-      "move_slot": "Head Charge",
+      "move_index": "Head Charge",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_slot": "Swords Dance",
+      "move_index": "Swords Dance",
       "pp": 20,
       "pp_ups": 0
     },
     {
-      "move_slot": "Megahorn",
+      "move_index": "Megahorn",
       "pp": 10,
       "pp_ups": 0
     },
     {
-      "move_slot": "Giga Impact",
+      "move_index": "Giga Impact",
       "pp": 5,
       "pp_ups": 0
     }

@@ -49,22 +49,22 @@
   "nickname_trash": "500075006D0070006B00610062006F006F000000000000000000",
   "moves": [
     {
-      "move_slot": "Mystical Fire",
+      "move_index": "Mystical Fire",
       "pp": 10,
       "pp_ups": 0
     },
     {
-      "move_slot": "Shadow Ball",
+      "move_index": "Shadow Ball",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_slot": "Hypnosis",
+      "move_index": "Hypnosis",
       "pp": 20,
       "pp_ups": 0
     },
     {
-      "move_slot": "Brutal Swing",
+      "move_index": "Brutal Swing",
       "pp": 20,
       "pp_ups": 0
     }

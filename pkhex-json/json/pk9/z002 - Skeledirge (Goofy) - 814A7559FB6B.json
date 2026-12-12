@@ -48,22 +48,22 @@
   "nickname_trash": "47006F006F006600790000006F00000000000000000000000000",
   "moves": [
     {
-      "move_slot": "Flamethrower",
+      "move_index": "Flamethrower",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_slot": "Hyper Voice",
+      "move_index": "Hyper Voice",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_slot": "Shadow Ball",
+      "move_index": "Shadow Ball",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_slot": "Snarl",
+      "move_index": "Snarl",
       "pp": 24,
       "pp_ups": 3
     }

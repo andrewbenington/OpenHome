@@ -40,22 +40,22 @@
   "nickname_trash": "CDD1BFC6C6C9D1FF0000",
   "moves": [
     {
-      "move_slot": "Aerial Ace",
+      "move_index": "Aerial Ace",
       "pp": 32,
       "pp_ups": 3
     },
     {
-      "move_slot": "Fly",
+      "move_index": "Fly",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_slot": "Secret Power",
+      "move_index": "Secret Power",
       "pp": 20,
       "pp_ups": 0
     },
     {
-      "move_slot": "Steel Wing",
+      "move_index": "Steel Wing",
       "pp": 40,
       "pp_ups": 3
     }

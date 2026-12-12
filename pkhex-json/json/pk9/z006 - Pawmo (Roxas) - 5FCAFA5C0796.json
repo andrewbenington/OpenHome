@@ -48,22 +48,22 @@
   "nickname_trash": "52006F0078006100730000000000000000000000000000000000",
   "moves": [
     {
-      "move_slot": "Slam",
+      "move_index": "Slam",
       "pp": 32,
       "pp_ups": 3
     },
     {
-      "move_slot": "Dig",
+      "move_index": "Dig",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_slot": "Bite",
+      "move_index": "Bite",
       "pp": 40,
       "pp_ups": 3
     },
     {
-      "move_slot": "Wild Charge",
+      "move_index": "Wild Charge",
       "pp": 24,
       "pp_ups": 3
     }

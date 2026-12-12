@@ -48,22 +48,22 @@
   "nickname_trash": "52006F006100720069006E00670020004D006F006F006E000000",
   "moves": [
     {
-      "move_slot": "Dragon Claw",
+      "move_index": "Dragon Claw",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_slot": "Crunch",
+      "move_index": "Crunch",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_slot": "Iron Head",
+      "move_index": "Iron Head",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_slot": "Earthquake",
+      "move_index": "Earthquake",
       "pp": 10,
       "pp_ups": 0
     }

@@ -40,22 +40,22 @@
   "nickname_trash": "CCBBD3CBCFBBD4BBFF00",
   "moves": [
     {
-      "move_slot": "Fly",
+      "move_index": "Fly",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_slot": "Rest",
+      "move_index": "Rest",
       "pp": 10,
       "pp_ups": 0
     },
     {
-      "move_slot": "Extreme Speed",
+      "move_index": "Extreme Speed",
       "pp": 5,
       "pp_ups": 0
     },
     {
-      "move_slot": "Outrage",
+      "move_index": "Outrage",
       "pp": 15,
       "pp_ups": 0
     }

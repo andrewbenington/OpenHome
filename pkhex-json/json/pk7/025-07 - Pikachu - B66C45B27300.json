@@ -52,22 +52,22 @@
   "nickname_trash": "500069006B006100630068007500000000000000000000000000",
   "moves": [
     {
-      "move_slot": "Thunderbolt",
+      "move_index": "Thunderbolt",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_slot": "Quick Attack",
+      "move_index": "Quick Attack",
       "pp": 30,
       "pp_ups": 0
     },
     {
-      "move_slot": "Thunder",
+      "move_index": "Thunder",
       "pp": 10,
       "pp_ups": 0
     },
     {
-      "move_slot": "Iron Tail",
+      "move_index": "Iron Tail",
       "pp": 15,
       "pp_ups": 0
     }

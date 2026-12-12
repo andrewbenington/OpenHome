@@ -52,22 +52,22 @@
   "nickname_trash": "52006100660066006C0065007300000061000000000000000000",
   "moves": [
     {
-      "move_slot": "Sparkling Aria",
+      "move_index": "Sparkling Aria",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_slot": "Moonblast",
+      "move_index": "Moonblast",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_slot": "Psychic",
+      "move_index": "Psychic",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_slot": "Ice Beam",
+      "move_index": "Ice Beam",
       "pp": 16,
       "pp_ups": 3
     }

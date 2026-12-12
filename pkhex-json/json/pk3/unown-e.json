@@ -40,22 +40,22 @@
   "nickname_trash": "CFC8C9D1C8FF00000000",
   "moves": [
     {
-      "move_slot": "Hidden Power",
+      "move_index": "Hidden Power",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_slot": "\u003Cempty\u003E",
+      "move_index": "\u003Cempty\u003E",
       "pp": 0,
       "pp_ups": 0
     },
     {
-      "move_slot": "\u003Cempty\u003E",
+      "move_index": "\u003Cempty\u003E",
       "pp": 0,
       "pp_ups": 0
     },
     {
-      "move_slot": "\u003Cempty\u003E",
+      "move_index": "\u003Cempty\u003E",
       "pp": 0,
       "pp_ups": 0
     }

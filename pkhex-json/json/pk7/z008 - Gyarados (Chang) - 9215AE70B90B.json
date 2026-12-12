@@ -52,22 +52,22 @@
   "nickname_trash": "4300680061006E00670000006F00730000000000000000000000",
   "moves": [
     {
-      "move_slot": "Hydro Pump",
+      "move_index": "Hydro Pump",
       "pp": 8,
       "pp_ups": 3
     },
     {
-      "move_slot": "Crunch",
+      "move_index": "Crunch",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_slot": "Earthquake",
+      "move_index": "Earthquake",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_slot": "Thunder",
+      "move_index": "Thunder",
       "pp": 16,
       "pp_ups": 3
     }

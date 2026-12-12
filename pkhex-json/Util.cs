@@ -181,7 +181,7 @@ public static partial class Util
       4 => pk.Move4_PPUps,
       _ => throw new ArgumentException($"Unexpected move index: {moveIndex}"),
     };
-    return new { move_slot = moveId, pp = movePp, pp_ups = movePpUps };
+    return new { move_index = moveId, pp = movePp, pp_ups = movePpUps };
   }
 
   public static object[] AllMoveData(PKM pk, GameStrings strings)
@@ -215,7 +215,7 @@ public static partial class Util
       4 => pk.Move4_PPUps,
       _ => throw new ArgumentException($"Unexpected move index: {moveIndex}"),
     };
-    return new { move_slot = moveId, pp = movePp, pp_ups = movePpUps };
+    return new { move_index = moveId, pp = movePp, pp_ups = movePpUps };
   }
 
   public static object[] AllMoveData<T>(T pk, GameStrings strings) where T : IGameDataSide, IGameDataSidePP

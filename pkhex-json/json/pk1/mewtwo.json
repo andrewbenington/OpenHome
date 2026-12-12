@@ -15,22 +15,22 @@
   "nickname_trash": "8C849693968E5000000000",
   "moves": [
     {
-      "move_slot": "Swift",
+      "move_index": "Swift",
       "pp": 20,
       "pp_ups": 0
     },
     {
-      "move_slot": "Psychic",
+      "move_index": "Psychic",
       "pp": 10,
       "pp_ups": 0
     },
     {
-      "move_slot": "Barrier",
+      "move_index": "Barrier",
       "pp": 30,
       "pp_ups": 0
     },
     {
-      "move_slot": "Recover",
+      "move_index": "Recover",
       "pp": 20,
       "pp_ups": 0
     }

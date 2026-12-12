@@ -49,22 +49,22 @@
   "nickname_trash": "4100720063006500650000006900740065000000000000000000",
   "moves": [
     {
-      "move_slot": "Brick Break",
+      "move_index": "Brick Break",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_slot": "Outrage",
+      "move_index": "Outrage",
       "pp": 10,
       "pp_ups": 0
     },
     {
-      "move_slot": "Fire Punch",
+      "move_index": "Fire Punch",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_slot": "Thunder Punch",
+      "move_index": "Thunder Punch",
       "pp": 15,
       "pp_ups": 0
     }

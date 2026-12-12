@@ -52,22 +52,22 @@
   "nickname_trash": "53006C006F00770070006F006B00650000000000000000000000",
   "moves": [
     {
-      "move_slot": "Tackle",
+      "move_index": "Tackle",
       "pp": 35,
       "pp_ups": 0
     },
     {
-      "move_slot": "Growl",
+      "move_index": "Growl",
       "pp": 39,
       "pp_ups": 0
     },
     {
-      "move_slot": "Water Gun",
+      "move_index": "Water Gun",
       "pp": 24,
       "pp_ups": 0
     },
     {
-      "move_slot": "Confusion",
+      "move_index": "Confusion",
       "pp": 25,
       "pp_ups": 0
     }

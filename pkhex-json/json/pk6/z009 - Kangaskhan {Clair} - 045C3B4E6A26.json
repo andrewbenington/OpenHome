@@ -54,22 +54,22 @@
   "nickname_trash": "43006C0061006900720000006B00680061006E00000000000000",
   "moves": [
     {
-      "move_slot": "Sucker Punch",
+      "move_index": "Sucker Punch",
       "pp": 8,
       "pp_ups": 3
     },
     {
-      "move_slot": "Earthquake",
+      "move_index": "Earthquake",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_slot": "Power-Up Punch",
+      "move_index": "Power-Up Punch",
       "pp": 32,
       "pp_ups": 3
     },
     {
-      "move_slot": "Return",
+      "move_index": "Return",
       "pp": 32,
       "pp_ups": 3
     }

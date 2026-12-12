@@ -112,22 +112,22 @@
     "ability_num": "First",
     "moves": [
       {
-        "move_slot": "Rock Smash",
+        "move_index": "Rock Smash",
         "pp": 20,
         "pp_ups": 0
       },
       {
-        "move_slot": "Close Combat",
+        "move_index": "Close Combat",
         "pp": 5,
         "pp_ups": 0
       },
       {
-        "move_slot": "Double-Edge",
+        "move_index": "Double-Edge",
         "pp": 5,
         "pp_ups": 0
       },
       {
-        "move_slot": "Bulk Up",
+        "move_index": "Bulk Up",
         "pp": 10,
         "pp_ups": 0
       }

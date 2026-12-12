@@ -40,22 +40,22 @@
   "nickname_trash": "CDBBC6BBC7BFC8BDBFFF",
   "moves": [
     {
-      "move_slot": "Dragon Claw",
+      "move_index": "Dragon Claw",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_slot": "Crunch",
+      "move_index": "Crunch",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_slot": "Fly",
+      "move_index": "Fly",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_slot": "Flamethrower",
+      "move_index": "Flamethrower",
       "pp": 24,
       "pp_ups": 3
     }

@@ -54,22 +54,22 @@
   "nickname_trash": "4100720063006800650072000000000000000000000000000000",
   "moves": [
     {
-      "move_slot": "Ice Fang",
+      "move_index": "Ice Fang",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_slot": "Protect",
+      "move_index": "Protect",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_slot": "Earthquake",
+      "move_index": "Earthquake",
       "pp": 16,
       "pp_ups": 3
     },
     {
-      "move_slot": "Swords Dance",
+      "move_index": "Swords Dance",
       "pp": 32,
       "pp_ups": 3
     }

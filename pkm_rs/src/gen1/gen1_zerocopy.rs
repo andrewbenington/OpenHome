@@ -152,7 +152,7 @@ impl MoveSlotZcpy {
         slot_index: u8,
     ) -> StdResult<Self, MoveConversionError> {
         let slot_with_pp = move_slots.at(u2::new(slot_index));
-        Self::from_move_slot(slot_with_pp.move_slot)
+        Self::from_move_slot(slot_with_pp.move_index)
             .map_err(|source| MoveConversionError { slot_index, source })
     }
 

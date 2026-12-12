@@ -54,22 +54,22 @@
   "nickname_trash": "4B006900620061000000790065006E0061000000000000000000",
   "moves": [
     {
-      "move_slot": "Ice Fang",
+      "move_index": "Ice Fang",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_slot": "Secret Power",
+      "move_index": "Secret Power",
       "pp": 32,
       "pp_ups": 3
     },
     {
-      "move_slot": "Take Down",
+      "move_index": "Take Down",
       "pp": 32,
       "pp_ups": 3
     },
     {
-      "move_slot": "Crunch",
+      "move_index": "Crunch",
       "pp": 24,
       "pp_ups": 3
     }

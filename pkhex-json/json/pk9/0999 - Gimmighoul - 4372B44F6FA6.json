@@ -48,22 +48,22 @@
   "nickname_trash": "470069006D006D006900670068006F0075006C00000000000000",
   "moves": [
     {
-      "move_slot": "Astonish",
+      "move_index": "Astonish",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_slot": "Tackle",
+      "move_index": "Tackle",
       "pp": 35,
       "pp_ups": 0
     },
     {
-      "move_slot": "\u003Cempty\u003E",
+      "move_index": "\u003Cempty\u003E",
       "pp": 0,
       "pp_ups": 0
     },
     {
-      "move_slot": "\u003Cempty\u003E",
+      "move_index": "\u003Cempty\u003E",
       "pp": 0,
       "pp_ups": 0
     }

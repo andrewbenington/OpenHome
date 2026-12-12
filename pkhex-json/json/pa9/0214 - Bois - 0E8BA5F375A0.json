@@ -49,22 +49,22 @@
   "nickname_trash": "42006F0069007300000072006F00730073000000000000000000",
   "moves": [
     {
-      "move_slot": "Tackle",
+      "move_index": "Tackle",
       "pp": 35,
       "pp_ups": 0
     },
     {
-      "move_slot": "Leer",
+      "move_index": "Leer",
       "pp": 30,
       "pp_ups": 0
     },
     {
-      "move_slot": "Endure",
+      "move_index": "Endure",
       "pp": 10,
       "pp_ups": 0
     },
     {
-      "move_slot": "Pin Missile",
+      "move_index": "Pin Missile",
       "pp": 20,
       "pp_ups": 0
     }

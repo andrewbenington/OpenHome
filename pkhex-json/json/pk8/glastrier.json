@@ -49,22 +49,22 @@
   "nickname_trash": "47006C0061007300740072006900650072000000000000000000",
   "moves": [
     {
-      "move_slot": "Taunt",
+      "move_index": "Taunt",
       "pp": 20,
       "pp_ups": 0
     },
     {
-      "move_slot": "Double-Edge",
+      "move_index": "Double-Edge",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_slot": "Swords Dance",
+      "move_index": "Swords Dance",
       "pp": 20,
       "pp_ups": 0
     },
     {
-      "move_slot": "Icicle Crash",
+      "move_index": "Icicle Crash",
       "pp": 10,
       "pp_ups": 0
     }

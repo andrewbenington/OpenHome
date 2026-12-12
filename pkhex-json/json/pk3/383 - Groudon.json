@@ -40,22 +40,22 @@
   "nickname_trash": "C1CCC9CFBEC9C8FF0000",
   "moves": [
     {
-      "move_slot": "Fire Blast",
+      "move_index": "Fire Blast",
       "pp": 5,
       "pp_ups": 0
     },
     {
-      "move_slot": "Rest",
+      "move_index": "Rest",
       "pp": 10,
       "pp_ups": 0
     },
     {
-      "move_slot": "Fissure",
+      "move_index": "Fissure",
       "pp": 5,
       "pp_ups": 0
     },
     {
-      "move_slot": "Solar Beam",
+      "move_index": "Solar Beam",
       "pp": 10,
       "pp_ups": 0
     }

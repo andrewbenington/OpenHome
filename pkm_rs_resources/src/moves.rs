@@ -26,15 +26,15 @@ pub use move_errors::{MoveConversionError, MoveIncompatible};
 #[cfg_attr(feature = "randomize", derive(Randomize))]
 #[derive(Debug, Default, Clone, Copy, Serialize, PartialEq, Eq)]
 pub struct MoveSlotWithPp {
-    pub move_slot: MoveSlot,
+    pub move_index: MoveSlot,
     pub pp: u8,
     pub pp_ups: u8,
 }
 
 impl MoveSlotWithPp {
-    pub const fn new(move_slot: MoveSlot, pp: u8, pp_ups: u8) -> Self {
+    pub const fn new(move_index: MoveSlot, pp: u8, pp_ups: u8) -> Self {
         Self {
-            move_slot,
+            move_index,
             pp,
             pp_ups,
         }
@@ -50,7 +50,7 @@ impl MoveSlotWithPp {
         let pp_offset = offsets.pp.into() + index;
 
         Self {
-            move_slot: MoveSlot::from_u16(read_u16_le!(bytes, move_offset)),
+            move_index: MoveSlot::from_u16(read_u16_le!(bytes, move_offset)),
             pp: bytes[pp_offset],
             pp_ups: pp_up_storage.get_pp_ups(bytes, offsets, index),
         }
@@ -65,7 +65,7 @@ impl MoveSlotWithPp {
         let move_offset = offsets.moves.into() + (2 * index);
         let pp_offset = offsets.pp.into() + index;
 
-        bytes[move_offset..move_offset + 2].copy_from_slice(&self.move_slot.to_le_bytes());
+        bytes[move_offset..move_offset + 2].copy_from_slice(&self.move_index.to_le_bytes());
         bytes[pp_offset] = self.pp;
     }
 
@@ -154,7 +154,7 @@ impl MoveSlots {
     // returns 0, 1, 2, or 3 (or None)
     fn first_empty_index(&self) -> Option<usize> {
         self.0.iter().enumerate().find_map(|(index, slot)| {
-            if slot.move_slot.is_empty() {
+            if slot.move_index.is_empty() {
                 Some(index)
             } else {
                 None
@@ -183,7 +183,7 @@ impl MoveSlots {
     #[wasm_bindgen(getter)]
     pub fn indices(&self) -> Vec<u16> {
         self.into_iter()
-            .map(|slot| u16::from(slot.move_slot))
+            .map(|slot| u16::from(slot.move_index))
             .collect()
     }
 
@@ -191,7 +191,7 @@ impl MoveSlots {
     pub fn set_indices(&mut self, value: &[u16]) {
         self.iter_mut()
             .enumerate()
-            .for_each(|(i, slot)| slot.move_slot = MoveSlot::from_u16(value[i]));
+            .for_each(|(i, slot)| slot.move_index = MoveSlot::from_u16(value[i]));
     }
 
     #[wasm_bindgen(getter)]

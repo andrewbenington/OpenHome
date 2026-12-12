@@ -54,22 +54,22 @@
   "nickname_trash": "50006500610000006C006F007700000000000000000000000000",
   "moves": [
     {
-      "move_slot": "Brave Bird",
+      "move_index": "Brave Bird",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_slot": "Fly",
+      "move_index": "Fly",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_slot": "Double Team",
+      "move_index": "Double Team",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_slot": "Air Slash",
+      "move_index": "Air Slash",
       "pp": 24,
       "pp_ups": 3
     }

@@ -49,22 +49,22 @@
   "nickname_trash": "5400610074007300750067006900720069000000000000000000",
   "moves": [
     {
-      "move_slot": "Mimic",
+      "move_index": "Mimic",
       "pp": 10,
       "pp_ups": 0
     },
     {
-      "move_slot": "Taunt",
+      "move_index": "Taunt",
       "pp": 20,
       "pp_ups": 0
     },
     {
-      "move_slot": "Mud Shot",
+      "move_index": "Mud Shot",
       "pp": 15,
       "pp_ups": 0
     },
     {
-      "move_slot": "Whirlpool",
+      "move_index": "Whirlpool",
       "pp": 15,
       "pp_ups": 0
     }

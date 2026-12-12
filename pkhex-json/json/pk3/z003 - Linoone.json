@@ -40,22 +40,22 @@
   "nickname_trash": "C6C3C8C9C9C8BFFF0000",
   "moves": [
     {
-      "move_slot": "Cut",
+      "move_index": "Cut",
       "pp": 48,
       "pp_ups": 3
     },
     {
-      "move_slot": "Surf",
+      "move_index": "Surf",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_slot": "Strength",
+      "move_index": "Strength",
       "pp": 24,
       "pp_ups": 3
     },
     {
-      "move_slot": "Rock Smash",
+      "move_index": "Rock Smash",
       "pp": 24,
       "pp_ups": 3
     }
