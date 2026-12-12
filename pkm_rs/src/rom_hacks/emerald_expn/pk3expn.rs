@@ -7,6 +7,8 @@ use super::pk3expn_buffer::Pk3ExpnBuffer;
 
 use pkm_rs_derive::IsShiny8192;
 use pkm_rs_resources::ball::Ball;
+use pkm_rs_resources::items::Item;
+use pkm_rs_resources::items::types_extra::ItemEmeraldExpn;
 use pkm_rs_resources::lookup;
 use pkm_rs_resources::moves::MoveSlots;
 use pkm_rs_resources::natures::NatureIndex;
@@ -27,8 +29,8 @@ pub struct Pk3Expn {
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
     pub pokemon_index: EmeraldExpnPokemonIndex,
     pub checksum: u16,
-    //#[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
-    //pub held_item_index: Option<EmeraldExpnItem>,
+    #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
+    pub held_item_index: Option<ItemEmeraldExpn>,
     pub trainer_id: u16,
     pub secret_id: u16,
     pub exp: u32,
@@ -93,7 +95,7 @@ impl Pk3Expn {
         let mon = Pk3Expn {
             pokemon_index,
             checksum: buf.checksum(),
-            //held_item_index: EmeraldExpnItem::new(buf.held_item_index()),
+            held_item_index: ItemEmeraldExpn::new(buf.held_item_index()),
             trainer_id: buf.trainer_id(),
             secret_id: buf.secret_id(),
             exp: buf.exp(),
@@ -152,5 +154,9 @@ impl Pk3Expn {
 
     pub fn nature(&self) -> NatureIndex {
         NatureIndex::new_from_modulo(self.personality_value)
+    }
+
+    pub fn modern_held_item(&self) -> Option<Item> {
+        self.held_item_index?.to_modern()
     }
 }

@@ -1,3 +1,4 @@
+mod items_emerald_expn;
 mod items_gen1;
 mod items_gen2;
 mod items_gen3;

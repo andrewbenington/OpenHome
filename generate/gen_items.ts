@@ -353,7 +353,7 @@ impl ItemEmeraldExpn {
     allItems.map(convertItemPastGen).join(',\n') +
     '];'
 
-  const filename = 'pkm_rs_resources/src/items/items_emerald_expn_2.rs'
+  const filename = 'pkm_rs_resources/src/items/items_emerald_expn.rs'
   fs.writeFileSync(filename, output)
   console.info(`Rust code written to ${filename}`)
 }
@@ -365,5 +365,5 @@ await Promise.all([
   generateGen3(),
   generateRadicalRed(),
   generateUnbound(),
-  // generateEmeraldExpn(),
+  generateEmeraldExpn(),
 ])
