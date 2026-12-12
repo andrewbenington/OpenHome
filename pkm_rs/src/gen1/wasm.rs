@@ -1,22 +1,22 @@
+use crate::convert_strategy::ConvertStrategy;
 use crate::gen1::gen1_save::Gen1SaveIntl;
 use crate::gen1::pk1_buffer::Pk1IntlFile;
+use crate::gen1::{
+    BOX_COLS_INTL, BOX_COUNT_INTL_U8, BOX_ROWS_INTL, BOX_SLOTS_INTL_U8, BoxIndexIntl, Pk1Intl,
+    Pk1SaveFileData,
+};
+use crate::ohpkm::{OhpkmConvert, OhpkmV2};
 use crate::result::{Error, Result};
 use crate::traits::{HasSpeciesAndForm, IsShiny};
-#[cfg(feature = "wasm")]
-use pkm_rs_types::{BinaryGender, Gender};
-use pkm_rs_types::{JsResult, Language, OriginGame, StatsPreSplit, TryIntoTs, TsResult};
-use wasm_bindgen::prelude::*;
-use zerocopy::FromBytes;
 
-use crate::convert_strategy::ConvertStrategy;
-use crate::gen1::{
-    BOX_COLS_INTL, BOX_COUNT_INTL, BOX_ROWS_INTL, BOX_SLOTS_INTL, Pk1Intl, Pk1SaveFileData,
+use pkm_rs_types::{
+    BinaryGender, BoundViolated, Gender, JsResult, Language, OriginGame, StatsPreSplit, TryIntoTs,
+    TsResult,
 };
-
 use serde::{Deserialize, Serialize};
 use tsify::{Ts, Tsify};
-
-use crate::ohpkm::{OhpkmConvert, OhpkmV2};
+use wasm_bindgen::prelude::*;
+use zerocopy::FromBytes;
 
 #[derive(Debug, Clone, Copy, Tsify, Serialize, Deserialize)]
 pub struct Gen1SaveFileDataWasm {
@@ -219,16 +219,17 @@ impl Gen1SaveIntl {
             box_index.try_into().or(Err(Error::BoxIndex(box_index)))?,
             box_slot.try_into().or(Err(Error::BoxSlot(box_index)))?,
         )
+        .transpose()
     }
 
-    // #[wasm_bindgen(js_name = setMonAt)]
-    // pub fn set_mon_at_wasm(&mut self, box_index: u8, box_slot: u8, mon: Option<Pk7>) {
-    //     if let Ok(box_index) = box_index.try_into()
-    //         && let Ok(box_slot) = box_slot.try_into()
-    //     {
-    //         self.set_mon_at(box_index, box_slot, mon)
-    //     }
-    // }
+    #[wasm_bindgen(js_name = setMonAt)]
+    pub fn set_mon_at_wasm(&mut self, box_index: u8, box_slot: u8, mon: Option<Pk1Intl>) {
+        if let Ok(box_index) = box_index.try_into()
+            && let Ok(box_slot) = box_slot.try_into()
+        {
+            self.set_mon_at(box_index, box_slot, mon)
+        }
+    }
 
     #[wasm_bindgen(js_name = fromBytes)]
     pub fn from_bytes_wasm(
@@ -263,7 +264,7 @@ impl Gen1SaveIntl {
 
     #[wasm_bindgen(getter = MAX_BOX_COUNT)]
     pub fn max_box_count_wasm() -> u8 {
-        BOX_COUNT_INTL
+        BOX_COUNT_INTL_U8
     }
 
     #[wasm_bindgen(getter = BOX_ROWS)]
@@ -278,7 +279,7 @@ impl Gen1SaveIntl {
 
     #[wasm_bindgen(getter = SLOTS_PER_BOX)]
     pub fn box_size() -> u8 {
-        BOX_SLOTS_INTL
+        BOX_SLOTS_INTL_U8
     }
 
     #[wasm_bindgen(getter = currentPcBoxIdx)]
@@ -299,5 +300,57 @@ impl Gen1SaveIntl {
     #[wasm_bindgen(js_name = fileIsSave)]
     pub fn file_is_save_wasm(bytes: &[u8]) -> bool {
         Self::is_save(bytes)
+    }
+
+    #[wasm_bindgen(js_name = getBoxMonCount)]
+    pub fn box_mon_count_wasm(&mut self, box_index: u8) -> std::result::Result<usize, JsError> {
+        match BoxIndexIntl::check_bound(box_index) {
+            Ok(index) => Ok(self.box_mon_count(index)),
+            Err(BoundViolated) => Err(BoundViolated.into()),
+        }
+    }
+
+    #[wasm_bindgen(js_name = getPcMonCount)]
+    pub fn pc_mon_count_wasm(&mut self) -> u16 {
+        self.pc_mon_count() as u16
+    }
+
+    #[wasm_bindgen(js_name = convertOhpkm)]
+    pub fn convert_ohpkm_wasm(
+        &self,
+        ohpkm: crate::ohpkm::OhpkmV2,
+        strategy: Ts<crate::convert_strategy::ConvertStrategy>,
+    ) -> Result<Pk1Intl> {
+        self.convert_ohpkm(ohpkm, strategy.to_rust()?)
+    }
+
+    #[wasm_bindgen(getter = trainerName)]
+    pub fn trainer_name_wasm(&self) -> String {
+        self.trainer_name().to_string_lossy()
+    }
+
+    #[wasm_bindgen(getter = secretId)]
+    pub fn secret_id_wasm(&self) -> u16 {
+        0
+    }
+
+    #[wasm_bindgen(js_name = getBoxName)]
+    pub fn box_name_wasm(&mut self, box_index: u8) -> JsResult<String> {
+        Ok(self.get_box_name(BoxIndexIntl::check_bound(box_index)?))
+    }
+
+    #[wasm_bindgen(getter = gameOfOrigin)]
+    pub fn game_of_origin_wasm(&self) -> OriginGame {
+        self.game().unwrap_or(OriginGame::Red)
+    }
+
+    #[wasm_bindgen(getter = language)]
+    pub fn language_wasm(&self) -> Language {
+        self.language()
+    }
+
+    #[wasm_bindgen(js_name = prepareBytesForSaving)]
+    pub fn prepare_bytes_for_saving_wasm(&self) -> Box<[u8]> {
+        self.get_bytes_copied().into_boxed_slice()
     }
 }

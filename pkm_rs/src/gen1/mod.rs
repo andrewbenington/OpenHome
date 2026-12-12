@@ -15,15 +15,19 @@ use static_assertions::const_assert;
 
 use crate::gen1::pk1_buffer::Pk1IntlBoxBuffer;
 
-pub(crate) const PK1_SIZE_BOX_INTL: usize = 33;
+pub(crate) const PK1_BOXDATA_SIZE_INTL: usize = 33;
 
-const_assert!(PK1_SIZE_BOX_INTL == size_of::<Pk1IntlBoxBuffer>());
+const_assert!(PK1_BOXDATA_SIZE_INTL == size_of::<Pk1IntlBoxBuffer>());
 
-pub const BOX_COUNT_INTL: u8 = 12;
+pub const BOX_COUNT_INTL_U8: u8 = 12;
+pub const BOX_COUNT_INTL: usize = BOX_COUNT_INTL_U8 as usize;
+
 pub const BOX_ROWS_INTL: u8 = 4;
 pub const BOX_COLS_INTL: u8 = 5;
-pub const BOX_SLOTS_INTL: u8 = BOX_ROWS_INTL * BOX_COLS_INTL;
+pub const BOX_SLOTS_INTL_U8: u8 = BOX_ROWS_INTL * BOX_COLS_INTL;
+pub const BOX_SLOTS_INTL: usize = BOX_SLOTS_INTL_U8 as usize;
+
 pub const STRING_LENGTH_INTL: usize = 11;
 
-type BoxIndexIntl = pkm_rs_types::BoundedU8<{ BOX_COUNT_INTL - 1 }>;
-type BoxSlotIntl = pkm_rs_types::BoundedU8<{ BOX_SLOTS_INTL - 1 }>;
+type BoxIndexIntl = pkm_rs_types::BoundedU8<{ BOX_COUNT_INTL_U8 - 1 }>;
+type BoxSlotIntl = pkm_rs_types::BoundedU8<{ BOX_SLOTS_INTL_U8 - 1 }>;

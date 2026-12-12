@@ -1,34 +1,27 @@
 use std::mem::offset_of;
 
-use super::{BOX_COUNT_INTL, BOX_SLOTS_INTL, BoxIndexIntl, BoxSlotIntl, PK1_SIZE_BOX_INTL};
+use super::{BOX_COUNT_INTL_U8, BoxIndexIntl, BoxSlotIntl, PK1_BOXDATA_SIZE_INTL};
 use crate::gen1::gen1_pokemon_index::SpeciesGen1;
 use crate::gen1::pk1_buffer::{Pk1IntlBoxBuffer, Pk1IntlFile};
-use crate::gen1::{Pk1Intl, STRING_LENGTH_INTL};
+use crate::gen1::{BOX_COUNT_INTL, BOX_SLOTS_INTL, Pk1Intl, STRING_LENGTH_INTL};
 use crate::result::{Error, Result};
 use crate::strings::Gen1StringIntl;
 use crate::util;
 
 use arrayref::{array_mut_ref, array_ref};
-use pkm_rs_types::read_u16_le;
-use pkm_rs_types::{BinaryGender, NationalDex};
-use pkm_rs_types::{Language, OriginGame};
+use pkm_rs_types::{BinaryGender, Language, NationalDex, OriginGame, read_u16_le};
 use static_assertions::const_assert_eq;
 use zerocopy::{
     FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned, transmute_mut, transmute_ref,
 };
 
-#[cfg(feature = "wasm")]
-use crate::gen1::{BOX_COLS_INTL, BOX_ROWS_INTL};
-#[cfg(feature = "wasm")]
-use wasm_bindgen::prelude::*;
-
 const SAVE_SIZE_BYTES: usize = 0x8000;
-const BOX_DATA_SIZE_INTL: usize =
-    (((11 * 2) + PK1_SIZE_BOX_INTL + 1) * BOX_SLOTS_INTL as usize) + 2; // 0x462
+const BOX_DATA_SIZE_INTL: usize = (((11 * 2) + PK1_BOXDATA_SIZE_INTL + 1) * BOX_SLOTS_INTL) + 2; // 0x462
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 #[repr(u32)]
 enum Offsets {
+    TrainerName = 0x2598,
     //DexCaught = 0x25A3,
     //DexSeen = 0x25B6,
     Items = 0x25C9,
@@ -57,12 +50,10 @@ enum Offsets {
 
 const STORED_PKM_SIZE_INTL: usize = 69;
 
-const OT_OFFSET: usize = 0x2598;
-
 const SIZE_BOX_LIST: usize =
-    ((STRING_LENGTH_INTL * 2) + PK1_SIZE_BOX_INTL + 1) * (BOX_COUNT_INTL as usize) + 2;
+    ((STRING_LENGTH_INTL * 2) + PK1_BOXDATA_SIZE_INTL + 1) * BOX_COUNT_INTL + 2;
 
-const BOX_COUNT_HALVED: u8 = BOX_COUNT_INTL / 2;
+const BOX_COUNT_HALVED: u8 = BOX_COUNT_INTL_U8 / 2;
 #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = Gen1SaveIntlRust))]
 #[derive(Debug, Clone)]
 pub struct Gen1SaveIntl {
@@ -93,6 +84,10 @@ impl Gen1SaveIntl {
         }
 
         Ok(save)
+    }
+
+    pub fn get_bytes_copied(&self) -> Vec<u8> {
+        self.bytes.clone()
     }
 
     pub const fn game(&self) -> Option<OriginGame> {
@@ -163,6 +158,10 @@ impl Gen1SaveIntl {
         *Gen1BoxIntl::new(box_bytes)
     }
 
+    pub fn get_box_name(&self, box_index: BoxIndexIntl) -> String {
+        format!("BOX{:2}", box_index.get())
+    }
+
     fn get_box_mut(&mut self, box_index: BoxIndexIntl) -> &mut Gen1BoxIntl {
         let box_bytes = if box_index.get() == self.current_box_index_raw() {
             self.current_box_bytes_mut()
@@ -177,17 +176,21 @@ impl Gen1SaveIntl {
         &self,
         box_index: BoxIndexIntl,
         box_slot: BoxSlotIntl,
-    ) -> Result<Option<Pk1Intl>> {
+    ) -> Option<Result<Pk1Intl>> {
         let pc_box = self.get_box(box_index);
-        let mon_buffer = pc_box.get_pk1_at(box_slot);
-        if mon_buffer.is_empty_slot() {
-            return Ok(None);
-        }
+        let Some(mon_buffer) = pc_box.get_pk1_at(box_slot) else {
+            return None;
+        };
 
-        Some(Pk1Intl::try_from_file_and_save(&mon_buffer, Some(self))).transpose()
+        Pk1Intl::try_from_file_and_save(&mon_buffer, Some(self)).map(Ok)
     }
 
-    fn set_mon_at(&mut self, box_index: BoxIndexIntl, box_slot: BoxSlotIntl, mon: Option<Pk1Intl>) {
+    pub fn set_mon_at(
+        &mut self,
+        box_index: BoxIndexIntl,
+        box_slot: BoxSlotIntl,
+        mon: Option<Pk1Intl>,
+    ) {
         let pk1_file: Pk1IntlFile = if let Some(mon) = mon.as_ref() {
             mon.try_into().unwrap()
         } else {
@@ -196,6 +199,14 @@ impl Gen1SaveIntl {
 
         // write bytes to box slot
         self.get_box_mut(box_index).set_pk1_at(box_slot, &pk1_file);
+    }
+
+    pub fn trainer_name(&self) -> &Gen1StringIntl {
+        transmute_ref!(array_ref![
+            self.bytes,
+            Offsets::TrainerName as usize,
+            STRING_LENGTH_INTL
+        ])
     }
 
     pub fn trainer_id(&self) -> u16 {
@@ -212,7 +223,8 @@ impl Gen1SaveIntl {
 
     pub fn starter(&self) -> Option<NationalDex> {
         let starter_raw = self.bytes[Offsets::Starter as usize];
-        SpeciesGen1::from_byte(starter_raw).into_ndex().ok()
+        let species = SpeciesGen1::from_byte(starter_raw)?;
+        Some(species.into_ndex())
     }
 
     pub fn has_yellow_data(&self) -> bool {
@@ -220,10 +232,12 @@ impl Gen1SaveIntl {
     }
 
     pub fn is_trainers_starter_pikachu(&self, mon: &Pk1IntlFile) -> bool {
-        let national_dex = mon.box_data.species_index.into_ndex();
+        let national_dex = mon.box_data.species_index.get().map(|idx| idx.into_ndex());
 
-        matches!(national_dex, Ok(NationalDex::Pikachu | NationalDex::Raichu))
-            && matches!(self.game(), Some(OriginGame::Yellow))
+        matches!(
+            national_dex,
+            Some(NationalDex::Pikachu | NationalDex::Raichu)
+        ) && matches!(self.game(), Some(OriginGame::Yellow))
             && mon.box_data.trainer_id.get() == self.trainer_id()
     }
 
@@ -245,17 +259,59 @@ impl Gen1SaveIntl {
             OriginGame::Red | OriginGame::BlueGreen | OriginGame::Yellow
         )
     }
+
+    pub fn box_mon_count(&self, box_index: BoxIndexIntl) -> usize {
+        let pc_box = self.get_box(box_index);
+        BoxSlotIntl::all()
+            .filter(|&box_slot| !pc_box.get_pk1_at(box_slot).is_none())
+            .count()
+    }
+
+    pub fn pc_mon_count(&self) -> usize {
+        BoxIndexIntl::all()
+            .map(|box_index| self.box_mon_count(box_index))
+            .sum()
+    }
+
+    pub fn convert_ohpkm(
+        &self,
+        ohpkm: crate::ohpkm::OhpkmV2,
+        strategy: crate::convert_strategy::ConvertStrategy,
+    ) -> Result<Pk1Intl> {
+        use crate::ohpkm::OhpkmConvert;
+        Pk1Intl::from_ohpkm(&ohpkm, strategy)
+    }
 }
 
-const TOTAL_PC_MON_COUNT: usize = (BOX_SLOTS_INTL * BOX_COUNT_INTL) as usize;
+const TOTAL_PC_MON_COUNT: usize = BOX_SLOTS_INTL * BOX_COUNT_INTL;
+
+#[cfg(feature = "wasm")]
+use wasm_bindgen::prelude::*;
+
+#[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
+#[repr(C, packed)]
+pub struct BoxSpeciesIndex(u8);
+
+const EMPTY_BOX_INDEX: u8 = 0xff;
+
+impl BoxSpeciesIndex {
+    pub const fn parse(self) -> Option<SpeciesGen1> {
+        match self.0 {
+            EMPTY_BOX_INDEX => None,
+            other_byte => SpeciesGen1::from_byte(other_byte),
+        }
+    }
+}
 
 #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
 #[repr(C, packed)]
 pub struct Gen1BoxIntl {
-    _padding: [u8; BOX_PKM_DATA_OFFSET],
-    pub pkm_box_data: [Pk1IntlBoxBuffer; BOX_SLOTS_INTL as usize],
-    pub trainer_names: [Gen1StringIntl; BOX_SLOTS_INTL as usize],
-    pub nicknames: [Gen1StringIntl; BOX_SLOTS_INTL as usize],
+    _padding: u8,
+    species_indexes: [BoxSpeciesIndex; BOX_SLOTS_INTL],
+    _gap: u8,
+    pub pkm_box_data: [Pk1IntlBoxBuffer; BOX_SLOTS_INTL],
+    pub trainer_names: [Gen1StringIntl; BOX_SLOTS_INTL],
+    pub nicknames: [Gen1StringIntl; BOX_SLOTS_INTL],
 }
 
 impl Gen1BoxIntl {
@@ -267,11 +323,11 @@ impl Gen1BoxIntl {
         transmute_mut!(bytes)
     }
 
-    fn get_pk1_at(&self, box_slot: BoxSlotIntl) -> Pk1IntlFile {
+    fn get_pk1_at(&self, box_slot: BoxSlotIntl) -> Option<Pk1IntlFile> {
         let box_data: Pk1IntlBoxBuffer = self.pkm_box_data[box_slot.to_usize()];
         let trainer_name = self.trainer_names[box_slot.to_usize()];
         let nickname = self.nicknames[box_slot.to_usize()];
-        Pk1IntlFile::assemble(box_data, trainer_name, nickname)
+        Pk1IntlFile::from_box_data(box_data, trainer_name, nickname)
     }
 
     const fn set_pk1_at(&mut self, box_slot: BoxSlotIntl, mon: &Pk1IntlFile) {
@@ -318,8 +374,12 @@ mod tests {
         for box_index in BoxIndexIntl::all() {
             let pc_box = BLUE_SAVE.get_box(box_index);
             for box_slot in BoxSlotIntl::all() {
-                let pk1_file = pc_box.get_pk1_at(box_slot);
-                let Ok(mon) =
+                let Some(pk1_file) = pc_box.get_pk1_at(box_slot) else {
+                    println!("box {box_index}, slot {box_slot}: EMPTY");
+                    continue;
+                };
+
+                let Some(mon) =
                     Pk1Intl::try_from_file_and_save(&pk1_file, Some::<&Gen1SaveIntl>(&BLUE_SAVE))
                 else {
                     continue;
@@ -330,27 +390,6 @@ mod tests {
                     lookup::species_name(mon.national_dex, Language::English)
                 );
                 println!("{:#?}", mon);
-            }
-        }
-
-        Ok(())
-    }
-
-    #[test]
-    fn all_mons_with_strings() -> TestResult<()> {
-        for box_index in BoxIndexIntl::all() {
-            let pc_box = BLUE_SAVE.get_box(box_index);
-            for box_slot in BoxSlotIntl::all() {
-                let mon = pc_box.get_pk1_at(box_slot);
-                let Ok(ndex) = mon.box_data.species_index.into_ndex() else {
-                    continue;
-                };
-
-                println!(
-                    "box {box_index}, slot {box_slot}: {}",
-                    lookup::species_name(ndex, Language::English)
-                );
-                println!("{:?}", mon);
             }
         }
 
@@ -402,7 +441,7 @@ mod tests {
         {
             let box_index = BoxIndexIntl::check_bound(index).unwrap();
             let box_slot = BoxSlotIntl::check_bound(slot).unwrap();
-            let mon = BLUE_SAVE.get_mon_at(box_index, box_slot)?.unwrap();
+            let mon = BLUE_SAVE.get_mon_at(box_index, box_slot).unwrap()?;
 
             assert_eq!(mon.national_dex, national_dex);
             assert_eq!(mon.nickname.to_string_lossy(), nickname);
@@ -418,13 +457,13 @@ mod tests {
 
         let box_index = BoxIndexIntl::check_bound(8).unwrap();
         let box_slot = BoxSlotIntl::check_bound(6).unwrap();
-        let tangela = save.get_mon_at(box_index, box_slot)?;
+        let tangela = save.get_mon_at(box_index, box_slot).unwrap()?;
 
         let box_index = BoxIndexIntl::check_bound(0).unwrap();
         let box_slot = BoxSlotIntl::check_bound(8).unwrap();
-        save.set_mon_at(box_index, box_slot, tangela);
+        save.set_mon_at(box_index, box_slot, Some(tangela));
 
-        let updated_mon = save.get_mon_at(box_index, box_slot)?.unwrap();
+        let updated_mon = save.get_mon_at(box_index, box_slot).unwrap()?;
 
         assert_eq!(updated_mon.national_dex, NationalDex::Tangela);
         assert_eq!(updated_mon.nickname.to_string_lossy(), "CRINKLES");

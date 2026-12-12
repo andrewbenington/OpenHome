@@ -1,3 +1,4 @@
+use crate::gen1::gen1_pokemon_index::OptionalSpeciesGen1;
 use crate::gen1::gen1_zerocopy::MoveSlotZcpy;
 use crate::gen1::{gen1_pokemon_index::SpeciesGen1, gen1_zerocopy::MovePpData};
 use crate::result::{Error, Result};
@@ -15,7 +16,7 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned, transmut
 #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
 #[repr(C, packed)]
 pub struct Pk1IntlBoxBuffer {
-    pub(crate) species_index: SpeciesGen1,
+    pub(crate) species_index: OptionalSpeciesGen1,
     pub(crate) current_hp: BigEndianU16,
     pub(crate) level_stored: u8,
     pub(crate) status_condition: u8,
@@ -65,7 +66,7 @@ impl Pk1IntlBoxBuffer {
     }
 
     pub const fn is_empty_slot(&self) -> bool {
-        self.species_index.to_u8() == 0
+        self.species_index.get().is_none()
     }
 }
 
@@ -77,12 +78,12 @@ pub struct Pk1IntlPartyData {
 }
 
 impl Pk1IntlPartyData {
-    pub fn from_box_data(box_data: Pk1IntlBoxBuffer) -> Result<Self> {
-        let national_dex = box_data.species_index.into_ndex()?;
+    pub fn from_box_data(box_data: Pk1IntlBoxBuffer) -> Option<Self> {
+        let national_dex = box_data.species_index.get()?.into_ndex();
         let level = national_dex
             .get_species_metadata()
             .calculate_level(box_data.exp());
-        Ok(Self {
+        Some(Self {
             level,
             stats_stored: calculate_stats_gen1(
                 national_dex,
@@ -144,22 +145,24 @@ pub struct Pk1IntlFile {
 }
 
 impl Pk1IntlFile {
-    pub fn assemble(
+    pub fn from_box_data(
         box_data: Pk1IntlBoxBuffer,
         trainer_name: Gen1StringIntl,
         nickname: Gen1StringIntl,
-    ) -> Self {
-        Self {
-            _header: Pk1IntlFileHeader::for_species(box_data.species_index),
+    ) -> Option<Self> {
+        Some(Self {
+            _header: Pk1IntlFileHeader::for_species(box_data.species_index.get()?),
             box_data,
             party_data: Pk1IntlPartyData::from_box_data(box_data).unwrap_or_default(),
             trainer_name,
             nickname,
-        }
+        })
     }
 
     const fn refresh_header(&mut self) {
-        self._header = Pk1IntlFileHeader::for_species(self.box_data.species_index)
+        if let Some(species_index) = self.box_data.species_index.get() {
+            self._header = Pk1IntlFileHeader::for_species(species_index)
+        }
     }
 
     pub const fn into_bytes(self) -> [u8; PK1_FILE_SIZE] {
@@ -192,7 +195,7 @@ impl Pk1IntlFile {
     }
 
     pub const fn is_empty_slot(&self) -> bool {
-        self.box_data.species_index.to_u8() == 0
+        self.box_data.species_index.get().is_none()
     }
 }
 

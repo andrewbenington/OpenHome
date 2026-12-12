@@ -1,3 +1,5 @@
+use std::num::NonZeroU8;
+
 use pkm_rs_types::NationalDex;
 use serde::Serialize;
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
@@ -6,7 +8,6 @@ use crate::result::{Error, PokemonIndexType, Result};
 
 const fn gen1_to_ndex_raw(key: u8) -> Option<u16> {
     match key {
-        0 => Some(0),
         1 => Some(112),
         2 => Some(115),
         3 => Some(32),
@@ -162,160 +163,164 @@ const fn gen1_to_ndex_raw(key: u8) -> Option<u16> {
     }
 }
 
-const fn gen1_from_ndex_raw(national_dex: u16) -> Option<u8> {
+const fn nonzero_asserted(v: u8) -> NonZeroU8 {
+    assert!(v > 0);
+    unsafe { NonZeroU8::new_unchecked(v) }
+}
+
+const fn gen1_from_ndex_raw(national_dex: u16) -> Option<NonZeroU8> {
     match national_dex {
-        0 => Some(0),
-        112 => Some(1),
-        115 => Some(2),
-        32 => Some(3),
-        35 => Some(4),
-        21 => Some(5),
-        100 => Some(6),
-        34 => Some(7),
-        80 => Some(8),
-        2 => Some(9),
-        103 => Some(10),
-        108 => Some(11),
-        102 => Some(12),
-        88 => Some(13),
-        94 => Some(14),
-        29 => Some(15),
-        31 => Some(16),
-        104 => Some(17),
-        111 => Some(18),
-        131 => Some(19),
-        59 => Some(20),
-        151 => Some(21),
-        130 => Some(22),
-        90 => Some(23),
-        72 => Some(24),
-        92 => Some(25),
-        123 => Some(26),
-        120 => Some(27),
-        9 => Some(28),
-        127 => Some(29),
-        114 => Some(30),
-        58 => Some(33),
-        95 => Some(34),
-        22 => Some(35),
-        16 => Some(36),
-        79 => Some(37),
-        64 => Some(38),
-        75 => Some(39),
-        113 => Some(40),
-        67 => Some(41),
-        122 => Some(42),
-        106 => Some(43),
-        107 => Some(44),
-        24 => Some(45),
-        47 => Some(46),
-        54 => Some(47),
-        96 => Some(48),
-        76 => Some(49),
-        126 => Some(51),
-        125 => Some(53),
-        82 => Some(54),
-        109 => Some(55),
-        56 => Some(57),
-        86 => Some(58),
-        50 => Some(59),
-        128 => Some(60),
-        83 => Some(64),
-        48 => Some(65),
-        149 => Some(66),
-        84 => Some(70),
-        60 => Some(71),
-        124 => Some(72),
-        146 => Some(73),
-        144 => Some(74),
-        145 => Some(75),
-        132 => Some(76),
-        52 => Some(77),
-        98 => Some(78),
-        37 => Some(82),
-        38 => Some(83),
-        25 => Some(84),
-        26 => Some(85),
-        147 => Some(88),
-        148 => Some(89),
-        140 => Some(90),
-        141 => Some(91),
-        116 => Some(92),
-        117 => Some(93),
-        27 => Some(96),
-        28 => Some(97),
-        138 => Some(98),
-        139 => Some(99),
-        39 => Some(100),
-        40 => Some(101),
-        133 => Some(102),
-        136 => Some(103),
-        135 => Some(104),
-        134 => Some(105),
-        66 => Some(106),
-        41 => Some(107),
-        23 => Some(108),
-        46 => Some(109),
-        61 => Some(110),
-        62 => Some(111),
-        13 => Some(112),
-        14 => Some(113),
-        15 => Some(114),
-        85 => Some(116),
-        57 => Some(117),
-        51 => Some(118),
-        49 => Some(119),
-        87 => Some(120),
-        10 => Some(123),
-        11 => Some(124),
-        12 => Some(125),
-        68 => Some(126),
-        55 => Some(128),
-        97 => Some(129),
-        42 => Some(130),
-        150 => Some(131),
-        143 => Some(132),
-        129 => Some(133),
-        89 => Some(136),
-        99 => Some(138),
-        91 => Some(139),
-        101 => Some(141),
-        36 => Some(142),
-        110 => Some(143),
-        53 => Some(144),
-        105 => Some(145),
-        93 => Some(147),
-        63 => Some(148),
-        65 => Some(149),
-        17 => Some(150),
-        18 => Some(151),
-        121 => Some(152),
-        1 => Some(153),
-        3 => Some(154),
-        73 => Some(155),
-        118 => Some(157),
-        119 => Some(158),
-        77 => Some(163),
-        78 => Some(164),
-        19 => Some(165),
-        20 => Some(166),
-        33 => Some(167),
-        30 => Some(168),
-        74 => Some(169),
-        137 => Some(170),
-        142 => Some(171),
-        81 => Some(173),
-        4 => Some(176),
-        7 => Some(177),
-        5 => Some(178),
-        8 => Some(179),
-        6 => Some(180),
-        43 => Some(185),
-        44 => Some(186),
-        45 => Some(187),
-        69 => Some(188),
-        70 => Some(189),
-        71 => Some(190),
+        112 => Some(nonzero_asserted(1)),
+        115 => Some(nonzero_asserted(2)),
+        32 => Some(nonzero_asserted(3)),
+        35 => Some(nonzero_asserted(4)),
+        21 => Some(nonzero_asserted(5)),
+        100 => Some(nonzero_asserted(6)),
+        34 => Some(nonzero_asserted(7)),
+        80 => Some(nonzero_asserted(8)),
+        2 => Some(nonzero_asserted(9)),
+        103 => Some(nonzero_asserted(10)),
+        108 => Some(nonzero_asserted(11)),
+        102 => Some(nonzero_asserted(12)),
+        88 => Some(nonzero_asserted(13)),
+        94 => Some(nonzero_asserted(14)),
+        29 => Some(nonzero_asserted(15)),
+        31 => Some(nonzero_asserted(16)),
+        104 => Some(nonzero_asserted(17)),
+        111 => Some(nonzero_asserted(18)),
+        131 => Some(nonzero_asserted(19)),
+        59 => Some(nonzero_asserted(20)),
+        151 => Some(nonzero_asserted(21)),
+        130 => Some(nonzero_asserted(22)),
+        90 => Some(nonzero_asserted(23)),
+        72 => Some(nonzero_asserted(24)),
+        92 => Some(nonzero_asserted(25)),
+        123 => Some(nonzero_asserted(26)),
+        120 => Some(nonzero_asserted(27)),
+        9 => Some(nonzero_asserted(28)),
+        127 => Some(nonzero_asserted(29)),
+        114 => Some(nonzero_asserted(30)),
+        58 => Some(nonzero_asserted(33)),
+        95 => Some(nonzero_asserted(34)),
+        22 => Some(nonzero_asserted(35)),
+        16 => Some(nonzero_asserted(36)),
+        79 => Some(nonzero_asserted(37)),
+        64 => Some(nonzero_asserted(38)),
+        75 => Some(nonzero_asserted(39)),
+        113 => Some(nonzero_asserted(40)),
+        67 => Some(nonzero_asserted(41)),
+        122 => Some(nonzero_asserted(42)),
+        106 => Some(nonzero_asserted(43)),
+        107 => Some(nonzero_asserted(44)),
+        24 => Some(nonzero_asserted(45)),
+        47 => Some(nonzero_asserted(46)),
+        54 => Some(nonzero_asserted(47)),
+        96 => Some(nonzero_asserted(48)),
+        76 => Some(nonzero_asserted(49)),
+        126 => Some(nonzero_asserted(51)),
+        125 => Some(nonzero_asserted(53)),
+        82 => Some(nonzero_asserted(54)),
+        109 => Some(nonzero_asserted(55)),
+        56 => Some(nonzero_asserted(57)),
+        86 => Some(nonzero_asserted(58)),
+        50 => Some(nonzero_asserted(59)),
+        128 => Some(nonzero_asserted(60)),
+        83 => Some(nonzero_asserted(64)),
+        48 => Some(nonzero_asserted(65)),
+        149 => Some(nonzero_asserted(66)),
+        84 => Some(nonzero_asserted(70)),
+        60 => Some(nonzero_asserted(71)),
+        124 => Some(nonzero_asserted(72)),
+        146 => Some(nonzero_asserted(73)),
+        144 => Some(nonzero_asserted(74)),
+        145 => Some(nonzero_asserted(75)),
+        132 => Some(nonzero_asserted(76)),
+        52 => Some(nonzero_asserted(77)),
+        98 => Some(nonzero_asserted(78)),
+        37 => Some(nonzero_asserted(82)),
+        38 => Some(nonzero_asserted(83)),
+        25 => Some(nonzero_asserted(84)),
+        26 => Some(nonzero_asserted(85)),
+        147 => Some(nonzero_asserted(88)),
+        148 => Some(nonzero_asserted(89)),
+        140 => Some(nonzero_asserted(90)),
+        141 => Some(nonzero_asserted(91)),
+        116 => Some(nonzero_asserted(92)),
+        117 => Some(nonzero_asserted(93)),
+        27 => Some(nonzero_asserted(96)),
+        28 => Some(nonzero_asserted(97)),
+        138 => Some(nonzero_asserted(98)),
+        139 => Some(nonzero_asserted(99)),
+        39 => Some(nonzero_asserted(100)),
+        40 => Some(nonzero_asserted(101)),
+        133 => Some(nonzero_asserted(102)),
+        136 => Some(nonzero_asserted(103)),
+        135 => Some(nonzero_asserted(104)),
+        134 => Some(nonzero_asserted(105)),
+        66 => Some(nonzero_asserted(106)),
+        41 => Some(nonzero_asserted(107)),
+        23 => Some(nonzero_asserted(108)),
+        46 => Some(nonzero_asserted(109)),
+        61 => Some(nonzero_asserted(110)),
+        62 => Some(nonzero_asserted(111)),
+        13 => Some(nonzero_asserted(112)),
+        14 => Some(nonzero_asserted(113)),
+        15 => Some(nonzero_asserted(114)),
+        85 => Some(nonzero_asserted(116)),
+        57 => Some(nonzero_asserted(117)),
+        51 => Some(nonzero_asserted(118)),
+        49 => Some(nonzero_asserted(119)),
+        87 => Some(nonzero_asserted(120)),
+        10 => Some(nonzero_asserted(123)),
+        11 => Some(nonzero_asserted(124)),
+        12 => Some(nonzero_asserted(125)),
+        68 => Some(nonzero_asserted(126)),
+        55 => Some(nonzero_asserted(128)),
+        97 => Some(nonzero_asserted(129)),
+        42 => Some(nonzero_asserted(130)),
+        150 => Some(nonzero_asserted(131)),
+        143 => Some(nonzero_asserted(132)),
+        129 => Some(nonzero_asserted(133)),
+        89 => Some(nonzero_asserted(136)),
+        99 => Some(nonzero_asserted(138)),
+        91 => Some(nonzero_asserted(139)),
+        101 => Some(nonzero_asserted(141)),
+        36 => Some(nonzero_asserted(142)),
+        110 => Some(nonzero_asserted(143)),
+        53 => Some(nonzero_asserted(144)),
+        105 => Some(nonzero_asserted(145)),
+        93 => Some(nonzero_asserted(147)),
+        63 => Some(nonzero_asserted(148)),
+        65 => Some(nonzero_asserted(149)),
+        17 => Some(nonzero_asserted(150)),
+        18 => Some(nonzero_asserted(151)),
+        121 => Some(nonzero_asserted(152)),
+        1 => Some(nonzero_asserted(153)),
+        3 => Some(nonzero_asserted(154)),
+        73 => Some(nonzero_asserted(155)),
+        118 => Some(nonzero_asserted(157)),
+        119 => Some(nonzero_asserted(158)),
+        77 => Some(nonzero_asserted(163)),
+        78 => Some(nonzero_asserted(164)),
+        19 => Some(nonzero_asserted(165)),
+        20 => Some(nonzero_asserted(166)),
+        33 => Some(nonzero_asserted(167)),
+        30 => Some(nonzero_asserted(168)),
+        74 => Some(nonzero_asserted(169)),
+        137 => Some(nonzero_asserted(170)),
+        142 => Some(nonzero_asserted(171)),
+        81 => Some(nonzero_asserted(173)),
+        4 => Some(nonzero_asserted(176)),
+        7 => Some(nonzero_asserted(177)),
+        5 => Some(nonzero_asserted(178)),
+        8 => Some(nonzero_asserted(179)),
+        6 => Some(nonzero_asserted(180)),
+        43 => Some(nonzero_asserted(185)),
+        44 => Some(nonzero_asserted(186)),
+        45 => Some(nonzero_asserted(187)),
+        69 => Some(nonzero_asserted(188)),
+        70 => Some(nonzero_asserted(189)),
+        71 => Some(nonzero_asserted(190)),
         _ => None,
     }
 }
@@ -324,20 +329,30 @@ const fn gen1_from_ndex_raw(national_dex: u16) -> Option<u8> {
     Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned, Serialize,
 )]
 #[repr(C, packed)]
-pub struct SpeciesGen1(u8);
+pub struct OptionalSpeciesGen1(Option<NonZeroU8>);
+
+impl OptionalSpeciesGen1 {
+    pub const fn new(idx: SpeciesGen1) -> Self {
+        Self(Some(idx.0))
+    }
+
+    pub const fn get(self) -> Option<SpeciesGen1> {
+        match self.0 {
+            Some(nonzero_idx) => SpeciesGen1::from_nonzero(nonzero_idx),
+            None => None,
+        }
+    }
+}
+
+/// Wrapper type for a byte that is a valid gen 1 species index.
+#[derive(Debug, Clone, Copy, Serialize)]
+pub struct SpeciesGen1(NonZeroU8);
 
 impl SpeciesGen1 {
-    pub fn into_ndex(self) -> Result<NationalDex> {
-        if let Some(raw) = gen1_to_ndex_raw(self.0)
-            && let Ok(ndex) = NationalDex::try_from(raw)
-        {
-            Ok(ndex)
-        } else {
-            Err(Error::NationalDex {
-                value: self.0 as u16,
-                converting_from: PokemonIndexType::Gen1,
-            })
-        }
+    pub fn into_ndex(self) -> NationalDex {
+        let ndex_raw = gen1_to_ndex_raw(self.0.get()).expect("SpeciesGen1 is only constructed with a valid index that corresponds to a national dex value");
+
+        NationalDex::assert_valid(ndex_raw)
     }
 
     pub const fn from_ndex(v: NationalDex) -> Result<Self> {
@@ -350,11 +365,22 @@ impl SpeciesGen1 {
         }
     }
 
-    pub const fn from_byte(byte: u8) -> Self {
-        Self(byte)
+    pub const fn from_nonzero(v: NonZeroU8) -> Option<Self> {
+        if gen1_to_ndex_raw(v.get()).is_some() {
+            Some(Self(v))
+        } else {
+            None
+        }
+    }
+
+    pub const fn from_byte(byte: u8) -> Option<Self> {
+        match NonZeroU8::new(byte) {
+            Some(v) => Self::from_nonzero(v),
+            None => None,
+        }
     }
 
     pub const fn to_u8(self) -> u8 {
-        self.0
+        self.0.get()
     }
 }

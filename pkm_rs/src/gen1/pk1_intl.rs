@@ -1,12 +1,12 @@
 use std::hash::{DefaultHasher, Hasher};
 
-use crate::gen1::PK1_SIZE_BOX_INTL;
-use crate::gen1::gen1_pokemon_index::SpeciesGen1;
+use crate::gen1::PK1_BOXDATA_SIZE_INTL;
+use crate::gen1::gen1_pokemon_index::{OptionalSpeciesGen1, SpeciesGen1};
 use crate::gen1::gen1_save::Gen1SaveIntl;
 use crate::gen1::gen1_zerocopy::{BigEndianU24, MovePpData, MoveSlotZcpy, TypeGen1};
 use crate::gen1::pk1_buffer::{PK1_FILE_SIZE, Pk1IntlBoxBuffer};
 use crate::ohpkm::OhpkmV2;
-use crate::result::{Error, Result, StdResult};
+use crate::result::{Error, PokemonIndexType, Result, StdResult};
 use crate::strings::Gen1StringIntl;
 use crate::traits::{IsShiny, PkmBytes};
 use crate::{gen1::pk1_buffer::Pk1IntlFile, traits::HasSpeciesAndForm};
@@ -73,9 +73,9 @@ impl Pk1Intl {
     pub fn try_from_file_and_save<T: Pk1SaveFileData>(
         mon: &Pk1IntlFile,
         save: Option<&T>,
-    ) -> Result<Self> {
-        Ok(Self {
-            national_dex: mon.box_data.species_index.into_ndex()?,
+    ) -> Option<Self> {
+        Some(Self {
+            national_dex: mon.box_data.species_index.get()?.into_ndex(),
             current_hp: mon.box_data.current_hp.get(),
             level_stored: mon.box_data.level_stored,
             status_condition: mon.box_data.status_condition,
@@ -108,31 +108,39 @@ impl Pk1Intl {
             .or(Err(Error::buffer_size(PK1_FILE_SIZE, buf.len())))?;
 
         Self::try_from_file_and_save(pk1_file_data, save)
+            .ok_or(Error::other("Pk1 file has invalid species index"))
     }
 
-    pub fn to_box_bytes(&self) -> Result<Box<[u8; PK1_SIZE_BOX_INTL]>> {
+    pub fn to_box_bytes(&self) -> Result<Box<[u8; PK1_BOXDATA_SIZE_INTL]>> {
         let box_data = Pk1IntlBoxBuffer::try_from(self)?;
-        let bytes_ref: &[u8; PK1_SIZE_BOX_INTL] = transmute_ref!(&box_data);
+        let bytes_ref: &[u8; PK1_BOXDATA_SIZE_INTL] = transmute_ref!(&box_data);
 
         Ok(Box::new(*bytes_ref))
     }
 
     pub fn write_to_file_bytes(&self, bytes: &mut [u8]) -> Result<()> {
         let box_data = Pk1IntlBoxBuffer::try_from(self)?;
-        let pk1_file = Pk1IntlFile::assemble(box_data, self.trainer_name, self.nickname);
+        if let Some(pk1_file) =
+            Pk1IntlFile::from_box_data(box_data, self.trainer_name, self.nickname)
+        {
+            pk1_file.write_to(bytes).map_err(|_| {
+                Error::buffer_size_with_source(
+                    "Pk1Intl::write_to_file_bytes",
+                    PK1_FILE_SIZE,
+                    bytes.len(),
+                )
+            })?;
+        }
 
-        pk1_file.write_to(bytes).map_err(|_| {
-            Error::buffer_size_with_source(
-                "Pk1Intl::write_to_file_bytes",
-                PK1_FILE_SIZE,
-                bytes.len(),
-            )
-        })
+        Ok(())
     }
 
     pub fn to_file_bytes(&self) -> Result<Box<[u8; PK1_FILE_SIZE]>> {
         let box_data = Pk1IntlBoxBuffer::try_from(self)?;
-        let pk1_file = Pk1IntlFile::assemble(box_data, self.trainer_name, self.nickname);
+        let Some(pk1_file) = Pk1IntlFile::from_box_data(box_data, self.trainer_name, self.nickname)
+        else {
+            return Ok(Box::new([0u8; PK1_FILE_SIZE]));
+        };
         let bytes_ref: &[u8; PK1_FILE_SIZE] = transmute_ref!(&pk1_file);
 
         Ok(Box::new(*bytes_ref))
@@ -248,8 +256,8 @@ impl IsShiny for Pk1Intl {
 }
 
 impl PkmBytes for Pk1Intl {
-    const BOX_SIZE: usize = PK1_SIZE_BOX_INTL;
-    const PARTY_SIZE: usize = PK1_SIZE_BOX_INTL;
+    const BOX_SIZE: usize = PK1_BOXDATA_SIZE_INTL;
+    const PARTY_SIZE: usize = PK1_BOXDATA_SIZE_INTL;
 
     fn from_bytes(bytes: &[u8]) -> Result<Self> {
         Self::from_file_bytes_and_save(bytes, None::<&Gen1SaveIntl>)
@@ -288,7 +296,7 @@ impl TryFrom<&Pk1Intl> for Pk1IntlBoxBuffer {
 
     fn try_from(value: &Pk1Intl) -> StdResult<Self, Self::Error> {
         Ok(Self {
-            species_index: SpeciesGen1::from_ndex(value.national_dex)?,
+            species_index: OptionalSpeciesGen1::new(SpeciesGen1::from_ndex(value.national_dex)?),
             current_hp: value.current_hp.into(),
             level_stored: value.level_stored,
             status_condition: value.status_condition,
@@ -310,7 +318,15 @@ impl TryFrom<&Pk1Intl> for Pk1IntlFile {
 
     fn try_from(value: &Pk1Intl) -> StdResult<Self, Self::Error> {
         let box_data = Pk1IntlBoxBuffer::try_from(value)?;
-        Ok(Self::assemble(box_data, value.trainer_name, value.nickname))
+        Self::from_box_data(box_data, value.trainer_name, value.nickname).ok_or(
+            Error::NationalDex {
+                value: box_data
+                    .species_index
+                    .get()
+                    .map_or(0u16, |idx| idx.to_u8() as u16),
+                converting_from: PokemonIndexType::Gen1,
+            },
+        )
     }
 }
 
