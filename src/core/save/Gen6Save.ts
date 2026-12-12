@@ -7,7 +7,6 @@ import { Result } from '../util/functional'
 import { BoxAndSlot, WasmOfficialSave } from './interfaces'
 import { PathData } from './util/path'
 import { isRestricted } from './util/TransferRestrictions'
-
 export class Gen6Save extends WasmOfficialSave<Pk6Wasm, PK6, Gen6SaveRust> {
   WASM_SAVE_CLASS = Gen6SaveRust
 

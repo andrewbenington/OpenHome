@@ -10,6 +10,8 @@ type GameMetadataLza = GameMetadata<PersonalInfoLza, LZA_ENTRY_SIZE>;
 pub static METADATA_TABLE_LZA: GameMetadataLza =
     GameMetadataLza::from_binary(LZA_PERSONAL_FILE, LZA_LEVELUP_PKL, "Legends Z-A");
 
+
+
 const LZA_PLUS_MOVE_MASTERY: LevelupLearnsetFileReader =
     LevelupLearnsetFileReader::from_pkl(LZA_PLUS_MOVES_PKL);
 

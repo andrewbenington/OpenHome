@@ -36,6 +36,10 @@ thiserror = "2.0.21"
 num_enum = "0.7.6"
 zerocopy = { version = "0.8.66", features = ["derive"] }
 uuid = { version = "1.29.3", features = ["serde"], optional = true }
+valued-enums = "1.1.9"
+array-concat = "0.5.5"
+bimap = "0.6.3"
+adv_random = "3.1.0"
 
 [lib]
 name = "pkm_rs"

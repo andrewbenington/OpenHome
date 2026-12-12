@@ -704,6 +704,7 @@ pub struct SpeciesForm {
     form_index: u16,
 }
 
+
 impl SpeciesForm {
     pub fn new(national_dex_u16: u16, form_index: u16) -> Result<SpeciesForm> {
         let national_dex = NationalDex::new(national_dex_u16)?;

@@ -5,9 +5,7 @@ use crate::species::metadata_table::BaseStats;
 use crate::species::{BaseForm, SpeciesForm};
 use crate::{metadata_source::MetadataSource, species::metadata_table::MetadataTableReader};
 
-use pkm_rs_types::{
-    HyperTraining, NationalDex, Stat, Stats, Stats16Le, StatsPreSplit, TryIntoTs, TsResult,
-};
+use pkm_rs_types::{HyperTraining, NationalDex, Stat, Stats, Stats16Le, Stats8, StatsPreSplit, TryIntoTs, TsResult};
 
 use tsify::Ts;
 #[cfg(feature = "wasm")]
@@ -343,4 +341,24 @@ mod tests {
             Ok(())
         })
     }
+}
+
+pub fn calculate_polished_crystal_stats<I: Stats, E: Stats>(
+    ivs: &I,
+    evs: &E,
+    level: u16,
+    nature: &'static NatureMetadata,
+    hyper_training: Option<HyperTraining>,
+    base_stats : Stats16Le) -> Option<Stats16Le> {
+
+    let ivs = DeFactoIvs::new(ivs, hyper_training);
+
+    Some(Stats16Le {
+        hp: calculate_modern(Stat::Hp, &base_stats, &ivs, &evs, level, nature),
+        atk: calculate_modern(Stat::Attack, &base_stats, &ivs, &evs, level, nature),
+        def: calculate_modern(Stat::Defense, &base_stats, &ivs, &evs, level, nature),
+        spa: calculate_modern(Stat::SpAttack, &base_stats, &ivs, &evs, level, nature),
+        spd: calculate_modern(Stat::SpDefense, &base_stats, &ivs, &evs, level, nature),
+        spe: calculate_modern(Stat::Speed, &base_stats, &ivs, &evs, level, nature),
+    })
 }

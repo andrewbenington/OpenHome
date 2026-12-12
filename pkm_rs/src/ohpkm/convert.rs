@@ -12,6 +12,8 @@ mod pk7_convert;
 mod pk8_convert;
 #[cfg(feature = "wasm")]
 mod pk9_convert;
+#[cfg(feature = "wasm")]
+pub(crate) mod pk2_polished_crystal_convert;
 
 use crate::convert_strategy::ConvertStrategy;
 use crate::ohpkm::data_sections::LearnedMoves;
