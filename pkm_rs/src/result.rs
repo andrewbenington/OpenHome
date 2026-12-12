@@ -1,5 +1,7 @@
 #[cfg(feature = "wasm")]
 use crate::encryption::swish_crypto::SwishError;
+#[cfg(feature = "wasm")]
+use crate::items::ItemUpdateError;
 use crate::sectioned_data;
 
 use pkm_rs_resources::species::SpeciesForm;
@@ -71,6 +73,9 @@ pub enum Error {
         #[source]
         source: Rc<dyn std::error::Error>,
     },
+    #[cfg(feature = "wasm")]
+    #[error(transparent)]
+    UpdateItem(#[from] ItemUpdateError),
     #[error("Invalid tag value {value} for tag type {tag_type}")]
     TagError { tag_type: &'static str, value: u16 },
     #[error(transparent)]

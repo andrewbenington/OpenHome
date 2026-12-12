@@ -13,6 +13,7 @@ use crate::util::{self, vec_into_box};
 
 use arrayref::array_ref;
 use num_enum::{IntoPrimitive, TryFromPrimitive, TryFromPrimitiveError};
+use pkm_rs_derive::assert_offset;
 use pkm_rs_types::strings::SizedUtf16String;
 use pkm_rs_types::{FlagSet, Language};
 use static_assertions::const_assert_eq;
@@ -126,9 +127,8 @@ pub struct MyStatusFields {
     _remaining: [u8; 78],
 }
 
-const_assert_eq!(std::mem::offset_of!(MyStatusFields, game_raw), 0x04);
-
-const_assert_eq!(std::mem::offset_of!(MyStatusFields, trainer_name), 0x10);
+assert_offset!(MyStatusFields, game_raw, 0x04);
+assert_offset!(MyStatusFields, trainer_name, 0x10);
 
 impl MyStatusFields {
     pub const NAME_BYTE_LENGTH: usize = 26;

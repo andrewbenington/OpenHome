@@ -36,6 +36,7 @@ thiserror = "2.0.21"
 num_enum = "0.7.6"
 zerocopy = { version = "0.8.66", features = ["derive"] }
 uuid = { version = "1.29.3", features = ["serde"], optional = true }
+bitfield-struct = "0.13.0"
 
 [lib]
 name = "pkm_rs"
