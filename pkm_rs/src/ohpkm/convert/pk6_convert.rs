@@ -6,7 +6,7 @@ use crate::convert_strategy::ConvertStrategy;
 use crate::convert_strategy::PkmConverter;
 use crate::format::PkmFormat;
 use crate::gen6::Pk6SpeciesForm;
-use crate::ohpkm::v2_sections::pkm_bytes::StoredPkmBytes;
+use crate::ohpkm::data_sections::pkm_bytes::StoredPkmBytes;
 use crate::result::{Error, Result};
 use crate::traits::PkmBytes;
 use crate::{gen6::Pk6, ohpkm::OhpkmV2, traits::HasSpeciesAndForm};
@@ -15,9 +15,9 @@ use super::OhpkmConvert;
 use crate::ohpkm;
 
 impl OhpkmConvert for Pk6 {
-    fn to_main_data(&self) -> ohpkm::v2_sections::MainDataV2 {
+    fn to_main_data(&self) -> ohpkm::data_sections::MainDataV2 {
         let (species_form, extra_form) = self.species_form.to_modern_species_form();
-        ohpkm::v2_sections::MainDataV2 {
+        ohpkm::data_sections::MainDataV2 {
             personality_value: self.personality_value,
             encryption_constant: self.encryption_constant,
             species_form,
@@ -81,8 +81,8 @@ impl OhpkmConvert for Pk6 {
         }
     }
 
-    fn to_gen_67_data(&self) -> Option<ohpkm::v2_sections::Gen67Data> {
-        Some(ohpkm::v2_sections::Gen67Data {
+    fn to_gen_67_data(&self) -> Option<ohpkm::data_sections::Gen67Data> {
+        Some(ohpkm::data_sections::Gen67Data {
             training_bag_hits: self.training_bag_hits,
             training_bag: self.training_bag,
             country: self.country,

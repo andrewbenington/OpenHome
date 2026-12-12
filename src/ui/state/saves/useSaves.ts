@@ -42,10 +42,13 @@ export type SavesAndBanksManager = Required<Omit<OpenSavesState, 'error' | 'home
   saveFromIdentifier: (identifier: SaveIdentifier) => SAV
 
   getMonAtLocation(location: MonLocation): Promise<Option<PKMInterface>>
+  getMonsAtLocations(locations: MonLocation[]): Promise<PKMInterface[]>
+  countMonsAtLocations(locations: MonLocation[]): number
   getPendingMon(location: MonLocation): Option<PKMInterface | OhpkmIdentifier | EmptySlot>
   overwriteOhpkmAtLocation(location: MonLocation, mon: Option<OhpkmIdentifier>): Promise<void>
   setMonHeldItem(item: Item | undefined, location: MonLocation): Promise<Errorable<null>>
   moveMon(source: MonWithLocation, dest: MonLocation): Promise<Result<null>>
+  moveMultipleMons(toMove: MonLocation[], dest: MonLocation): Promise<MoveMonError[]>
   recoverMonToBox(id: OhpkmIdentifier, bankIndex: number): void
 
   releaseMonAtLocation(location: MonLocation): void
@@ -73,6 +76,11 @@ export function MissingOhpkmData(identifier: string) {
 export type OhpkmSaveImportResult = Result<Option<PKMInterface>, IdentifierNotPresentError>
 export type DisplacedMonOpenHomeId = Option<OhpkmIdentifier>
 export type MovedPokemonCount = number
+
+export type MoveMonError = {
+  location: MonLocation
+  error: string
+}
 
 export function useSaves(): SavesAndBanksManager {
   const ohpkmStore = useOhpkmStore()
@@ -104,6 +112,8 @@ export function useSaves(): SavesAndBanksManager {
 
   const {
     getMonAtLocation,
+    getMonsAtLocations,
+    countMonsAtLocations,
     getPendingMon,
 
     moveMon,
@@ -452,6 +462,94 @@ export function useSaves(): SavesAndBanksManager {
     await setMonHeldItem(item, monLocation)
   }
 
+  const moveMultipleMons = async (
+    toMove: MonLocation[],
+    dest: MonLocation
+  ): Promise<MoveMonError[]> => {
+    const targetSave = dest.isHome ? undefined : saveFromIdentifier(dest.saveIdentifier)
+
+    const nextSaveDestination = (startBox: number, startSlot: number): MonLocation | null => {
+      if (!targetSave) return null
+
+      for (let box = startBox; box < targetSave.getBoxCount(); box++) {
+        const slotStart = box === startBox ? startSlot : 0
+
+        for (let boxSlot = slotStart; boxSlot < targetSave.boxSlotCount; boxSlot++) {
+          if (!targetSave.getMonAt(box, boxSlot)) {
+            return {
+              isHome: false,
+              saveIdentifier: targetSave.identifier,
+              box,
+              boxSlot,
+            }
+          }
+        }
+      }
+
+      return null
+    }
+
+    const nextHomeDestination = (startBox: number, startSlot: number): MonLocation | null => {
+      if (!dest.isHome) return null
+
+      const currentBank = banksAndBoxes.getCurrentBank()
+      const bank = dest.bank
+
+      for (let box = startBox; box < currentBank.boxes.size; box++) {
+        const slotStart = box === startBox ? startSlot : 0
+
+        for (let boxSlot = slotStart; boxSlot < OPENHOME_BOX_SLOTS; boxSlot++) {
+          const location = { bank, box, boxSlot }
+          if (banksAndBoxes.homeLocationIsEmpty(location)) return { isHome: true, ...location }
+        }
+      }
+
+      return null
+    }
+
+    let nextDestination: MonLocation | null = dest.isHome
+      ? nextHomeDestination(dest.box, dest.boxSlot)
+      : nextSaveDestination(dest.box, dest.boxSlot)
+
+    const errors: MoveMonError[] = []
+
+    for (const sourceLoc of toMove) {
+      if (!nextDestination) break
+
+      const currMon = await getMonAtLocation(sourceLoc)
+      if (!currMon) continue
+
+      if (
+        !dest.isHome &&
+        targetSave &&
+        !targetSave.supportsMon(currMon.nationalDex, currMon.formIndex)
+      ) {
+        continue
+      }
+
+      if (
+        currMon.heldItemIndex &&
+        !dest.isHome &&
+        targetSave &&
+        !targetSave.supportsItem(currMon.heldItemIndex)
+      ) {
+        await moveMonItemToBag(sourceLoc)
+      }
+
+      const location = nextDestination
+
+      await moveMon(sourceLoc, nextDestination).then(
+        R.peekErr((error) => errors.push({ location, error }))
+      )
+
+      nextDestination = nextDestination.isHome
+        ? nextHomeDestination(nextDestination.box, nextDestination.boxSlot + 1)
+        : nextSaveDestination(nextDestination.box, nextDestination.boxSlot + 1)
+    }
+
+    return errors
+  }
+
   return {
     ...openSavesState,
     allOpenSaves,
@@ -465,10 +563,13 @@ export function useSaves(): SavesAndBanksManager {
     saveFromIdentifier,
 
     getMonAtLocation,
+    getMonsAtLocations,
+    countMonsAtLocations,
     getPendingMon,
     overwriteOhpkmAtLocation,
     setMonHeldItem,
     moveMon,
+    moveMultipleMons,
     recoverMonToBox,
 
     releaseMonAtLocation,

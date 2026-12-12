@@ -1,7 +1,7 @@
 use crate::ohpkm::extra_form::ExtraFormIndex;
 use crate::ohpkm::id::OpenHomeId;
 use crate::ohpkm::issues::OhpkmIssue;
-use crate::ohpkm::v2::OhpkmSectionTag;
+use crate::ohpkm::ohpkm_v2::OhpkmSectionTag;
 use crate::result::{Error, Result};
 use crate::sectioned_data::DataSection;
 use crate::traits::IsShiny4096;

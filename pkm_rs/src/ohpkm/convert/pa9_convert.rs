@@ -11,17 +11,17 @@ use crate::gen8_swsh;
 use crate::gen9_lza::{Pa9, Pa9SpeciesAndForm};
 use crate::ohpkm;
 use crate::ohpkm::OhpkmV2;
+use crate::ohpkm::data_sections::pkm_bytes::StoredPkmBytes;
 use crate::ohpkm::id::OpenHomeId;
-use crate::ohpkm::v2_sections::pkm_bytes::StoredPkmBytes;
 use crate::result::{Error, Result};
 use crate::traits::HasSpeciesAndForm;
 
 impl OhpkmConvert for Pa9 {
-    fn to_main_data(&self) -> ohpkm::v2_sections::MainDataV2 {
+    fn to_main_data(&self) -> ohpkm::data_sections::MainDataV2 {
         let mut ribbons = OpenHomeRibbonSet::from_modern(self.ribbons);
         ribbons.set_modern_ribbon(ModernRibbon::AlphaMark, self.is_alpha);
 
-        ohpkm::v2_sections::MainDataV2 {
+        ohpkm::data_sections::MainDataV2 {
             openhome_id: OpenHomeId::new(
                 self.species_form.into_inner().get_ndex(),
                 self.trainer_id,
@@ -114,8 +114,8 @@ impl OhpkmConvert for Pa9 {
         }
     }
 
-    fn to_lza_data(&self) -> Option<ohpkm::v2_sections::LegendsZaData> {
-        Some(ohpkm::v2_sections::LegendsZaData {
+    fn to_lza_data(&self) -> Option<ohpkm::data_sections::LegendsZaData> {
+        Some(ohpkm::data_sections::LegendsZaData {
             tm_flags_base: self.tm_flags_base_game,
             tm_flags_dlc: self.tm_flags_dlc,
             plus_moves: self.plus_moves,

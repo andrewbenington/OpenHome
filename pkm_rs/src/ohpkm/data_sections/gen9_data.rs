@@ -3,9 +3,9 @@ use crate::gen9_lza::{
     PlusMoveFlags,
 };
 use crate::gen9_sv;
+use crate::ohpkm::data_sections::bytes_are_empty;
 use crate::ohpkm::issues::OhpkmIssue;
-use crate::ohpkm::v2::OhpkmSectionTag;
-use crate::ohpkm::v2_sections::bytes_are_empty;
+use crate::ohpkm::ohpkm_v2::OhpkmSectionTag;
 use crate::result::{Error, Result};
 use crate::sectioned_data::DataSection;
 use arrayref::{array_ref, mut_array_refs};

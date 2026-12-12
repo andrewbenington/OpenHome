@@ -2,8 +2,8 @@ use std::num::NonZeroU16;
 
 #[allow(deprecated)]
 use crate::ohpkm::deprecated::PastHandlerDataV1;
+use crate::ohpkm::ohpkm_v2::OhpkmSectionTag;
 use crate::ohpkm::v1::OhpkmV1;
-use crate::ohpkm::v2::OhpkmSectionTag;
 use crate::result::{Error, Result};
 use crate::sectioned_data::DataSection;
 use crate::traits::{OhpkmByte, OhpkmBytes};

@@ -1,4 +1,4 @@
-use super::v2_sections::{
+use super::data_sections::{
     GameboyData, Gen45Data, Gen67Data, LearnedMoves, LegendsArceusData, LegendsZaData, MainDataV2,
     MonTags, MostRecentSave, Notes, PastHandlerDataV2, PluginData, SV_BASE_TM_BYTES_EXCLUDE_UNUSED,
     ScarletVioletData, SwordShieldData,
@@ -8,14 +8,14 @@ use crate::convert_strategy::{
 };
 use crate::gen9_lza::{LZA_BASE_TM_BYTES, LZA_DLC_TM_BYTES, PlusMoveFlags};
 use crate::ohpkm::OhpkmConvert;
+use crate::ohpkm::data_sections::UnknownHandlerSave;
+use crate::ohpkm::data_sections::pkm_bytes::{OriginalBackup, StoredPkmBytes};
 #[allow(deprecated)]
 use crate::ohpkm::deprecated::PastHandlerDataV1;
 use crate::ohpkm::extra_form::ExtraFormIndex;
 use crate::ohpkm::id::OpenHomeId;
 use crate::ohpkm::issues::OhpkmIssue;
 use crate::ohpkm::v1::OhpkmV1;
-use crate::ohpkm::v2_sections::UnknownHandlerSave;
-use crate::ohpkm::v2_sections::pkm_bytes::{OriginalBackup, StoredPkmBytes};
 use crate::result::{Error, Result};
 use crate::sectioned_data::{DataSection, SectionTag, SectionedData};
 use crate::traits::{HasSpeciesAndForm, IsShiny, PkmBytes};
@@ -53,7 +53,7 @@ use wasm_bindgen::prelude::*;
 #[cfg(feature = "wasm")]
 use crate::gen9_sv;
 #[cfg(feature = "wasm")]
-use crate::ohpkm::v2_sections::{MonTag, pkm_bytes};
+use crate::ohpkm::data_sections::{MonTag, pkm_bytes};
 
 const MAGIC_NUMBER: u32 = 0x57575757;
 const CURRENT_VERSION: u16 = 2;

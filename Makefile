@@ -132,24 +132,10 @@ release:
 	@source .env && npx tauri build --target x86_64-apple-darwin
 	@source .env && ./scripts/upload-bin.sh $(shell pwd)/target/x86_64-apple-darwin/release/bundle/dmg OpenHome
 
-
-
-generate/out/generate.js: generate/generate.ts generate/syncPKHexResources.ts generate/enums.ts generate/parseFunctions/*
-	@echo "compiling generate/*.ts..."
-	@cd generate && tsc
-
 .PHONY: generate
-generate: gen-wasm gen-tauri-commands
+generate: gen-tauri-commands
+	@pnpm generate
 	@pnpm wasm-compile-dev
-
-.PHONY: gen-wasm
-gen-wasm:
-	@node generate/gen_abilities.ts
-	@node generate/gen_items.ts
-	@node generate/gen_moves.ts
-	@node generate/gen_species_data.ts
-	@node generate/gen_megas.ts
-	@cd pkm_rs_resources && cargo fmt
 
 .PHONY: gen-tauri-commands
 gen-tauri-commands:

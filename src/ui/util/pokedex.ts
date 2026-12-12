@@ -9,6 +9,7 @@ import {
   Gender,
   isAcquirableTotemForm,
   megaFormsForStone,
+  NationalDex,
   OriginGame,
   OriginGames,
 } from '@pkm-rs/pkg'
@@ -101,6 +102,8 @@ function pokedexFlagsFromMon(mon: PKMInterface): SpectaGenerated.PokedexFlag[] {
   return flags
 }
 
+const DRAGON_ASCENT = 620
+
 export function updatesFromMon(
   mon: PKMInterface,
   game?: OriginGame | SpectaGenerated.PluginIdentifier
@@ -151,9 +154,21 @@ export function updatesFromMon(
       pokedexUpdates.push({
         nationalDex: mon.nationalDex,
         formIndex: totemBaseForm.formIndex,
-        data: { ...pokedexCaughtEntryFromMon(mon, game) },
+        data: pokedexCaughtEntryFromMon(mon, game),
       })
     }
+  }
+
+  // Rayquaza has no mega stone, so use the Dragon Ascent move instead
+  if (
+    mon.nationalDex === NationalDex.Rayquaza &&
+    mon.moves.some((moveId) => moveId === DRAGON_ASCENT)
+  ) {
+    pokedexUpdates.push({
+      nationalDex: NationalDex.Rayquaza,
+      formIndex: 1,
+      data: pokedexCaughtEntryFromMon(mon, game),
+    })
   }
 
   return pokedexUpdates
