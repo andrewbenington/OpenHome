@@ -7,18 +7,18 @@ use serde::Serialize;
 use crate::result::Result;
 use crate::traits::IsShiny;
 
-pub trait Pkm: PkmBytes + Serialize + IsShiny + Sized {}
+pub trait Pkm: PkmBytes + IsShiny + Sized {}
 
 impl<T: PkmBytes + Serialize + IsShiny + Sized> Pkm for T {}
 
-pub trait HasSpeciesAndForm: Pkm {
+pub trait HasSpeciesAndForm {
     fn get_species_metadata(&self) -> &'static SpeciesMetadata;
     fn get_form_metadata(&self) -> &'static FormMetadata;
 
     fn calculate_level(&self) -> u8;
 }
 
-pub trait MaybeHasSpeciesAndForm: Pkm {
+pub trait MaybeHasSpeciesAndForm {
     fn try_get_species_metadata(&self) -> Option<&'static SpeciesMetadata>;
     fn get_form_metadata(&self) -> Option<&'static FormMetadata>;
 

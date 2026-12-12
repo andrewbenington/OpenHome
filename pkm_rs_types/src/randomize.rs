@@ -1,6 +1,6 @@
 use std::fmt::Debug;
 use std::marker::PhantomData;
-use std::num::NonZeroU16;
+use std::num::{NonZeroU8, NonZeroU16};
 
 use rand::distr::{Alphanumeric, SampleString};
 use rand::{Rng, RngExt};
@@ -93,6 +93,13 @@ where
 impl<T> Randomize for PhantomData<T> {
     fn randomized<R: Rng>(_: &mut R) -> Self {
         std::marker::PhantomData
+    }
+}
+
+impl Randomize for NonZeroU8 {
+    fn randomized<R: Rng>(rng: &mut R) -> Self {
+        let val: u8 = rng.random_range(1..=u8::MAX);
+        NonZeroU8::new(val).expect("range starts with 1; should never be 0")
     }
 }
 

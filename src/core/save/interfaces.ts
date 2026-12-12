@@ -61,7 +61,6 @@ interface BaseSAV<P extends PKMInterface = PKMInterface> {
   filePath: PathData
   fileCreated?: Date
 
-  money: number
   name: string
   tid: number
   sid?: number
@@ -107,7 +106,6 @@ export abstract class OfficialSAV<P extends PKMInterface = PKMInterface> impleme
   abstract readonly boxColumns: number
   abstract readonly filePath: PathData
   abstract readonly fileCreated?: Date | undefined
-  abstract readonly money: number
   abstract readonly name: string
   abstract readonly tid: number
   abstract readonly sid?: number | undefined
@@ -235,7 +233,6 @@ export abstract class PluginSAV<P extends PKMInterface = PKMInterface> implement
   abstract boxColumns: number
   abstract filePath: PathData
   abstract fileCreated?: Date | undefined
-  abstract money: number
   abstract name: string
   abstract tid: number
   abstract sid?: number | undefined

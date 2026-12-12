@@ -139,7 +139,8 @@ export class G1SAVJP extends OfficialSAV<PK1> {
               this.bytes.slice(
                 boxOffset + BOX_PKM_OFFSET + monIndex * BOX_PKM_SIZE,
                 boxOffset + BOX_PKM_OFFSET + (monIndex + 1) * BOX_PKM_SIZE
-              ).buffer
+              ).buffer,
+              { languageOverride: Language.Japanese }
             )
 
             mon.trainerName = readGameBoyStringFromBytes(

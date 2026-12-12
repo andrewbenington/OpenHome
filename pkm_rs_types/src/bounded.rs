@@ -38,6 +38,18 @@ macro_rules! bounded_impl {
             }
         }
 
+        impl<const MAX: $ty> PartialEq<$ty> for [<Bounded$ty:camel>]<MAX> {
+            fn eq(&self, other: &$ty) -> bool {
+                self.0 as $ty == *other
+            }
+        }
+
+        impl<const MAX: $ty> PartialOrd<$ty> for [<Bounded$ty:camel>]<MAX> {
+            fn partial_cmp(&self, other: &$ty) -> Option<std::cmp::Ordering> {
+                (self.get() as $ty).partial_cmp(other)
+            }
+        }
+
         impl<const MAX: $ty> Mul<usize> for [<Bounded$ty:camel>]<MAX> {
             type Output = usize;
 

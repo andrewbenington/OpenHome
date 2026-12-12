@@ -105,7 +105,6 @@ pub struct Gen7AlolaSave {
     save_type: SaveType,
     #[serde(skip_serializing)]
     bytes: Box<[u8]>,
-    size: usize,
 }
 
 impl Gen7AlolaSave {
@@ -120,7 +119,6 @@ impl Gen7AlolaSave {
             Ok(Self {
                 save_type,
                 bytes: bytes.into(),
-                size: bytes.len(),
             })
         }
     }

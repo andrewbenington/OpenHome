@@ -407,7 +407,11 @@ pub fn compare_pkhex_json<PKM: Pkm + PkhexJson>(pkm_path: &Path) -> TestResult<(
 
     let cfg = Config::new(CompareMode::Strict);
     assert_json_matches_no_panic(&pkm_rs_value, &pkhex_value, cfg).map_err(|e| {
-        let message = format!("{pkm_path:?} JSON mismatch (pkm_rs - PKHeX): {e}");
+        let error_message_labelled = e
+            .replace("from lhs", "from pkm_rs")
+            .replace("from rhs", "from PKHeX");
+
+        let message = format!("JSON mismatch:\n{error_message_labelled}");
 
         TestError::PkmRs(Error::other(&message), Some(pkm_path.to_path_buf()))
     })

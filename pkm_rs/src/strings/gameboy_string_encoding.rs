@@ -1,4 +1,9 @@
-use wasm_bindgen::prelude::wasm_bindgen;
+use serde::Serialize;
+#[cfg(feature = "wasm")]
+use wasm_bindgen::prelude::*;
+use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
+
+use crate::gen1::STRING_LENGTH_INTL;
 
 pub const fn decode_international(key: u8) -> Option<char> {
     match key {
@@ -236,6 +241,108 @@ pub const fn encode_international(value: char, period_type: PeriodType) -> Optio
         '8' => Some(254),
         '9' => Some(255),
         _ => None,
+    }
+}
+
+const STRING_TERMINATOR: u8 = 0x50;
+const TRAINER_TRADE_CODE: u8 = 0x5D;
+const TRAINER_ENGLISH: &str = "Trainer";
+const PLACEHOLDER_CHAR: char = '\u{FFFD}';
+
+#[derive(
+    Clone,
+    Copy,
+    Default,
+    PartialEq,
+    Eq,
+    FromBytes,
+    IntoBytes,
+    KnownLayout,
+    Immutable,
+    Unaligned,
+    Serialize,
+)]
+#[repr(C, packed)]
+pub struct Gen1StringIntl([u8; STRING_LENGTH_INTL]);
+
+impl Gen1StringIntl {
+    pub const fn from_bytes(bytes: &[u8; STRING_LENGTH_INTL]) -> Self {
+        Self(*bytes)
+    }
+
+    pub const fn bytes(&self) -> &[u8; STRING_LENGTH_INTL] {
+        &self.0
+    }
+
+    pub fn to_string_lossy(self) -> String {
+        if self.0[0] == TRAINER_TRADE_CODE {
+            return TRAINER_ENGLISH.to_owned();
+        }
+
+        self.0
+            .into_iter()
+            .take_while(|v| *v != STRING_TERMINATOR)
+            .map(decode_international)
+            .map(|o| o.unwrap_or(PLACEHOLDER_CHAR))
+            .collect()
+    }
+
+    pub fn from_string(s: impl ToString) -> Self {
+        let mut encoded = [0u8; STRING_LENGTH_INTL];
+        let mut next_pos = 0usize;
+
+        let encode = |c: char| encode_international(c, PeriodType::WesternGen1);
+
+        for encoded_byte in s.to_string().chars().filter_map(encode) {
+            encoded[next_pos] = encoded_byte;
+            next_pos += 1;
+            if next_pos >= STRING_LENGTH_INTL {
+                break;
+            }
+        }
+
+        if next_pos < STRING_LENGTH_INTL {
+            encoded[next_pos] = STRING_TERMINATOR;
+        }
+
+        Self(encoded)
+    }
+
+    // because both have the same N, both are enforced to be the same length and no length check is needed
+    pub fn identical_until_terminator(&self, other: &Self) -> bool {
+        self.0
+            .into_iter()
+            .take_while(|byte| *byte != STRING_TERMINATOR)
+            .enumerate()
+            .all(|(index, byte)| other.0[index] == byte)
+    }
+}
+
+impl std::fmt::Debug for Gen1StringIntl {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        use std::fmt::Write;
+
+        let mut byte_string = String::from("0x");
+        for byte in self.0 {
+            write!(byte_string, "{:02X}", byte)?;
+        }
+
+        f.debug_tuple("Gen1StringIntl")
+            .field(&self.to_string_lossy())
+            .field(&byte_string)
+            .finish()
+    }
+}
+#[cfg(feature = "randomize")]
+use pkm_rs_types::randomize::Randomize;
+
+#[cfg(feature = "randomize")]
+impl Randomize for Gen1StringIntl {
+    fn randomized<R: rand::Rng>(rng: &mut R) -> Self {
+        use rand::distr::{Alphanumeric, SampleString};
+
+        let utf8: String = Alphanumeric.sample_string(rng, STRING_LENGTH_INTL);
+        Self::from_string(&utf8)
     }
 }
 
