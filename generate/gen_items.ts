@@ -56,7 +56,7 @@ pub fn get_all_items() -> Vec<ItemMetadata> {
     allItems.map(({ id, name }) => convertItem(id, name)).join(',\n') +
     '];'
 
-  const filename = 'pkm_rs_resources/src/items/modern.rs'
+  const filename = 'pkm_rs_resources/src/items/items_modern.rs'
   fs.writeFileSync(filename, output)
   console.info(`Rust code written to ${filename}`)
 }
@@ -116,7 +116,7 @@ impl ItemGen1 {
     allItems.map(convertItemPastGen).join(',\n') +
     '];'
 
-  const filename = 'pkm_rs_resources/src/items/gen1.rs'
+  const filename = 'pkm_rs_resources/src/items/items_gen1.rs'
   fs.writeFileSync(filename, output)
   console.info(`Rust code written to ${filename}`)
 }
@@ -166,7 +166,7 @@ impl ItemGen2 {
     allItems.map(convertItemPastGen).join(',\n') +
     '];'
 
-  const filename = 'pkm_rs_resources/src/items/gen2.rs'
+  const filename = 'pkm_rs_resources/src/items/items_gen2.rs'
   fs.writeFileSync(filename, output)
   console.info(`Rust code written to ${filename}`)
 }
@@ -229,7 +229,7 @@ impl Randomize for ItemGen3 {
     allItems.map(convertItemPastGen).join(',\n') +
     '];'
 
-  const filename = 'pkm_rs_resources/src/items/gen3.rs'
+  const filename = 'pkm_rs_resources/src/items/items_gen3.rs'
   fs.writeFileSync(filename, output)
   console.info(`Rust code written to ${filename}`)
 }
@@ -270,7 +270,7 @@ impl ItemRadicalRed {
     allItems.map(convertItemPastGen).join(',\n') +
     '];'
 
-  const filename = 'pkm_rs_resources/src/items/radical_red.rs'
+  const filename = 'pkm_rs_resources/src/items/items_radical_red.rs'
   fs.writeFileSync(filename, output)
   console.info(`Rust code written to ${filename}`)
 }
@@ -311,7 +311,7 @@ impl ItemUnbound {
     allItems.map(convertItemPastGen).join(',\n') +
     '];'
 
-  const filename = 'pkm_rs_resources/src/items/unbound.rs'
+  const filename = 'pkm_rs_resources/src/items/items_unbound.rs'
   fs.writeFileSync(filename, output)
   console.info(`Rust code written to ${filename}`)
 }
@@ -353,7 +353,7 @@ impl ItemEmeraldExpn {
     allItems.map(convertItemPastGen).join(',\n') +
     '];'
 
-  const filename = 'pkm_rs_resources/src/items/emerald_expn_2.rs'
+  const filename = 'pkm_rs_resources/src/items/items_emerald_expn_2.rs'
   fs.writeFileSync(filename, output)
   console.info(`Rust code written to ${filename}`)
 }
