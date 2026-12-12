@@ -110,6 +110,7 @@ impl Pk3Expn {
             contest: buf.contest(),
             pokerus: buf.pokerus(),
             ribbons: buf.ribbons(),
+            nickname: buf.nickname(str_encoding),
             moves: buf.move_slots(),
             ivs: buf.ivs(),
             is_egg: buf.is_egg(),

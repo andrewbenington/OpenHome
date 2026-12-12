@@ -4,7 +4,7 @@
 
 use crate::bytes::{AsBytes, AsBytesMut};
 use crate::result::Result;
-use crate::strings::{Gen3Encoding, Gen3TrainerString};
+use crate::strings::{Gen3Encoding, Gen3NicknameString, Gen3TrainerString};
 use crate::util;
 
 use arbitrary_int::{u2, u3, u4, u5, u6, u7, u10, u11, u14, u21};
@@ -200,15 +200,27 @@ impl<S: AsRef<[u8]>> Pk3ExpnBuffer<S> {
         self.get_u32_le(Offset::TrainerId)
     }
 
-    //fn nickname_first_ten_raw(&self) -> [u8; 10] {
-    //    self.get_array(Offset::NicknameFirstTen)
-    //}
+    fn nickname_first_ten_raw(&self) -> [u8; 10] {
+        self.get_array(Offset::NicknameFirstTen)
+    }
 
-    // TODO: extract 11th nickname char from data_0x24
-    // https://github.com/rh-hideout/pokeemerald-expansion/blob/master/include/pokemon.h#L139
-    // and 12th from data_0x2a
-    // https://github.com/rh-hideout/pokeemerald-expansion/blob/master/include/pokemon.h#L144
-    // then stitch the nickname together
+    fn nickname_11_raw(&self) -> u8 {
+        let offset = Offset::ExpNickname11 as usize + 21;
+        self.bytes()[offset]
+    }
+
+    fn nickname_12_raw(&self) -> u8 {
+        let offset = Offset::Data0x2A as usize + 6;
+        self.bytes()[offset]
+    }
+
+    pub fn nickname(&self, encoding: Gen3Encoding) -> Gen3NicknameString<12> {
+        let mut array = [0u8; 12];
+        array[..10].copy_from_slice(&self.nickname_first_ten_raw());
+        array[10] = self.nickname_11_raw();
+        array[11] = self.nickname_12_raw();
+        Gen3NicknameString::<12>::from_raw(array, encoding)
+    }
 
     pub fn language_raw(&self) -> u3 {
         u3::extract_u8(self.get_u8(Offset::Data0x12), 0)
