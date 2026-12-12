@@ -41,7 +41,6 @@ pub fn six_digit_trainer_id_from_full(tid_sid: u32) -> String {
     format!("{:0>6}", tid_sid % 1_000_000)
 }
 
-#[cfg(feature = "wasm")]
 pub fn five_digit_trainer_id_padded(trainer_id: u16) -> String {
     format!("{:0>5}", trainer_id)
 }

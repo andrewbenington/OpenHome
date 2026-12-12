@@ -4,6 +4,7 @@ pub mod la_tutor;
 pub mod lza_plus;
 pub mod lza_tm;
 mod max_pp;
+mod move_errors;
 pub mod sv_tm;
 pub mod swsh_tr;
 
@@ -19,6 +20,7 @@ use wasm_bindgen::prelude::*;
 
 pub use max_pp::adjust_pp_between_games;
 pub use max_pp::get_base_max_pp;
+pub use move_errors::{MoveConversionError, MoveIncompatible};
 
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
 #[cfg_attr(feature = "randomize", derive(Randomize))]
@@ -98,6 +100,15 @@ impl MoveSlotWithPp {
 pub struct MoveSlots([MoveSlotWithPp; 4]);
 
 impl MoveSlots {
+    pub const fn new(
+        slot1: MoveSlotWithPp,
+        slot2: MoveSlotWithPp,
+        slot3: MoveSlotWithPp,
+        slot4: MoveSlotWithPp,
+    ) -> Self {
+        Self([slot1, slot2, slot3, slot4])
+    }
+
     pub fn from_bytes<T: Into<usize> + Copy>(
         bytes: &[u8],
         offsets: MoveDataOffsets<T>,
@@ -331,6 +342,14 @@ impl MoveIndex {
         ALL_MOVES[(self.0.get() - 1) as usize]
     }
 
+    pub const fn from_inner(value: NonZeroU16) -> Self {
+        Self(value)
+    }
+
+    pub const fn into_inner(self) -> NonZeroU16 {
+        self.0
+    }
+
     pub const fn from_u16(value: u16) -> Option<Self> {
         match NonZeroU16::new(value) {
             Some(index) => Some(Self(index)),
@@ -360,7 +379,7 @@ impl Serialize for MoveIndex {
 #[cfg_attr(feature = "specta", derive(specta::Type))]
 #[cfg_attr(feature = "randomize", derive(Randomize))]
 #[derive(Debug, PartialOrd, Ord, Default, PartialEq, Eq, Clone, Copy, Deserialize)]
-pub struct MoveSlot(Option<MoveIndex>);
+pub struct MoveSlot(pub Option<MoveIndex>);
 
 impl MoveSlot {
     pub fn get_metadata(&self) -> Option<&'static MoveMetadata> {
@@ -369,6 +388,10 @@ impl MoveSlot {
 
     pub const fn from_u16(value: u16) -> Self {
         Self(MoveIndex::from_u16(value))
+    }
+
+    pub const fn from_inner(value: Option<MoveIndex>) -> Self {
+        Self(value)
     }
 
     pub const fn from_le_bytes(bytes: [u8; 2]) -> Self {

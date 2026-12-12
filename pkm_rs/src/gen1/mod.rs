@@ -1,0 +1,29 @@
+mod gen1_pokemon_index;
+
+// these types are specialized to be compatible with zerocopy and should not be used outside the gen 1 code.
+mod gen1_zerocopy;
+
+mod gen1_save;
+mod pk1_buffer;
+mod pk1_intl;
+#[cfg(feature = "wasm")]
+mod wasm;
+
+pub use pk1_buffer::{PK1_FILE_SIZE, PK1_FILE_SIZE_NO_HEADER, PK1_HEADER_SIZE, Pk1IntlFile};
+pub use pk1_intl::*;
+use static_assertions::const_assert;
+
+use crate::gen1::pk1_buffer::Pk1IntlBoxBuffer;
+
+pub(crate) const PK1_SIZE_BOX_INTL: usize = 33;
+
+const_assert!(PK1_SIZE_BOX_INTL == size_of::<Pk1IntlBoxBuffer>());
+
+pub const BOX_COUNT_INTL: u8 = 12;
+pub const BOX_ROWS_INTL: u8 = 4;
+pub const BOX_COLS_INTL: u8 = 5;
+pub const BOX_SLOTS_INTL: u8 = BOX_ROWS_INTL * BOX_COLS_INTL;
+pub const STRING_LENGTH_INTL: usize = 11;
+
+type BoxIndexIntl = pkm_rs_types::BoundedU8<{ BOX_COUNT_INTL - 1 }>;
+type BoxSlotIntl = pkm_rs_types::BoundedU8<{ BOX_SLOTS_INTL - 1 }>;

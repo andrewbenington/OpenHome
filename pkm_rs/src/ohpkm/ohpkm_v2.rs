@@ -262,10 +262,10 @@ impl OhpkmV2 {
         );
     }
 
-    pub fn gen_345_id(&self, strategy: &PidModificationStrategy) -> String {
+    pub fn gen_345_id(&self, strategy: PidModificationStrategy) -> String {
         let base_mon = self.main_data.species_form.get_base_evolution();
         let gen3_compatible_pid =
-            crate::convert_strategy::generate_pk3_compatible_pid(&self.into(), strategy);
+            crate::convert_strategy::generate_pk3_compatible_pid(self.into(), strategy);
         format!(
             "{:04}-{:04x}{:04x}-{:08x}",
             base_mon.get_ndex(),

@@ -1,10 +1,10 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use strum_macros::Display;
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
 
-use crate::{Error, Result};
+use crate::{Error, Generation, OriginGame, Result};
 
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
@@ -17,6 +17,7 @@ pub const LANGUAGE_MAX: u8 = Language::SpanishLatinAmerica as u8;
     Debug,
     Default,
     Serialize,
+    Deserialize,
     Clone,
     Copy,
     PartialEq,
@@ -92,6 +93,24 @@ impl Language {
             Language::ChineseSimplified => "蛋",
             Language::ChineseTraditional => "蛋",
             Language::SpanishLatinAmerica => "Huevo",
+        }
+    }
+
+    pub fn translation_exists_for(&self, game: OriginGame) -> bool {
+        match self {
+            Language::None => false,
+            Language::Japanese
+            | Language::English
+            | Language::French
+            | Language::Italian
+            | Language::German
+            | Language::SpanishSpain => true,
+            Language::UNUSED => false,
+            Language::Korean => game.generation() != Generation::G1,
+            Language::ChineseSimplified | Language::ChineseTraditional => {
+                game.generation() >= Generation::G7
+            }
+            Language::SpanishLatinAmerica => game >= OriginGame::LegendsZa,
         }
     }
 }

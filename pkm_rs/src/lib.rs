@@ -11,6 +11,7 @@ mod util;
 pub mod bytes;
 pub mod convert_strategy;
 pub mod format;
+pub mod gen1;
 #[cfg(feature = "wasm")]
 pub mod gen3;
 #[cfg(feature = "wasm")]

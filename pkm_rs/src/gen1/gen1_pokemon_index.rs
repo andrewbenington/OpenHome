@@ -1,4 +1,10 @@
-pub const fn decode(key: u8) -> Option<u8> {
+use pkm_rs_types::NationalDex;
+use serde::Serialize;
+use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
+
+use crate::result::{Error, PokemonIndexType, Result};
+
+const fn gen1_to_ndex_raw(key: u8) -> Option<u16> {
     match key {
         0 => Some(0),
         1 => Some(112),
@@ -156,8 +162,8 @@ pub const fn decode(key: u8) -> Option<u8> {
     }
 }
 
-pub const fn encode(value: u8) -> Option<u8> {
-    match value {
+const fn gen1_from_ndex_raw(national_dex: u16) -> Option<u8> {
+    match national_dex {
         0 => Some(0),
         112 => Some(1),
         115 => Some(2),
@@ -311,5 +317,44 @@ pub const fn encode(value: u8) -> Option<u8> {
         70 => Some(189),
         71 => Some(190),
         _ => None,
+    }
+}
+
+#[derive(
+    Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned, Serialize,
+)]
+#[repr(C, packed)]
+pub struct SpeciesGen1(u8);
+
+impl SpeciesGen1 {
+    pub fn into_ndex(self) -> Result<NationalDex> {
+        if let Some(raw) = gen1_to_ndex_raw(self.0)
+            && let Ok(ndex) = NationalDex::try_from(raw)
+        {
+            Ok(ndex)
+        } else {
+            Err(Error::NationalDex {
+                value: self.0 as u16,
+                converting_from: PokemonIndexType::Gen1,
+            })
+        }
+    }
+
+    pub const fn from_ndex(v: NationalDex) -> Result<Self> {
+        match gen1_from_ndex_raw(v as u16) {
+            Some(index) => Ok(Self(index)),
+            None => Err(Error::PokemonGameIndex {
+                value: v as u16,
+                converting_from: PokemonIndexType::Gen1,
+            }),
+        }
+    }
+
+    pub const fn from_byte(byte: u8) -> Self {
+        Self(byte)
+    }
+
+    pub const fn to_u8(self) -> u8 {
+        self.0
     }
 }

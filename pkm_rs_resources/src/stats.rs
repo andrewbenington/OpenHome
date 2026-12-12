@@ -6,7 +6,7 @@ use crate::species::{BaseForm, SpeciesForm};
 use crate::{metadata_source::MetadataSource, species::metadata_table::MetadataTableReader};
 
 use pkm_rs_types::{
-    HyperTraining, NationalDex, Stat, Stats, Stats16Le, StatsPreSplit, TryIntoTs, TsResult,
+    Dvs, HyperTraining, NationalDex, Stat, Stats, Stats16Le, StatsPreSplit, TryIntoTs, TsResult,
 };
 
 use tsify::Ts;
@@ -213,7 +213,7 @@ fn calculate_stat_gameboy(base_stat: u16, dv: u16, ev: u16, level: u16, is_hp: b
 
 pub fn calculate_stats_gen1(
     national_dex: NationalDex,
-    dvs: &StatsPreSplit,
+    dvs: Dvs,
     evs: &StatsPreSplit,
     level: u16,
 ) -> Option<StatsPreSplit> {
@@ -225,11 +225,11 @@ pub fn calculate_stats_gen1(
     };
 
     Some(StatsPreSplit {
-        hp: calculate_hp_gameboy(base.hp, dvs.hp, evs.hp, level),
-        atk: calculate_non_hp_gameboy(base.atk, dvs.atk, evs.atk, level),
-        def: calculate_non_hp_gameboy(base.def, dvs.def, evs.def, level),
-        spc: calculate_non_hp_gameboy(base.spc, dvs.spc, evs.spc, level),
-        spe: calculate_non_hp_gameboy(base.spe, dvs.spe, evs.spe, level),
+        hp: calculate_hp_gameboy(base.hp, dvs.get_hp(), evs.hp, level),
+        atk: calculate_non_hp_gameboy(base.atk, dvs.get_atk(), evs.atk, level),
+        def: calculate_non_hp_gameboy(base.def, dvs.get_def(), evs.def, level),
+        spc: calculate_non_hp_gameboy(base.spc, dvs.get_spc(), evs.spc, level),
+        spe: calculate_non_hp_gameboy(base.spe, dvs.get_spe(), evs.spe, level),
     })
 }
 
@@ -266,7 +266,7 @@ pub fn calculate_stats_gen1_wasm(
     let Ok(national_dex) = NationalDex::try_from(national_dex) else {
         return StatsPreSplit::default().try_into_ts();
     };
-    calculate_stats_gen1(national_dex, &dvs.to_rust()?, &evs.to_rust()?, level)
+    calculate_stats_gen1(national_dex, dvs.to_rust()?.into(), &evs.to_rust()?, level)
         .unwrap_or_default()
         .try_into_ts()
 }
