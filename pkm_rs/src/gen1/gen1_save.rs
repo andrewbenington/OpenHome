@@ -1,5 +1,5 @@
 use super::{BOX_COUNT_INTL_U8, BoxIndexIntl, BoxSlotIntl, PK1_BOXDATA_SIZE_INTL};
-use crate::gen1::gen1_pokemon_index::SpeciesGen1;
+use crate::gen1::gen1_pokemon_index::Gen1SpeciesIdx;
 use crate::gen1::pk1_list::{Gen1BoxIntl, Pk1FileIntl};
 use crate::gen1::{
     BOX_COUNT_INTL, BOX_DATA_SIZE_INTL, Pk1Intl, SAVE_SIZE_BYTES, STRING_LENGTH_INTL,
@@ -218,7 +218,7 @@ impl Gen1SaveIntl {
 
     pub fn starter(&self) -> Option<NationalDex> {
         let starter_raw = self.bytes[Offsets::Starter as usize];
-        let species = SpeciesGen1::from_byte(starter_raw)?;
+        let species = Gen1SpeciesIdx::from_byte(starter_raw)?;
         Some(species.into_ndex())
     }
 
@@ -227,11 +227,7 @@ impl Gen1SaveIntl {
     }
 
     pub fn is_trainers_starter_pikachu(&self, mon: &Pk1FileIntl) -> bool {
-        let national_dex = mon
-            .box_data()
-            .species_index
-            .get()
-            .map(|idx| idx.into_ndex());
+        let national_dex = mon.box_data().species.index().map(|idx| idx.into_ndex());
 
         matches!(
             national_dex,

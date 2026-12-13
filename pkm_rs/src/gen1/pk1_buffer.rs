@@ -1,6 +1,6 @@
-use crate::gen1::gen1_pokemon_index::OptionalSpeciesGen1;
+use crate::gen1::gen1_pokemon_index::Gen1BoxSlotSpecies;
 use crate::gen1::gen1_zerocopy::MoveSlotZcpy;
-use crate::gen1::{gen1_pokemon_index::SpeciesGen1, gen1_zerocopy::MovePpData};
+use crate::gen1::gen1_zerocopy::MovePpData;
 
 use super::gen1_zerocopy::{BigEndianU16, BigEndianU24, StatsU16Zcpy, TypeGen1};
 use pkm_rs_resources::moves::MoveSlots;
@@ -12,7 +12,7 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
 #[repr(C, packed)]
 pub struct Pk1IntlBoxBuffer {
-    pub(crate) species_index: OptionalSpeciesGen1,
+    pub(crate) species: Gen1BoxSlotSpecies,
     pub(crate) current_hp: BigEndianU16,
     pub(crate) level_stored: u8,
     pub(crate) status_condition: u8,
@@ -62,7 +62,7 @@ impl Pk1IntlBoxBuffer {
     }
 
     pub const fn is_empty_slot(&self) -> bool {
-        self.species_index.get().is_none()
+        self.species.index().is_none()
     }
 }
 
@@ -75,20 +75,16 @@ pub struct Pk1IntlPartyData {
 
 impl Pk1IntlPartyData {
     pub fn from_box_data(box_data: Pk1IntlBoxBuffer) -> Option<Self> {
-        let national_dex = box_data.species_index.get()?.into_ndex();
+        let national_dex = box_data.species.index()?.into_ndex();
         let level = national_dex
             .get_species_metadata()
             .calculate_level(box_data.exp());
+        let stats_calculated =
+            calculate_stats_gen1(national_dex, box_data.dvs(), &box_data.evs(), level as u16)
+                .unwrap_or_default();
         Some(Self {
             level,
-            stats_stored: calculate_stats_gen1(
-                national_dex,
-                box_data.dvs(),
-                &box_data.evs(),
-                level as u16,
-            )
-            .unwrap_or_default()
-            .into(),
+            stats_stored: stats_calculated.into(),
         })
     }
 }
@@ -97,82 +93,4 @@ pub const PK1_FILE_SIZE: usize = 69;
 pub const PK1_HEADER_SIZE: usize = 3;
 pub const PK1_FILE_SIZE_NO_HEADER: usize = PK1_FILE_SIZE - PK1_HEADER_SIZE;
 
-use static_assertions::const_assert_eq;
 use std::num::NonZeroU8;
-
-const HEADER_END: u8 = 0xFF;
-
-#[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
-#[repr(C, packed)]
-pub struct Pk1IntlFileHeader {
-    // HEADER - present only in .pk1 files, seems to mimic the header used in the game's party buffer
-    count: u8,      // always 1
-    species: u8,    // should mirror species in box_data
-    header_end: u8, // seems to always be 0xff. this byte can be used to detect whether a file is a Pk1File (as opposed to just box data)
-}
-
-impl Pk1IntlFileHeader {
-    pub const fn for_species(species_index: SpeciesGen1) -> Self {
-        Self {
-            count: 1,
-            species: species_index.to_u8(),
-            header_end: HEADER_END,
-        }
-    }
-
-    pub fn is_valid(&self) -> bool {
-        dbg!(self.header_end);
-        self.header_end == HEADER_END
-    }
-}
-
-const_assert_eq!(size_of::<Pk1IntlFileHeader>(), PK1_HEADER_SIZE);
-
-// #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
-// #[repr(C, packed)]
-// pub struct Pk1IntlFile {
-//     _header: Pk1IntlFileHeader,
-
-//     // DATA
-//     pub box_data: Pk1IntlBoxBuffer,
-//     pub party_data: Pk1IntlPartyData,
-//     pub trainer_name: Gen1StringIntl,
-//     pub nickname: Gen1StringIntl,
-// }
-
-#[cfg(test)]
-mod tests {
-    use std::fs::File;
-    use std::io::Read;
-    use std::path::Path;
-
-    use super::*;
-    use crate::gen1::pk1_list::Pk1FileIntl;
-    use crate::result::Error;
-    use crate::tests::TestResult;
-
-    #[test]
-    fn read_exp() -> TestResult<()> {
-        let path = Path::new("test-files")
-            .join("pkm-files")
-            .join("pk1")
-            .join("mewtwo.pk1");
-
-        let mut file = File::open(path).map_err(|e| Error::other(&e.to_string()))?;
-
-        let mut bytes = Vec::new();
-        file.read_to_end(&mut bytes)
-            .map_err(|e| e.to_string())
-            .unwrap();
-
-        let mon = Pk1FileIntl::ref_from_bytes(&bytes).or(Err(Error::BufferSize {
-            received: bytes.len(),
-            expected: std::mem::size_of::<Pk1FileIntl>(),
-            requirement_source: Some("Pk1File".to_owned()),
-        }))?;
-
-        assert!(mon.box_data().exp() == 428750);
-
-        Ok(())
-    }
-}

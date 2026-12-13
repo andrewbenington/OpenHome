@@ -1,7 +1,7 @@
 use std::hash::{DefaultHasher, Hasher};
 
 use crate::gen1::PK1_BOXDATA_SIZE_INTL;
-use crate::gen1::gen1_pokemon_index::{OptionalSpeciesGen1, SpeciesGen1};
+use crate::gen1::gen1_pokemon_index::{Gen1BoxSlotSpecies, Gen1SpeciesIdx};
 use crate::gen1::gen1_save::Gen1SaveIntl;
 use crate::gen1::gen1_zerocopy::{BigEndianU24, MovePpData, MoveSlotZcpy, TypeGen1};
 use crate::gen1::pk1_buffer::{PK1_FILE_SIZE, Pk1IntlBoxBuffer};
@@ -76,7 +76,7 @@ impl Pk1Intl {
         save: Option<&T>,
     ) -> Option<Self> {
         Some(Self {
-            national_dex: mon.box_data().species_index.get()?.into_ndex(),
+            national_dex: mon.box_data().species.index()?.into_ndex(),
             current_hp: mon.box_data().current_hp.get(),
             level_stored: mon.box_data().level_stored,
             status_condition: mon.box_data().status_condition,
@@ -297,7 +297,7 @@ impl TryFrom<&Pk1Intl> for Pk1IntlBoxBuffer {
 
     fn try_from(value: &Pk1Intl) -> StdResult<Self, Self::Error> {
         Ok(Self {
-            species_index: OptionalSpeciesGen1::new(SpeciesGen1::from_ndex(value.national_dex)?),
+            species: Gen1BoxSlotSpecies::new(Gen1SpeciesIdx::from_ndex(value.national_dex)?),
             current_hp: value.current_hp.into(),
             level_stored: value.level_stored,
             status_condition: value.status_condition,
@@ -322,8 +322,8 @@ impl TryFrom<&Pk1Intl> for Pk1FileIntl {
         Self::from_box_data(box_data, value.trainer_name, value.nickname).ok_or(
             Error::NationalDex {
                 value: box_data
-                    .species_index
-                    .get()
+                    .species
+                    .index()
                     .map_or(0u16, |idx| idx.to_u8() as u16),
                 converting_from: PokemonIndexType::Gen1,
             },

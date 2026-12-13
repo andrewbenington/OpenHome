@@ -325,30 +325,11 @@ const fn gen1_from_ndex_raw(national_dex: u16) -> Option<NonZeroU8> {
     }
 }
 
-#[derive(
-    Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned, Serialize,
-)]
-#[repr(C, packed)]
-pub struct OptionalSpeciesGen1(Option<NonZeroU8>);
-
-impl OptionalSpeciesGen1 {
-    pub const fn new(idx: SpeciesGen1) -> Self {
-        Self(Some(idx.0))
-    }
-
-    pub const fn get(self) -> Option<SpeciesGen1> {
-        match self.0 {
-            Some(nonzero_idx) => SpeciesGen1::from_nonzero(nonzero_idx),
-            None => None,
-        }
-    }
-}
-
 /// Wrapper type for a byte that is a valid gen 1 species index.
 #[derive(Debug, Clone, Copy, Serialize)]
-pub struct SpeciesGen1(NonZeroU8);
+pub struct Gen1SpeciesIdx(NonZeroU8);
 
-impl SpeciesGen1 {
+impl Gen1SpeciesIdx {
     pub const fn into_ndex(self) -> NationalDex {
         let ndex_raw = gen1_to_ndex_raw(self.0.get()).expect("SpeciesGen1 is only constructed with a valid index that corresponds to a national dex value");
 
@@ -382,5 +363,50 @@ impl SpeciesGen1 {
 
     pub const fn to_u8(self) -> u8 {
         self.0.get()
+    }
+}
+
+#[derive(
+    Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned, Serialize,
+)]
+#[repr(C, packed)]
+pub struct Gen1BoxSlotSpecies(Option<NonZeroU8>);
+
+impl Gen1BoxSlotSpecies {
+    pub const fn new(idx: Gen1SpeciesIdx) -> Self {
+        Self(Some(idx.0))
+    }
+
+    pub const fn index(self) -> Option<Gen1SpeciesIdx> {
+        match self.0 {
+            Some(nonzero_idx) => Gen1SpeciesIdx::from_nonzero(nonzero_idx),
+            None => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
+#[repr(C, packed)]
+pub struct Pk1ListHeaderSpecies(u8);
+
+const EMPTY_BOX_INDEX: u8 = 0xff;
+
+impl Pk1ListHeaderSpecies {
+    pub const fn parse(self) -> Option<Gen1SpeciesIdx> {
+        match self.0 {
+            EMPTY_BOX_INDEX => None,
+            other_byte => Gen1SpeciesIdx::from_byte(other_byte),
+        }
+    }
+
+    pub const fn from_index(idx: Gen1SpeciesIdx) -> Self {
+        Self(idx.to_u8())
+    }
+
+    pub const fn from_optional_index(optional: Option<Gen1SpeciesIdx>) -> Self {
+        match optional {
+            Some(idx) => Self::from_index(idx),
+            None => Self(EMPTY_BOX_INDEX),
+        }
     }
 }
