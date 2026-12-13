@@ -1,19 +1,13 @@
-use crate::gen1::PK1_SIZE_INTL;
 use crate::gen1::gen1_pokemon_index::OptionalSpeciesGen1;
 use crate::gen1::gen1_zerocopy::MoveSlotZcpy;
-use crate::gen1::pk1_list::{BoxSpeciesIndex, Pk1BoxList};
 use crate::gen1::{gen1_pokemon_index::SpeciesGen1, gen1_zerocopy::MovePpData};
-use crate::result::{Error, Result};
-use crate::strings::Gen1StringIntl;
-use crate::traits::PkmBytes;
 
 use super::gen1_zerocopy::{BigEndianU16, BigEndianU24, StatsU16Zcpy, TypeGen1};
-use arrayref::array_ref;
 use pkm_rs_resources::moves::MoveSlots;
 use pkm_rs_resources::species::GetSpeciesMetadata;
 use pkm_rs_resources::stats::calculate_stats_gen1;
 use pkm_rs_types::{Dvs, StatsPreSplit};
-use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned, transmute, transmute_ref};
+use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
 #[repr(C, packed)]
@@ -104,7 +98,7 @@ pub const PK1_HEADER_SIZE: usize = 3;
 pub const PK1_FILE_SIZE_NO_HEADER: usize = PK1_FILE_SIZE - PK1_HEADER_SIZE;
 
 use static_assertions::const_assert_eq;
-use std::{mem::offset_of, num::NonZeroU8};
+use std::num::NonZeroU8;
 
 const HEADER_END: u8 = 0xFF;
 

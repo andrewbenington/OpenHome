@@ -1,10 +1,9 @@
-use std::mem::offset_of;
 
 use super::{BOX_COUNT_INTL_U8, BoxIndexIntl, BoxSlotIntl, PK1_BOXDATA_SIZE_INTL};
 use crate::gen1::gen1_pokemon_index::SpeciesGen1;
 use crate::gen1::pk1_list::{Gen1BoxIntl, Pk1IntlFile};
 use crate::gen1::{
-    BOX_COUNT_INTL, BOX_DATA_SIZE_INTL, BOX_SLOTS_INTL, Pk1Intl, SAVE_SIZE_BYTES,
+    BOX_COUNT_INTL, BOX_DATA_SIZE_INTL, Pk1Intl, SAVE_SIZE_BYTES,
     STRING_LENGTH_INTL,
 };
 use crate::result::{Error, Result};
@@ -13,10 +12,7 @@ use crate::util;
 
 use arrayref::{array_mut_ref, array_ref};
 use pkm_rs_types::{BinaryGender, Language, NationalDex, OriginGame, read_u16_le};
-use static_assertions::const_assert_eq;
-use zerocopy::{
-    FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned, transmute_mut, transmute_ref,
-};
+use zerocopy::transmute_ref;
 
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
@@ -278,6 +274,7 @@ impl Gen1SaveIntl {
             .sum()
     }
 
+    #[cfg(feature = "wasm")]
     pub fn convert_ohpkm(
         &self,
         ohpkm: crate::ohpkm::OhpkmV2,

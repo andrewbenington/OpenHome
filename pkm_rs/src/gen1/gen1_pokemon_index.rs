@@ -349,7 +349,7 @@ impl OptionalSpeciesGen1 {
 pub struct SpeciesGen1(NonZeroU8);
 
 impl SpeciesGen1 {
-    pub fn into_ndex(self) -> NationalDex {
+    pub const fn into_ndex(self) -> NationalDex {
         let ndex_raw = gen1_to_ndex_raw(self.0.get()).expect("SpeciesGen1 is only constructed with a valid index that corresponds to a national dex value");
 
         NationalDex::assert_valid(ndex_raw)

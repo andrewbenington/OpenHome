@@ -1,18 +1,17 @@
 use std::mem::offset_of;
 
-use super::{BoxIndexIntl, BoxSlotIntl};
+use super::BoxSlotIntl;
 use crate::gen1::gen1_pokemon_index::SpeciesGen1;
 use crate::gen1::pk1_buffer::{Pk1IntlBoxBuffer, Pk1IntlPartyData};
 use crate::gen1::{
     BOX_COUNT_INTL, BOX_DATA_SIZE_INTL, BOX_SLOTS_INTL, PK1_FILE_SIZE, PK1_FILE_SIZE_NO_HEADER,
-    PK1_SIZE_INTL, Pk1Intl, STRING_LENGTH_INTL,
+    PK1_SIZE_INTL, STRING_LENGTH_INTL,
 };
 use crate::result::{Error, Result};
 use crate::strings::Gen1StringIntl;
 use crate::traits::PkmBytes;
 
 use arrayref::array_ref;
-use pkm_rs_types::{Language, NationalDex, OriginGame};
 use static_assertions::const_assert_eq;
 use zerocopy::{
     FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned, transmute, transmute_mut,
@@ -38,7 +37,7 @@ impl BoxSpeciesIndex {
         }
     }
 
-    pub fn from_index(idx: SpeciesGen1) -> Self {
+    pub const fn from_index(idx: SpeciesGen1) -> Self {
         Self(idx.to_u8())
     }
 
@@ -131,7 +130,7 @@ impl<const SLOTS: usize, const PKM_SIZE: usize> Pk1PartyList<SLOTS, PKM_SIZE> {
         }
     }
 
-    pub fn header_is_valid(&self) -> bool {
+    pub const fn header_is_valid(&self) -> bool {
         self._header_end == HEADER_END
     }
 }
@@ -250,11 +249,11 @@ mod tests {
     use std::sync::LazyLock;
 
     use pkm_rs_resources::lookup;
-    use pkm_rs_types::Language;
+    use pkm_rs_types::{Language, NationalDex, OriginGame};
 
     use super::*;
-    use crate::gen1::Pk1Intl;
     use crate::gen1::gen1_save::Gen1SaveIntl;
+    use crate::gen1::{BoxIndexIntl, Pk1Intl};
     use crate::tests;
     use crate::tests::TestResult;
 
