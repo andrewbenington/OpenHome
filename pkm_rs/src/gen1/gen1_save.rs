@@ -234,13 +234,17 @@ impl Gen1SaveIntl {
     }
 
     pub fn is_trainers_starter_pikachu(&self, mon: &Pk1IntlFile) -> bool {
-        let national_dex = mon.box_data.species_index.get().map(|idx| idx.into_ndex());
+        let national_dex = mon
+            .box_data()
+            .species_index
+            .get()
+            .map(|idx| idx.into_ndex());
 
         matches!(
             national_dex,
             Some(NationalDex::Pikachu | NationalDex::Raichu)
         ) && matches!(self.game(), Some(OriginGame::Yellow))
-            && mon.box_data.trainer_id.get() == self.trainer_id()
+            && mon.box_data().trainer_id.get() == self.trainer_id()
     }
 
     pub fn current_pc_box_idx(&self) -> Option<BoxIndexIntl> {

@@ -184,7 +184,7 @@ impl Pk1Intl {
     #[wasm_bindgen(js_name = isEmptySlot)]
     pub fn is_empty_slot_wasm(bytes: Vec<u8>) -> bool {
         match Pk1IntlFile::ref_from_bytes(&bytes) {
-            Ok(pk1_file_buffer) => pk1_file_buffer.box_data.is_empty_slot(),
+            Ok(pk1_file_buffer) => pk1_file_buffer.is_empty_slot(),
             Err(_) => false,
         }
     }

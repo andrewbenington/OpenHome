@@ -32,6 +32,17 @@ impl BoxSpeciesIndex {
             other_byte => SpeciesGen1::from_byte(other_byte),
         }
     }
+
+    pub fn from_index(idx: SpeciesGen1) -> Self {
+        Self(idx.to_u8())
+    }
+
+    pub fn from_optional_index(optional: Option<SpeciesGen1>) -> Self {
+        match optional {
+            Some(idx) => Self::from_index(idx),
+            None => Self(EMPTY_BOX_INDEX),
+        }
+    }
 }
 
 const HEADER_END: u8 = 0xFF;
@@ -69,9 +80,9 @@ impl<const SLOTS: usize, const PKM_SIZE: usize> Pk1BoxList<SLOTS, PKM_SIZE> {
     }
 
     pub(crate) const fn set_pk1_at(&mut self, box_slot: BoxSlotIntl, mon: &Pk1IntlFile) {
-        self.pkm_box_data[box_slot.to_usize()] = mon.box_data;
-        self.trainer_names[box_slot.to_usize()] = mon.trainer_name;
-        self.nicknames[box_slot.to_usize()] = mon.nickname;
+        self.pkm_box_data[box_slot.to_usize()] = mon.box_data[0];
+        self.trainer_names[box_slot.to_usize()] = mon.trainer_names[0];
+        self.nicknames[box_slot.to_usize()] = mon.nicknames[0];
     }
 }
 

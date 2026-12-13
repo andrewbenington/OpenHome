@@ -75,20 +75,20 @@ impl Pk1Intl {
         save: Option<&T>,
     ) -> Option<Self> {
         Some(Self {
-            national_dex: mon.box_data.species_index.get()?.into_ndex(),
-            current_hp: mon.box_data.current_hp.get(),
-            level_stored: mon.box_data.level_stored,
-            status_condition: mon.box_data.status_condition,
-            type1: PkmType::from_byte_gen12(mon.box_data.type1.0).unwrap_or_default(),
-            type2: PkmType::from_byte_gen12(mon.box_data.type2.0).unwrap_or_default(),
-            held_item_index: mon.box_data.held_item.map(ItemGen1::from_nonzero),
-            moves: mon.box_data.move_slots(),
-            trainer_id: mon.box_data.trainer_id.get(),
-            exp: mon.box_data.exp(),
-            evs: mon.box_data.evs(),
-            dvs: mon.box_data.dvs(),
-            nickname: mon.nickname,
-            trainer_name: mon.trainer_name,
+            national_dex: mon.box_data().species_index.get()?.into_ndex(),
+            current_hp: mon.box_data().current_hp.get(),
+            level_stored: mon.box_data().level_stored,
+            status_condition: mon.box_data().status_condition,
+            type1: PkmType::from_byte_gen12(mon.box_data().type1.0).unwrap_or_default(),
+            type2: PkmType::from_byte_gen12(mon.box_data().type2.0).unwrap_or_default(),
+            held_item_index: mon.box_data().held_item.map(ItemGen1::from_nonzero),
+            moves: mon.box_data().move_slots(),
+            trainer_id: mon.box_data().trainer_id.get(),
+            exp: mon.box_data().exp(),
+            evs: mon.box_data().evs(),
+            dvs: mon.box_data().dvs(),
+            nickname: mon.nickname(),
+            trainer_name: mon.trainer_name(),
             language: save.map(Pk1SaveFileData::language).unwrap_or_default(),
             origin_game: save
                 .and_then(Pk1SaveFileData::game)
@@ -225,7 +225,7 @@ impl Pk1SaveFileData for OhpkmV2 {
         let national_dex = self.species_and_form().get_ndex();
         matches!(national_dex, NationalDex::Pikachu | NationalDex::Raichu)
             && self.game_of_origin() == OriginGame::Yellow
-            && self.trainer_id() == mon.box_data.trainer_id.get()
+            && self.trainer_id() == mon.box_data().trainer_id.get()
     }
 }
 

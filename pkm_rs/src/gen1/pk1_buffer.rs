@@ -134,17 +134,17 @@ impl Pk1IntlFileHeader {
 
 const_assert_eq!(size_of::<Pk1IntlFileHeader>(), PK1_HEADER_SIZE);
 
-#[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
-#[repr(C, packed)]
-pub struct Pk1IntlFile {
-    _header: Pk1IntlFileHeader,
+// #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
+// #[repr(C, packed)]
+// pub struct Pk1IntlFile {
+//     _header: Pk1IntlFileHeader,
 
-    // DATA
-    pub box_data: Pk1IntlBoxBuffer,
-    pub party_data: Pk1IntlPartyData,
-    pub trainer_name: Gen1StringIntl,
-    pub nickname: Gen1StringIntl,
-}
+//     // DATA
+//     pub box_data: Pk1IntlBoxBuffer,
+//     pub party_data: Pk1IntlPartyData,
+//     pub trainer_name: Gen1StringIntl,
+//     pub nickname: Gen1StringIntl,
+// }
 
 #[derive(Debug, Clone, Copy, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
 #[repr(C, packed)]
@@ -152,13 +152,32 @@ pub struct Pk1PartyList<const SLOTS: usize, const PKM_SIZE: usize> {
     count: u8,
     species_indexes: [BoxSpeciesIndex; SLOTS],
     _header_end: u8, // seems to always be 0xff
-    pub pkm_box_data: [Pk1IntlBoxBuffer; SLOTS],
+    pub box_data: [Pk1IntlBoxBuffer; SLOTS],
     pub party_data: [Pk1IntlPartyData; SLOTS],
     pub trainer_names: [Gen1StringIntl; SLOTS],
     pub nicknames: [Gen1StringIntl; SLOTS],
 }
 
 pub type Gen1PartyIntl = Pk1PartyList<1, { PK1_SIZE_INTL }>;
+pub type Pk1IntlFile = Pk1PartyList<1, { PK1_SIZE_INTL }>;
+
+impl<const SLOTS: usize, const PKM_SIZE: usize> Pk1PartyList<SLOTS, PKM_SIZE> {
+    pub fn refresh_header(&mut self) {
+        self.count = 0;
+        for slot in 0..SLOTS {
+            let box_data = self.box_data[slot];
+            if !box_data.is_empty_slot() {
+                self.count += 1;
+            }
+            self.species_indexes[slot] =
+                BoxSpeciesIndex::from_optional_index(box_data.species_index.get())
+        }
+    }
+
+    pub fn header_is_valid(&self) -> bool {
+        self._header_end == HEADER_END
+    }
+}
 
 impl Pk1IntlFile {
     pub fn from_box_data(
@@ -167,19 +186,39 @@ impl Pk1IntlFile {
         nickname: Gen1StringIntl,
     ) -> Option<Self> {
         Some(Self {
-            _header: Pk1IntlFileHeader::for_species(box_data.species_index.get()?),
-            box_data,
-            party_data: Pk1IntlPartyData::from_box_data(box_data).unwrap_or_default(),
-            trainer_name,
-            nickname,
+            count: 1,
+            species_indexes: [BoxSpeciesIndex::from_optional_index(
+                box_data.species_index.get(),
+            )],
+            _header_end: HEADER_END,
+            box_data: [box_data],
+            party_data: [Pk1IntlPartyData::from_box_data(box_data).unwrap_or_default()],
+            trainer_names: [trainer_name],
+            nicknames: [nickname],
         })
     }
 
-    const fn refresh_header(&mut self) {
-        if let Some(species_index) = self.box_data.species_index.get() {
-            self._header = Pk1IntlFileHeader::for_species(species_index)
-        }
+    pub const fn box_data(&self) -> Pk1IntlBoxBuffer {
+        self.box_data[0]
     }
+
+    pub const fn party_data(&self) -> Pk1IntlPartyData {
+        self.party_data[0]
+    }
+
+    pub const fn trainer_name(&self) -> Gen1StringIntl {
+        self.trainer_names[0]
+    }
+
+    pub const fn nickname(&self) -> Gen1StringIntl {
+        self.nicknames[0]
+    }
+
+    // const fn refresh_header(&mut self) {
+    //     if let Some(species_index) = self.box_data[0].species_index.get() {
+    //         self.species_indexes[0] = BoxSpeciesIndex::from_index(species_index)
+    //     }
+    // }
 
     pub const fn into_bytes(self) -> [u8; PK1_FILE_SIZE] {
         transmute!(self)
@@ -201,17 +240,15 @@ impl Pk1IntlFile {
 
     pub fn from_bytes_possible_header(bytes: &[u8; PK1_FILE_SIZE]) -> Self {
         let pk1_file: &Pk1IntlFile = transmute_ref!(bytes);
-        dbg!(pk1_file._header.is_valid());
-        if pk1_file._header.is_valid() {
+        if pk1_file.header_is_valid() {
             *pk1_file
         } else {
-            dbg!(pk1_file._header.is_valid());
             Self::from_bytes_no_header(array_ref!(bytes, 0, PK1_FILE_SIZE_NO_HEADER))
         }
     }
 
     pub const fn is_empty_slot(&self) -> bool {
-        self.box_data.species_index.get().is_none()
+        self.box_data().species_index.get().is_none()
     }
 }
 
@@ -247,8 +284,8 @@ const HEADER_SIZE: usize = 3;
 
 const_assert_eq!(offset_of!(Pk1IntlFile, box_data), HEADER_SIZE);
 const_assert_eq!(offset_of!(Pk1IntlFile, party_data), 0x21 + HEADER_SIZE);
-const_assert_eq!(offset_of!(Pk1IntlFile, trainer_name), 0x2f);
-const_assert_eq!(offset_of!(Pk1IntlFile, nickname), 0x3a);
+const_assert_eq!(offset_of!(Pk1IntlFile, trainer_names), 0x2f);
+const_assert_eq!(offset_of!(Pk1IntlFile, nicknames), 0x3a);
 
 #[cfg(test)]
 mod tests {
@@ -280,7 +317,7 @@ mod tests {
             requirement_source: Some("Pk1File".to_owned()),
         }))?;
 
-        assert!(mon.box_data.exp() == 428750);
+        assert!(mon.box_data().exp() == 428750);
 
         Ok(())
     }
