@@ -2,8 +2,10 @@ use std::mem::offset_of;
 
 use super::{BoxIndexIntl, BoxSlotIntl};
 use crate::gen1::gen1_pokemon_index::SpeciesGen1;
-use crate::gen1::pk1_buffer::{Pk1IntlBoxBuffer, Pk1IntlFile};
-use crate::gen1::{BOX_COUNT_INTL, BOX_DATA_SIZE_INTL, BOX_SLOTS_INTL, PK1_SIZE_INTL, Pk1Intl};
+use crate::gen1::pk1_buffer::{Pk1IntlBoxBuffer, Pk1IntlFile, Pk1IntlPartyData};
+use crate::gen1::{
+    BOX_COUNT_INTL, BOX_DATA_SIZE_INTL, BOX_SLOTS_INTL, PK1_SIZE_INTL, Pk1Intl, STRING_LENGTH_INTL,
+};
 use crate::strings::Gen1StringIntl;
 
 use pkm_rs_types::{Language, NationalDex, OriginGame};
@@ -36,7 +38,7 @@ const HEADER_END: u8 = 0xFF;
 
 #[derive(Debug, Clone, Copy, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
 #[repr(C, packed)]
-pub struct Pk1List<const SLOTS: usize, const PKM_SIZE: usize> {
+pub struct Pk1BoxList<const SLOTS: usize, const PKM_SIZE: usize> {
     count: u8,
     species_indexes: [BoxSpeciesIndex; SLOTS],
     _header_end: u8, // seems to always be 0xff
@@ -45,11 +47,11 @@ pub struct Pk1List<const SLOTS: usize, const PKM_SIZE: usize> {
     pub nicknames: [Gen1StringIntl; SLOTS],
 }
 
-pub type Gen1BoxIntl = Pk1List<BOX_SLOTS_INTL, { PK1_SIZE_INTL }>;
+pub type Gen1BoxIntl = Pk1BoxList<BOX_SLOTS_INTL, { PK1_SIZE_INTL }>;
 
-impl<const SLOTS: usize, const PKM_SIZE: usize> Pk1List<SLOTS, PKM_SIZE> {
+impl<const SLOTS: usize, const PKM_SIZE: usize> Pk1BoxList<SLOTS, PKM_SIZE> {
     const HEADER_SIZE: usize = SLOTS + 2;
-    const BOX_DATA_SIZE: usize = ((Self::HEADER_SIZE + PKM_SIZE + 1) * SLOTS) + 2;
+    const BOX_DATA_SIZE: usize = ((STRING_LENGTH_INTL + PKM_SIZE + 1) * SLOTS) + 2;
 
     pub(crate) const fn new(bytes: &[u8; BOX_DATA_SIZE_INTL]) -> &Self {
         transmute_ref!(bytes)
@@ -73,6 +75,10 @@ impl<const SLOTS: usize, const PKM_SIZE: usize> Pk1List<SLOTS, PKM_SIZE> {
     }
 }
 
+const BOX_PKM_DATA_OFFSET: usize = 0x16;
+const BOX_TRAINER_NAME_OFFSET: usize = 0x2aa;
+const BOX_NICKNAME_OFFSET: usize = 0x386;
+
 const_assert_eq!(size_of::<Gen1BoxIntl>(), BOX_DATA_SIZE_INTL);
 const_assert_eq!(offset_of!(Gen1BoxIntl, pkm_box_data), BOX_PKM_DATA_OFFSET);
 const_assert_eq!(
@@ -80,10 +86,6 @@ const_assert_eq!(
     BOX_TRAINER_NAME_OFFSET
 );
 const_assert_eq!(offset_of!(Gen1BoxIntl, nicknames), BOX_NICKNAME_OFFSET);
-
-const BOX_PKM_DATA_OFFSET: usize = 0x16;
-const BOX_TRAINER_NAME_OFFSET: usize = 0x2aa;
-const BOX_NICKNAME_OFFSET: usize = 0x386;
 
 #[cfg(test)]
 mod tests {

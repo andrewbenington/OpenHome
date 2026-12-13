@@ -1,5 +1,7 @@
+use crate::gen1::PK1_SIZE_INTL;
 use crate::gen1::gen1_pokemon_index::OptionalSpeciesGen1;
 use crate::gen1::gen1_zerocopy::MoveSlotZcpy;
+use crate::gen1::pk1_box_list::{BoxSpeciesIndex, Pk1BoxList};
 use crate::gen1::{gen1_pokemon_index::SpeciesGen1, gen1_zerocopy::MovePpData};
 use crate::result::{Error, Result};
 use crate::strings::Gen1StringIntl;
@@ -144,6 +146,20 @@ pub struct Pk1IntlFile {
     pub nickname: Gen1StringIntl,
 }
 
+#[derive(Debug, Clone, Copy, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
+#[repr(C, packed)]
+pub struct Pk1PartyList<const SLOTS: usize, const PKM_SIZE: usize> {
+    count: u8,
+    species_indexes: [BoxSpeciesIndex; SLOTS],
+    _header_end: u8, // seems to always be 0xff
+    pub pkm_box_data: [Pk1IntlBoxBuffer; SLOTS],
+    pub party_data: [Pk1IntlPartyData; SLOTS],
+    pub trainer_names: [Gen1StringIntl; SLOTS],
+    pub nicknames: [Gen1StringIntl; SLOTS],
+}
+
+pub type Gen1PartyIntl = Pk1PartyList<1, { PK1_SIZE_INTL }>;
+
 impl Pk1IntlFile {
     pub fn from_box_data(
         box_data: Pk1IntlBoxBuffer,
@@ -220,6 +236,9 @@ impl PkmBytes for Pk1IntlFile {
         let _ = self.write_to(bytes); // TODO: make this trait method fallible?
     }
 }
+
+const SINGLE_SIZE: usize = size_of::<Gen1PartyIntl>();
+const_assert_eq!(size_of::<Gen1PartyIntl>(), PK1_FILE_SIZE);
 
 const_assert_eq!(size_of::<Pk1IntlFile>(), PK1_FILE_SIZE);
 const_assert_eq!(offset_of!(Pk1IntlBoxBuffer, evs), 0x11);
