@@ -1,10 +1,8 @@
-
 use super::{BOX_COUNT_INTL_U8, BoxIndexIntl, BoxSlotIntl, PK1_BOXDATA_SIZE_INTL};
 use crate::gen1::gen1_pokemon_index::SpeciesGen1;
-use crate::gen1::pk1_list::{Gen1BoxIntl, Pk1IntlFile};
+use crate::gen1::pk1_list::{Gen1BoxIntl, Pk1FileIntl};
 use crate::gen1::{
-    BOX_COUNT_INTL, BOX_DATA_SIZE_INTL, Pk1Intl, SAVE_SIZE_BYTES,
-    STRING_LENGTH_INTL,
+    BOX_COUNT_INTL, BOX_DATA_SIZE_INTL, Pk1Intl, SAVE_SIZE_BYTES, STRING_LENGTH_INTL,
 };
 use crate::result::{Error, Result};
 use crate::strings::Gen1StringIntl;
@@ -188,10 +186,10 @@ impl Gen1SaveIntl {
         box_slot: BoxSlotIntl,
         mon: Option<Pk1Intl>,
     ) {
-        let pk1_file: Pk1IntlFile = if let Some(mon) = mon.as_ref() {
+        let pk1_file: Pk1FileIntl = if let Some(mon) = mon.as_ref() {
             mon.try_into().unwrap()
         } else {
-            Pk1IntlFile::empty_slot()
+            Pk1FileIntl::empty_slot()
         };
 
         // write bytes to box slot
@@ -228,7 +226,7 @@ impl Gen1SaveIntl {
         self.starter() == Some(NationalDex::Pikachu) || self.pikachu_friendship() > 0
     }
 
-    pub fn is_trainers_starter_pikachu(&self, mon: &Pk1IntlFile) -> bool {
+    pub fn is_trainers_starter_pikachu(&self, mon: &Pk1FileIntl) -> bool {
         let national_dex = mon
             .box_data()
             .species_index

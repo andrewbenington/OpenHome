@@ -5,7 +5,7 @@ use crate::gen1::gen1_pokemon_index::{OptionalSpeciesGen1, SpeciesGen1};
 use crate::gen1::gen1_save::Gen1SaveIntl;
 use crate::gen1::gen1_zerocopy::{BigEndianU24, MovePpData, MoveSlotZcpy, TypeGen1};
 use crate::gen1::pk1_buffer::{PK1_FILE_SIZE, Pk1IntlBoxBuffer};
-use crate::gen1::pk1_list::Pk1IntlFile;
+use crate::gen1::pk1_list::Pk1FileIntl;
 use crate::ohpkm::OhpkmV2;
 use crate::result::{Error, PokemonIndexType, Result, StdResult};
 use crate::strings::Gen1StringIntl;
@@ -72,7 +72,7 @@ impl Pk1Intl {
     }
 
     pub fn try_from_file_and_save<T: Pk1SaveFileData>(
-        mon: &Pk1IntlFile,
+        mon: &Pk1FileIntl,
         save: Option<&T>,
     ) -> Option<Self> {
         Some(Self {
@@ -105,7 +105,7 @@ impl Pk1Intl {
         buf: &[u8],
         save: Option<&impl Pk1SaveFileData>,
     ) -> Result<Self> {
-        let pk1_file_data = Pk1IntlFile::ref_from_bytes(buf)
+        let pk1_file_data = Pk1FileIntl::ref_from_bytes(buf)
             .or(Err(Error::buffer_size(PK1_FILE_SIZE, buf.len())))?;
 
         Self::try_from_file_and_save(pk1_file_data, save)
@@ -122,7 +122,7 @@ impl Pk1Intl {
     pub fn write_to_file_bytes(&self, bytes: &mut [u8]) -> Result<()> {
         let box_data = Pk1IntlBoxBuffer::try_from(self)?;
         if let Some(pk1_file) =
-            Pk1IntlFile::from_box_data(box_data, self.trainer_name, self.nickname)
+            Pk1FileIntl::from_box_data(box_data, self.trainer_name, self.nickname)
         {
             pk1_file.write_to(bytes).map_err(|_| {
                 Error::buffer_size_with_source(
@@ -138,7 +138,7 @@ impl Pk1Intl {
 
     pub fn to_file_bytes(&self) -> Result<Box<[u8; PK1_FILE_SIZE]>> {
         let box_data = Pk1IntlBoxBuffer::try_from(self)?;
-        let Some(pk1_file) = Pk1IntlFile::from_box_data(box_data, self.trainer_name, self.nickname)
+        let Some(pk1_file) = Pk1FileIntl::from_box_data(box_data, self.trainer_name, self.nickname)
         else {
             return Ok(Box::new([0u8; PK1_FILE_SIZE]));
         };
@@ -183,7 +183,7 @@ pub trait Pk1SaveFileData {
     fn game(&self) -> Option<OriginGame>;
     fn language(&self) -> Language;
     fn pikachu_friendship(&self) -> u8;
-    fn is_trainers_starter_pikachu(&self, mon: &Pk1IntlFile) -> bool;
+    fn is_trainers_starter_pikachu(&self, mon: &Pk1FileIntl) -> bool;
 }
 
 impl Pk1SaveFileData for Gen1SaveIntl {
@@ -199,7 +199,7 @@ impl Pk1SaveFileData for Gen1SaveIntl {
         self.pikachu_friendship()
     }
 
-    fn is_trainers_starter_pikachu(&self, mon: &Pk1IntlFile) -> bool {
+    fn is_trainers_starter_pikachu(&self, mon: &Pk1FileIntl) -> bool {
         self.is_trainers_starter_pikachu(mon)
     }
 }
@@ -222,7 +222,7 @@ impl Pk1SaveFileData for OhpkmV2 {
         }
     }
 
-    fn is_trainers_starter_pikachu(&self, mon: &Pk1IntlFile) -> bool {
+    fn is_trainers_starter_pikachu(&self, mon: &Pk1FileIntl) -> bool {
         let national_dex = self.species_and_form().get_ndex();
         matches!(national_dex, NationalDex::Pikachu | NationalDex::Raichu)
             && self.game_of_origin() == OriginGame::Yellow
@@ -314,7 +314,7 @@ impl TryFrom<&Pk1Intl> for Pk1IntlBoxBuffer {
     }
 }
 
-impl TryFrom<&Pk1Intl> for Pk1IntlFile {
+impl TryFrom<&Pk1Intl> for Pk1FileIntl {
     type Error = crate::result::Error;
 
     fn try_from(value: &Pk1Intl) -> StdResult<Self, Self::Error> {

@@ -147,7 +147,7 @@ mod tests {
     use std::path::Path;
 
     use super::*;
-    use crate::gen1::pk1_list::Pk1IntlFile;
+    use crate::gen1::pk1_list::Pk1FileIntl;
     use crate::result::Error;
     use crate::tests::TestResult;
 
@@ -165,9 +165,9 @@ mod tests {
             .map_err(|e| e.to_string())
             .unwrap();
 
-        let mon = Pk1IntlFile::ref_from_bytes(&bytes).or(Err(Error::BufferSize {
+        let mon = Pk1FileIntl::ref_from_bytes(&bytes).or(Err(Error::BufferSize {
             received: bytes.len(),
-            expected: std::mem::size_of::<Pk1IntlFile>(),
+            expected: std::mem::size_of::<Pk1FileIntl>(),
             requirement_source: Some("Pk1File".to_owned()),
         }))?;
 

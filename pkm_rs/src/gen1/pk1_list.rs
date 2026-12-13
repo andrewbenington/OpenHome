@@ -76,14 +76,14 @@ impl<const SLOTS: usize, const PKM_SIZE: usize> Pk1BoxList<SLOTS, PKM_SIZE> {
         transmute_mut!(bytes)
     }
 
-    pub(crate) fn get_pk1_at(&self, box_slot: BoxSlotIntl) -> Option<Pk1IntlFile> {
+    pub(crate) fn get_pk1_at(&self, box_slot: BoxSlotIntl) -> Option<Pk1FileIntl> {
         let box_data: Pk1IntlBoxBuffer = self.pkm_box_data[box_slot.to_usize()];
         let trainer_name = self.trainer_names[box_slot.to_usize()];
         let nickname = self.nicknames[box_slot.to_usize()];
-        Pk1IntlFile::from_box_data(box_data, trainer_name, nickname)
+        Pk1FileIntl::from_box_data(box_data, trainer_name, nickname)
     }
 
-    pub(crate) const fn set_pk1_at(&mut self, box_slot: BoxSlotIntl, mon: &Pk1IntlFile) {
+    pub(crate) const fn set_pk1_at(&mut self, box_slot: BoxSlotIntl, mon: &Pk1FileIntl) {
         self.pkm_box_data[box_slot.to_usize()] = mon.box_data[0];
         self.trainer_names[box_slot.to_usize()] = mon.trainer_names[0];
         self.nicknames[box_slot.to_usize()] = mon.nicknames[0];
@@ -115,7 +115,7 @@ pub struct Pk1PartyList<const SLOTS: usize, const PKM_SIZE: usize> {
 }
 
 pub type Gen1PartyIntl = Pk1PartyList<1, { PK1_SIZE_INTL }>;
-pub type Pk1IntlFile = Pk1PartyList<1, { PK1_SIZE_INTL }>;
+pub type Pk1FileIntl = Pk1PartyList<1, { PK1_SIZE_INTL }>;
 
 impl<const SLOTS: usize, const PKM_SIZE: usize> Pk1PartyList<SLOTS, PKM_SIZE> {
     pub fn refresh_header(&mut self) {
@@ -135,7 +135,7 @@ impl<const SLOTS: usize, const PKM_SIZE: usize> Pk1PartyList<SLOTS, PKM_SIZE> {
     }
 }
 
-impl Pk1IntlFile {
+impl Pk1FileIntl {
     pub fn from_box_data(
         box_data: Pk1IntlBoxBuffer,
         trainer_name: Gen1StringIntl,
@@ -170,12 +170,6 @@ impl Pk1IntlFile {
         self.nicknames[0]
     }
 
-    // const fn refresh_header(&mut self) {
-    //     if let Some(species_index) = self.box_data[0].species_index.get() {
-    //         self.species_indexes[0] = BoxSpeciesIndex::from_index(species_index)
-    //     }
-    // }
-
     pub const fn into_bytes(self) -> [u8; PK1_FILE_SIZE] {
         transmute!(self)
     }
@@ -188,14 +182,14 @@ impl Pk1IntlFile {
         let mut bytes_with_header = [0u8; PK1_FILE_SIZE];
         bytes_with_header[HEADER_SIZE..].copy_from_slice(bytes);
 
-        let mut pk1_file: Pk1IntlFile = transmute!(bytes_with_header);
+        let mut pk1_file: Pk1FileIntl = transmute!(bytes_with_header);
         pk1_file.refresh_header();
 
         pk1_file
     }
 
     pub fn from_bytes_possible_header(bytes: &[u8; PK1_FILE_SIZE]) -> Self {
-        let pk1_file: &Pk1IntlFile = transmute_ref!(bytes);
+        let pk1_file: &Pk1FileIntl = transmute_ref!(bytes);
         if pk1_file.header_is_valid() {
             *pk1_file
         } else {
@@ -208,17 +202,17 @@ impl Pk1IntlFile {
     }
 }
 
-impl PkmBytes for Pk1IntlFile {
+impl PkmBytes for Pk1FileIntl {
     const BOX_SIZE: usize = PK1_FILE_SIZE;
 
     fn from_bytes(bytes: &[u8]) -> Result<Self> {
         if let Some(no_header_array) = bytes.as_array::<PK1_FILE_SIZE_NO_HEADER>() {
-            Ok(Pk1IntlFile::from_bytes_no_header(no_header_array))
+            Ok(Pk1FileIntl::from_bytes_no_header(no_header_array))
         } else if let Some(possible_header_array) = bytes.as_array::<PK1_FILE_SIZE>() {
             Ok(Self::from_bytes_possible_header(possible_header_array))
         } else {
             Err(Error::buffer_size_with_source(
-                "Pk1IntlFile",
+                "Pk1FileIntl",
                 PK1_FILE_SIZE,
                 bytes.len(),
             ))
@@ -233,15 +227,15 @@ impl PkmBytes for Pk1IntlFile {
 const SINGLE_SIZE: usize = size_of::<Gen1PartyIntl>();
 const_assert_eq!(size_of::<Gen1PartyIntl>(), PK1_FILE_SIZE);
 
-const_assert_eq!(size_of::<Pk1IntlFile>(), PK1_FILE_SIZE);
+const_assert_eq!(size_of::<Pk1FileIntl>(), PK1_FILE_SIZE);
 const_assert_eq!(offset_of!(Pk1IntlBoxBuffer, evs), 0x11);
 
 const HEADER_SIZE: usize = 3;
 
-const_assert_eq!(offset_of!(Pk1IntlFile, box_data), HEADER_SIZE);
-const_assert_eq!(offset_of!(Pk1IntlFile, party_data), 0x21 + HEADER_SIZE);
-const_assert_eq!(offset_of!(Pk1IntlFile, trainer_names), 0x2f);
-const_assert_eq!(offset_of!(Pk1IntlFile, nicknames), 0x3a);
+const_assert_eq!(offset_of!(Pk1FileIntl, box_data), HEADER_SIZE);
+const_assert_eq!(offset_of!(Pk1FileIntl, party_data), 0x21 + HEADER_SIZE);
+const_assert_eq!(offset_of!(Pk1FileIntl, trainer_names), 0x2f);
+const_assert_eq!(offset_of!(Pk1FileIntl, nicknames), 0x3a);
 
 #[cfg(test)]
 mod tests {

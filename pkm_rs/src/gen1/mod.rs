@@ -12,7 +12,7 @@ mod wasm;
 
 pub use pk1_buffer::{PK1_FILE_SIZE, PK1_FILE_SIZE_NO_HEADER, PK1_HEADER_SIZE};
 pub use pk1_intl::*;
-pub use pk1_list::Pk1IntlFile;
+pub use pk1_list::Pk1FileIntl;
 use static_assertions::const_assert;
 
 use crate::gen1::pk1_buffer::Pk1IntlBoxBuffer;

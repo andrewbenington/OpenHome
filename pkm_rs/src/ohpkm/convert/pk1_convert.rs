@@ -179,7 +179,7 @@ impl OhpkmConvert for Pk1Intl {
 mod tests {
     use std::path::PathBuf;
 
-    use crate::gen1::{Pk1Intl, Pk1IntlFile};
+    use crate::gen1::{Pk1FileIntl, Pk1Intl};
     use crate::ohpkm::OhpkmV2;
     use crate::ohpkm::convert::OhpkmConvert;
     use crate::tests::{self, TestResult};
@@ -187,9 +187,9 @@ mod tests {
     #[test]
     fn same_species_and_trainer_generate_different_pids() -> TestResult<()> {
         let clef1_file =
-            tests::pkm_from_file::<Pk1IntlFile>(&PathBuf::from("pk1").join("CLEFAIRY1.pk1"))?.0;
+            tests::pkm_from_file::<Pk1FileIntl>(&PathBuf::from("pk1").join("CLEFAIRY1.pk1"))?.0;
         let clef2_file =
-            tests::pkm_from_file::<Pk1IntlFile>(&PathBuf::from("pk1").join("CLEFAIRY2.pk1"))?.0;
+            tests::pkm_from_file::<Pk1FileIntl>(&PathBuf::from("pk1").join("CLEFAIRY2.pk1"))?.0;
 
         let clef1_pk1 = Pk1Intl::try_from_file_and_save::<OhpkmV2>(&clef1_file, None)
             .expect("file is valid pk1");

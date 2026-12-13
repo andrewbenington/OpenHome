@@ -1,6 +1,6 @@
 use crate::convert_strategy::ConvertStrategy;
 use crate::gen1::gen1_save::Gen1SaveIntl;
-use crate::gen1::pk1_list::Pk1IntlFile;
+use crate::gen1::pk1_list::Pk1FileIntl;
 use crate::gen1::{
     BOX_COLS_INTL, BOX_COUNT_INTL_U8, BOX_ROWS_INTL, BOX_SLOTS_INTL_U8, BoxIndexIntl, Pk1Intl,
     Pk1SaveFileData,
@@ -39,7 +39,7 @@ impl Pk1SaveFileData for Gen1SaveFileDataWasm {
         self.pikachu_friendship
     }
 
-    fn is_trainers_starter_pikachu(&self, _mon: &Pk1IntlFile) -> bool {
+    fn is_trainers_starter_pikachu(&self, _mon: &Pk1FileIntl) -> bool {
         self.is_trainers_starter_pikachu
     }
 }
@@ -183,7 +183,7 @@ impl Pk1Intl {
 
     #[wasm_bindgen(js_name = isEmptySlot)]
     pub fn is_empty_slot_wasm(bytes: Vec<u8>) -> bool {
-        match Pk1IntlFile::ref_from_bytes(&bytes) {
+        match Pk1FileIntl::ref_from_bytes(&bytes) {
             Ok(pk1_file_buffer) => pk1_file_buffer.is_empty_slot(),
             Err(_) => false,
         }
