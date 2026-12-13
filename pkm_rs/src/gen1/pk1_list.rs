@@ -4,8 +4,7 @@ use super::BoxSlotIntl;
 use crate::gen1::gen1_pokemon_index::Pk1ListHeaderSpecies;
 use crate::gen1::pk1_buffer::{Pk1IntlBoxBuffer, Pk1IntlPartyData};
 use crate::gen1::{
-    BOX_COUNT_INTL, BOX_DATA_SIZE_INTL, BOX_SLOTS_INTL, PK1_FILE_SIZE, PK1_FILE_SIZE_NO_HEADER,
-    PK1_SIZE_INTL, STRING_LENGTH_INTL,
+    BOX_DATA_SIZE_INTL, BOX_SLOTS_INTL, PK1_FILE_SIZE, PK1_FILE_SIZE_NO_HEADER, PK1_SIZE_INTL,
 };
 use crate::result::{Error, Result};
 use crate::strings::Gen1StringIntl;
@@ -17,11 +16,6 @@ use zerocopy::{
     FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned, transmute, transmute_mut,
     transmute_ref,
 };
-
-const TOTAL_PC_MON_COUNT: usize = BOX_SLOTS_INTL * BOX_COUNT_INTL;
-
-#[cfg(feature = "wasm")]
-use wasm_bindgen::prelude::*;
 
 const HEADER_END: u8 = 0xFF;
 const BOX_PKM_DATA_OFFSET: usize = 0x16;
@@ -42,9 +36,6 @@ pub struct Pk1BoxList<const SLOTS: usize, const PKM_SIZE: usize> {
 pub type Gen1BoxIntl = Pk1BoxList<BOX_SLOTS_INTL, { PK1_SIZE_INTL }>;
 
 impl<const SLOTS: usize, const PKM_SIZE: usize> Pk1BoxList<SLOTS, PKM_SIZE> {
-    const HEADER_SIZE: usize = SLOTS + 2;
-    const BOX_DATA_SIZE: usize = ((STRING_LENGTH_INTL + PKM_SIZE + 1) * SLOTS) + 2;
-
     pub(crate) const fn new(bytes: &[u8; BOX_DATA_SIZE_INTL]) -> &Self {
         transmute_ref!(bytes)
     }
@@ -97,8 +88,7 @@ impl<const SLOTS: usize, const PKM_SIZE: usize> Pk1PartyList<SLOTS, PKM_SIZE> {
             if !box_data.is_empty_slot() {
                 self.count += 1;
             }
-            self.species_indexes[slot] =
-                Pk1ListHeaderSpecies::from_optional_index(box_data.species.index())
+            self.species_indexes[slot] = Pk1ListHeaderSpecies::from(box_data.species)
         }
     }
 
@@ -115,9 +105,7 @@ impl Pk1FileIntl {
     ) -> Option<Self> {
         Some(Self {
             count: 1,
-            species_indexes: [Pk1ListHeaderSpecies::from_optional_index(
-                box_data.species.index(),
-            )],
+            species_indexes: [Pk1ListHeaderSpecies::from(box_data.species)],
             _header_end: HEADER_END,
             box_data: [box_data],
             party_data: [Pk1IntlPartyData::from_box_data(box_data).unwrap_or_default()],
@@ -196,11 +184,10 @@ impl PkmBytes for Pk1FileIntl {
     }
 }
 
-const_assert_eq!(size_of::<Pk1FileIntl>(), PK1_FILE_SIZE);
-const_assert_eq!(offset_of!(Pk1IntlBoxBuffer, evs), 0x11);
-
 const HEADER_SIZE: usize = 3;
 
+const_assert_eq!(size_of::<Pk1FileIntl>(), PK1_FILE_SIZE);
+const_assert_eq!(offset_of!(Pk1IntlBoxBuffer, evs), 0x11);
 const_assert_eq!(offset_of!(Pk1FileIntl, box_data), HEADER_SIZE);
 const_assert_eq!(offset_of!(Pk1FileIntl, party_data), 0x21 + HEADER_SIZE);
 const_assert_eq!(offset_of!(Pk1FileIntl, trainer_names), 0x2f);

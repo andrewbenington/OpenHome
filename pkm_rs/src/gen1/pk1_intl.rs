@@ -1,7 +1,7 @@
 use std::hash::{DefaultHasher, Hasher};
 
 use crate::gen1::PK1_BOXDATA_SIZE_INTL;
-use crate::gen1::gen1_pokemon_index::{Gen1BoxSlotSpecies, Gen1SpeciesIdx};
+use crate::gen1::gen1_pokemon_index::Gen1BoxSlotSpecies;
 use crate::gen1::gen1_save::Gen1SaveIntl;
 use crate::gen1::gen1_zerocopy::{BigEndianU24, MovePpData, MoveSlotZcpy, TypeGen1};
 use crate::gen1::pk1_buffer::{PK1_FILE_SIZE, Pk1IntlBoxBuffer};
@@ -297,7 +297,7 @@ impl TryFrom<&Pk1Intl> for Pk1IntlBoxBuffer {
 
     fn try_from(value: &Pk1Intl) -> StdResult<Self, Self::Error> {
         Ok(Self {
-            species: Gen1BoxSlotSpecies::new(Gen1SpeciesIdx::from_ndex(value.national_dex)?),
+            species: Gen1BoxSlotSpecies::from_ndex(value.national_dex)?,
             current_hp: value.current_hp.into(),
             level_stored: value.level_stored,
             status_condition: value.status_condition,

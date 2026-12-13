@@ -383,6 +383,10 @@ impl Gen1BoxSlotSpecies {
             None => None,
         }
     }
+
+    pub fn from_ndex(v: NationalDex) -> Result<Self> {
+        Gen1SpeciesIdx::from_ndex(v).map(Self::new)
+    }
 }
 
 #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
@@ -408,5 +412,11 @@ impl Pk1ListHeaderSpecies {
             Some(idx) => Self::from_index(idx),
             None => Self(EMPTY_BOX_INDEX),
         }
+    }
+}
+
+impl From<Gen1BoxSlotSpecies> for Pk1ListHeaderSpecies {
+    fn from(value: Gen1BoxSlotSpecies) -> Self {
+        Self::from_optional_index(value.index())
     }
 }
