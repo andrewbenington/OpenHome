@@ -4,14 +4,15 @@ mod gen1_pokemon_index;
 mod gen1_zerocopy;
 
 mod gen1_save;
-mod pk1_box_list;
 mod pk1_buffer;
 mod pk1_intl;
+mod pk1_list;
 #[cfg(feature = "wasm")]
 mod wasm;
 
-pub use pk1_buffer::{PK1_FILE_SIZE, PK1_FILE_SIZE_NO_HEADER, PK1_HEADER_SIZE, Pk1IntlFile};
+pub use pk1_buffer::{PK1_FILE_SIZE, PK1_FILE_SIZE_NO_HEADER, PK1_HEADER_SIZE};
 pub use pk1_intl::*;
+pub use pk1_list::Pk1IntlFile;
 use static_assertions::const_assert;
 
 use crate::gen1::pk1_buffer::Pk1IntlBoxBuffer;

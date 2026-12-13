@@ -2,8 +2,7 @@ use std::mem::offset_of;
 
 use super::{BOX_COUNT_INTL_U8, BoxIndexIntl, BoxSlotIntl, PK1_BOXDATA_SIZE_INTL};
 use crate::gen1::gen1_pokemon_index::SpeciesGen1;
-use crate::gen1::pk1_box_list::Gen1BoxIntl;
-use crate::gen1::pk1_buffer::{Pk1IntlBoxBuffer, Pk1IntlFile};
+use crate::gen1::pk1_list::{Gen1BoxIntl, Pk1IntlFile};
 use crate::gen1::{
     BOX_COUNT_INTL, BOX_DATA_SIZE_INTL, BOX_SLOTS_INTL, Pk1Intl, SAVE_SIZE_BYTES,
     STRING_LENGTH_INTL,

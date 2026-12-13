@@ -1,6 +1,6 @@
 use crate::convert_strategy::ConvertStrategy;
 use crate::gen1::gen1_save::Gen1SaveIntl;
-use crate::gen1::pk1_buffer::Pk1IntlFile;
+use crate::gen1::pk1_list::Pk1IntlFile;
 use crate::gen1::{
     BOX_COLS_INTL, BOX_COUNT_INTL_U8, BOX_ROWS_INTL, BOX_SLOTS_INTL_U8, BoxIndexIntl, Pk1Intl,
     Pk1SaveFileData,

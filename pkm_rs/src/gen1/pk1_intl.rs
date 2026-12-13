@@ -5,11 +5,12 @@ use crate::gen1::gen1_pokemon_index::{OptionalSpeciesGen1, SpeciesGen1};
 use crate::gen1::gen1_save::Gen1SaveIntl;
 use crate::gen1::gen1_zerocopy::{BigEndianU24, MovePpData, MoveSlotZcpy, TypeGen1};
 use crate::gen1::pk1_buffer::{PK1_FILE_SIZE, Pk1IntlBoxBuffer};
+use crate::gen1::pk1_list::Pk1IntlFile;
 use crate::ohpkm::OhpkmV2;
 use crate::result::{Error, PokemonIndexType, Result, StdResult};
 use crate::strings::Gen1StringIntl;
+use crate::traits::HasSpeciesAndForm;
 use crate::traits::{IsShiny, PkmBytes};
-use crate::{gen1::pk1_buffer::Pk1IntlFile, traits::HasSpeciesAndForm};
 
 use pkm_rs_resources::items::Item;
 use pkm_rs_resources::lookup;
