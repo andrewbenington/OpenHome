@@ -64,7 +64,7 @@ impl Pk1IntlBoxRaw {
         )
     }
 
-    pub fn is_empty_slot(&self) -> bool {
+    pub const fn is_empty_slot(&self) -> bool {
         self.species_raw.is_empty()
     }
 }

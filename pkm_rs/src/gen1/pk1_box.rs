@@ -40,7 +40,7 @@ impl<'a> BoxReader<'a> {
         }
     }
 
-    pub(crate) fn slot_is_empty(&self, box_slot: BoxSlotIntl) -> bool {
+    pub(crate) const fn slot_is_empty(&self, box_slot: BoxSlotIntl) -> bool {
         self.raw.slot_is_empty(box_slot)
     }
 

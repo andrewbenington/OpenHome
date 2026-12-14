@@ -10,8 +10,6 @@ use crate::gen1::{BOX_DATA_SIZE_INTL, PK1_FILE_SIZE};
 use crate::result::StdResult;
 use crate::strings::Gen1StringIntl;
 
-use pkm_rs_resources::lookup;
-use pkm_rs_types::Language;
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
 use static_assertions::const_assert_eq;
@@ -46,7 +44,7 @@ impl<const SLOTS: usize, const PKM_SIZE: usize> Pk1BoxListRaw<SLOTS, PKM_SIZE> {
         transmute_mut!(bytes)
     }
 
-    pub(crate) fn slot_is_empty(&self, box_slot: BoxSlotIntl) -> bool {
+    pub(crate) const fn slot_is_empty(&self, box_slot: BoxSlotIntl) -> bool {
         self.pkm_box_data[box_slot.to_usize()].is_empty_slot()
     }
 
@@ -73,23 +71,6 @@ impl<const SLOTS: usize, const PKM_SIZE: usize> Pk1BoxListRaw<SLOTS, PKM_SIZE> {
         let replaced = self.get_pk1_at(box_slot);
         self.set_pk1_at(box_slot, &transmute!([0u8; PK1_FILE_SIZE]));
         replaced
-    }
-
-    #[allow(clippy::manual_swap)] // the struct is unaligned, so slice::swap won't work
-    pub(crate) const fn swap(&mut self, slot1: BoxSlotIntl, slot2: BoxSlotIntl) {
-        let (a, b) = (slot1.to_usize(), slot2.to_usize());
-
-        let tmp = self.pkm_box_data[a];
-        self.pkm_box_data[a] = self.pkm_box_data[b];
-        self.pkm_box_data[b] = tmp;
-
-        let tmp = self.trainer_names[a];
-        self.trainer_names[a] = self.trainer_names[b];
-        self.trainer_names[b] = tmp;
-
-        let tmp = self.nicknames[a];
-        self.nicknames[a] = self.nicknames[b];
-        self.nicknames[b] = tmp;
     }
 
     pub fn is_full(&self) -> bool {
@@ -150,18 +131,6 @@ impl<const SLOTS: usize, const PKM_SIZE: usize> Pk1BoxListRaw<SLOTS, PKM_SIZE> {
             self.set_pk1_at(next_empty, &self.get_pk1_at(full_slot_search));
             self.clear_slot(full_slot_search);
         }
-    }
-
-    pub fn display_list(&self) -> String {
-        self.pkm_box_data
-            .into_iter()
-            .map(|raw| match raw.species_raw.parse() {
-                Ok(None) => "[NIL]",
-                Ok(Some(idx)) => lookup::species_name(idx.into_ndex(), Language::English),
-                Err(_e) => "[ERR]",
-            })
-            .collect::<Vec<_>>()
-            .join(", ")
     }
 
     pub fn refresh_header(&mut self) {

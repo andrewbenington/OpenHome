@@ -84,7 +84,7 @@ impl Pk1StoredRaw {
         }
     }
 
-    pub fn is_empty_slot(&self) -> bool {
+    pub const fn is_empty_slot(&self) -> bool {
         self.box_data().species_raw.is_empty()
     }
 }

@@ -418,7 +418,7 @@ impl Gen1BoxSlotSpecies {
         Gen1SpeciesIdx::from_ndex(v).map(Self::new)
     }
 
-    pub fn is_empty(&self) -> bool {
+    pub const fn is_empty(&self) -> bool {
         self.0.is_none()
     }
 }
