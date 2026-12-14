@@ -21,6 +21,10 @@ macro_rules! bounded_impl {
         pub struct [<Bounded$ty:camel>]<const MAX: $ty>($ty);
 
         impl<const MAX: $ty> [<Bounded$ty:camel>]<MAX> {
+            pub const fn zero() -> Self {
+                Self(0)
+            }
+
             pub const fn check_bound(value: $ty) -> Result<Self, BoundViolated> {
                 if value > MAX { Err(BoundViolated) } else { Ok(Self(value)) }
             }
@@ -35,6 +39,18 @@ macro_rules! bounded_impl {
 
             pub fn all() -> impl Iterator<Item = Self> {
                 (0..=MAX).map(Self)
+            }
+
+            pub fn all_from(start: &Self) -> impl Iterator<Item = Self> {
+                (start.get()..=MAX).map(Self)
+            }
+
+            pub const fn next(&self) -> Option<Self> {
+                if self.0 < MAX {
+                    Some(Self(self.0 + 1))
+                } else {
+                    None
+                }
             }
         }
 

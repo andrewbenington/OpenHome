@@ -1,18 +1,21 @@
 use crate::gen1::gen1_pokemon_index::Gen1BoxSlotSpecies;
-use crate::gen1::gen1_zerocopy::MoveSlotZcpy;
 use crate::gen1::gen1_zerocopy::MovePpData;
+use crate::gen1::gen1_zerocopy::MoveSlotZcpy;
 
 use super::gen1_zerocopy::{BigEndianU16, BigEndianU24, StatsU16Zcpy, TypeGen1};
 use pkm_rs_resources::moves::MoveSlots;
 use pkm_rs_resources::species::GetSpeciesMetadata;
 use pkm_rs_resources::stats::calculate_stats_gen1;
+#[cfg(feature = "randomize")]
+use pkm_rs_types::randomize::Randomize;
 use pkm_rs_types::{Dvs, StatsPreSplit};
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
+#[cfg_attr(feature = "randomize", derive(Randomize))]
 #[repr(C, packed)]
-pub struct Pk1IntlBoxBuffer {
-    pub(crate) species: Gen1BoxSlotSpecies,
+pub struct Pk1IntlBoxRaw {
+    pub(crate) species_raw: Gen1BoxSlotSpecies,
     pub(crate) current_hp: BigEndianU16,
     pub(crate) level_stored: u8,
     pub(crate) status_condition: u8,
@@ -27,7 +30,7 @@ pub struct Pk1IntlBoxBuffer {
     pub(crate) move_pp_data: [MovePpData; 4],
 }
 
-impl Pk1IntlBoxBuffer {
+impl Pk1IntlBoxRaw {
     pub const fn exp(&self) -> u32 {
         self.exp.as_u32()
     }
@@ -61,21 +64,22 @@ impl Pk1IntlBoxBuffer {
         )
     }
 
-    pub const fn is_empty_slot(&self) -> bool {
-        self.species.index().is_none()
+    pub fn is_empty_slot(&self) -> bool {
+        self.species_raw.is_empty()
     }
 }
 
 #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
 #[repr(C, packed)]
-pub struct Pk1IntlPartyData {
+pub struct Pk1IntlPartyRaw {
     pub level: u8,
     pub stats_stored: StatsU16Zcpy,
 }
 
-impl Pk1IntlPartyData {
-    pub fn from_box_data(box_data: Pk1IntlBoxBuffer) -> Option<Self> {
-        let national_dex = box_data.species.index()?.into_ndex();
+impl Pk1IntlPartyRaw {
+    pub fn from_box_data(box_data: &Pk1IntlBoxRaw) -> Option<Self> {
+        let national_dex = box_data.species_raw.parse().ok()??.into_ndex();
+
         let level = national_dex
             .get_species_metadata()
             .calculate_level(box_data.exp());

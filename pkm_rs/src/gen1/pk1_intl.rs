@@ -4,10 +4,10 @@ use crate::gen1::PK1_BOXDATA_SIZE_INTL;
 use crate::gen1::gen1_pokemon_index::Gen1BoxSlotSpecies;
 use crate::gen1::gen1_save::Gen1SaveIntl;
 use crate::gen1::gen1_zerocopy::{BigEndianU24, MovePpData, MoveSlotZcpy, TypeGen1};
-use crate::gen1::pk1_buffer::{PK1_FILE_SIZE, Pk1IntlBoxBuffer};
-use crate::gen1::pk1_list::Pk1FileIntl;
+use crate::gen1::pk1_buffer::{PK1_FILE_SIZE, Pk1IntlBoxRaw};
+use crate::gen1::pk1_stored::Pk1StoredRaw;
 use crate::ohpkm::OhpkmV2;
-use crate::result::{Error, PokemonIndexType, Result, StdResult};
+use crate::result::{Error, Result, StdResult};
 use crate::strings::Gen1StringIntl;
 use crate::traits::HasSpeciesAndForm;
 use crate::traits::{IsShiny, PkmBytes};
@@ -17,15 +17,15 @@ use pkm_rs_resources::lookup;
 use pkm_rs_resources::species::{BaseForm, FormMetadata, GetSpeciesMetadata, SpeciesForm};
 use pkm_rs_resources::stats::calculate_stats_gen1;
 use pkm_rs_resources::{items::ItemGen1, moves::MoveSlots, species::SpeciesMetadata};
-#[cfg(feature = "randomize")]
-use pkm_rs_types::randomize::Randomize;
 use pkm_rs_types::{Dvs, Gender, Language, NationalDex, OriginGame, PkmType, StatsPreSplit};
-
 use serde::Serialize;
+use zerocopy::{IntoBytes, transmute, transmute_ref};
+
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
-use zerocopy::{FromBytes, IntoBytes, transmute_ref};
 
+#[cfg(feature = "randomize")]
+use pkm_rs_types::randomize::Randomize;
 #[derive(Debug, Clone, Copy, Serialize)]
 #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = Pk1IntlWasm))]
 #[cfg_attr(feature = "randomize", derive(Randomize))]
@@ -71,12 +71,15 @@ impl Pk1Intl {
         .expect("national dex in Pk1Intl should always have metadata")
     }
 
-    pub fn try_from_file_and_save<T: Pk1SaveFileData>(
-        mon: &Pk1FileIntl,
-        save: Option<&T>,
-    ) -> Option<Self> {
-        Some(Self {
-            national_dex: mon.box_data().species.index()?.into_ndex(),
+    pub fn from_stored_unknown_save(mon: &Pk1StoredRaw) -> Result<Self> {
+        let species_raw = mon.box_data().species_raw;
+        let national_dex = match species_raw.parse()? {
+            Some(index) => index.into_ndex(),
+            None => return Err(species_raw.error()),
+        };
+
+        Ok(Self {
+            national_dex,
             current_hp: mon.box_data().current_hp.get(),
             level_stored: mon.box_data().level_stored,
             status_condition: mon.box_data().status_condition,
@@ -90,61 +93,70 @@ impl Pk1Intl {
             dvs: mon.box_data().dvs(),
             nickname: mon.nickname(),
             trainer_name: mon.trainer_name(),
-            language: save.map(Pk1SaveFileData::language).unwrap_or_default(),
-            origin_game: save
-                .and_then(Pk1SaveFileData::game)
-                .unwrap_or(OriginGame::Red),
-            pikachu_friendship: match save {
-                Some(save) if save.is_trainers_starter_pikachu(mon) => save.pikachu_friendship(),
-                _ => 0,
-            },
+            language: Default::default(),
+            origin_game: OriginGame::Red,
+            pikachu_friendship: 0,
         })
     }
 
-    pub fn from_file_bytes_and_save(
-        buf: &[u8],
-        save: Option<&impl Pk1SaveFileData>,
+    pub fn from_stored_and_save_ctx(
+        mon: &Pk1StoredRaw,
+        save: &impl Gen1SaveContext,
     ) -> Result<Self> {
-        let pk1_file_data = Pk1FileIntl::ref_from_bytes(buf)
+        let mut pk1 = Self::from_stored_unknown_save(mon)?;
+        pk1.language = save.language();
+        pk1.origin_game = save.game().unwrap_or(OriginGame::Red);
+        pk1.pikachu_friendship = save.pikachu_friendship();
+
+        Ok(pk1)
+    }
+
+    pub fn from_file_bytes_unknown_save(buf: &[u8]) -> Result<Self> {
+        let pk1_file_data = Pk1StoredRaw::ref_from_bytes(buf)
             .or(Err(Error::buffer_size(PK1_FILE_SIZE, buf.len())))?;
 
-        Self::try_from_file_and_save(pk1_file_data, save)
-            .ok_or(Error::other("Pk1 file has invalid species index"))
+        Self::from_stored_unknown_save(pk1_file_data)
+    }
+
+    pub fn from_file_bytes_and_save(buf: &[u8], save: &impl Gen1SaveContext) -> Result<Self> {
+        let pk1_file_data = Pk1StoredRaw::ref_from_bytes(buf)
+            .or(Err(Error::buffer_size(PK1_FILE_SIZE, buf.len())))?;
+
+        Self::from_stored_and_save_ctx(pk1_file_data, save)
     }
 
     pub fn to_box_bytes(&self) -> Result<Box<[u8; PK1_BOXDATA_SIZE_INTL]>> {
-        let box_data = Pk1IntlBoxBuffer::try_from(self)?;
+        let box_data = Pk1IntlBoxRaw::try_from(self)?;
         let bytes_ref: &[u8; PK1_BOXDATA_SIZE_INTL] = transmute_ref!(&box_data);
 
         Ok(Box::new(*bytes_ref))
     }
 
     pub fn write_to_file_bytes(&self, bytes: &mut [u8]) -> Result<()> {
-        let box_data = Pk1IntlBoxBuffer::try_from(self)?;
-        if let Some(pk1_file) =
-            Pk1FileIntl::from_box_data(box_data, self.trainer_name, self.nickname)
-        {
-            pk1_file.write_to(bytes).map_err(|_| {
+        let box_data = Pk1IntlBoxRaw::try_from(self)?;
+
+        Pk1StoredRaw::from_box_data(box_data, self.trainer_name, self.nickname)
+            .write_to(bytes)
+            .map_err(|_| {
                 Error::buffer_size_with_source(
                     "Pk1Intl::write_to_file_bytes",
                     PK1_FILE_SIZE,
                     bytes.len(),
                 )
             })?;
-        }
 
         Ok(())
     }
 
     pub fn to_file_bytes(&self) -> Result<Box<[u8; PK1_FILE_SIZE]>> {
-        let box_data = Pk1IntlBoxBuffer::try_from(self)?;
-        let Some(pk1_file) = Pk1FileIntl::from_box_data(box_data, self.trainer_name, self.nickname)
-        else {
-            return Ok(Box::new([0u8; PK1_FILE_SIZE]));
-        };
-        let bytes_ref: &[u8; PK1_FILE_SIZE] = transmute_ref!(&pk1_file);
+        let box_data = Pk1IntlBoxRaw::try_from(self)?;
+        let bytes: [u8; PK1_FILE_SIZE] = transmute!(Pk1StoredRaw::from_box_data(
+            box_data,
+            self.trainer_name,
+            self.nickname
+        ));
 
-        Ok(Box::new(*bytes_ref))
+        Ok(Box::new(bytes))
     }
 
     pub const fn species_form(&self) -> SpeciesForm {
@@ -179,14 +191,14 @@ impl Pk1Intl {
     }
 }
 
-pub trait Pk1SaveFileData {
+pub trait Gen1SaveContext {
     fn game(&self) -> Option<OriginGame>;
     fn language(&self) -> Language;
     fn pikachu_friendship(&self) -> u8;
-    fn is_trainers_starter_pikachu(&self, mon: &Pk1FileIntl) -> bool;
+    fn trainer_id(&self) -> u16;
 }
 
-impl Pk1SaveFileData for Gen1SaveIntl {
+impl Gen1SaveContext for Gen1SaveIntl {
     fn game(&self) -> Option<OriginGame> {
         self.game()
     }
@@ -199,12 +211,12 @@ impl Pk1SaveFileData for Gen1SaveIntl {
         self.pikachu_friendship()
     }
 
-    fn is_trainers_starter_pikachu(&self, mon: &Pk1FileIntl) -> bool {
-        self.is_trainers_starter_pikachu(mon)
+    fn trainer_id(&self) -> u16 {
+        self.trainer_id()
     }
 }
 
-impl Pk1SaveFileData for OhpkmV2 {
+impl Gen1SaveContext for OhpkmV2 {
     fn game(&self) -> Option<OriginGame> {
         Some(self.game_of_origin())
     }
@@ -222,11 +234,8 @@ impl Pk1SaveFileData for OhpkmV2 {
         }
     }
 
-    fn is_trainers_starter_pikachu(&self, mon: &Pk1FileIntl) -> bool {
-        let national_dex = self.species_and_form().get_ndex();
-        matches!(national_dex, NationalDex::Pikachu | NationalDex::Raichu)
-            && self.game_of_origin() == OriginGame::Yellow
-            && self.trainer_id() == mon.box_data().trainer_id.get()
+    fn trainer_id(&self) -> u16 {
+        self.trainer_id()
     }
 }
 
@@ -261,7 +270,7 @@ impl PkmBytes for Pk1Intl {
     const PARTY_SIZE: usize = PK1_BOXDATA_SIZE_INTL;
 
     fn from_bytes(bytes: &[u8]) -> Result<Self> {
-        Self::from_file_bytes_and_save(bytes, None::<&Gen1SaveIntl>)
+        Self::from_file_bytes_unknown_save(bytes)
     }
 
     fn write_box_bytes(&self, bytes: &mut [u8]) {
@@ -292,12 +301,12 @@ impl PkmBytes for Pk1Intl {
     }
 }
 
-impl TryFrom<&Pk1Intl> for Pk1IntlBoxBuffer {
+impl TryFrom<&Pk1Intl> for Pk1IntlBoxRaw {
     type Error = crate::result::Error;
 
     fn try_from(value: &Pk1Intl) -> StdResult<Self, Self::Error> {
         Ok(Self {
-            species: Gen1BoxSlotSpecies::from_ndex(value.national_dex)?,
+            species_raw: Gen1BoxSlotSpecies::from_ndex(value.national_dex)?,
             current_hp: value.current_hp.into(),
             level_stored: value.level_stored,
             status_condition: value.status_condition,
@@ -314,20 +323,16 @@ impl TryFrom<&Pk1Intl> for Pk1IntlBoxBuffer {
     }
 }
 
-impl TryFrom<&Pk1Intl> for Pk1FileIntl {
+impl TryFrom<&Pk1Intl> for Pk1StoredRaw {
     type Error = crate::result::Error;
 
     fn try_from(value: &Pk1Intl) -> StdResult<Self, Self::Error> {
-        let box_data = Pk1IntlBoxBuffer::try_from(value)?;
-        Self::from_box_data(box_data, value.trainer_name, value.nickname).ok_or(
-            Error::NationalDex {
-                value: box_data
-                    .species
-                    .index()
-                    .map_or(0u16, |idx| idx.to_u8() as u16),
-                converting_from: PokemonIndexType::Gen1,
-            },
-        )
+        let box_data = Pk1IntlBoxRaw::try_from(value)?;
+        Ok(Self::from_box_data(
+            box_data,
+            value.trainer_name,
+            value.nickname,
+        ))
     }
 }
 

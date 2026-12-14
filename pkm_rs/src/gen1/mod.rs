@@ -4,23 +4,26 @@ mod gen1_pokemon_index;
 mod gen1_zerocopy;
 
 mod gen1_save;
+mod pk1_box;
 mod pk1_buffer;
 mod pk1_intl;
 mod pk1_list;
+mod pk1_stored;
 #[cfg(feature = "wasm")]
 mod wasm;
 
 pub use pk1_buffer::{PK1_FILE_SIZE, PK1_FILE_SIZE_NO_HEADER, PK1_HEADER_SIZE};
 pub use pk1_intl::*;
-pub use pk1_list::Pk1FileIntl;
+pub use pk1_list::BoxFull;
+pub use pk1_stored::Pk1StoredRaw;
 use static_assertions::const_assert;
 
-use crate::gen1::pk1_buffer::Pk1IntlBoxBuffer;
+use crate::gen1::pk1_buffer::Pk1IntlBoxRaw;
 
 pub(crate) const PK1_BOXDATA_SIZE_INTL: usize = 33;
 pub(crate) const PK1_SIZE_INTL: usize = 69;
 
-const_assert!(PK1_BOXDATA_SIZE_INTL == size_of::<Pk1IntlBoxBuffer>());
+const_assert!(PK1_BOXDATA_SIZE_INTL == size_of::<Pk1IntlBoxRaw>());
 
 pub const BOX_COUNT_INTL_U8: u8 = 12;
 pub const BOX_COUNT_INTL: usize = BOX_COUNT_INTL_U8 as usize;

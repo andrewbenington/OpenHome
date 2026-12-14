@@ -137,20 +137,6 @@ pub enum ExperienceGrowth {
     Slow,
 }
 
-const fn min_exp_medium_fast(level: u8) -> u32 {
-    (level as u32).pow(3)
-}
-
-fn min_exp_medium_slow(level: u8) -> u32 {
-    if level <= 1 {
-        return 0;
-    }
-
-    let level = level as u32;
-    let third_power = (1.2 * (level as f64).powf(3.0)) as u32;
-    third_power - (15 * level.pow(2)) + (100 * level) - 140
-}
-
 impl ExperienceGrowth {
     pub fn calculate_level(&self, exp: u32) -> u8 {
         self.get_thresholds()

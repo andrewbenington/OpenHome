@@ -68,9 +68,21 @@ impl TypeGen1 {
     }
 }
 
+#[cfg(feature = "randomize")]
+impl Randomize for TypeGen1 {
+    fn randomized<R: rand::prelude::Rng>(rng: &mut R) -> Self {
+        loop {
+            if let Ok(random) = Self::from_modern(PkmType::randomized(rng)) {
+                return random;
+            }
+        }
+    }
+}
+
 pub type BigEndianU16 = zerocopy::U16<BigEndian>;
 
 #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
+#[cfg_attr(feature = "randomize", derive(Randomize))]
 #[repr(C, packed)]
 pub struct BigEndianU24(pub(crate) [u8; 3]);
 
@@ -86,6 +98,7 @@ impl BigEndianU24 {
 }
 
 #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
+#[cfg_attr(feature = "randomize", derive(Randomize))]
 #[repr(C, packed)]
 pub struct StatsU16Zcpy {
     hp: BigEndianU16,
@@ -166,6 +179,17 @@ impl MoveSlotZcpy {
     }
 }
 
+#[cfg(feature = "randomize")]
+impl Randomize for MoveSlotZcpy {
+    fn randomized<R: rand::prelude::Rng>(rng: &mut R) -> Self {
+        loop {
+            if let Ok(random) = Self::from_move_slot(MoveSlot::randomized(rng)) {
+                return random;
+            }
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
 #[repr(C, packed)]
 pub struct MovePpData(u8);
@@ -214,5 +238,17 @@ impl MovePpData {
 impl From<MoveSlotWithPp> for MovePpData {
     fn from(value: MoveSlotWithPp) -> Self {
         Self::new(value.pp, value.pp_ups)
+    }
+}
+
+#[cfg(feature = "randomize")]
+use pkm_rs_types::randomize::Randomize;
+#[cfg(feature = "randomize")]
+use rand::RngExt;
+
+#[cfg(feature = "randomize")]
+impl Randomize for MovePpData {
+    fn randomized<R: rand::prelude::Rng>(rng: &mut R) -> Self {
+        Self::new(rng.random_range(0..=40), rng.random_range(0..=3))
     }
 }

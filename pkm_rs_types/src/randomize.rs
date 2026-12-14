@@ -115,6 +115,13 @@ impl Randomize for String {
         Alphanumeric.sample_string(rng, 64)
     }
 }
+
+impl<E: zerocopy::ByteOrder> Randomize for zerocopy::U16<E> {
+    fn randomized<R: Rng>(rng: &mut R) -> Self {
+        Self::new(u16::randomized(rng))
+    }
+}
+
 pub trait RandomizeAndFix: Randomize + Sized {
     fn fix<R: Rng>(&mut self, rng: &mut R);
 

@@ -1,9 +1,10 @@
 use crate::convert_strategy::ConvertStrategy;
 use crate::gen1::gen1_save::Gen1SaveIntl;
-use crate::gen1::pk1_list::Pk1FileIntl;
+use crate::gen1::pk1_list::BoxFull;
+use crate::gen1::pk1_stored::Pk1StoredRaw;
 use crate::gen1::{
-    BOX_COLS_INTL, BOX_COUNT_INTL_U8, BOX_ROWS_INTL, BOX_SLOTS_INTL_U8, BoxIndexIntl, Pk1Intl,
-    Pk1SaveFileData,
+    BOX_COLS_INTL, BOX_COUNT_INTL_U8, BOX_ROWS_INTL, BOX_SLOTS_INTL_U8, BoxIndexIntl,
+    Gen1SaveContext, Pk1Intl,
 };
 use crate::ohpkm::{OhpkmConvert, OhpkmV2};
 use crate::result::{Error, Result};
@@ -16,17 +17,16 @@ use pkm_rs_types::{
 use serde::{Deserialize, Serialize};
 use tsify::{Ts, Tsify};
 use wasm_bindgen::prelude::*;
-use zerocopy::FromBytes;
 
 #[derive(Debug, Clone, Copy, Tsify, Serialize, Deserialize)]
 pub struct Gen1SaveFileDataWasm {
     game: Option<OriginGame>,
     language: Language,
     pikachu_friendship: u8,
-    is_trainers_starter_pikachu: bool,
+    trainer_id: u16,
 }
 
-impl Pk1SaveFileData for Gen1SaveFileDataWasm {
+impl Gen1SaveContext for Gen1SaveFileDataWasm {
     fn game(&self) -> Option<OriginGame> {
         self.game
     }
@@ -39,8 +39,8 @@ impl Pk1SaveFileData for Gen1SaveFileDataWasm {
         self.pikachu_friendship
     }
 
-    fn is_trainers_starter_pikachu(&self, _mon: &Pk1FileIntl) -> bool {
-        self.is_trainers_starter_pikachu
+    fn trainer_id(&self) -> u16 {
+        self.trainer_id
     }
 }
 
@@ -58,8 +58,10 @@ impl Pk1Intl {
         bytes: Box<[u8]>,
         save_data: Option<Ts<Gen1SaveFileDataWasm>>,
     ) -> Result<Self> {
-        let save_data = save_data.map(|data| data.to_rust()).transpose()?;
-        Self::from_file_bytes_and_save(&bytes, save_data.as_ref())
+        match save_data.map(|data| data.to_rust()).transpose()? {
+            Some(save) => Self::from_file_bytes_and_save(&bytes, &save),
+            None => Self::from_file_bytes_unknown_save(&bytes),
+        }
     }
 
     #[wasm_bindgen(js_name = toPk1FileBytes)]
@@ -183,7 +185,7 @@ impl Pk1Intl {
 
     #[wasm_bindgen(js_name = isEmptySlot)]
     pub fn is_empty_slot_wasm(bytes: Vec<u8>) -> bool {
-        match Pk1FileIntl::ref_from_bytes(&bytes) {
+        match Pk1StoredRaw::ref_from_bytes(&bytes) {
             Ok(pk1_file_buffer) => pk1_file_buffer.is_empty_slot(),
             Err(_) => false,
         }
@@ -219,16 +221,20 @@ impl Gen1SaveIntl {
             box_index.try_into().or(Err(Error::BoxIndex(box_index)))?,
             box_slot.try_into().or(Err(Error::BoxSlot(box_index)))?,
         )
-        .transpose()
     }
 
     #[wasm_bindgen(js_name = setMonAt)]
-    pub fn set_mon_at_wasm(&mut self, box_index: u8, box_slot: u8, mon: Option<Pk1Intl>) {
-        if let Ok(box_index) = box_index.try_into()
-            && let Ok(box_slot) = box_slot.try_into()
-        {
-            self.set_mon_at(box_index, box_slot, mon)
-        }
+    pub fn set_mon_at_wasm(&mut self, box_index: u8, box_slot: u8, mon: Pk1Intl) -> Result<()> {
+        self.try_insert_mon_at(
+            box_index
+                .try_into()
+                .map_err(|BoundViolated| Error::BoxIndex(box_index))?,
+            box_slot
+                .try_into()
+                .map_err(|BoundViolated| Error::BoxSlot(box_slot))?,
+            mon,
+        )
+        .map_err(|BoxFull| Error::BoxFull { box_index })
     }
 
     #[wasm_bindgen(js_name = fromBytes)]

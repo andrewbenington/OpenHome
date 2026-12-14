@@ -1,10 +1,14 @@
 use std::num::NonZeroU8;
 
 use pkm_rs_types::NationalDex;
+#[cfg(feature = "randomize")]
+use pkm_rs_types::randomize::Randomize;
+#[cfg(feature = "randomize")]
+use rand::random_range;
 use serde::Serialize;
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::result::{Error, PokemonIndexType, Result};
+use crate::result::{Error, PokemonIndexType, Result, StdResult};
 
 const fn gen1_to_ndex_raw(key: u8) -> Option<u16> {
     match key {
@@ -383,25 +387,72 @@ impl Gen1BoxSlotSpecies {
         Self(Some(idx.0))
     }
 
-    pub const fn index(self) -> Option<Gen1SpeciesIdx> {
+    pub const fn parse(self) -> StdResult<Option<Gen1SpeciesIdx>, BadGen1Species> {
         match self.0 {
-            Some(nonzero_idx) => Gen1SpeciesIdx::from_nonzero(nonzero_idx),
-            None => None,
+            Some(nonzero) => {
+                if let Some(index) = Gen1SpeciesIdx::from_nonzero(nonzero) {
+                    Ok(Some(index))
+                } else {
+                    Err(BadGen1Species(nonzero))
+                }
+            }
+            None => Ok(None),
+        }
+    }
+
+    pub const fn as_u16(&self) -> u16 {
+        match self.0 {
+            Some(v) => v.get() as u16,
+            None => 0,
+        }
+    }
+
+    pub const fn error(&self) -> Error {
+        Error::PokemonGameIndex {
+            value: self.as_u16(),
+            converting_from: PokemonIndexType::Gen1,
         }
     }
 
     pub fn from_ndex(v: NationalDex) -> Result<Self> {
         Gen1SpeciesIdx::from_ndex(v).map(Self::new)
     }
+
+    pub fn is_empty(&self) -> bool {
+        self.0.is_none()
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct BadGen1Species(pub NonZeroU8);
+
+impl From<BadGen1Species> for Error {
+    fn from(value: BadGen1Species) -> Self {
+        Error::PokemonGameIndex {
+            value: value.0.get() as u16,
+            converting_from: PokemonIndexType::Gen1,
+        }
+    }
+}
+
+#[cfg(feature = "randomize")]
+impl Randomize for Gen1BoxSlotSpecies {
+    fn randomized<R: rand::prelude::Rng>(rng: &mut R) -> Self {
+        // 50/50 chance to be occupied or empty
+        match bool::randomized(rng) {
+            true => Self(NonZeroU8::new(random_range(1..=151))),
+            false => Self(None),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
 #[repr(C, packed)]
-pub struct Pk1ListHeaderSpecies(u8);
+pub struct Pk1StoredSpeciesRaw(u8);
 
 const EMPTY_BOX_INDEX: u8 = 0xff;
 
-impl Pk1ListHeaderSpecies {
+impl Pk1StoredSpeciesRaw {
     pub const fn parse(self) -> Option<Gen1SpeciesIdx> {
         match self.0 {
             EMPTY_BOX_INDEX => None,
@@ -421,8 +472,8 @@ impl Pk1ListHeaderSpecies {
     }
 }
 
-impl From<Gen1BoxSlotSpecies> for Pk1ListHeaderSpecies {
+impl From<Gen1BoxSlotSpecies> for Pk1StoredSpeciesRaw {
     fn from(value: Gen1BoxSlotSpecies) -> Self {
-        Self::from_optional_index(value.index())
+        Self(value.as_u16() as u8)
     }
 }

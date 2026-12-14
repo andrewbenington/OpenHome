@@ -1,10 +1,9 @@
-use super::{BOX_COUNT_INTL_U8, BoxIndexIntl, BoxSlotIntl, PK1_BOXDATA_SIZE_INTL};
+use super::{BOX_COUNT_INTL_U8, BoxIndexIntl, BoxSlotIntl};
 use crate::gen1::gen1_pokemon_index::Gen1SpeciesIdx;
-use crate::gen1::pk1_list::{Gen1BoxIntl, Pk1FileIntl};
-use crate::gen1::{
-    BOX_COUNT_INTL, BOX_DATA_SIZE_INTL, Pk1Intl, SAVE_SIZE_BYTES, STRING_LENGTH_INTL,
-};
-use crate::result::{Error, Result};
+use crate::gen1::pk1_box::{BoxReader, BoxWriter};
+use crate::gen1::pk1_list::{BoxFull, Pk1BoxListRaw};
+use crate::gen1::{BOX_DATA_SIZE_INTL, Pk1Intl, SAVE_SIZE_BYTES, STRING_LENGTH_INTL};
+use crate::result::{Error, Result, StdResult};
 use crate::strings::Gen1StringIntl;
 use crate::util;
 
@@ -21,8 +20,8 @@ enum Offsets {
     TrainerName = 0x2598,
     //DexCaught = 0x25A3,
     //DexSeen = 0x25B6,
-    Items = 0x25C9,
-    Money = 0x25F3,
+    // Items = 0x25C9,
+    // Money = 0x25F3,
     //Rival = 0x25F6,
     //Options = 0x2601,
     //Badges = 0x2602,
@@ -30,7 +29,7 @@ enum Offsets {
     PikaFriendship = 0x271C,
     //PikaBeachScore = 0x2741,
     //PrinterBrightness = 0x2744,
-    PCItems = 0x27E6,
+    // PCItems = 0x27E6,
     CurrentBoxIndex = 0x284C,
     //HallOfFameCount = 0x284E,
     //Coin = 0x2850,
@@ -42,13 +41,8 @@ enum Offsets {
     //Daycare = 0x2CF4,
     //Party = 0x2F2C,
     CurrentBox = 0x30C0,
-    Checksum = 0x3523,
+    // Checksum = 0x3523,
 }
-
-const STORED_PKM_SIZE_INTL: usize = 69;
-
-const SIZE_BOX_LIST: usize =
-    ((STRING_LENGTH_INTL * 2) + PK1_BOXDATA_SIZE_INTL + 1) * BOX_COUNT_INTL + 2;
 
 const BOX_COUNT_HALVED: u8 = BOX_COUNT_INTL_U8 / 2;
 #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = Gen1SaveIntlRust))]
@@ -141,59 +135,93 @@ impl Gen1SaveIntl {
         0x6000 + ((index.get() - BOX_COUNT_HALVED) as usize * BOX_DATA_SIZE_INTL)
     }
 
-    fn current_box_is_flushed(&self) -> bool {
-        (self.bytes[Offsets::CurrentBoxIndex as usize] & 0x80) != 0
-    }
+    // fn current_box_is_flushed(&self) -> bool {
+    //     (self.bytes[Offsets::CurrentBoxIndex as usize] & 0x80) != 0
+    // }
 
-    pub(super) fn get_box(&self, box_index: BoxIndexIntl) -> Gen1BoxIntl {
+    pub(crate) fn get_box(&self, box_index: BoxIndexIntl) -> BoxReader<'_> {
         let box_bytes = if box_index.get() == self.current_box_index_raw() {
             self.current_box_bytes()
         } else {
             self.box_bytes(box_index)
         };
 
-        *Gen1BoxIntl::new(box_bytes)
+        BoxReader::new(
+            Pk1BoxListRaw::new(box_bytes),
+            self.game,
+            self.language,
+            self.pikachu_friendship(),
+            self.trainer_id(),
+        )
     }
 
     pub fn get_box_name(&self, box_index: BoxIndexIntl) -> String {
         format!("BOX{:2}", box_index.get())
     }
 
-    fn get_box_mut(&mut self, box_index: BoxIndexIntl) -> &mut Gen1BoxIntl {
+    fn get_box_mut(&mut self, box_index: BoxIndexIntl) -> BoxWriter<'_> {
+        let (game, language, pikachu_friendship, trainer_id) = (
+            self.game,
+            self.language,
+            self.pikachu_friendship(),
+            self.trainer_id(),
+        );
+
         let box_bytes = if box_index.get() == self.current_box_index_raw() {
             self.current_box_bytes_mut()
         } else {
             self.box_bytes_mut(box_index)
         };
 
-        Gen1BoxIntl::new_mut(box_bytes)
+        BoxWriter::new(
+            Pk1BoxListRaw::new_mut(box_bytes),
+            game,
+            language,
+            pikachu_friendship,
+            trainer_id,
+        )
     }
 
     pub fn get_mon_at(
         &self,
         box_index: BoxIndexIntl,
         box_slot: BoxSlotIntl,
-    ) -> Option<Result<Pk1Intl>> {
+    ) -> Result<Option<Pk1Intl>> {
         let pc_box = self.get_box(box_index);
-        let mon_buffer = pc_box.get_pk1_at(box_slot)?;
-
-        Pk1Intl::try_from_file_and_save(&mon_buffer, Some(self)).map(Ok)
+        pc_box.try_load_pk1_at(box_slot)
     }
 
-    pub fn set_mon_at(
+    pub fn get_mon_at_checked(&self, box_index: u8, box_slot: u8) -> Result<Option<Pk1Intl>> {
+        let pc_box = self
+            .get_box(BoxIndexIntl::check_bound(box_index).map_err(|_| Error::BoxIndex(box_index))?);
+        pc_box.try_load_pk1_at(
+            BoxSlotIntl::check_bound(box_slot).map_err(|_| Error::BoxIndex(box_index))?,
+        )
+    }
+
+    pub fn try_insert_mon_at(
         &mut self,
         box_index: BoxIndexIntl,
         box_slot: BoxSlotIntl,
-        mon: Option<Pk1Intl>,
-    ) {
-        let pk1_file: Pk1FileIntl = if let Some(mon) = mon.as_ref() {
-            mon.try_into().unwrap()
-        } else {
-            Pk1FileIntl::empty_slot()
-        };
+        mon: Pk1Intl,
+    ) -> StdResult<(), BoxFull> {
+        self.get_box_mut(box_index).insert_pk1_at(box_slot, &mon)
+    }
 
-        // write bytes to box slot
-        self.get_box_mut(box_index).set_pk1_at(box_slot, &pk1_file);
+    pub fn try_insert_mon_at_checked(
+        &mut self,
+        box_index: u8,
+        box_slot: u8,
+        mon: Pk1Intl,
+    ) -> Result<()> {
+        self.get_box_mut(
+            BoxIndexIntl::check_bound(box_index).map_err(|_| Error::BoxIndex(box_index))?,
+        )
+        .insert_pk1_at(
+            BoxSlotIntl::check_bound(box_slot).map_err(|_| Error::BoxIndex(box_index))?,
+            &mon,
+        )
+        .map_err(|BoxFull| Error::BoxFull { box_index })
     }
 
     pub fn trainer_name(&self) -> &Gen1StringIntl {
@@ -226,14 +254,10 @@ impl Gen1SaveIntl {
         self.starter() == Some(NationalDex::Pikachu) || self.pikachu_friendship() > 0
     }
 
-    pub fn is_trainers_starter_pikachu(&self, mon: &Pk1FileIntl) -> bool {
-        let national_dex = mon.box_data().species.index().map(|idx| idx.into_ndex());
-
-        matches!(
-            national_dex,
-            Some(NationalDex::Pikachu | NationalDex::Raichu)
-        ) && matches!(self.game(), Some(OriginGame::Yellow))
-            && mon.box_data().trainer_id.get() == self.trainer_id()
+    pub fn is_trainers_starter_pikachu(&self, mon: &Pk1Intl) -> bool {
+        matches!(mon.national_dex, NationalDex::Pikachu | NationalDex::Raichu)
+            && matches!(self.game(), Some(OriginGame::Yellow))
+            && mon.trainer_id == self.trainer_id()
     }
 
     pub fn current_pc_box_idx(&self) -> Option<BoxIndexIntl> {
@@ -258,7 +282,7 @@ impl Gen1SaveIntl {
     pub fn box_mon_count(&self, box_index: BoxIndexIntl) -> usize {
         let pc_box = self.get_box(box_index);
         BoxSlotIntl::all()
-            .filter(|&box_slot| !pc_box.get_pk1_at(box_slot).is_none())
+            .filter(|&box_slot| !pc_box.slot_is_empty(box_slot))
             .count()
     }
 
@@ -281,14 +305,15 @@ impl Gen1SaveIntl {
 
 #[cfg(test)]
 mod tests {
+    use std::assert_matches;
     use std::path::Path;
     use std::sync::LazyLock;
 
     use pkm_rs_resources::lookup;
+    use pkm_rs_resources::species::BaseForm;
     use pkm_rs_types::Language;
 
     use super::*;
-    use crate::gen1::Pk1Intl;
     use crate::tests;
     use crate::tests::TestResult;
 
@@ -304,14 +329,8 @@ mod tests {
         for box_index in BoxIndexIntl::all() {
             let pc_box = BLUE_SAVE.get_box(box_index);
             for box_slot in BoxSlotIntl::all() {
-                let Some(pk1_file) = pc_box.get_pk1_at(box_slot) else {
+                let Some(mon) = pc_box.try_load_pk1_at(box_slot)? else {
                     println!("box {box_index}, slot {box_slot}: EMPTY");
-                    continue;
-                };
-
-                let Some(mon) =
-                    Pk1Intl::try_from_file_and_save(&pk1_file, Some::<&Gen1SaveIntl>(&BLUE_SAVE))
-                else {
                     continue;
                 };
 
@@ -371,7 +390,7 @@ mod tests {
         {
             let box_index = BoxIndexIntl::check_bound(index).unwrap();
             let box_slot = BoxSlotIntl::check_bound(slot).unwrap();
-            let mon = BLUE_SAVE.get_mon_at(box_index, box_slot).unwrap()?;
+            let mon = BLUE_SAVE.get_mon_at(box_index, box_slot)?.unwrap();
 
             assert_eq!(mon.national_dex, national_dex);
             assert_eq!(mon.nickname.to_string_lossy(), nickname);
@@ -382,22 +401,64 @@ mod tests {
     }
 
     #[test]
-    fn mon_updates_correctly() -> TestResult<()> {
+    fn insert_prevented_for_full_box() -> TestResult<()> {
         let mut save: Gen1SaveIntl = BLUE_SAVE.clone();
 
         let box_index = BoxIndexIntl::check_bound(8).unwrap();
         let box_slot = BoxSlotIntl::check_bound(6).unwrap();
-        let tangela = save.get_mon_at(box_index, box_slot).unwrap()?;
+        let tangela = save.get_mon_at(box_index, box_slot)?.unwrap();
 
         let box_index = BoxIndexIntl::check_bound(0).unwrap();
         let box_slot = BoxSlotIntl::check_bound(8).unwrap();
-        save.set_mon_at(box_index, box_slot, Some(tangela));
+        assert_matches!(
+            save.try_insert_mon_at(box_index, box_slot, tangela),
+            Err(BoxFull)
+        );
 
-        let updated_mon = save.get_mon_at(box_index, box_slot).unwrap()?;
+        Ok(())
+    }
 
-        assert_eq!(updated_mon.national_dex, NationalDex::Tangela);
-        assert_eq!(updated_mon.nickname.to_string_lossy(), "CRINKLES");
-        assert_eq!(updated_mon.trainer_name.to_string_lossy(), "Trainer");
+    #[test]
+    fn insertion_preserves_order_no_gaps() -> TestResult<()> {
+        let mut save: Gen1SaveIntl = BLUE_SAVE.clone();
+
+        let tangela = save
+            .get_mon_at(
+                BoxIndexIntl::check_bound(8).unwrap(),
+                BoxSlotIntl::check_bound(6).unwrap(),
+            )?
+            .unwrap();
+
+        let box_index = BoxIndexIntl::check_bound(9).unwrap();
+
+        let initial_order: Vec<_> = BoxSlotIntl::all()
+            .map(|slot| {
+                save.get_mon_at(box_index, slot)
+                    .expect("mon at slot is well-formed")
+            })
+            .collect();
+
+        save.try_insert_mon_at(box_index, BoxSlotIntl::zero(), tangela)
+            .unwrap();
+
+        assert_eq!(
+            save.get_mon_at(box_index, BoxSlotIntl::zero())
+                .unwrap()
+                .unwrap()
+                .species_form(),
+            NationalDex::Tangela.base_form()
+        );
+
+        for slot in BoxSlotIntl::all() {
+            let Some(before) = initial_order[slot.to_usize()] else {
+                break;
+            };
+            let Some(after) = save.get_mon_at(box_index, slot.next().unwrap())? else {
+                break;
+            };
+
+            assert_eq!(before.species_form(), after.species_form())
+        }
 
         Ok(())
     }

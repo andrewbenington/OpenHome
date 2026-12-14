@@ -32,6 +32,8 @@ pub enum Error {
     BoxIndex(u8),
     #[error("Invalid box slot: {0}")]
     BoxSlot(u8),
+    #[error("Box {box_index} is full")]
+    BoxFull { box_index: u8 },
     #[error(
         "expected buffer size of {expected}, but received {received} (from: {requirement_source:?})"
     )]
