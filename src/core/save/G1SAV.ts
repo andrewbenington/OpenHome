@@ -1,4 +1,5 @@
-import { PK1, toGen1PokemonIndex } from '@openhome-core/pkm'
+import { toGen1PokemonIndex } from '@openhome-core/pkm'
+import PK1_JS from '@openhome-core/pkm/PK1_JS'
 import { NationalDex } from '@openhome-core/resources/consts/NationalDex'
 import { GEN1_TRANSFER_RESTRICTIONS } from '@openhome-core/resources/consts/TransferRestrictions'
 import { readGameBoyStringFromBytes } from '@openhome-core/util'
@@ -26,8 +27,8 @@ import { PathData } from './util/path'
 const SAVE_SIZE_BYTES = 0x8000
 const TRAINER_NAME_SIZE = 11
 
-export class G1SAV extends OfficialSAV<PK1> {
-  static pkmType = PK1
+export class G1SAV extends OfficialSAV<PK1_JS> {
+  static pkmType = PK1_JS
 
   static transferRestrictions = GEN1_TRANSFER_RESTRICTIONS
   static lookupType: LookupType = 'gen12'
@@ -64,7 +65,7 @@ export class G1SAV extends OfficialSAV<PK1> {
   language = Language.None
 
   currentPCBox: number
-  boxes: Array<Box<PK1>>
+  boxes: Array<Box<PK1_JS>>
 
   bytes: Uint8Array
 
@@ -125,7 +126,7 @@ export class G1SAV extends OfficialSAV<PK1> {
       for (let monIndex = 0; monIndex < pokemonPerBox; monIndex++) {
         if (this.bytes[boxByteOffset + this.BOX_PKM_OFFSET + monIndex * this.BOX_PKM_SIZE]) {
           try {
-            const mon = PK1.fromBytes(
+            const mon = PK1_JS.fromBytes(
               this.bytes.slice(
                 boxByteOffset + this.BOX_PKM_OFFSET + monIndex * this.BOX_PKM_SIZE,
                 boxByteOffset + this.BOX_PKM_OFFSET + (monIndex + 1) * this.BOX_PKM_SIZE
@@ -247,8 +248,8 @@ export class G1SAV extends OfficialSAV<PK1> {
     this.bytes[0x3523] = wholeSaveChecksum
   }
 
-  convertOhpkm(ohpkm: OHPKM, strategy: ConvertStrategy): Errorable<PK1> {
-    return PK1.fromOhpkm(ohpkm, strategy)
+  convertOhpkm(ohpkm: OHPKM, strategy: ConvertStrategy): Errorable<PK1_JS> {
+    return PK1_JS.fromOhpkm(ohpkm, strategy)
   }
 
   supportsMon(nationalDex: number, formNumber: number, extraFormIndex?: ExtraFormIndex): boolean {
@@ -299,7 +300,7 @@ export class G1SAV extends OfficialSAV<PK1> {
     return box.boxSlots[boxSlot]
   }
 
-  setMonAt(boxNum: number, boxSlot: number, mon: Option<PK1>): void {
+  setMonAt(boxNum: number, boxSlot: number, mon: Option<PK1_JS>): void {
     const box = this.boxes[boxNum]
     if (!box) return
     box.boxSlots[boxSlot] = mon

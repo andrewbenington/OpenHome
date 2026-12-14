@@ -1,4 +1,5 @@
-import { PK1, toGen1PokemonIndex } from '@openhome-core/pkm'
+import { toGen1PokemonIndex } from '@openhome-core/pkm'
+import PK1 from '@openhome-core/pkm/PK1_JS'
 import { NationalDex } from '@openhome-core/resources/consts/NationalDex'
 import { GEN1_TRANSFER_RESTRICTIONS } from '@openhome-core/resources/consts/TransferRestrictions'
 import { readGameBoyStringFromBytes } from '@openhome-core/util'

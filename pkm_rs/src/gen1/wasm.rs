@@ -238,12 +238,8 @@ impl Gen1SaveIntl {
     }
 
     #[wasm_bindgen(js_name = fromBytes)]
-    pub fn from_bytes_wasm(
-        bytes: Box<[u8]>,
-        game: Option<OriginGame>,
-        language: Language,
-    ) -> Result<Self> {
-        Self::from_bytes(&bytes, game, language)
+    pub fn from_bytes_wasm(bytes: Box<[u8]>) -> Result<Self> {
+        Self::from_bytes(&bytes, None, Language::None)
     }
 
     #[wasm_bindgen(js_name = isValidSave)]

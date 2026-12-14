@@ -1,13 +1,12 @@
-import PK6 from '@openhome-core/pkm/PK6'
+import { PK1 } from '@openhome-core/pkm'
 import { Item } from '@openhome-core/resources/consts/Items'
 import { ORAS_TRANSFER_RESTRICTIONS } from '@openhome-core/resources/consts/TransferRestrictions'
 import {
   ConvertStrategy,
   ExtraFormIndex,
   Gen1SaveIntlRust,
-  Language,
   OriginGame,
-  Pk6Wasm,
+  Pk1IntlWasm,
 } from '@pkm-rs/pkg'
 import { OHPKM } from '../pkm/OHPKM'
 import { Result } from '../util/functional'
@@ -15,10 +14,10 @@ import { BoxAndSlot, WasmOfficialSave } from './interfaces'
 import { PathData } from './util/path'
 import { isRestricted } from './util/TransferRestrictions'
 
-export class Gen1Save extends WasmOfficialSave<Pk6Wasm, PK6, Gen1SaveIntlRust> {
+export class Gen1Save extends WasmOfficialSave<Pk1IntlWasm, PK1, Gen1SaveIntlRust> {
   WASM_SAVE_CLASS = Gen1SaveIntlRust
 
-  static pkmType = PK6
+  static pkmType = PK1
   static saveTypeAbbreviation = 'RBY INTL'
   static saveTypeID = 'RBY INTL'
 
@@ -30,7 +29,7 @@ export class Gen1Save extends WasmOfficialSave<Pk6Wasm, PK6, Gen1SaveIntlRust> {
 
   updatedBoxSlots: BoxAndSlot[] = []
 
-  constructor(path: PathData, bytes: Uint8Array, language: Language) {
+  constructor(path: PathData, bytes: Uint8Array) {
     super(Gen1SaveIntlRust.fromBytes(bytes))
     this.filePath = path
   }
@@ -45,8 +44,8 @@ export class Gen1Save extends WasmOfficialSave<Pk6Wasm, PK6, Gen1SaveIntlRust> {
     return Gen1SaveIntlRust.includesOrigin(origin)
   }
 
-  convertOhpkm(ohpkm: OHPKM, strategy: ConvertStrategy): Result<PK6> {
-    return PK6.fromOhpkm(ohpkm, strategy)
+  convertOhpkm(ohpkm: OHPKM, strategy: ConvertStrategy): Result<PK1> {
+    return PK1.fromOhpkm(ohpkm, strategy)
   }
 
   supportsMon(nationalDex: number, formNumber: number, extraFormIndex?: ExtraFormIndex): boolean {
@@ -57,7 +56,7 @@ export class Gen1Save extends WasmOfficialSave<Pk6Wasm, PK6, Gen1SaveIntlRust> {
     return itemIndex <= Item.FairyMemory
   }
 
-  monFromWasm(wasmMon: Pk6Wasm): PK6 {
-    return PK6.fromWasm(wasmMon)
+  monFromWasm(wasmMon: Pk1IntlWasm): PK1 {
+    return PK1.fromWasm(wasmMon)
   }
 }

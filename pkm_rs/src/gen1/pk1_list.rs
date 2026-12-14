@@ -55,10 +55,11 @@ impl<const SLOTS: usize, const PKM_SIZE: usize> Pk1BoxListRaw<SLOTS, PKM_SIZE> {
         Pk1StoredRaw::from_box_data(box_data, trainer_name, nickname)
     }
 
-    pub(crate) const fn set_pk1_at(&mut self, box_slot: BoxSlotIntl, mon: &Pk1StoredRaw) {
-        self.pkm_box_data[box_slot.to_usize()] = mon.box_data[0];
-        self.trainer_names[box_slot.to_usize()] = mon.trainer_names[0];
-        self.nicknames[box_slot.to_usize()] = mon.nicknames[0];
+    pub(crate) fn set_pk1_at(&mut self, box_slot: BoxSlotIntl, mon: &Pk1StoredRaw) {
+        self.pkm_box_data[box_slot.to_usize()] = mon.box_data();
+        self.trainer_names[box_slot.to_usize()] = mon.trainer_name();
+        self.nicknames[box_slot.to_usize()] = mon.nickname();
+        self.refresh_header();
     }
 
     pub fn replace_pk1_at(&mut self, box_slot: BoxSlotIntl, mon: &Pk1StoredRaw) -> Pk1StoredRaw {
@@ -109,28 +110,30 @@ impl<const SLOTS: usize, const PKM_SIZE: usize> Pk1BoxListRaw<SLOTS, PKM_SIZE> {
     pub fn condense_list(&mut self) {
         let mut next_empty = BoxSlotIntl::zero();
 
-        loop {
+        'outer: loop {
             while !self.slot_is_empty(next_empty) {
                 match next_empty.next() {
                     Some(next) => next_empty = next,
-                    None => return,
+                    None => break 'outer,
                 }
             }
 
             let Some(mut full_slot_search) = next_empty.next() else {
-                return;
+                break 'outer;
             };
 
             while self.slot_is_empty(full_slot_search) {
                 match full_slot_search.next() {
                     Some(next) => full_slot_search = next,
-                    None => return,
+                    None => break 'outer,
                 }
             }
 
             self.set_pk1_at(next_empty, &self.get_pk1_at(full_slot_search));
             self.clear_slot(full_slot_search);
         }
+
+        self.refresh_header();
     }
 
     pub fn refresh_header(&mut self) {

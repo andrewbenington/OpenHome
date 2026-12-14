@@ -7,7 +7,7 @@
       "request": "launch",
       "program": "${workspaceRoot}/src-tauri/target/debug/OpenHome",
       "cwd": "${workspaceRoot}",
-      "preLaunchTask": "frontend:dev",
+      "preLaunchTask": "frontend:dev"
     }
   ]
 }

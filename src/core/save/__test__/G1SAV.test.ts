@@ -1,6 +1,6 @@
-import { PK1 } from '@openhome-core/pkm'
 import { bytesToPKM } from '@openhome-core/pkm/FileImport'
 import { OHPKM } from '@openhome-core/pkm/OHPKM'
+import PK1 from '@openhome-core/pkm/PK1_JS'
 import { R } from '@openhome-core/util/functional'
 import { ConvertStrategies, ConvertStrategy } from '@pkm-rs/pkg'
 import assert, { fail } from 'assert'

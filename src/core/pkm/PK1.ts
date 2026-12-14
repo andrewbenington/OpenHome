@@ -9,7 +9,7 @@ import {
   OhpkmWasm,
   OriginGame,
   Pk1IntlWasm,
-  SpeciesLookup
+  SpeciesLookup,
 } from '@pkm-rs/pkg'
 import { FourMoves, ToBytesOptions } from '../util/types'
 import { PkmBuildOptions, PkmFromBytesOptions } from './types'
@@ -55,12 +55,10 @@ export default class PK1INTL implements PKMInterface {
     return this.inner.toPk1FileBytes().buffer as ArrayBuffer
   }
 
-
-
   get nationalDex() {
     return this.inner.nationalDex
   }
-  
+
   get heldItemIndex() {
     return this.inner.heldItemIndex ?? 0
   }
@@ -121,7 +119,9 @@ export default class PK1INTL implements PKMInterface {
   get movePP() {
     const movePP = Array.from(this.inner.move_pp)
     if (movePP.length !== 4) {
-      throw new Error(`PK1INTL WASM struct has move PP array length of ${movePP.length} (expected 4)`)
+      throw new Error(
+        `PK1INTL WASM struct has move PP array length of ${movePP.length} (expected 4)`
+      )
     }
 
     return movePP as FourMoves
@@ -163,7 +163,6 @@ export default class PK1INTL implements PKMInterface {
   get trainerFriendship() {
     return this.inner.pikachu_friendship
   }
-  
 
   get gameOfOrigin() {
     return this.inner.origin_game
@@ -190,7 +189,7 @@ export default class PK1INTL implements PKMInterface {
   get trainerGender() {
     return this.inner.trainerGender
   }
-  
+
   get heldItemName() {
     return this.inner.heldItemName ?? 'None'
   }

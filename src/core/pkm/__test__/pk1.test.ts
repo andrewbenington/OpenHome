@@ -8,7 +8,7 @@ import { TextDecoder } from 'node:util' // (ESM style imports)
 import path from 'path'
 import { beforeAll, describe, expect, test } from 'vitest'
 import { OHPKM } from '../OHPKM'
-import PK1 from '../PK1'
+import PK1 from '../PK1_JS'
 import { initializeWasm } from './init'
 ;(global as any).TextDecoder = TextDecoder
 
