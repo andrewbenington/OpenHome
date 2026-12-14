@@ -1160,6 +1160,10 @@ export function originalDataTagToMonFormat(tag: Tag): PkmFormat {
       return 'PK2'
     case Tag.Pk3:
       return 'PK3'
+    case Tag.Pk3Colo:
+      return 'COLOPKM'
+    case Tag.Pk3Xd:
+      return 'XDPKM'
     case Tag.Pk4:
       return 'PK4'
     case Tag.Pk5:

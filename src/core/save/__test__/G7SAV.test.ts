@@ -55,12 +55,9 @@ describe('gen 7 save files', () => {
 })
 
 describe('moon save file', () => {
-  let moonSav: Gen7AlolaSave
-  let saveBytes: Uint8Array
-
-  beforeAll(() => {
+  const buildMoonSave = () => {
     const savePath = saveTestFilePath('moon')
-    saveBytes = new Uint8Array(readFileSync(savePath))
+    const saveBytes = new Uint8Array(readFileSync(savePath))
 
     const parsedPath: PathData = {
       raw: 'save-files/moon',
@@ -70,20 +67,20 @@ describe('moon save file', () => {
       sep: '/',
     }
 
-    moonSav = new Gen7AlolaSave(parsedPath, saveBytes)
-  })
+    return new Gen7AlolaSave(parsedPath, saveBytes)
+  }
 
   test('should have expected trainer name', () => {
-    expect(moonSav.name).toBe('RoC')
+    expect(buildMoonSave().name).toBe('RoC')
   })
 
   test('output of to_bytes doesnt change', () => {
-    const writer = R.assert(moonSav.prepareWriter())
+    const writer = R.assert(buildMoonSave().prepareWriter())
     expect(xorChecksum16BitLe(writer.bytes)).toBe(0x3065)
   })
 
   test('first mon is as expected', () => {
-    expect(moonSav.getMonAt(0, 0)?.nickname === 'Bulbasaur')
+    expect(buildMoonSave().getMonAt(0, 0)?.nickname === 'Bulbasaur')
   })
 })
 

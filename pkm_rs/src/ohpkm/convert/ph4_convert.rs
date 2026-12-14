@@ -241,20 +241,22 @@ impl OhpkmConvert for Ph4 {
     fn from_ohpkm(_ohpkm: &OhpkmV2, _strategy: ConvertStrategy) -> Result<Self> {
         // Unused. Remove when this is no longer required.
         Err(Error::Other(
-            "PKH should not be used to create OHPKM".to_owned(),
+            "OHPKM should not be used to create a PKH, a read-only format in OpenHome".to_owned(),
         ))
     }
 
     fn bytes_to_stored(bytes: &[u8]) -> Result<StoredPkmBytes> {
-        bytes
-            .as_array()
-            .ok_or(Error::buffer_size_with_source(
+        if bytes.len() > home::PH4_PKM_MAX_SIZE {
+            return Err(Error::buffer_size_with_source(
                 "Pkh::OhpkmConvert::bytes_to_stored",
                 home::PH4_PKM_MAX_SIZE,
                 bytes.len(),
-            ))
-            .copied()
-            .map(Box::new)
-            .map(StoredPkmBytes::Ph4)
+            ));
+        }
+
+        let mut max_size_buffer = Box::new([0u8; home::PH4_PKM_MAX_SIZE]);
+        max_size_buffer[0..bytes.len()].copy_from_slice(bytes);
+
+        Ok(StoredPkmBytes::Ph4(max_size_buffer))
     }
 }
