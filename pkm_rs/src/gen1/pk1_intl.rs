@@ -353,3 +353,22 @@ impl crate::tests::PkhexJson for Pk1Intl {
         Ok(value)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use pkm_rs_types::{NationalDex, PkmType};
+
+    use crate::gen1::Pk1Intl;
+    use crate::ohpkm::{OhpkmConvert, OhpkmV2};
+    use crate::tests::TestResult;
+
+    #[test]
+    fn gen1_types_used_in_conversion() -> TestResult<()> {
+        let mon = OhpkmV2::new(NationalDex::Clefable as u16, 0)?;
+        let pk1 = Pk1Intl::from_ohpkm(&mon, Default::default())?;
+
+        assert_eq!(pk1.type1, PkmType::Normal);
+
+        Ok(())
+    }
+}

@@ -28,7 +28,7 @@ impl TypeGen1 {
             // 6: Unused bird type
             7 => Ok(PkmType::Bug),
             8 => Ok(PkmType::Ghost),
-            9 => Ok(PkmType::Steel),
+            // 9 => Ok(PkmType::Steel),
             // 10-19: Dummy 'normal' types
             20 => Ok(PkmType::Fire),
             21 => Ok(PkmType::Water),
@@ -37,7 +37,7 @@ impl TypeGen1 {
             24 => Ok(PkmType::Psychic),
             25 => Ok(PkmType::Ice),
             26 => Ok(PkmType::Dragon),
-            27 => Ok(PkmType::Dark),
+            // 27 => Ok(PkmType::Dark),
             _ => Err(InvalidGen1Type(self.0)),
         }
     }
@@ -53,7 +53,7 @@ impl TypeGen1 {
             // 6: Unused bird type
             PkmType::Bug => Ok(Self(7)),
             PkmType::Ghost => Ok(Self(8)),
-            PkmType::Steel => Ok(Self(9)),
+            // PkmType::Steel => Ok(Self(9)),
             // 10-19: Dummy 'normal' types
             PkmType::Fire => Ok(Self(20)),
             PkmType::Water => Ok(Self(21)),
@@ -62,7 +62,7 @@ impl TypeGen1 {
             PkmType::Psychic => Ok(Self(24)),
             PkmType::Ice => Ok(Self(25)),
             PkmType::Dragon => Ok(Self(26)),
-            PkmType::Dark => Ok(Self(27)),
+            // PkmType::Dark => Ok(Self(27)),
             _ => Err(pkm_rs_types::Error::UnsupportedType(modern).into()),
         }
     }

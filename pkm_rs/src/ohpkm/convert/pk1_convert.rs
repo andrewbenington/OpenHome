@@ -2,6 +2,7 @@ use pkm_rs_resources::items::ItemGen1;
 use pkm_rs_resources::lookup;
 use pkm_rs_resources::metadata_source::MetadataSource;
 use pkm_rs_resources::natures::NatureIndex;
+use pkm_rs_resources::species::metadata_table::metadata_reader_for;
 use pkm_rs_resources::stats::calculate_stats_gen1;
 use pkm_rs_types::{AbilityNumber, BinaryGender, Language, NationalDex, OriginGame, PokeDate};
 
@@ -15,7 +16,7 @@ use crate::ohpkm;
 use crate::ohpkm::OhpkmV2;
 use crate::ohpkm::data_sections::GameboyData;
 use crate::ohpkm::data_sections::pkm_bytes::{StoredPkmBytes, copy_to_sized_array_pk1};
-use crate::result::Result;
+use crate::result::{Error, Result};
 use crate::strings::Gen1StringIntl;
 use crate::traits::IsShiny;
 use crate::{format::PkmFormat, traits::HasSpeciesAndForm};
@@ -106,9 +107,15 @@ impl OhpkmConvert for Pk1Intl {
             nickname = original_pk1.nickname;
         }
 
-        let form_metadata = ohpkm.get_form_metadata();
+        let national_dex = ohpkm.species_and_form().get_ndex();
 
-        let type1 = form_metadata.type_1();
+        // metadata_reader_for(MetadataSource::Yellow, national_dex as u16, 0);
+        let form_metadata = metadata_reader_for(MetadataSource::Yellow, national_dex as u16, 0)
+            .ok_or(Error::Other(format!(
+                "Pokémon Yellow metadata missing for national dex {national_dex}"
+            )))?;
+
+        let (type1, type2) = form_metadata.types();
 
         // Gen 1/2 can't support level 1 mons with medium slow growth rate
         let level = ohpkm.calculate_level().max(2);
@@ -119,7 +126,6 @@ impl OhpkmConvert for Pk1Intl {
                 .get_min_exp_for_level(level),
         );
 
-        let national_dex = ohpkm.species_and_form().get_ndex();
         let dvs = ohpkm.dvs();
         let evs = ohpkm.evs_g12().unwrap_or_default();
         let current_hp = match calculate_stats_gen1(national_dex, dvs, &evs, level as u16) {
@@ -147,7 +153,7 @@ impl OhpkmConvert for Pk1Intl {
             level_stored: level,
             status_condition: 0,
             type1,
-            type2: form_metadata.type_2().unwrap_or(type1),
+            type2: type2.unwrap_or(type1),
             held_item_index: ItemGen1::from_modern_index(ohpkm.held_item_index()),
             moves: ohpkm
                 .moves()

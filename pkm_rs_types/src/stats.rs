@@ -648,7 +648,7 @@ impl Dvs {
 
     pub fn from_ivs(ivs: &Ivs, is_shiny: bool, unown_letter: Option<u16>) -> Self {
         let dvs = if is_shiny {
-            let mut atk_dv = (ivs.get_atk() - 1).div_ceil(2);
+            let mut atk_dv = iv_to_dv(ivs.get_atk() as u8);
 
             if (atk_dv & 0b11) == 0b01 {
                 atk_dv += 1
