@@ -572,6 +572,17 @@ mod tests {
   }
 
   #[test]
+  fn assert_items_render_properly() -> std::result::Result<(), Box<dyn std::error::Error>> {
+
+    let save = get_polished_crystal_save()?;
+    const LUCKY_EGG_ID : u16 = 231;
+
+    assert_eq!(mon_at(&save, 18, 4)?.unwrap().held_item_index, LUCKY_EGG_ID);
+
+    Ok(())
+  }
+
+  #[test]
   fn valid_trainer_data() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let save = get_polished_crystal_save()?;
 

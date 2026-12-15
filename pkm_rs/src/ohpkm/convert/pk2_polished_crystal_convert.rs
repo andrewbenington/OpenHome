@@ -36,14 +36,12 @@ use strum::EnumProperty;
 #[cfg(feature = "wasm")]
 impl OhpkmConvert for PK2PolishedCrystal {
   fn to_main_data(&self) -> ohpkm::data_sections::MainDataV2 {
-    let national_item_index = convert_polished_to_national_item_index(PolishedItemIndex::from(self.held_item_index)).get();
-
 
     ohpkm::data_sections::MainDataV2 {
       personality_value: self.personality_value,
-      encryption_constant: self.encryption_constant as u32,
+      encryption_constant: self.encryption_constant,
       species_form: self.species_and_form,
-      held_item_index: national_item_index.unwrap_or(0),
+      held_item_index: self.held_item_index,
       trainer_id: self.trainer_id,
       secret_id: self.secret_id,
       exp: self.exp,
@@ -87,8 +85,6 @@ impl OhpkmConvert for PK2PolishedCrystal {
       encryption_constant: ohpkm.encryption_constant(),
       sanity: 0,
       checksum: 0,
-
-      // Should be stored relative to Polished Crystal's dex.
       species_and_form: ohpkm.species_and_form(),
       held_item_index: ohpkm.held_item_index(),
       trainer_id: ohpkm.trainer_id(),
