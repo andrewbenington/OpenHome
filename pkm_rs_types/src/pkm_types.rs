@@ -24,7 +24,7 @@ use pkm_rs_types::randomize::Randomize;
 #[cfg_attr(feature = "randomize", derive(Randomize))]
 #[cfg_attr(feature = "wasm", derive(Tsify))]
 #[derive(
-    Debug, Default, EnumString, Display, Serialize, Deserialize, PartialEq, Eq, Clone, Copy,
+    Debug, Default, EnumString, Display, Serialize, Deserialize, PartialEq, Eq, Clone, Copy, Hash
 )]
 #[repr(u8)]
 pub enum PkmType {

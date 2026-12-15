@@ -47,7 +47,7 @@ impl Display for Error {
             } => {
                 let species_metadata = national_dex.get_species_metadata();
                 format!(
-                    "Invalid form index {form_index} for Pokémon {} (must be <= {})",
+                    "Invalid form index {form_index} for Pokémon {} (must be < {})",
                     pkhex_text::species_name_en(*national_dex),
                     species_metadata.forms.len()
                 )

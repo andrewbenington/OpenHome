@@ -22,3 +22,4 @@ pub trait IsShiny {
 
 pub use pkm_rs_derive::IsShiny4096;
 pub use pkm_rs_derive::IsShiny8192;
+pub use pkm_rs_derive::IsShinyPolishedCrystal;

@@ -1,12 +1,14 @@
 pub mod gen2;
 pub mod gen3_gba;
 pub mod gen4;
+pub mod gen2_polished_crystal;
 
 use pkm_rs_types::OriginGame;
 
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
 
+#[derive(Eq, Hash, PartialEq)]
 pub enum Location {
     // General
     LinkTrade,
@@ -232,7 +234,6 @@ pub enum Location {
     SkyPillar,
     SecretBase,
     Ferry,
-    FarawawayIsland,
     VictoryRoadHoenn,
     SafariZoneHoenn,
     PokemonLeagueHoenn,
@@ -338,7 +339,7 @@ pub enum Location {
     PrismTower,
     LysandreLabs,
 
-    // Other
+    // Other (since there are multiples of these)
     DiglettsCave,
     SafariZone,
     PokemonLeague,
@@ -348,6 +349,73 @@ pub enum Location {
     PowerPlant,
     GameCorner,
     RotomsRoom,
+
+    // Sinjoh
+    SinjohRuins,
+    MystriStage,
+
+    // Johto (Polished Crystal only)
+    CherrygroveBay,
+    VioletOutskirts,
+    ValenciaIsland,
+    Route49,
+    DimCave,
+    Underground,
+    CeruleanCape,
+    SilverCave,
+    QuietCave,
+    YellowForest,
+    SnowtopMountain,
+    RuggedRoad,
+    BellchimeTrail,
+    Route35Coast,
+    MagnetTunnel,
+    GoldenrodHarbor,
+    MurkySwamp,
+    StormyBeach,
+    Route34Coast,
+    Route32Coast,
+
+    // Johto (in HGSS onwards)
+    CliffCave,
+    CliffEdgeGate,
+    LavRadioTower,
+
+    // Kanto (continued)
+    CinnabarVolcano,
+
+    // Kanto (
+    PokemonLeagueGate,
+    PokemonLab,
+    HouseOfSouls, // Note that this is also in HGSS; need a PR to rectify this
+
+    // Kanto (Polished Crystal only)
+    CeladonUniversity,
+
+    // Sevii Islands
+    FarawayIsland,
+    NavelRock,
+
+    // Orange Islands
+    LightningIsland,
+    IceIsland,
+    FireIsland,
+    ShamoutiCoast,
+    WarmBeach,
+    ShamoutiTunnel,
+    ShrineRuins,
+    NoisyForest,
+    RockyBeach,
+    BeautifulBeach,
+    ShamoutiIsland,
+    ScaryCave,
+    UragaChannel,
+    LuckyIsland,
+
+    // Other
+    FastShip, // Since this can be in Kanto OR Johto
+
+    // Location unknown
 }
 
 pub const CANT_TELL_GEN2: u16 = 126;
@@ -598,7 +666,7 @@ impl Location {
             "Sky Pillar" => Some(SkyPillar),
             "Secret Base" => Some(SecretBase),
             "Ferry" => Some(Ferry),
-            "Faraway Island" => Some(FarawawayIsland),
+            "Faraway Island" => Some(FarawayIsland),
             "Team Aqua Hideout" => Some(TeamAquaHideout),
             "Aqua Hideout" => Some(TeamAquaHideout),
             "Team Magma Hideout" => Some(TeamMagmaHideout),
