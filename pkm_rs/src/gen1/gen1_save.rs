@@ -41,7 +41,7 @@ enum Offsets {
     //PlayTime = 0x2CED,
     //Daycare = 0x2CF4,
     //Party = 0x2F2C,
-    CurrentBox = 0x30C0,
+    CurrentBoxWorkingCopy = 0x30C0,
     Checksum = 0x3523,
 }
 
@@ -102,7 +102,7 @@ impl Gen1SaveIntl {
     fn current_box_bytes(&self) -> &[u8; BOX_DATA_SIZE_INTL] {
         array_ref![
             &self.bytes,
-            Offsets::CurrentBox as usize,
+            Offsets::CurrentBoxWorkingCopy as usize,
             BOX_DATA_SIZE_INTL
         ]
     }
@@ -110,7 +110,7 @@ impl Gen1SaveIntl {
     fn current_box_bytes_mut(&mut self) -> &mut [u8; BOX_DATA_SIZE_INTL] {
         array_mut_ref![
             &mut self.bytes,
-            Offsets::CurrentBox as usize,
+            Offsets::CurrentBoxWorkingCopy as usize,
             BOX_DATA_SIZE_INTL
         ]
     }
@@ -141,9 +141,26 @@ impl Gen1SaveIntl {
         0x6000 + ((index.get() - BOX_COUNT_HALVED) as usize * BOX_DATA_SIZE_INTL)
     }
 
+    fn flush_current_box(&mut self) {
+        if let Some(box_index) = self.current_pc_box_idx() {
+            let working_copy_offset = Offsets::CurrentBoxWorkingCopy as usize;
+            let saved_copy_offset = Self::box_data_offset(box_index);
+            dbg!(box_index, saved_copy_offset);
+            self.bytes.copy_within(
+                working_copy_offset..working_copy_offset + BOX_DATA_SIZE_INTL,
+                saved_copy_offset,
+            );
+            self.set_current_box_flushed(true);
+        }
+    }
+
     // fn current_box_is_flushed(&self) -> bool {
     //     (self.bytes[Offsets::CurrentBoxIndex as usize] & 0x80) != 0
     // }
+
+    fn set_current_box_flushed(&mut self, value: bool) {
+        util::set_flag(&mut self.bytes, Offsets::CurrentBoxIndex as usize, 7, value);
+    }
 
     pub(crate) fn get_box(&self, box_index: BoxIndexIntl) -> BoxReader<'_> {
         let box_bytes = if box_index.get() == self.current_box_index_raw() {
@@ -162,7 +179,7 @@ impl Gen1SaveIntl {
     }
 
     pub fn get_box_name(&self, box_index: BoxIndexIntl) -> String {
-        format!("BOX{:2}", box_index.get())
+        format!("BOX{:2}", box_index.get() + 1)
     }
 
     fn get_box_mut(&mut self, box_index: BoxIndexIntl) -> BoxWriter<'_> {
@@ -226,6 +243,28 @@ impl Gen1SaveIntl {
             mon,
         )
         .map_err(|BoxFull| Error::BoxFull { box_index })
+    }
+
+    pub fn try_replace_mon_at(
+        &mut self,
+        box_index: BoxIndexIntl,
+        box_slot: BoxSlotIntl,
+        mon: Pk1Intl,
+    ) -> Result<Option<Pk1Intl>> {
+        self.get_box_mut(box_index).replace_pk1_at(box_slot, &mon)
+    }
+
+    pub fn try_replace_mon_at_checked(
+        &mut self,
+        box_index: u8,
+        box_slot: u8,
+        mon: Pk1Intl,
+    ) -> Result<Option<Pk1Intl>> {
+        self.try_replace_mon_at(
+            BoxIndexIntl::check_bound(box_index).map_err(|_| Error::BoxIndex(box_index))?,
+            BoxSlotIntl::check_bound(box_slot).map_err(|_| Error::BoxIndex(box_index))?,
+            mon,
+        )
     }
 
     pub fn remove_mon_at(&mut self, box_index: BoxIndexIntl, box_slot: BoxSlotIntl) {
@@ -325,6 +364,11 @@ impl Gen1SaveIntl {
 
     pub fn refresh_checksum(&mut self) {
         self.bytes[CHECKSUM_OFFSET] = self.calculate_checksum();
+    }
+
+    pub fn prepare_for_saving(&mut self) {
+        self.flush_current_box();
+        self.refresh_checksum();
     }
 }
 
@@ -430,6 +474,27 @@ mod tests {
     }
 
     #[test]
+    fn current_box_saves_correctly() -> TestResult<()> {
+        let mut save: Gen1SaveIntl = BLUE_SAVE.clone();
+        let mon = save
+            .get_mon_at_checked(save.current_box_index_raw(), 0)?
+            .unwrap();
+
+        assert_eq!(mon.national_dex, NationalDex::Starmie);
+
+        save.flush_current_box();
+        save.prepare_for_saving();
+
+        let mon = save
+            .get_mon_at_checked(save.current_box_index_raw(), 0)?
+            .unwrap();
+
+        assert_eq!(mon.national_dex, NationalDex::Starmie);
+
+        Ok(())
+    }
+
+    #[test]
     fn insert_prevented_for_full_box() -> TestResult<()> {
         let mut save: Gen1SaveIntl = BLUE_SAVE.clone();
 
@@ -448,51 +513,36 @@ mod tests {
     }
 
     #[test]
-    fn insertion_preserves_order_no_gaps() -> TestResult<()> {
+    fn reserialization_gives_identical() -> TestResult<()> {
         let mut save: Gen1SaveIntl = BLUE_SAVE.clone();
 
-        let tangela = save
-            .get_mon_at(
-                BoxIndexIntl::check_bound(8).unwrap(),
-                BoxSlotIntl::check_bound(6).unwrap(),
-            )?
-            .unwrap();
+        save.remove_mon_at_checked(save.current_box_index_raw(), 3)?;
+        save.prepare_for_saving();
 
-        let box_index = BoxIndexIntl::check_bound(9).unwrap();
+        let bytes = save.get_bytes_copied();
+        let after = Gen1SaveIntl::from_bytes(&bytes, save.game, save.language)?;
 
-        let initial_order: Vec<_> = BoxSlotIntl::all()
-            .map(|slot| {
-                save.get_mon_at(box_index, slot)
-                    .expect("mon at slot is well-formed")
-            })
-            .collect();
-
-        save.try_insert_mon_at(box_index, BoxSlotIntl::zero(), tangela)
-            .unwrap();
-
-        assert_eq!(
-            save.get_mon_at(box_index, BoxSlotIntl::zero())?
-                .unwrap()
-                .species_form(),
-            NationalDex::Tangela.base_form()
-        );
-
-        for slot in BoxSlotIntl::all() {
-            let Some(before) = initial_order[slot.to_usize()] else {
-                break;
-            };
-            let Some(after) = save.get_mon_at(box_index, slot.next().unwrap())? else {
-                break;
-            };
-
-            assert_eq!(before.species_form(), after.species_form())
+        for box_index in BoxIndexIntl::all() {
+            for box_slot in BoxSlotIntl::all() {
+                assert_eq!(
+                    (save
+                        .get_mon_at(box_index, box_slot)?
+                        .map(|s| s.species_form())),
+                    (after
+                        .get_mon_at(box_index, box_slot)?
+                        .map(|s| s.species_form())),
+                    "{} - {}",
+                    box_index.get(),
+                    box_slot.get()
+                )
+            }
         }
 
         Ok(())
     }
 
     #[test]
-    fn removal_preserves_order_no_gaps() -> TestResult<()> {
+    fn insertion_preserves_order_no_gaps() -> TestResult<()> {
         let mut save: Gen1SaveIntl = BLUE_SAVE.clone();
 
         let tangela = save

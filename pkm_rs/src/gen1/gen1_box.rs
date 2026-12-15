@@ -151,6 +151,20 @@ impl<'a> BoxWriter<'a> {
         Ok(())
     }
 
+    pub fn replace_pk1_at(
+        &mut self,
+        box_slot: BoxSlotIntl,
+        mon: &Pk1Intl,
+    ) -> Result<Option<Pk1Intl>> {
+        let mon = Pk1StoredRaw::try_from(mon)?;
+        let replaced = self.raw.replace_pk1_at(box_slot, &mon);
+        self.pk1_from_stored(&replaced)
+    }
+
+    fn pk1_from_stored(&self, stored: &Pk1StoredRaw) -> Result<Option<Pk1Intl>> {
+        Pk1Intl::from_stored_and_save_ctx(stored, self).map(Some)
+    }
+
     pub fn remove_pk1_at(&mut self, box_slot: BoxSlotIntl) {
         self.raw.remove_mon_at(box_slot);
     }

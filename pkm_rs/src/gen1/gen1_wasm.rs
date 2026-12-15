@@ -6,7 +6,7 @@ use crate::gen1::{
     Gen1SaveContext, Pk1Intl,
 };
 use crate::ohpkm::{OhpkmConvert, OhpkmV2};
-use crate::result::{Error, Result};
+use crate::result::{Error, Result, StdResult};
 use crate::traits::{HasSpeciesAndForm, IsShiny};
 
 use pkm_rs_types::{
@@ -230,7 +230,11 @@ impl Gen1SaveIntl {
         mon: Option<Pk1Intl>,
     ) -> Result<()> {
         match mon {
-            Some(mon) => self.try_insert_mon_at_checked(box_index, box_slot, mon),
+            Some(mon) => {
+                self.try_replace_mon_at_checked(box_index, box_slot, mon)?;
+
+                Ok(())
+            }
             None => self.remove_mon_at_checked(box_index, box_slot),
         }
     }
@@ -351,7 +355,23 @@ impl Gen1SaveIntl {
 
     #[wasm_bindgen(js_name = prepareBytesForSaving)]
     pub fn prepare_bytes_for_saving_wasm(&mut self) -> Box<[u8]> {
-        self.refresh_checksum();
+        self.prepare_for_saving();
         self.get_bytes_copied().into_boxed_slice()
     }
+
+    #[wasm_bindgen(js_name = getDisplayData)]
+    pub fn display_data(&self) -> StdResult<js_sys::Object, JsValue> {
+        let obj = js_sys::Object::new();
+        add_string(&obj, "Current Box", self.current_box_index_raw())?;
+
+        Ok(obj)
+    }
+}
+
+fn add_string(
+    obj: &js_sys::Object,
+    key: impl Into<JsValue>,
+    value: impl ToString,
+) -> StdResult<bool, JsValue> {
+    js_sys::Reflect::set(obj, &key.into(), &value.to_string().into())
 }

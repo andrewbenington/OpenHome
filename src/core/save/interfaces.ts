@@ -550,6 +550,7 @@ export abstract class WasmOfficialSave<
   }
 
   getBoxCount(): number {
+    console.log(this.MAX_BOX_COUNT)
     return this.MAX_BOX_COUNT
   }
 
