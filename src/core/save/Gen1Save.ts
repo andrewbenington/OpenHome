@@ -1,6 +1,9 @@
 import { PK1 } from '@openhome-core/pkm'
 import { Item } from '@openhome-core/resources/consts/Items'
-import { ORAS_TRANSFER_RESTRICTIONS } from '@openhome-core/resources/consts/TransferRestrictions'
+import {
+  GEN1_TRANSFER_RESTRICTIONS,
+  ORAS_TRANSFER_RESTRICTIONS,
+} from '@openhome-core/resources/consts/TransferRestrictions'
 import {
   ConvertStrategy,
   ExtraFormIndex,
@@ -11,6 +14,7 @@ import {
 import { OHPKM } from '../pkm/OHPKM'
 import { Result } from '../util/functional'
 import { BoxAndSlot, WasmOfficialSave } from './interfaces'
+import { LookupType } from './types'
 import { PathData } from './util/path'
 import { isRestricted } from './util/TransferRestrictions'
 
@@ -20,6 +24,8 @@ export class Gen1Save extends WasmOfficialSave<Pk1IntlWasm, PK1, Gen1SaveIntlRus
   static pkmType = PK1
   static saveTypeAbbreviation = 'RBY INTL'
   static saveTypeID = 'RBY INTL'
+  static transferRestrictions = GEN1_TRANSFER_RESTRICTIONS
+  static lookupType: LookupType = 'gen12'
 
   filePath: PathData
   fileCreated?: Date

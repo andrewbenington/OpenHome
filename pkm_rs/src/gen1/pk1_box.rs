@@ -150,6 +150,10 @@ impl<'a> BoxWriter<'a> {
 
         Ok(())
     }
+
+    pub fn remove_pk1_at(&mut self, box_slot: BoxSlotIntl) {
+        self.raw.remove_mon_at(box_slot);
+    }
 }
 
 impl<'a> Gen1SaveContext for BoxWriter<'a> {

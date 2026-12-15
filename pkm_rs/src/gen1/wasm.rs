@@ -1,6 +1,5 @@
 use crate::convert_strategy::ConvertStrategy;
 use crate::gen1::gen1_save::Gen1SaveIntl;
-use crate::gen1::pk1_list::BoxFull;
 use crate::gen1::pk1_stored::Pk1StoredRaw;
 use crate::gen1::{
     BOX_COLS_INTL, BOX_COUNT_INTL_U8, BOX_ROWS_INTL, BOX_SLOTS_INTL_U8, BoxIndexIntl,
@@ -224,17 +223,16 @@ impl Gen1SaveIntl {
     }
 
     #[wasm_bindgen(js_name = setMonAt)]
-    pub fn set_mon_at_wasm(&mut self, box_index: u8, box_slot: u8, mon: Pk1Intl) -> Result<()> {
-        self.try_insert_mon_at(
-            box_index
-                .try_into()
-                .map_err(|BoundViolated| Error::BoxIndex(box_index))?,
-            box_slot
-                .try_into()
-                .map_err(|BoundViolated| Error::BoxSlot(box_slot))?,
-            mon,
-        )
-        .map_err(|BoxFull| Error::BoxFull { box_index })
+    pub fn set_mon_at_wasm(
+        &mut self,
+        box_index: u8,
+        box_slot: u8,
+        mon: Option<Pk1Intl>,
+    ) -> Result<()> {
+        match mon {
+            Some(mon) => self.try_insert_mon_at_checked(box_index, box_slot, mon),
+            None => self.remove_mon_at_checked(box_index, box_slot),
+        }
     }
 
     #[wasm_bindgen(js_name = fromBytes)]

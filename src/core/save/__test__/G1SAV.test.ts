@@ -1,18 +1,18 @@
 import { bytesToPKM } from '@openhome-core/pkm/FileImport'
 import { OHPKM } from '@openhome-core/pkm/OHPKM'
-import PK1 from '@openhome-core/pkm/PK1_JS'
+import PK1 from '@openhome-core/pkm/PK1'
 import { R } from '@openhome-core/util/functional'
 import { ConvertStrategies, ConvertStrategy } from '@pkm-rs/pkg'
 import assert, { fail } from 'assert'
 import fs from 'fs'
 import path from 'path'
 import { beforeAll, expect, test } from 'vitest'
-import { G1SAV } from '../G1SAV'
+import { Gen1Save } from '../Gen1Save'
 import { buildUnknownSaveFile } from '../util/load'
 import { emptyPathData } from '../util/path'
 import { initializeWasm } from './init'
 
-let blueSaveFile: G1SAV
+let blueSaveFile: Gen1Save
 let slowbroOH: OHPKM
 
 beforeAll(initializeWasm)
@@ -29,12 +29,12 @@ beforeAll(() => {
   const result = buildUnknownSaveFile(
     emptyPathData,
     new Uint8Array(fs.readFileSync(saveTestFilePath('blue.sav'))),
-    [G1SAV]
+    [Gen1Save]
   )
 
   assert(R.isOk(result))
 
-  blueSaveFile = result.data as G1SAV
+  blueSaveFile = result.data as Gen1Save
 
   slowbroOH = bytesToPKM(
     new Uint8Array(fs.readFileSync(pkmTestFilePath('ohpkm', 'slowbro.ohpkm'))),
@@ -43,94 +43,101 @@ beforeAll(() => {
 })
 
 test('pc box decoded correctly', () => {
-  expect(blueSaveFile.boxes[7].boxSlots[0]?.nickname).toEqual('KABUTOPS')
-  expect(blueSaveFile.boxes[7].boxSlots[1]?.nickname).toEqual('AERODACTYL')
-  expect(blueSaveFile.boxes[7].boxSlots[9]?.nickname).toEqual('MEWTWO')
-  expect(blueSaveFile.boxes[7].boxSlots[10]?.nickname).toEqual('MEW')
+  expect(blueSaveFile.getMonAt(7, 0)?.nickname).toEqual('KABUTOPS')
+  expect(blueSaveFile.getMonAt(7, 1)?.nickname).toEqual('AERODACTYL')
+  expect(blueSaveFile.getMonAt(7, 9)?.nickname).toEqual('MEWTWO')
+  expect(blueSaveFile.getMonAt(7, 10)?.nickname).toEqual('MEW')
 })
 
 test('removing mon shifts others in box', () => {
-  const result1 = buildUnknownSaveFile(emptyPathData, new Uint8Array(blueSaveFile.bytes), [G1SAV])
+  const result1 = buildUnknownSaveFile(emptyPathData, new Uint8Array(blueSaveFile.bytes), [
+    Gen1Save,
+  ])
 
   if (R.isErr(result1)) {
     fail(result1.error)
   }
 
-  const modifiedSaveFile1 = result1.data as G1SAV
+  const modifiedSaveFile1 = result1.data as Gen1Save
 
-  modifiedSaveFile1.boxes[7].boxSlots[0] = undefined
+  modifiedSaveFile1.setMonAt(7, 0, undefined)
   modifiedSaveFile1.updatedBoxSlots.push({ box: 7, boxSlot: 0 })
   modifiedSaveFile1.prepareForSaving()
 
   const result2 = buildUnknownSaveFile(emptyPathData, new Uint8Array(modifiedSaveFile1.bytes), [
-    G1SAV,
+    Gen1Save,
   ])
 
   if (R.isErr(result2)) {
     fail(result2.error)
   }
 
-  const modifiedSaveFile2 = result2.data as G1SAV
+  const modifiedSaveFile2 = result2.data as Gen1Save
 
-  expect(modifiedSaveFile2.boxes[7].boxSlots[0]?.nickname).toEqual('AERODACTYL')
-  expect(modifiedSaveFile2.boxes[7].boxSlots[9]?.nickname).toEqual('MEW')
-  expect(modifiedSaveFile2.boxes[7].boxSlots[10]).toEqual(undefined)
+  expect(modifiedSaveFile2.getMonAt(7, 0)?.nickname).toEqual('AERODACTYL')
+  expect(modifiedSaveFile2.getMonAt(7, 9)?.nickname).toEqual('MEW')
+  expect(modifiedSaveFile2.getMonAt(7, 10)).toEqual(undefined)
 })
 
 test('inserting mon works', () => {
-  const result1 = buildUnknownSaveFile(emptyPathData, new Uint8Array(blueSaveFile.bytes), [G1SAV])
+  const result1 = buildUnknownSaveFile(emptyPathData, new Uint8Array(blueSaveFile.bytes), [
+    Gen1Save,
+  ])
 
   if (R.isErr(result1)) {
     fail(result1.error)
   }
-  const modifiedSaveFile1 = result1.data as G1SAV
-
-  modifiedSaveFile1.boxes[7].boxSlots[11] = R.assert(
-    PK1.fromOhpkm(slowbroOH, ConvertStrategies.getDefault())
+  const modifiedSaveFile1 = result1.data as Gen1Save
+  modifiedSaveFile1.setMonAt(
+    7,
+    11,
+    R.assert(PK1.fromOhpkm(slowbroOH, ConvertStrategies.getDefault()))
   )
   modifiedSaveFile1.updatedBoxSlots.push({ box: 7, boxSlot: 0 })
   modifiedSaveFile1.prepareForSaving()
 
   const result2 = buildUnknownSaveFile(emptyPathData, new Uint8Array(modifiedSaveFile1.bytes), [
-    G1SAV,
+    Gen1Save,
   ])
 
   if (R.isErr(result2)) {
     fail(result2.error)
   }
 
-  const modifiedSaveFile2 = result2.data as G1SAV
+  const modifiedSaveFile2 = result2.data as Gen1Save
 
-  expect(modifiedSaveFile2.boxes[7].boxSlots[0]?.nickname).toEqual('KABUTOPS')
-  expect(modifiedSaveFile2.boxes[7].boxSlots[10]?.nickname).toEqual('MEW')
-  expect(modifiedSaveFile2.boxes[7].boxSlots[11]?.nickname).toEqual('SLOWBRO')
+  expect(modifiedSaveFile2.getMonAt(7, 0)?.nickname).toEqual('KABUTOPS')
+  expect(modifiedSaveFile2.getMonAt(7, 10)?.nickname).toEqual('MEW')
+  expect(modifiedSaveFile2.getMonAt(7, 11)?.nickname).toEqual('SLOWBRO')
 })
 
 test('inserting mon with game capitalization gives correct nickname', () => {
-  const result1 = buildUnknownSaveFile(emptyPathData, new Uint8Array(blueSaveFile.bytes), [G1SAV])
+  const result1 = buildUnknownSaveFile(emptyPathData, new Uint8Array(blueSaveFile.bytes), [
+    Gen1Save,
+  ])
 
   if (R.isErr(result1)) {
     fail(result1.error)
   }
-  const modifiedSaveFile1 = result1.data as G1SAV
+  const modifiedSaveFile1 = result1.data as Gen1Save
 
   const modernStrategy: ConvertStrategy = {
     ...ConvertStrategies.getDefault(),
     nickname__capitalization: 'Modern',
   }
-  modifiedSaveFile1.boxes[7].boxSlots[11] = R.assert(PK1.fromOhpkm(slowbroOH, modernStrategy))
+  modifiedSaveFile1.setMonAt(7, 11, R.assert(PK1.fromOhpkm(slowbroOH, modernStrategy)))
   modifiedSaveFile1.updatedBoxSlots.push({ box: 7, boxSlot: 0 })
   modifiedSaveFile1.prepareForSaving()
 
   const result2 = buildUnknownSaveFile(emptyPathData, new Uint8Array(modifiedSaveFile1.bytes), [
-    G1SAV,
+    Gen1Save,
   ])
 
   if (R.isErr(result2)) {
     fail(result2.error)
   }
 
-  const modifiedSaveFile2 = result2.data as G1SAV
+  const modifiedSaveFile2 = result2.data as Gen1Save
 
-  expect(modifiedSaveFile2.boxes[7].boxSlots[11]?.nickname).toEqual('Slowbro')
+  expect(modifiedSaveFile2.getMonAt(7, 11)?.nickname).toEqual('Slowbro')
 })

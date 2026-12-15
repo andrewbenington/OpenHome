@@ -214,14 +214,25 @@ impl Gen1SaveIntl {
         box_slot: u8,
         mon: Pk1Intl,
     ) -> Result<()> {
-        self.get_box_mut(
+        self.try_insert_mon_at(
             BoxIndexIntl::check_bound(box_index).map_err(|_| Error::BoxIndex(box_index))?,
-        )
-        .insert_pk1_at(
             BoxSlotIntl::check_bound(box_slot).map_err(|_| Error::BoxIndex(box_index))?,
-            &mon,
+            mon,
         )
         .map_err(|BoxFull| Error::BoxFull { box_index })
+    }
+
+    pub fn remove_mon_at(&mut self, box_index: BoxIndexIntl, box_slot: BoxSlotIntl) {
+        self.get_box_mut(box_index).remove_pk1_at(box_slot)
+    }
+
+    pub fn remove_mon_at_checked(&mut self, box_index: u8, box_slot: u8) -> Result<()> {
+        self.remove_mon_at(
+            BoxIndexIntl::check_bound(box_index).map_err(|_| Error::BoxIndex(box_index))?,
+            BoxSlotIntl::check_bound(box_slot).map_err(|_| Error::BoxIndex(box_index))?,
+        );
+
+        Ok(())
     }
 
     pub fn trainer_name(&self) -> &Gen1StringIntl {
@@ -442,8 +453,51 @@ mod tests {
             .unwrap();
 
         assert_eq!(
-            save.get_mon_at(box_index, BoxSlotIntl::zero())
+            save.get_mon_at(box_index, BoxSlotIntl::zero())?
                 .unwrap()
+                .species_form(),
+            NationalDex::Tangela.base_form()
+        );
+
+        for slot in BoxSlotIntl::all() {
+            let Some(before) = initial_order[slot.to_usize()] else {
+                break;
+            };
+            let Some(after) = save.get_mon_at(box_index, slot.next().unwrap())? else {
+                break;
+            };
+
+            assert_eq!(before.species_form(), after.species_form())
+        }
+
+        Ok(())
+    }
+
+    #[test]
+    fn removal_preserves_order_no_gaps() -> TestResult<()> {
+        let mut save: Gen1SaveIntl = BLUE_SAVE.clone();
+
+        let tangela = save
+            .get_mon_at(
+                BoxIndexIntl::check_bound(8).unwrap(),
+                BoxSlotIntl::check_bound(6).unwrap(),
+            )?
+            .unwrap();
+
+        let box_index = BoxIndexIntl::check_bound(9).unwrap();
+
+        let initial_order: Vec<_> = BoxSlotIntl::all()
+            .map(|slot| {
+                save.get_mon_at(box_index, slot)
+                    .expect("mon at slot is well-formed")
+            })
+            .collect();
+
+        save.try_insert_mon_at(box_index, BoxSlotIntl::zero(), tangela)
+            .unwrap();
+
+        assert_eq!(
+            save.get_mon_at(box_index, BoxSlotIntl::zero())?
                 .unwrap()
                 .species_form(),
             NationalDex::Tangela.base_form()

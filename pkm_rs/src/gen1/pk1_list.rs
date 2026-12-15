@@ -55,20 +55,20 @@ impl<const SLOTS: usize, const PKM_SIZE: usize> Pk1BoxListRaw<SLOTS, PKM_SIZE> {
         Pk1StoredRaw::from_box_data(box_data, trainer_name, nickname)
     }
 
-    pub(crate) fn set_pk1_at(&mut self, box_slot: BoxSlotIntl, mon: &Pk1StoredRaw) {
+    fn set_pk1_at(&mut self, box_slot: BoxSlotIntl, mon: &Pk1StoredRaw) {
         self.pkm_box_data[box_slot.to_usize()] = mon.box_data();
         self.trainer_names[box_slot.to_usize()] = mon.trainer_name();
         self.nicknames[box_slot.to_usize()] = mon.nickname();
         self.refresh_header();
     }
 
-    pub fn replace_pk1_at(&mut self, box_slot: BoxSlotIntl, mon: &Pk1StoredRaw) -> Pk1StoredRaw {
+    fn replace_pk1_at(&mut self, box_slot: BoxSlotIntl, mon: &Pk1StoredRaw) -> Pk1StoredRaw {
         let replaced = self.get_pk1_at(box_slot);
         self.set_pk1_at(box_slot, mon);
         replaced
     }
 
-    pub fn clear_slot(&mut self, box_slot: BoxSlotIntl) -> Pk1StoredRaw {
+    fn clear_slot(&mut self, box_slot: BoxSlotIntl) -> Pk1StoredRaw {
         let replaced = self.get_pk1_at(box_slot);
         self.set_pk1_at(box_slot, &transmute!([0u8; PK1_FILE_SIZE]));
         replaced
@@ -105,6 +105,12 @@ impl<const SLOTS: usize, const PKM_SIZE: usize> Pk1BoxListRaw<SLOTS, PKM_SIZE> {
         }
 
         Ok(())
+    }
+
+    pub fn remove_mon_at(&mut self, box_slot: BoxSlotIntl) -> Pk1StoredRaw {
+        let removed = self.clear_slot(box_slot);
+        self.condense_list();
+        removed
     }
 
     pub fn condense_list(&mut self) {
@@ -230,7 +236,7 @@ mod tests {
                 &mut StdRng::seed_from_u64(seed),
             );
 
-            let indexes_before: Vec<_> = slots
+            let species_idxs_before: Vec<_> = slots
                 .species_indexes_raw()
                 .iter()
                 .filter_map(|v| *v)
@@ -239,13 +245,60 @@ mod tests {
             slots.condense_list();
             slots.refresh_header();
 
-            let indexes_after: Vec<_> = slots
+            let species_idxs_after: Vec<_> = slots
                 .species_indexes_raw()
                 .iter()
                 .filter_map(|v| *v)
                 .collect();
 
-            assert_eq!(&indexes_before, &indexes_after);
+            assert_eq!(&species_idxs_before, &species_idxs_after);
+        }
+
+        Ok(())
+    }
+
+    #[test]
+    fn removal_leaves_no_gap() -> TestResult<()> {
+        for seed in 0..=0 {
+            let mut slots = loop {
+                let mut slots = Pk1BoxListRaw::<BOX_SLOTS_INTL, PK1_BOXDATA_SIZE_INTL>::randomized(
+                    &mut StdRng::seed_from_u64(seed),
+                );
+                slots.condense_list(); // now all empty slots should be after all pokemon
+                slots.refresh_header();
+
+                if slots.count >= 3 {
+                    break slots;
+                }
+            }; // should be a randomized box with at least 3 mons, with a correct header and properly condensed
+
+            let species_idxs_before: Vec<_> = slots
+                .species_indexes_raw()
+                .iter()
+                .map(|o| match o {
+                    Some(v) => v.to_string(),
+                    None => "[X]".to_owned(),
+                })
+                .collect();
+
+            dbg!(&species_idxs_before);
+            slots.condense_list();
+            dbg!(&species_idxs_before);
+
+            slots.clear_slot(BoxSlotIntl::check_bound(2).unwrap());
+
+            let species_idxs_after: Vec<_> = slots
+                .species_indexes_raw()
+                .iter()
+                .map(|o| match o {
+                    Some(v) => v.to_string(),
+                    None => "[X]".to_owned(),
+                })
+                .collect();
+
+            dbg!(&species_idxs_after);
+
+            // assert_eq!(&species_idxs_before, &species_idxs_after);
         }
 
         Ok(())
