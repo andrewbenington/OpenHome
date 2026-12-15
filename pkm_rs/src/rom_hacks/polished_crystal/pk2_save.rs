@@ -18,7 +18,7 @@ use std::sync::LazyLock;
 use serde::Serialize;
 
 use crate::log;
-use crate::rom_hacks::polished_crystal::pkm_data::gameboy_string_conversion::convert_to_gb_string;
+use crate::rom_hacks::polished_crystal::gameboy_string_conversion::convert_to_gb_string;
 pub(crate) use crate::rom_hacks::polished_crystal::trainer_data::TrainerDataGen2PolishedCrystal;
 use crate::rom_hacks::polished_crystal::trainer_data::{
   POLISHED_CRYSTAL_TRAINER_DATA_OFFSET, TRAINER_DATA_SIZE,
@@ -519,10 +519,10 @@ mod tests {
   use std::path::Path;
   use super::*;
   use crate::rom_hacks::polished_crystal::convert_to_polished_species_and_form;
-  use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_form::PolishedPkmForm;
+  use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_form::PolishedPkmForm;
   use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies;
-  use crate::rom_hacks::polished_crystal::polished_form_index::PolishedFormIndex;
-  use crate::rom_hacks::polished_crystal::polished_pkm_species_and_form::PolishedPkmSpeciesAndForm;
+  use crate::rom_hacks::polished_crystal::pkm_data::form::polished_form_index::PolishedFormIndex;
+  use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_species_and_form::PolishedPkmSpeciesAndForm;
   use crate::traits::IsShiny;
   use pkm_rs_types::polished_crystal_ivs::{PolishedCrystalIv, PolishedCrystalIvs};
   use pkm_rs_types::BinaryGender::Male;
