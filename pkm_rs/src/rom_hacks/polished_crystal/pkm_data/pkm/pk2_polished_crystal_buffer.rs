@@ -27,6 +27,7 @@ use pkm_rs_types::{read_u16_le, read_u32_le, BoundedU8, Dvs, Stats};
 use pkm_rs_types::{AbilityNumber, Gender, HyperTraining, PokeDate, Pokerus, Stats8};
 use valued_enums::rust_enum;
 use Gender::{Genderless, Male};
+use crate::rom_hacks::polished_crystal::items::polished_item_index::PolishedItemIndex;
 
 const CHECKSUM_OFFSET: usize = 6;
 const MOVE_DATA_OFFSETS: MoveDataOffsets = MoveDataOffsets {
@@ -290,8 +291,8 @@ impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
     PolishedFormIndex::from(if form_byte == 0 { 1 } else { form_byte })
   }
 
-  pub fn held_item_index(&self) -> u8 {
-    self.get_u8(PolishedCrystalMonDataOffset::HeldItem)
+  pub fn held_item_index(&self) -> PolishedItemIndex {
+    PolishedItemIndex::from(self.get_u8(PolishedCrystalMonDataOffset::HeldItem) as u16)
   }
 
   pub fn trainer_id(&self) -> u16 {
@@ -496,12 +497,8 @@ impl<S: AsRef<[u8]> + AsMut<[u8]>> PK2PolishedCrystalBuffer<S> {
     );
   }
 
-  pub fn set_held_item_index(&mut self, v: u16) {
-    
-    let item_index = v;
-    
-    
-    self.set_u16_le(PolishedCrystalMonDataOffset::HeldItem, item_index);
+  pub fn set_held_item_index(&mut self, v: PolishedItemIndex) {
+    self.set_u16_le(PolishedCrystalMonDataOffset::HeldItem, v.get());
   }
 
   pub fn set_trainer_id(&mut self, v: u16) {

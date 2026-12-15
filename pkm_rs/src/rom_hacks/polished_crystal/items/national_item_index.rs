@@ -17,8 +17,12 @@ pub fn convert_national_to_polished_item_index(national_item_index: Option<Natio
   }
 
   let nat_item_index_raw = national_item_index.unwrap().0.unwrap();
-  let modern_index = ItemPolishedCrystal::from_modern_index(nat_item_index_raw).unwrap().get();
-  PolishedItemIndex::from(modern_index)
+  let modern_index = ItemPolishedCrystal::from_modern_index(nat_item_index_raw);
+  if (modern_index.is_none()) {
+    return PolishedItemIndex::no_item()
+  }
+
+  PolishedItemIndex::from(modern_index.unwrap().index())
 }
 
 impl From<u16> for NationalItemIndex {

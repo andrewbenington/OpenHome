@@ -46,6 +46,8 @@ use pkm_rs_resources::polished_crystal_moves::PolishedCrystalMove;
 use pkm_rs_types::polished_crystal_ivs::PolishedCrystalIvs;
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
+use crate::rom_hacks::polished_crystal::items::polished_item_index::{convert_polished_to_national_item_index, PolishedItemIndex};
+
 #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = PK2PolishedCrystalWasm))]
 #[cfg_attr(feature = "randomize", derive(Randomize))]
 #[derive(Debug, Default, Serialize, Clone, Copy, IsShinyPolishedCrystal)]
@@ -58,7 +60,7 @@ pub struct PK2PolishedCrystal {
     pub species_and_form: NationalSpeciesForm,
 
     /**
-    * Stored as the global item index number, NOT the polished index numnber.
+    * Stored as the national item index number, NOT the polished index numnber.
     */
     pub held_item_index: u16,
     pub trainer_id: u16,
@@ -150,7 +152,9 @@ impl PK2PolishedCrystal {
 
             // Should be stored relative to Polished Crystal's dex.
             species_and_form: species_and_form.convert_to_national_species_and_form(),
-            held_item_index: buf.held_item_index() as u16,
+
+            // Convert from polished item index to national item index.
+            held_item_index: convert_polished_to_national_item_index(buf.held_item_index()).unwrap_or(NationalItemIndex::from(0)).get().unwrap(),
             trainer_id: buf.trainer_id(),
             moves: buf.pc_mon_move_info(),
             exp: buf.exp(),
@@ -213,9 +217,12 @@ impl PK2PolishedCrystal {
     pub fn write_to_box_buffer(&self, buf: &mut PK2PolishedCrystalBufferMut) {
         buf.set_species_form_gender_egg_status(&self.species_and_form);
 
-        let nat_item_index = NationalItemIndex::from(self.held_item_index);
+
+        // In the save file, we used the Polished item index, so convert accordingly from
+        // a national index.
+        let pol_item_index = NationalItemIndex::from(self.held_item_index);
         buf.set_held_item_index(convert_national_to_polished_item_index(
-            Some(nat_item_index)).into());
+            Some(pol_item_index)));
 
         buf.set_trainer_id(self.trainer_id);
         buf.set_exp(self.exp);
