@@ -147,6 +147,14 @@ impl OhpkmConvert for Pk1Intl {
             _ => 0,
         };
 
+        // if the mon didnt originate from the gameboy games, give it a generated trainer id
+        // to use as a tracker (derived from personality value)
+        let trainer_id = if ohpkm.game_of_origin().is_gameboy() {
+            ohpkm.trainer_id()
+        } else {
+            ohpkm.personality_value() as u16
+        };
+
         let mut mon = Self {
             national_dex: ohpkm.species_and_form().get_ndex(),
             current_hp,
@@ -158,7 +166,7 @@ impl OhpkmConvert for Pk1Intl {
             moves: ohpkm
                 .moves()
                 .to_pp_adjusted(ohpkm::MOVE_METADATA_SOURCE, MetadataSource::Yellow),
-            trainer_id: ohpkm.trainer_id(),
+            trainer_id,
             exp,
             evs,
             dvs,
