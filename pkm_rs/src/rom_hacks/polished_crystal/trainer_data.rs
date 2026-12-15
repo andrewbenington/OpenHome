@@ -1,4 +1,4 @@
-use crate::rom_hacks::polished_crystal::pkm_data::gameboy_string_conversion::parse_gb_string;
+use crate::rom_hacks::polished_crystal::gameboy_string_conversion::parse_gb_string;
 use arrayref::array_ref;
 use pkm_rs_types::strings::SizedUtf16String;
 use pkm_rs_types::BinaryGender::Male;

@@ -1,9 +1,9 @@
-use crate::rom_hacks::polished_crystal::pkm_data::gameboy_string_conversion::LazyMap;
-use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_form::PolishedPkmForm::*;
-use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_form::{PolishedPkmForm as PCPF, PolishedPkmForm};
+use crate::rom_hacks::polished_crystal::gameboy_string_conversion::LazyMap;
+use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_form::PolishedPkmForm::*;
+use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_form::{PolishedPkmForm as PCPF, PolishedPkmForm};
 use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies::*;
 use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::{PolishedPkmSpecies as PCPS, PolishedPkmSpecies};
-use crate::rom_hacks::polished_crystal::polished_form_index::PolishedFormIndex;
+use crate::rom_hacks::polished_crystal::pkm_data::form::polished_form_index::PolishedFormIndex;
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
