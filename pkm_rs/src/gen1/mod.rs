@@ -3,14 +3,14 @@ mod gen1_pokemon_index;
 // these types are specialized to be compatible with zerocopy and should not be used outside the gen 1 code.
 mod gen1_zerocopy;
 
+mod gen1_box;
 mod gen1_save;
-mod pk1_box;
+#[cfg(feature = "wasm")]
+mod gen1_wasm;
 mod pk1_buffer;
 mod pk1_intl;
 mod pk1_list;
 mod pk1_stored;
-#[cfg(feature = "wasm")]
-mod wasm;
 
 pub use pk1_buffer::{PK1_FILE_SIZE, PK1_FILE_SIZE_NO_HEADER, PK1_HEADER_SIZE};
 pub use pk1_intl::*;

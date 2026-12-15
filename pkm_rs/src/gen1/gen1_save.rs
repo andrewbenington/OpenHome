@@ -1,6 +1,6 @@
 use super::{BOX_COUNT_INTL_U8, BoxIndexIntl, BoxSlotIntl};
+use crate::gen1::gen1_box::{BoxReader, BoxWriter};
 use crate::gen1::gen1_pokemon_index::Gen1SpeciesIdx;
-use crate::gen1::pk1_box::{BoxReader, BoxWriter};
 use crate::gen1::pk1_list::{BoxFull, Pk1BoxListRaw};
 use crate::gen1::{BOX_DATA_SIZE_INTL, Pk1Intl, SAVE_SIZE_BYTES, STRING_LENGTH_INTL};
 use crate::result::{Error, Result, StdResult};
