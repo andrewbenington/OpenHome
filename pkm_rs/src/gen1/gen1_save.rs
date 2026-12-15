@@ -1,4 +1,5 @@
 use super::{BOX_COUNT_INTL_U8, BoxIndexIntl, BoxSlotIntl};
+use crate::checksum::checksum_u8;
 use crate::gen1::gen1_box::{BoxReader, BoxWriter};
 use crate::gen1::gen1_pokemon_index::Gen1SpeciesIdx;
 use crate::gen1::pk1_list::{BoxFull, Pk1BoxListRaw};
@@ -41,10 +42,15 @@ enum Offsets {
     //Daycare = 0x2CF4,
     //Party = 0x2F2C,
     CurrentBox = 0x30C0,
-    // Checksum = 0x3523,
+    Checksum = 0x3523,
 }
 
 const BOX_COUNT_HALVED: u8 = BOX_COUNT_INTL_U8 / 2;
+
+const CHECKSUM_OFFSET: usize = Offsets::Checksum as usize;
+const CHECKSUM_RANGE_START: usize = Offsets::TrainerName as usize;
+const CHECKSUM_RANGE_END: usize = CHECKSUM_OFFSET;
+
 #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = Gen1SaveIntlRust))]
 #[derive(Debug, Clone)]
 pub struct Gen1SaveIntl {
@@ -312,6 +318,18 @@ impl Gen1SaveIntl {
         use crate::ohpkm::OhpkmConvert;
         Pk1Intl::from_ohpkm(&ohpkm, strategy)
     }
+
+    fn calculate_checksum(&self) -> u8 {
+        gen1_checksum(&self.bytes[CHECKSUM_RANGE_START..CHECKSUM_RANGE_END])
+    }
+
+    pub fn refresh_checksum(&mut self) {
+        self.bytes[CHECKSUM_OFFSET] = self.calculate_checksum();
+    }
+}
+
+fn gen1_checksum(bytes: &[u8]) -> u8 {
+    !checksum_u8(bytes)
 }
 
 #[cfg(test)]

@@ -350,7 +350,8 @@ impl Gen1SaveIntl {
     }
 
     #[wasm_bindgen(js_name = prepareBytesForSaving)]
-    pub fn prepare_bytes_for_saving_wasm(&self) -> Box<[u8]> {
+    pub fn prepare_bytes_for_saving_wasm(&mut self) -> Box<[u8]> {
+        self.refresh_checksum();
         self.get_bytes_copied().into_boxed_slice()
     }
 }
