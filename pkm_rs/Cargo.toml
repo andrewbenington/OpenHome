@@ -37,6 +37,11 @@ num_enum = "0.7.6"
 zerocopy = { version = "0.8.66", features = ["derive"] }
 uuid = { version = "1.29.3", features = ["serde"], optional = true }
 bitfield-struct = "0.13.0"
+intbits = "0.2.0"
+valued-enums = "1.1.9"
+array-concat = "0.5.5"
+adv_random = "3.1.0"
+bimap = "0.6.3"
 
 [lib]
 name = "pkm_rs"

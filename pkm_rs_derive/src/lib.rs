@@ -137,10 +137,74 @@ pub fn derive_is_shiny_8192(input: TokenStream) -> TokenStream {
     TokenStream::from(expanded)
 }
 
+#[proc_macro_derive(IsShinyPolishedCrystal)]
+pub fn derive_is_shiny_polished_crystal(input: TokenStream) -> TokenStream {
+    let input = parse_macro_input!(input as DeriveInput);
+    let struct_name = input.ident;
+
+    // Ensure it's a struct with named fields, otherwise return a compile error
+    let fields = match input.data {
+        Data::Struct(s) => match s.fields {
+            Fields::Named(f) => f.named,
+            _ => {
+                return syn::Error::new_spanned(
+                    struct_name,
+                    "IsShiny can only be derived for structs with named fields",
+                )
+                  .to_compile_error()
+                  .into();
+            }
+        },
+        _ => {
+            return syn::Error::new_spanned(struct_name, "IsShiny can only be derived for structs")
+              .to_compile_error()
+              .into();
+        }
+    };
+
+    // Check for required fields
+    let required = HashSet::from([
+        "shininess_ability_nature_byte".to_owned(),
+    ]);
+
+    let present_fields: HashSet<_> = fields
+      .iter()
+      .map(|f| f.ident.as_ref().unwrap().to_string())
+      .collect();
+
+    let missing: Vec<_> = required.difference(&present_fields).collect();
+
+    if !missing.is_empty() {
+        return syn::Error::new_spanned(
+            struct_name,
+            format!("Missing required fields: {:?}", missing),
+        )
+          .to_compile_error()
+          .into();
+    }
+
+    let expanded = quote! {
+        impl crate::traits::IsShiny for #struct_name {
+            fn is_shiny(&self) -> bool {
+                self.shininess_ability_nature_byte >> 7 == 1
+            }
+
+            fn is_square_shiny(&self) -> bool {
+
+                // Always false for Polished Crystal shinies
+                false
+            }
+        }
+    };
+
+    TokenStream::from(expanded)
+}
+
 #[proc_macro_derive(Stats)]
 pub fn derive_stats(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
     let struct_name = input.ident;
+
 
     // Ensure it's a struct with named fields, otherwise return a compile error
     let fields = match input.data {

@@ -11,7 +11,9 @@ import {
   itemGetAll,
   itemRadicalRedGetAll,
   itemUnboundGetAll,
+  itemPolishedCrystalGetAll
 } from './queries.ts'
+
 
 function optionalToRust<T, S>(value: T | null | undefined, tranformer?: (v: T) => S): string {
   if (value !== undefined && value !== null) {
@@ -358,6 +360,47 @@ impl ItemEmeraldExpn {
   console.info(`Rust code written to ${filename}`)
 }
 
+async function generatePolishedCrystal() {
+  const allItems = await itemPolishedCrystalGetAll(new Database('generate/pkm.db'))
+
+  let output = `// THIS FILE WAS GENERATED VIA generate/gen_items.ts
+// DO NOT EDIT!
+// To update this file, make the appropriate changes in generate/pkm.db (sqlite) and rerun 'pnpm generate'
+
+use crate::items::ItemMetadataPastGen;
+use crate::items::types_extra::ItemPolishedCrystal;
+
+pub const ITEM_MAX_POLISHED_CRYSTAL: usize = ${allItems.length};
+
+impl ItemPolishedCrystal {
+    pub fn from_modern_index(modern_index: u16) -> Option<Self> {
+        match modern_index {`
+
+  const alreadyProcessed: Set<number> = new Set()
+  for (const item of allItems.toSorted((a, b) => (a.modernId ?? 0) - (b.modernId ?? 0))) {
+    if (item.modernId && !alreadyProcessed.has(item.modernId)) {
+      output += `
+            ${item.modernId} => Self::new(${item.id}),`
+      alreadyProcessed.add(item.modernId)
+    }
+  }
+  output += ` _ => None,
+         }
+    }
+}
+
+`
+
+  output +=
+    `pub static ALL_ITEMS_POLISHED_CRYSTAL: [&ItemMetadataPastGen; ITEM_MAX_POLISHED_CRYSTAL] = [\n` +
+    allItems.map(convertItemPastGen).join(',\n') +
+    '];'
+
+  const filename = 'pkm_rs_resources/src/items/items_polished_crystal.rs'
+  fs.writeFileSync(filename, output)
+  console.info(`Rust code written to ${filename}`)
+}
+
 await Promise.all([
   generateModern(),
   generateGen1(),
@@ -365,5 +408,6 @@ await Promise.all([
   generateGen3(),
   generateRadicalRed(),
   generateUnbound(),
+  generatePolishedCrystal()
   // generateEmeraldExpn(),
 ])

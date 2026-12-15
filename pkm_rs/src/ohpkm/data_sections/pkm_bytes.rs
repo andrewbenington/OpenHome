@@ -26,6 +26,7 @@ const PH4_PKM_MAX_SIZE: usize = 0x2A6;
 
 const PK3CFRU_PARTY_SIZE: usize = 58;
 const PB8LUMI_SIZE: usize = 344;
+const PK2_POLISHED_CRYSTAL_BOX_SIZE: usize = 49;
 
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
@@ -55,7 +56,7 @@ pub enum Tag {
     Pk3Ub = 0xfffd,
     Pb8Lumi = 0xfffc,
     Pk9Compass = 0xfffb,
-    // Pk3PolCrystal = 0xfffa,
+    Pk2PolishedCrystal = 0xfffa,
     // Pk3EmeraldExpn = 0xfff9,
     // PkxCobblemon = 0xfff8,
 }
@@ -90,6 +91,7 @@ impl From<PkmFormat> for Option<Tag> {
             PkmFormat::PK3UB => Some(Tag::Pk3Ub),
             PkmFormat::PB8LUMI => Some(Tag::Pb8Lumi),
             PkmFormat::PK9Compass => Some(Tag::Pk9Compass),
+            PkmFormat::PK2PolishedCrystal => Some(Tag::Pk2PolishedCrystal),
         }
     }
 }
@@ -119,6 +121,7 @@ impl Tag {
             // Self::Pk3EmeraldExpn => PK3_PARTY_SIZE,
             Self::Pb8Lumi => PB8LUMI_SIZE,
             Self::Pk9Compass => PK9_SIZE,
+            Tag::Pk2PolishedCrystal => PK2_POLISHED_CRYSTAL_BOX_SIZE
         }
     }
 }
@@ -145,6 +148,7 @@ pub enum StoredPkmBytes {
     // Pk3EmeraldExpn(Box<[u8; PK3_PARTY_SIZE]>),
     Pb8Lumi(Box<[u8; PB8_SIZE]>),
     Pk9Compass(Box<[u8; PK9_SIZE]>),
+    PK2PolishedCrystal(Box<[u8; PK2_POLISHED_CRYSTAL_BOX_SIZE]>),
 }
 
 const LENGTH_CHECKED_MESSAGE: &str = "data length checked above";
@@ -172,6 +176,7 @@ impl StoredPkmBytes {
             // Self::Pk3EmeraldExpn(bytes) => bytes.as_ref(),
             Self::Pb8Lumi(bytes) => bytes.as_ref(),
             Self::Pk9Compass(bytes) => bytes.as_ref(),
+            Self::PK2PolishedCrystal(bytes) => bytes.as_ref()
         };
         bytes
     }
@@ -198,6 +203,7 @@ impl StoredPkmBytes {
             // Self::Pk3EmeraldExpn(_) => Tag::Pk3EmeraldExpn,
             Self::Pb8Lumi(_) => Tag::Pb8Lumi,
             Self::Pk9Compass(_) => Tag::Pk9Compass,
+            StoredPkmBytes::PK2PolishedCrystal(_) => Tag::Pk2PolishedCrystal
         }
     }
 
@@ -233,6 +239,7 @@ impl StoredPkmBytes {
             // Tag::Pk3EmeraldExpn => Ok(Self::Pk3EmeraldExpn(Box::new(copy_to_sized_array(data)))),
             Tag::Pb8Lumi => Ok(Self::Pb8Lumi(Box::new(copy_to_sized_array(data)))),
             Tag::Pk9Compass => Ok(Self::Pk9Compass(Box::new(copy_to_sized_array(data)))),
+            Tag::Pk2PolishedCrystal => Ok(Self::PK2PolishedCrystal(Box::new(copy_to_sized_array(data)))),
         }
     }
 
