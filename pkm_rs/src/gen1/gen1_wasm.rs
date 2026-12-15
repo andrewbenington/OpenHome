@@ -58,8 +58,8 @@ impl Pk1Intl {
         save_data: Option<Ts<Gen1SaveFileDataWasm>>,
     ) -> Result<Self> {
         match save_data.map(|data| data.to_rust()).transpose()? {
-            Some(save) => Self::from_file_bytes_and_save(&bytes, &save),
-            None => Self::from_file_bytes_unknown_save(&bytes),
+            Some(save) => Self::from_stored_bytes_and_save_nonempty(&bytes, &save),
+            None => Self::from_stored_bytes_unknown_save_nonempty(&bytes),
         }
     }
 

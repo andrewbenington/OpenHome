@@ -71,14 +71,14 @@ impl Pk1Intl {
         .expect("national dex in Pk1Intl should always have metadata")
     }
 
-    pub fn from_stored_unknown_save(mon: &Pk1StoredRaw) -> Result<Self> {
+    pub fn from_stored_unknown_save(mon: &Pk1StoredRaw) -> Result<Option<Self>> {
         let species_raw = mon.box_data().species_raw;
         let national_dex = match species_raw.parse()? {
             Some(index) => index.into_ndex(),
-            None => return Err(species_raw.error()),
+            None => return Ok(None),
         };
 
-        Ok(Self {
+        Ok(Some(Self {
             national_dex,
             current_hp: mon.box_data().current_hp.get(),
             level_stored: mon.box_data().level_stored,
@@ -96,33 +96,66 @@ impl Pk1Intl {
             language: Default::default(),
             origin_game: OriginGame::Red,
             pikachu_friendship: 0,
-        })
+        }))
+    }
+
+    pub fn from_stored_unknown_save_nonempty(mon: &Pk1StoredRaw) -> Result<Self> {
+        Self::from_stored_unknown_save(mon)
+            .and_then(|slot| slot.ok_or(Error::other("Attempting to parse empty slot as Pk1Intl")))
     }
 
     pub fn from_stored_and_save_ctx(
         mon: &Pk1StoredRaw,
         save: &impl Gen1SaveContext,
-    ) -> Result<Self> {
-        let mut pk1 = Self::from_stored_unknown_save(mon)?;
-        pk1.language = save.language();
-        pk1.origin_game = save.game().unwrap_or(OriginGame::Red);
-        pk1.pikachu_friendship = save.pikachu_friendship();
+    ) -> Result<Option<Self>> {
+        match Self::from_stored_unknown_save(mon) {
+            Ok(Some(mut pk1)) => {
+                pk1.language = save.language();
+                pk1.origin_game = save.game().unwrap_or(OriginGame::Red);
+                pk1.pikachu_friendship = save.pikachu_friendship();
 
-        Ok(pk1)
+                Ok(Some(pk1))
+            }
+            other => other,
+        }
     }
 
-    pub fn from_file_bytes_unknown_save(buf: &[u8]) -> Result<Self> {
+    pub fn from_stored_and_save_ctx_nonempty(
+        mon: &Pk1StoredRaw,
+        save: &impl Gen1SaveContext,
+    ) -> Result<Self> {
+        Self::from_stored_and_save_ctx(mon, save)
+            .and_then(|slot| slot.ok_or(Error::other("Attempting to parse empty slot as Pk1Intl")))
+    }
+
+    pub fn from_stored_bytes_unknown_save(buf: &[u8]) -> Result<Option<Self>> {
         let pk1_file_data = Pk1StoredRaw::ref_from_bytes(buf)
             .or(Err(Error::buffer_size(PK1_FILE_SIZE, buf.len())))?;
 
         Self::from_stored_unknown_save(pk1_file_data)
     }
 
-    pub fn from_file_bytes_and_save(buf: &[u8], save: &impl Gen1SaveContext) -> Result<Self> {
+    pub fn from_stored_bytes_unknown_save_nonempty(buf: &[u8]) -> Result<Self> {
+        Self::from_stored_bytes_unknown_save(buf)
+            .and_then(|slot| slot.ok_or(Error::other("Attempting to parse empty slot as Pk1Intl")))
+    }
+
+    pub fn from_stored_bytes_and_save(
+        buf: &[u8],
+        save: &impl Gen1SaveContext,
+    ) -> Result<Option<Self>> {
         let pk1_file_data = Pk1StoredRaw::ref_from_bytes(buf)
             .or(Err(Error::buffer_size(PK1_FILE_SIZE, buf.len())))?;
 
         Self::from_stored_and_save_ctx(pk1_file_data, save)
+    }
+
+    pub fn from_stored_bytes_and_save_nonempty(
+        buf: &[u8],
+        save: &impl Gen1SaveContext,
+    ) -> Result<Self> {
+        Self::from_stored_bytes_and_save(buf, save)
+            .and_then(|slot| slot.ok_or(Error::other("Attempting to parse empty slot as Pk1Intl")))
     }
 
     pub fn to_box_bytes(&self) -> Result<Box<[u8; PK1_BOXDATA_SIZE_INTL]>> {
@@ -270,7 +303,7 @@ impl PkmBytes for Pk1Intl {
     const PARTY_SIZE: usize = PK1_BOXDATA_SIZE_INTL;
 
     fn from_bytes(bytes: &[u8]) -> Result<Self> {
-        Self::from_file_bytes_unknown_save(bytes)
+        Self::from_stored_bytes_unknown_save_nonempty(bytes)
     }
 
     fn write_box_bytes(&self, bytes: &mut [u8]) {

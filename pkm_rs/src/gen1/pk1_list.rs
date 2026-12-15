@@ -65,6 +65,7 @@ impl<const SLOTS: usize, const PKM_SIZE: usize> Pk1BoxListRaw<SLOTS, PKM_SIZE> {
     pub fn replace_pk1_at(&mut self, box_slot: BoxSlotIntl, mon: &Pk1StoredRaw) -> Pk1StoredRaw {
         let replaced = self.get_pk1_at(box_slot);
         self.set_pk1_at(box_slot, mon);
+        self.condense_list();
         replaced
     }
 

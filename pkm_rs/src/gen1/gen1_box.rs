@@ -54,7 +54,7 @@ impl<'a> BoxReader<'a> {
     }
 
     fn pk1_from_stored(&self, stored: &Pk1StoredRaw) -> Result<Option<Pk1Intl>> {
-        Pk1Intl::from_stored_and_save_ctx(stored, self).map(Some)
+        Pk1Intl::from_stored_and_save_ctx(stored, self)
     }
 
     // pub fn is_full(&self) -> bool {
@@ -162,7 +162,7 @@ impl<'a> BoxWriter<'a> {
     }
 
     fn pk1_from_stored(&self, stored: &Pk1StoredRaw) -> Result<Option<Pk1Intl>> {
-        Pk1Intl::from_stored_and_save_ctx(stored, self).map(Some)
+        Pk1Intl::from_stored_and_save_ctx(stored, self)
     }
 
     pub fn remove_pk1_at(&mut self, box_slot: BoxSlotIntl) {
