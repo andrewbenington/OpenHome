@@ -1,18 +1,13 @@
-pub mod pk2_polished_crystal;
-
-
 pub mod pk2_save;
-pub mod pk2_polished_crystal_buffer;
 pub mod trainer_data;
 
 pub mod pkm_data;
 pub mod utils;
 pub mod location;
-pub mod polished_pkm_species_and_form;
-pub mod polished_form_index;
 pub mod polished_held_item_index;
+pub mod gameboy_string_conversion;
 
-pub use pk2_polished_crystal::*;
+pub use pkm_data::pkm::pk2_polished_crystal::*;
 use pkm_rs_resources;
 use pkm_rs_resources::ribbons::ModernRibbon;
 

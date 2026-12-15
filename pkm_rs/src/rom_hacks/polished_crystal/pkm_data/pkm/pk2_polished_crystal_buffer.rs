@@ -6,12 +6,12 @@ use crate::bytes::{AsBytes, AsBytesMut};
 use crate::checksum::{Checksum, ChecksumU16Le, RefreshChecksum};
 use crate::result::Result;
 use crate::rom_hacks::polished_crystal::pkm_data::moves::moves_with_only_pp_up::{
-  PolishedCrystalMoveSlot, MovesWithOnlyPPUp,
+  MovesWithOnlyPPUp, PolishedCrystalMoveSlot,
 };
 use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies;
-use crate::rom_hacks::polished_crystal::polished_form_index::PolishedFormIndex;
-use crate::rom_hacks::polished_crystal::polished_pkm_species_and_form::PolishedPkmSpeciesAndForm;
-use crate::rom_hacks::polished_crystal::{convert_to_polished_species_and_form, PK2PolishedCrystal};
+use crate::rom_hacks::polished_crystal::pkm_data::form::polished_form_index::PolishedFormIndex;
+use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_species_and_form::PolishedPkmSpeciesAndForm;
+use crate::rom_hacks::polished_crystal::{convert_to_polished_species_and_form, PK2PolishedCrystal, BOX_SIZE, PARTY_SIZE};
 use crate::util;
 use array_concat::concat_arrays;
 use arrayref::array_ref;
@@ -117,17 +117,17 @@ impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
 // ------------------------------------------------------------------
 impl<'a> PK2PolishedCrystalBuffer<&'a [u8]> {
   pub fn box_span(span: &'a [u8]) -> Self {
-    debug_assert_eq!(span.len(), super::BOX_SIZE);
+    debug_assert_eq!(span.len(), BOX_SIZE);
     Self(span)
   }
 
   pub fn party_span(span: &'a [u8]) -> Self {
-    debug_assert_eq!(span.len(), super::PARTY_SIZE);
+    debug_assert_eq!(span.len(), PARTY_SIZE);
     Self(span)
   }
 
   pub fn box_or_party_span(span: &'a [u8]) -> Self {
-    debug_assert!(span.len() == super::PARTY_SIZE || span.len() == super::BOX_SIZE);
+    debug_assert!(span.len() == PARTY_SIZE || span.len() == BOX_SIZE);
     Self(span)
   }
 }
@@ -138,17 +138,17 @@ impl<'a> PK2PolishedCrystalBuffer<&'a [u8]> {
 
 impl<'a> PK2PolishedCrystalBuffer<&'a mut [u8]> {
   pub fn box_span_mut(span: &'a mut [u8]) -> Self {
-    assert_eq!(span.len(), super::BOX_SIZE);
+    assert_eq!(span.len(), BOX_SIZE);
     Self(span)
   }
 
   pub fn party_span_mut(span: &'a mut [u8]) -> Self {
-    assert_eq!(span.len(), super::PARTY_SIZE);
+    assert_eq!(span.len(), PARTY_SIZE);
     Self(span)
   }
 
   pub fn box_or_party_span_mut(span: &'a mut [u8]) -> Self {
-    debug_assert!(span.len() == super::PARTY_SIZE || span.len() == super::BOX_SIZE);
+    debug_assert!(span.len() == PARTY_SIZE || span.len() == BOX_SIZE);
     Self(span)
   }
 }
@@ -253,7 +253,7 @@ impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
   }
 
   pub fn is_party(&self) -> bool {
-    self.bytes().len() == super::PARTY_SIZE
+    self.bytes().len() == PARTY_SIZE
   }
 
   pub fn polished_index_number(&self) -> u16 {
@@ -644,7 +644,7 @@ impl<S: AsRef<[u8]> + AsMut<[u8]>> AsBytesMut for PK2PolishedCrystalBuffer<S> {
 impl<S: AsRef<[u8]>> Checksum for PK2PolishedCrystalBuffer<S> {
   type A = ChecksumU16Le;
   const SPAN_START: usize = 8;
-  const SPAN_END: usize = super::BOX_SIZE;
+  const SPAN_END: usize = BOX_SIZE;
 }
 
 #[cfg(feature = "wasm")]

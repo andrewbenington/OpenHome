@@ -1,10 +1,10 @@
 use crate::result::MoveErrorSource::NationalIndex;
-use crate::rom_hacks::polished_crystal::pkm_data::pkm::global_to_polished_form_index_mapping::GLOBAL_TO_POLISHED_FORM_INDEX_MAPPING;
-use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_form::PolishedPkmForm;
+use crate::rom_hacks::polished_crystal::pkm_data::form::global_to_polished_form_index_mapping::GLOBAL_TO_POLISHED_FORM_INDEX_MAPPING;
+use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_form::PolishedPkmForm;
 use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies;
-use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_species_to_form_mapping::get_form_data;
-use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_to_global_form_index_mapping::POLISHED_TO_GLOBAL_FORM_INDEX_MAPPING;
-use crate::rom_hacks::polished_crystal::polished_form_index::{
+use crate::rom_hacks::polished_crystal::pkm_data::form::polished_species_to_form_mapping::get_form_data;
+use crate::rom_hacks::polished_crystal::pkm_data::form::polished_to_global_form_index_mapping::POLISHED_TO_GLOBAL_FORM_INDEX_MAPPING;
+use crate::rom_hacks::polished_crystal::pkm_data::form::polished_form_index::{
   NationalFormIndex, PolishedFormIndex,
 };
 use num::ToPrimitive;

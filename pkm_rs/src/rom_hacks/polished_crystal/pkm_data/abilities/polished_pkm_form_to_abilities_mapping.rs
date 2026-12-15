@@ -4,8 +4,8 @@ use std::sync::LazyLock;
 use crate::rom_hacks::polished_crystal::utils::LazyMap;
 use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_abilities::PolishedAbility;
 use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_abilities::PolishedAbility::*;
-use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_form::PolishedPkmForm;
-use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_form::PolishedPkmForm::{*};
+use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_form::PolishedPkmForm;
+use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_form::PolishedPkmForm::{*};
 
 pub static POLISHED_PKM_FORM_TO_ABILITIES_MAPPING: LazyMap<PolishedPkmForm, [PolishedAbility; 3]> =
   LazyLock::new(|| {

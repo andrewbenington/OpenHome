@@ -16,18 +16,18 @@ use strum::EnumProperty;
 
 use super::OhpkmConvert;
 use crate::ohpkm;
-use crate::rom_hacks::polished_crystal::pk2_polished_crystal_buffer::generate_shininess_ability_nature_byte;
+use crate::rom_hacks::polished_crystal::pkm_data::pkm::pk2_polished_crystal_buffer::generate_shininess_ability_nature_byte;
 use crate::rom_hacks::polished_crystal::pkm_data::abilities::global_abilities::GlobalAbility;
 use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_abilities::PolishedAbility;
 use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_pkm_form_to_abilities_mapping::POLISHED_PKM_FORM_TO_ABILITIES_MAPPING;
 use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_to_global_abilities_bimapping::POLISHED_TO_GLOBAL_ABILITIES_BIMAPPING;
 use crate::rom_hacks::polished_crystal::pkm_data::moves::moves_with_only_pp_up::MovesWithOnlyPPUp;
-use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_form::PolishedPkmForm;
+use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_form::PolishedPkmForm;
 use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies;
-use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_species_to_form_mapping::POLISHED_SPECIES_TO_FORM_MAPPING;
+use crate::rom_hacks::polished_crystal::pkm_data::form::polished_species_to_form_mapping::POLISHED_SPECIES_TO_FORM_MAPPING;
 use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_to_global_dex_bimapping::POLISHED_TO_GLOBAL_DEX_BIMAPPING;
-use crate::rom_hacks::polished_crystal::polished_form_index::{NationalFormIndex, PolishedFormIndex};
-use crate::rom_hacks::polished_crystal::polished_pkm_species_and_form::convert_to_polished_form_index;
+use crate::rom_hacks::polished_crystal::pkm_data::form::polished_form_index::{NationalFormIndex, PolishedFormIndex};
+use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_species_and_form::convert_to_polished_form_index;
 use crate::rom_hacks::polished_crystal::PK2PolishedCrystal;
 
 #[cfg(feature = "wasm")]
