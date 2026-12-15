@@ -1,12 +1,31 @@
+use super::OhpkmConvert;
 use crate::convert_strategy::ConvertStrategy;
 use crate::convert_strategy::PkmConverter;
 use crate::format::PkmFormat;
+use crate::ohpkm;
 use crate::ohpkm::data_sections::pkm_bytes::StoredPkmBytes;
 use crate::result::{Error, Result};
+use crate::rom_hacks::polished_crystal::items::national_item_index::NationalItemIndex;
+use crate::rom_hacks::polished_crystal::items::polished_item_index::PolishedItemIndex;
+use crate::rom_hacks::polished_crystal::pkm_data::abilities::global_abilities::GlobalAbility;
+use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_abilities::PolishedAbility;
+use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_pkm_form_to_abilities_mapping::POLISHED_PKM_FORM_TO_ABILITIES_MAPPING;
+use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_to_global_abilities_bimapping::POLISHED_TO_GLOBAL_ABILITIES_BIMAPPING;
+use crate::rom_hacks::polished_crystal::pkm_data::form::polished_form_index::{NationalFormIndex, PolishedFormIndex};
+use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_form::PolishedPkmForm;
+use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_species_and_form::convert_to_polished_form_index;
+use crate::rom_hacks::polished_crystal::pkm_data::form::polished_species_to_form_mapping::POLISHED_SPECIES_TO_FORM_MAPPING;
+use crate::rom_hacks::polished_crystal::pkm_data::moves::moves_with_only_pp_up::MovesWithOnlyPPUp;
+use crate::rom_hacks::polished_crystal::pkm_data::pkm::pk2_polished_crystal_buffer::generate_shininess_ability_nature_byte;
+use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies;
+use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_to_global_dex_bimapping::POLISHED_TO_GLOBAL_DEX_BIMAPPING;
+use crate::rom_hacks::polished_crystal::PK2PolishedCrystal;
 use crate::rom_hacks::polished_crystal::{BOX_SIZE, PARTY_SIZE};
 use crate::{ohpkm::OhpkmV2, traits::HasSpeciesAndForm};
 use pkm_rs_resources::abilities::AbilityIndexBounded;
 use pkm_rs_resources::ball::Ball;
+use pkm_rs_resources::items::items_polished_crystal::ALL_ITEMS_POLISHED_CRYSTAL;
+use pkm_rs_resources::items::ItemMetadataPastGen;
 use pkm_rs_resources::moves::{get_move, MoveSlotWithPp, POLISHED_CRYSTAL_TO_GLOBAL_MOVE_BIMAPPING};
 use pkm_rs_resources::polished_crystal_moves::PolishedCrystalMove;
 use pkm_rs_resources::species::FormMetadata;
@@ -14,30 +33,17 @@ use pkm_rs_types::polished_crystal_ivs::{PolishedCrystalIv, PolishedCrystalIvs};
 use pkm_rs_types::{AbilityNumber, BoundedU8, Ivs, Stats, Stats16Le};
 use strum::EnumProperty;
 
-use super::OhpkmConvert;
-use crate::ohpkm;
-use crate::rom_hacks::polished_crystal::pkm_data::pkm::pk2_polished_crystal_buffer::generate_shininess_ability_nature_byte;
-use crate::rom_hacks::polished_crystal::pkm_data::abilities::global_abilities::GlobalAbility;
-use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_abilities::PolishedAbility;
-use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_pkm_form_to_abilities_mapping::POLISHED_PKM_FORM_TO_ABILITIES_MAPPING;
-use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_to_global_abilities_bimapping::POLISHED_TO_GLOBAL_ABILITIES_BIMAPPING;
-use crate::rom_hacks::polished_crystal::pkm_data::moves::moves_with_only_pp_up::MovesWithOnlyPPUp;
-use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_form::PolishedPkmForm;
-use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies;
-use crate::rom_hacks::polished_crystal::pkm_data::form::polished_species_to_form_mapping::POLISHED_SPECIES_TO_FORM_MAPPING;
-use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_to_global_dex_bimapping::POLISHED_TO_GLOBAL_DEX_BIMAPPING;
-use crate::rom_hacks::polished_crystal::pkm_data::form::polished_form_index::{NationalFormIndex, PolishedFormIndex};
-use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_species_and_form::convert_to_polished_form_index;
-use crate::rom_hacks::polished_crystal::PK2PolishedCrystal;
-
 #[cfg(feature = "wasm")]
 impl OhpkmConvert for PK2PolishedCrystal {
   fn to_main_data(&self) -> ohpkm::data_sections::MainDataV2 {
+    let national_item_index = convert_polished_to_national_item_index(PolishedItemIndex::from(self.held_item_index)).get();
+
+
     ohpkm::data_sections::MainDataV2 {
       personality_value: self.personality_value,
       encryption_constant: self.encryption_constant as u32,
       species_form: self.species_and_form,
-      held_item_index: self.held_item_index,
+      held_item_index: national_item_index.unwrap_or(0),
       trainer_id: self.trainer_id,
       secret_id: self.secret_id,
       exp: self.exp,
@@ -172,6 +178,11 @@ impl OhpkmConvert for PK2PolishedCrystal {
       .map(Box::new)
       .map(StoredPkmBytes::PK2PolishedCrystal)
   }
+}
+
+fn convert_polished_to_national_item_index(polished_index: PolishedItemIndex) -> NationalItemIndex {
+  let x: &ItemMetadataPastGen = ALL_ITEMS_POLISHED_CRYSTAL[polished_index.get() as usize];
+  NationalItemIndex::from(x.modern_id.unwrap_or(0) as u16)
 }
 
 fn convert_to_polished_crystal_ability_number(polished_pkm_form: PolishedPkmForm, polished_ability: PolishedAbility) -> AbilityNumber {

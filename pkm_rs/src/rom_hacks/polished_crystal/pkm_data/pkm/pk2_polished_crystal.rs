@@ -28,27 +28,24 @@ use wasm_bindgen::prelude::*;
 use crate::checksum::{Checksum, RefreshChecksum};
 #[cfg(feature = "wasm")]
 use crate::ohpkm::{OhpkmConvert, OhpkmV2};
+use crate::rom_hacks::polished_crystal::items::national_item_index::{convert_national_to_polished_item_index, NationalItemIndex};
+use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_abilities::PolishedAbility;
+use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_pkm_form_to_abilities_mapping::POLISHED_PKM_FORM_TO_ABILITIES_MAPPING;
+use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_form::PolishedPkmForm;
+use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_species_and_form::convert_to_polished_form_index;
+use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_species_and_form::PolishedPkmSpeciesAndForm;
+use crate::rom_hacks::polished_crystal::pkm_data::moves::moves_with_only_pp_up::MovesWithOnlyPPUp;
 #[cfg(feature = "wasm")]
 use crate::rom_hacks::polished_crystal::pkm_data::pkm::pk2_polished_crystal_buffer::{
     PK2PolishedCrystalBuffer, PK2PolishedCrystalBufferMut,
 };
-use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_abilities::PolishedAbility;
-use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_pkm_form_to_abilities_mapping::POLISHED_PKM_FORM_TO_ABILITIES_MAPPING;
-use crate::rom_hacks::polished_crystal::pkm_data::moves::moves_with_only_pp_up::MovesWithOnlyPPUp;
-use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_form::PolishedPkmForm;
 use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies;
-use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_species_and_form;
-use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_species_and_form::PolishedPkmSpeciesAndForm;
 #[cfg(feature = "wasm")]
 use pkm_rs_resources::abilities::AbilityIndexWasm;
 use pkm_rs_resources::polished_crystal_moves::PolishedCrystalMove;
 use pkm_rs_types::polished_crystal_ivs::PolishedCrystalIvs;
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
-use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_species_and_form::convert_to_polished_form_index;
-use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_form::PolishedPkmForm::Placeholder;
-use crate::rom_hacks::polished_crystal::polished_held_item_index::PolishedHeldItemIndex;
-
 #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = PK2PolishedCrystalWasm))]
 #[cfg_attr(feature = "randomize", derive(Randomize))]
 #[derive(Debug, Default, Serialize, Clone, Copy, IsShinyPolishedCrystal)]
@@ -215,7 +212,11 @@ impl PK2PolishedCrystal {
 
     pub fn write_to_box_buffer(&self, buf: &mut PK2PolishedCrystalBufferMut) {
         buf.set_species_form_gender_egg_status(&self.species_and_form);
-        buf.set_held_item_index(self.held_item_index);
+
+        let nat_item_index = NationalItemIndex::from(self.held_item_index);
+        buf.set_held_item_index(convert_national_to_polished_item_index(
+            Some(nat_item_index)).into());
+
         buf.set_trainer_id(self.trainer_id);
         buf.set_exp(self.exp);
         buf.set_shininess_ability_nature(self);
@@ -319,17 +320,7 @@ fn calculate_ability_number(species_form: PolishedPkmSpeciesAndForm, ability: Po
 
     let form = species_form.form;
 
-
-    if (form == Placeholder) {
-        println!("{}", Placeholder)
-    }
-
     let option = POLISHED_PKM_FORM_TO_ABILITIES_MAPPING[&form].into_iter().position(|x| x == ability);
-
-
-    if (option == None) {
-        println!("{}", Placeholder)
-    }
 
     AbilityNumber::from(option.unwrap() as u8 * 2u8)
 }
