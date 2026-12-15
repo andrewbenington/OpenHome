@@ -497,7 +497,11 @@ impl<S: AsRef<[u8]> + AsMut<[u8]>> PK2PolishedCrystalBuffer<S> {
   }
 
   pub fn set_held_item_index(&mut self, v: u16) {
-    self.set_u16_le(PolishedCrystalMonDataOffset::HeldItem, v);
+    
+    let item_index = v;
+    
+    
+    self.set_u16_le(PolishedCrystalMonDataOffset::HeldItem, item_index);
   }
 
   pub fn set_trainer_id(&mut self, v: u16) {
