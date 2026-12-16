@@ -14,7 +14,7 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
 #[cfg_attr(feature = "randomize", derive(Randomize))]
 #[repr(C, packed)]
-pub struct Pk1IntlBoxRaw {
+pub struct Pk1BoxRaw {
     pub(crate) species_raw: Gen1BoxSlotSpecies,
     pub(crate) current_hp: BigEndianU16,
     pub(crate) level_stored: u8,
@@ -30,7 +30,7 @@ pub struct Pk1IntlBoxRaw {
     pub(crate) move_pp_data: [MovePpData; 4],
 }
 
-impl Pk1IntlBoxRaw {
+impl Pk1BoxRaw {
     pub const fn exp(&self) -> u32 {
         self.exp.as_u32()
     }
@@ -71,13 +71,13 @@ impl Pk1IntlBoxRaw {
 
 #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
 #[repr(C, packed)]
-pub struct Pk1IntlPartyRaw {
+pub struct Pk1PartyRaw {
     pub level: u8,
     pub stats_stored: StatsU16Zcpy,
 }
 
-impl Pk1IntlPartyRaw {
-    pub fn from_box_data(box_data: &Pk1IntlBoxRaw) -> Option<Self> {
+impl Pk1PartyRaw {
+    pub fn from_box_data(box_data: &Pk1BoxRaw) -> Option<Self> {
         let national_dex = box_data.species_raw.parse().ok()??.into_ndex();
 
         let level = national_dex
@@ -92,9 +92,5 @@ impl Pk1IntlPartyRaw {
         })
     }
 }
-
-pub const PK1_FILE_SIZE: usize = 69;
-pub const PK1_HEADER_SIZE: usize = 3;
-pub const PK1_FILE_SIZE_NO_HEADER: usize = PK1_FILE_SIZE - PK1_HEADER_SIZE;
 
 use std::num::NonZeroU8;

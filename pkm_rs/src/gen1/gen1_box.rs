@@ -5,13 +5,13 @@ use static_assertions::const_assert_eq;
 
 use crate::{
     gen1::{
-        BOX_SLOTS_INTL, BoxFull, BoxSlotIntl, Gen1SaveContext, PK1_BOXDATA_SIZE_INTL, Pk1Intl,
+        BOX_SLOTS_INTL, BoxFull, BoxSlotIntl, Gen1SaveContext, PK1_BOXDATA_SIZE, Pk1Intl,
         pk1_list::Pk1BoxListRaw, pk1_stored::Pk1StoredRaw,
     },
     result::{Result, StdResult},
 };
 
-type Gen1BoxIntlRaw = Pk1BoxListRaw<{ BOX_SLOTS_INTL }, { PK1_BOXDATA_SIZE_INTL }>;
+type Gen1BoxIntlRaw = Pk1BoxListRaw<{ BOX_SLOTS_INTL }, { PK1_BOXDATA_SIZE }>;
 type PikachuFriendship = u8;
 
 #[derive(Debug)]

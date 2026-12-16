@@ -4,9 +4,9 @@ use super::BoxSlotIntl;
 #[cfg(feature = "randomize")]
 use crate::gen1::STRING_LENGTH_INTL;
 use crate::gen1::gen1_pokemon_index::Pk1StoredSpeciesRaw;
-use crate::gen1::pk1_buffer::{Pk1IntlBoxRaw, Pk1IntlPartyRaw};
+use crate::gen1::pk1_buffer::{Pk1BoxRaw, Pk1PartyRaw};
 use crate::gen1::pk1_stored::Pk1StoredRaw;
-use crate::gen1::{BOX_DATA_SIZE_INTL, PK1_FILE_SIZE};
+use crate::gen1::{BOX_DATA_SIZE_INTL, PK1_FILE_SIZE_INTL};
 use crate::result::StdResult;
 use crate::strings::Gen1StringIntl;
 
@@ -26,7 +26,7 @@ pub struct Pk1BoxListRaw<const SLOTS: usize, const PKM_SIZE: usize> {
     count: u8,
     species_indexes: [Pk1StoredSpeciesRaw; SLOTS],
     _header_end: u8, // seems to always be 0xff
-    pub pkm_box_data: [Pk1IntlBoxRaw; SLOTS],
+    pub pkm_box_data: [Pk1BoxRaw; SLOTS],
     pub trainer_names: [Gen1StringIntl; SLOTS],
     pub nicknames: [Gen1StringIntl; SLOTS],
 }
@@ -49,7 +49,7 @@ impl<const SLOTS: usize, const PKM_SIZE: usize> Pk1BoxListRaw<SLOTS, PKM_SIZE> {
     }
 
     pub(crate) fn get_pk1_at(&self, box_slot: BoxSlotIntl) -> Pk1StoredRaw {
-        let box_data: Pk1IntlBoxRaw = self.pkm_box_data[box_slot.to_usize()];
+        let box_data: Pk1BoxRaw = self.pkm_box_data[box_slot.to_usize()];
         let trainer_name = self.trainer_names[box_slot.to_usize()];
         let nickname = self.nicknames[box_slot.to_usize()];
         Pk1StoredRaw::from_box_data(box_data, trainer_name, nickname)
@@ -71,7 +71,7 @@ impl<const SLOTS: usize, const PKM_SIZE: usize> Pk1BoxListRaw<SLOTS, PKM_SIZE> {
 
     fn clear_slot(&mut self, box_slot: BoxSlotIntl) -> Pk1StoredRaw {
         let replaced = self.get_pk1_at(box_slot);
-        self.set_pk1_at(box_slot, &transmute!([0u8; PK1_FILE_SIZE]));
+        self.set_pk1_at(box_slot, &transmute!([0u8; PK1_FILE_SIZE_INTL]));
         replaced
     }
 
@@ -193,8 +193,8 @@ pub struct Pk1PartyListRaw<const SLOTS: usize, const PKM_SIZE: usize> {
     pub(crate) count: u8,
     pub(crate) species_indexes: [Pk1StoredSpeciesRaw; SLOTS],
     pub(crate) _header_end: u8, // seems to always be 0xff
-    pub box_data: [Pk1IntlBoxRaw; SLOTS],
-    pub party_data: [Pk1IntlPartyRaw; SLOTS],
+    pub box_data: [Pk1BoxRaw; SLOTS],
+    pub party_data: [Pk1PartyRaw; SLOTS],
     pub trainer_names: [Gen1StringIntl; SLOTS],
     pub nicknames: [Gen1StringIntl; SLOTS],
 }
@@ -216,7 +216,7 @@ impl<const SLOTS: usize, const PKM_SIZE: usize> Pk1PartyListRaw<SLOTS, PKM_SIZE>
     }
 }
 
-const_assert_eq!(offset_of!(Pk1IntlBoxRaw, evs), 0x11);
+const_assert_eq!(offset_of!(Pk1BoxRaw, evs), 0x11);
 
 #[cfg(test)]
 mod tests {
@@ -225,7 +225,7 @@ mod tests {
     use rand::rngs::StdRng;
 
     use super::*;
-    use crate::gen1::{BOX_SLOTS_INTL, PK1_BOXDATA_SIZE_INTL};
+    use crate::gen1::{BOX_SLOTS_INTL, PK1_BOXDATA_SIZE};
     use crate::tests::TestResult;
 
     use pkm_rs_types::randomize::Randomize;
@@ -233,7 +233,7 @@ mod tests {
     #[test]
     fn box_compresses() -> TestResult<()> {
         for seed in 0..=10 {
-            let mut slots = Pk1BoxListRaw::<BOX_SLOTS_INTL, PK1_BOXDATA_SIZE_INTL>::randomized(
+            let mut slots = Pk1BoxListRaw::<BOX_SLOTS_INTL, PK1_BOXDATA_SIZE>::randomized(
                 &mut StdRng::seed_from_u64(seed),
             );
 
@@ -262,7 +262,7 @@ mod tests {
     fn removal_leaves_no_gap() -> TestResult<()> {
         for seed in 0..=0 {
             let mut slots = loop {
-                let mut slots = Pk1BoxListRaw::<BOX_SLOTS_INTL, PK1_BOXDATA_SIZE_INTL>::randomized(
+                let mut slots = Pk1BoxListRaw::<BOX_SLOTS_INTL, PK1_BOXDATA_SIZE>::randomized(
                     &mut StdRng::seed_from_u64(seed),
                 );
                 slots.condense_list(); // now all empty slots should be after all pokemon

@@ -1,11 +1,11 @@
 use std::hash::{DefaultHasher, Hasher};
 
-use crate::gen1::PK1_BOXDATA_SIZE_INTL;
 use crate::gen1::gen1_pokemon_index::Gen1BoxSlotSpecies;
 use crate::gen1::gen1_save::Gen1SaveIntl;
 use crate::gen1::gen1_zerocopy::{BigEndianU24, MovePpData, MoveSlotZcpy, TypeGen1};
-use crate::gen1::pk1_buffer::{PK1_FILE_SIZE, Pk1IntlBoxRaw};
+use crate::gen1::pk1_buffer::Pk1BoxRaw;
 use crate::gen1::pk1_stored::Pk1StoredRaw;
+use crate::gen1::{PK1_BOXDATA_SIZE, PK1_FILE_SIZE_INTL};
 use crate::ohpkm::OhpkmV2;
 use crate::result::{Error, Result, StdResult};
 use crate::strings::Gen1StringIntl;
@@ -130,7 +130,7 @@ impl Pk1Intl {
 
     pub fn from_stored_bytes_unknown_save(buf: &[u8]) -> Result<Option<Self>> {
         let pk1_file_data = Pk1StoredRaw::ref_from_bytes(buf)
-            .or(Err(Error::buffer_size(PK1_FILE_SIZE, buf.len())))?;
+            .or(Err(Error::buffer_size(PK1_FILE_SIZE_INTL, buf.len())))?;
 
         Self::from_stored_unknown_save(pk1_file_data)
     }
@@ -145,7 +145,7 @@ impl Pk1Intl {
         save: &impl Gen1SaveContext,
     ) -> Result<Option<Self>> {
         let pk1_file_data = Pk1StoredRaw::ref_from_bytes(buf)
-            .or(Err(Error::buffer_size(PK1_FILE_SIZE, buf.len())))?;
+            .or(Err(Error::buffer_size(PK1_FILE_SIZE_INTL, buf.len())))?;
 
         Self::from_stored_and_save_ctx(pk1_file_data, save)
     }
@@ -158,22 +158,22 @@ impl Pk1Intl {
             .and_then(|slot| slot.ok_or(Error::other("Attempting to parse empty slot as Pk1Intl")))
     }
 
-    pub fn to_box_bytes(&self) -> Result<Box<[u8; PK1_BOXDATA_SIZE_INTL]>> {
-        let box_data = Pk1IntlBoxRaw::try_from(self)?;
-        let bytes_ref: &[u8; PK1_BOXDATA_SIZE_INTL] = transmute_ref!(&box_data);
+    pub fn to_box_bytes(&self) -> Result<Box<[u8; PK1_BOXDATA_SIZE]>> {
+        let box_data = Pk1BoxRaw::try_from(self)?;
+        let bytes_ref: &[u8; PK1_BOXDATA_SIZE] = transmute_ref!(&box_data);
 
         Ok(Box::new(*bytes_ref))
     }
 
     pub fn write_to_file_bytes(&self, bytes: &mut [u8]) -> Result<()> {
-        let box_data = Pk1IntlBoxRaw::try_from(self)?;
+        let box_data = Pk1BoxRaw::try_from(self)?;
 
         Pk1StoredRaw::from_box_data(box_data, self.trainer_name, self.nickname)
             .write_to(bytes)
             .map_err(|_| {
                 Error::buffer_size_with_source(
                     "Pk1Intl::write_to_file_bytes",
-                    PK1_FILE_SIZE,
+                    PK1_FILE_SIZE_INTL,
                     bytes.len(),
                 )
             })?;
@@ -181,9 +181,9 @@ impl Pk1Intl {
         Ok(())
     }
 
-    pub fn to_file_bytes(&self) -> Result<Box<[u8; PK1_FILE_SIZE]>> {
-        let box_data = Pk1IntlBoxRaw::try_from(self)?;
-        let bytes: [u8; PK1_FILE_SIZE] = transmute!(Pk1StoredRaw::from_box_data(
+    pub fn to_file_bytes(&self) -> Result<Box<[u8; PK1_FILE_SIZE_INTL]>> {
+        let box_data = Pk1BoxRaw::try_from(self)?;
+        let bytes: [u8; PK1_FILE_SIZE_INTL] = transmute!(Pk1StoredRaw::from_box_data(
             box_data,
             self.trainer_name,
             self.nickname
@@ -299,15 +299,15 @@ impl IsShiny for Pk1Intl {
 }
 
 impl PkmBytes for Pk1Intl {
-    const BOX_SIZE: usize = PK1_BOXDATA_SIZE_INTL;
-    const PARTY_SIZE: usize = PK1_BOXDATA_SIZE_INTL;
+    const BOX_SIZE: usize = PK1_BOXDATA_SIZE;
+    const PARTY_SIZE: usize = PK1_BOXDATA_SIZE;
 
     fn from_bytes(bytes: &[u8]) -> Result<Self> {
         Self::from_stored_bytes_unknown_save_nonempty(bytes)
     }
 
     fn write_box_bytes(&self, bytes: &mut [u8]) {
-        if bytes.len() != PK1_FILE_SIZE {
+        if bytes.len() != PK1_FILE_SIZE_INTL {
             return;
         }
 
@@ -334,7 +334,7 @@ impl PkmBytes for Pk1Intl {
     }
 }
 
-impl TryFrom<&Pk1Intl> for Pk1IntlBoxRaw {
+impl TryFrom<&Pk1Intl> for Pk1BoxRaw {
     type Error = crate::result::Error;
 
     fn try_from(value: &Pk1Intl) -> StdResult<Self, Self::Error> {
@@ -360,7 +360,7 @@ impl TryFrom<&Pk1Intl> for Pk1StoredRaw {
     type Error = crate::result::Error;
 
     fn try_from(value: &Pk1Intl) -> StdResult<Self, Self::Error> {
-        let box_data = Pk1IntlBoxRaw::try_from(value)?;
+        let box_data = Pk1BoxRaw::try_from(value)?;
         Ok(Self::from_box_data(
             box_data,
             value.trainer_name,
