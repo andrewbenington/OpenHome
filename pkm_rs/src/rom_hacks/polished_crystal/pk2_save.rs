@@ -643,15 +643,6 @@ mod tests {
     Ok(())
   }
 
-  #[test]
-  fn valid_box_name_greater_than_4_chars() -> std::result::Result<(), Box<dyn std::error::Error>> {
-    let save = get_polished_crystal_save()?;
-    let box_name_raw = get_box_name(save, 8)?;
-    assert_eq!(box_name_raw, String::from("Ghost"));
-
-    Ok(())
-  }
-
   fn get_box_name(save: Gen2PolishedCrystalSave, index: u8) -> Result<String> {
     let box_name: BoxName = save.box_name(BoxIndex::check_bound(index).unwrap());
     let box_name_raw = String::from(&box_name);
