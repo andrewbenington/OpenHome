@@ -8,7 +8,7 @@ use crate::gen1::pk1_stored::Pk1StoredRaw;
 use crate::gen1::{PK1_BOXDATA_SIZE, PK1_FILE_SIZE_INTL};
 use crate::ohpkm::OhpkmV2;
 use crate::result::{Error, Result, StdResult};
-use crate::strings::Gen1StringIntl;
+use crate::strings::Gen1String;
 use crate::traits::HasSpeciesAndForm;
 use crate::traits::{IsShiny, PkmBytes};
 
@@ -48,11 +48,11 @@ pub struct Pk1Intl {
     pub evs: StatsPreSplit,
     pub dvs: Dvs,
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
-    pub nickname: Gen1StringIntl,
+    pub nickname: Gen1String,
 
     // data stored separately
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
-    pub trainer_name: Gen1StringIntl,
+    pub trainer_name: Gen1String,
 
     // data from save file
     pub language: Language,

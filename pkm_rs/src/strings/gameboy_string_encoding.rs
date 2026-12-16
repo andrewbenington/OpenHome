@@ -249,28 +249,16 @@ const TRAINER_TRADE_CODE: u8 = 0x5D;
 const TRAINER_ENGLISH: &str = "Trainer";
 const PLACEHOLDER_CHAR: char = '\u{FFFD}';
 
-#[derive(
-    Clone,
-    Copy,
-    Default,
-    PartialEq,
-    Eq,
-    FromBytes,
-    IntoBytes,
-    KnownLayout,
-    Immutable,
-    Unaligned,
-    Serialize,
-)]
-#[repr(C, packed)]
-pub struct Gen1StringIntl([u8; STRING_LENGTH_INTL]);
+#[derive(Clone, Copy, PartialEq, Eq, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
+#[repr(C)]
+pub struct Gen1String<const LEN: usize = STRING_LENGTH_INTL>([u8; LEN]);
 
-impl Gen1StringIntl {
-    pub const fn from_bytes(bytes: &[u8; STRING_LENGTH_INTL]) -> Self {
+impl<const LEN: usize> Gen1String<LEN> {
+    pub const fn from_bytes(bytes: &[u8; LEN]) -> Self {
         Self(*bytes)
     }
 
-    pub const fn bytes(&self) -> &[u8; STRING_LENGTH_INTL] {
+    pub const fn bytes(&self) -> &[u8] {
         &self.0
     }
 
@@ -288,7 +276,7 @@ impl Gen1StringIntl {
     }
 
     pub fn from_string(s: impl ToString) -> Self {
-        let mut encoded = [0u8; STRING_LENGTH_INTL];
+        let mut encoded = [0u8; LEN];
         let mut next_pos = 0usize;
 
         let encode = |c: char| encode_international(c, PeriodType::WesternGen1);
@@ -296,12 +284,12 @@ impl Gen1StringIntl {
         for encoded_byte in s.to_string().chars().filter_map(encode) {
             encoded[next_pos] = encoded_byte;
             next_pos += 1;
-            if next_pos >= STRING_LENGTH_INTL {
+            if next_pos >= LEN {
                 break;
             }
         }
 
-        if next_pos < STRING_LENGTH_INTL {
+        if next_pos < LEN {
             encoded[next_pos] = STRING_TERMINATOR;
         }
 
@@ -318,7 +306,16 @@ impl Gen1StringIntl {
     }
 }
 
-impl std::fmt::Debug for Gen1StringIntl {
+impl<const LEN: usize> Serialize for Gen1String<LEN> {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        self.to_string_lossy().serialize(serializer)
+    }
+}
+
+impl<const LEN: usize> std::fmt::Debug for Gen1String<LEN> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         use std::fmt::Write;
 
@@ -333,15 +330,16 @@ impl std::fmt::Debug for Gen1StringIntl {
             .finish()
     }
 }
+
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
 
 #[cfg(feature = "randomize")]
-impl Randomize for Gen1StringIntl {
+impl<const LEN: usize> Randomize for Gen1String<LEN> {
     fn randomized<R: rand::Rng>(rng: &mut R) -> Self {
         use rand::distr::{Alphanumeric, SampleString};
 
-        let utf8: String = Alphanumeric.sample_string(rng, STRING_LENGTH_INTL);
+        let utf8: String = Alphanumeric.sample_string(rng, LEN);
         Self::from_string(&utf8)
     }
 }

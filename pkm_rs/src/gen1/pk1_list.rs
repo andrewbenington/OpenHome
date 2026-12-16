@@ -8,7 +8,7 @@ use crate::gen1::pk1_buffer::{Pk1BoxRaw, Pk1PartyRaw};
 use crate::gen1::pk1_stored::Pk1StoredRaw;
 use crate::gen1::{BOX_DATA_SIZE_INTL, PK1_FILE_SIZE_INTL};
 use crate::result::StdResult;
-use crate::strings::Gen1StringIntl;
+use crate::strings::Gen1String;
 
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
@@ -27,8 +27,8 @@ pub struct Pk1BoxListRaw<const SLOTS: usize, const PKM_SIZE: usize> {
     species_indexes: [Pk1StoredSpeciesRaw; SLOTS],
     _header_end: u8, // seems to always be 0xff
     pub pkm_box_data: [Pk1BoxRaw; SLOTS],
-    pub trainer_names: [Gen1StringIntl; SLOTS],
-    pub nicknames: [Gen1StringIntl; SLOTS],
+    pub trainer_names: [Gen1String; SLOTS],
+    pub nicknames: [Gen1String; SLOTS],
 }
 
 #[derive(Debug, Clone, Copy, thiserror::Error)]
@@ -172,13 +172,13 @@ impl<const SLOTS: usize, const PKM_SIZE: usize> Randomize for Pk1BoxListRaw<SLOT
             species_indexes: [Pk1StoredSpeciesRaw::from_optional_index(None); SLOTS],
             _header_end: LIST_HEADER_END,
             pkm_box_data: Randomize::randomized(rng),
-            trainer_names: [Gen1StringIntl::from_bytes(&[0u8; STRING_LENGTH_INTL]); SLOTS],
-            nicknames: [Gen1StringIntl::from_bytes(&[0u8; STRING_LENGTH_INTL]); SLOTS],
+            trainer_names: [Gen1String::from_bytes(&[0u8; STRING_LENGTH_INTL]); SLOTS],
+            nicknames: [Gen1String::from_bytes(&[0u8; STRING_LENGTH_INTL]); SLOTS],
         };
 
         for i in 0..SLOTS {
-            list.trainer_names[i] = Gen1StringIntl::randomized(rng);
-            list.nicknames[i] = Gen1StringIntl::randomized(rng);
+            list.trainer_names[i] = Gen1String::randomized(rng);
+            list.nicknames[i] = Gen1String::randomized(rng);
         }
 
         list.refresh_header();
@@ -195,8 +195,8 @@ pub struct Pk1PartyListRaw<const SLOTS: usize, const PKM_SIZE: usize> {
     pub(crate) _header_end: u8, // seems to always be 0xff
     pub box_data: [Pk1BoxRaw; SLOTS],
     pub party_data: [Pk1PartyRaw; SLOTS],
-    pub trainer_names: [Gen1StringIntl; SLOTS],
-    pub nicknames: [Gen1StringIntl; SLOTS],
+    pub trainer_names: [Gen1String; SLOTS],
+    pub nicknames: [Gen1String; SLOTS],
 }
 
 impl<const SLOTS: usize, const PKM_SIZE: usize> Pk1PartyListRaw<SLOTS, PKM_SIZE> {
@@ -253,53 +253,6 @@ mod tests {
                 .collect();
 
             assert_eq!(&species_idxs_before, &species_idxs_after);
-        }
-
-        Ok(())
-    }
-
-    #[test]
-    fn removal_leaves_no_gap() -> TestResult<()> {
-        for seed in 0..=0 {
-            let mut slots = loop {
-                let mut slots = Pk1BoxListRaw::<BOX_SLOTS_INTL, PK1_BOXDATA_SIZE>::randomized(
-                    &mut StdRng::seed_from_u64(seed),
-                );
-                slots.condense_list(); // now all empty slots should be after all pokemon
-                slots.refresh_header();
-
-                if slots.count >= 3 {
-                    break slots;
-                }
-            }; // should be a randomized box with at least 3 mons, with a correct header and properly condensed
-
-            let species_idxs_before: Vec<_> = slots
-                .species_indexes_raw()
-                .iter()
-                .map(|o| match o {
-                    Some(v) => v.to_string(),
-                    None => "[X]".to_owned(),
-                })
-                .collect();
-
-            dbg!(&species_idxs_before);
-            slots.condense_list();
-            dbg!(&species_idxs_before);
-
-            slots.clear_slot(BoxSlotIntl::check_bound(2).unwrap());
-
-            let species_idxs_after: Vec<_> = slots
-                .species_indexes_raw()
-                .iter()
-                .map(|o| match o {
-                    Some(v) => v.to_string(),
-                    None => "[X]".to_owned(),
-                })
-                .collect();
-
-            dbg!(&species_idxs_after);
-
-            // assert_eq!(&species_idxs_before, &species_idxs_after);
         }
 
         Ok(())

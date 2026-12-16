@@ -140,9 +140,9 @@ impl Pk1Intl {
 
     #[wasm_bindgen(setter = nickname)]
     pub fn set_nickname_wasm(&mut self, v: String) {
-        use crate::strings::Gen1StringIntl;
+        use crate::strings::Gen1String;
 
-        self.nickname = Gen1StringIntl::from_string(v);
+        self.nickname = Gen1String::from_string(v);
     }
 
     #[wasm_bindgen(getter = trainerName)]
@@ -152,9 +152,9 @@ impl Pk1Intl {
 
     #[wasm_bindgen(setter = trainerName)]
     pub fn set_trainer_name_wasm(&mut self, v: String) {
-        use crate::strings::Gen1StringIntl;
+        use crate::strings::Gen1String;
 
-        self.nickname = Gen1StringIntl::from_string(v);
+        self.nickname = Gen1String::from_string(v);
     }
 
     #[wasm_bindgen(getter = trainerGender)]

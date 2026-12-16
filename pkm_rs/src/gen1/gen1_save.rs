@@ -5,7 +5,7 @@ use crate::gen1::gen1_pokemon_index::Gen1SpeciesIdx;
 use crate::gen1::pk1_list::{BoxFull, Pk1BoxListRaw};
 use crate::gen1::{BOX_DATA_SIZE_INTL, Pk1Intl, SAVE_SIZE_BYTES, STRING_LENGTH_INTL};
 use crate::result::{Error, Result, StdResult};
-use crate::strings::Gen1StringIntl;
+use crate::strings::Gen1String;
 use crate::util;
 
 use arrayref::{array_mut_ref, array_ref};
@@ -145,7 +145,6 @@ impl Gen1SaveIntl {
         if let Some(box_index) = self.current_pc_box_idx() {
             let working_copy_offset = Offsets::CurrentBoxWorkingCopy as usize;
             let saved_copy_offset = Self::box_data_offset(box_index);
-            dbg!(box_index, saved_copy_offset);
             self.bytes.copy_within(
                 working_copy_offset..working_copy_offset + BOX_DATA_SIZE_INTL,
                 saved_copy_offset,
@@ -280,7 +279,7 @@ impl Gen1SaveIntl {
         Ok(())
     }
 
-    pub fn trainer_name(&self) -> &Gen1StringIntl {
+    pub fn trainer_name(&self) -> &Gen1String {
         transmute_ref!(array_ref![
             self.bytes,
             Offsets::TrainerName as usize,
@@ -445,6 +444,33 @@ mod tests {
         }
     }
 
+    fn assert_box(i: u8) -> BoxIndexIntl {
+        BoxIndexIntl::check_bound(i).unwrap()
+    }
+
+    fn assert_slot(i: u8) -> BoxSlotIntl {
+        BoxSlotIntl::check_bound(i).unwrap()
+    }
+
+    fn tangela() -> Pk1Intl {
+        BLUE_SAVE
+            .get_mon_at(assert_box(8), assert_slot(6))
+            .expect("box 8 slot 6 is well-formed")
+            .expect("blue.sav has a Tangela at box 8 slot 6")
+    }
+
+    /// Returns a clone of blue.sav with the box at the given index made current (including the working copy)
+    fn save_with_current_box(index: u8) -> Gen1SaveIntl {
+        let mut save = BLUE_SAVE.clone();
+        let slot_offset = Gen1SaveIntl::box_data_offset(assert_box(index));
+        let working = Offsets::CurrentBoxWorkingCopy as usize;
+        save.bytes
+            .copy_within(slot_offset..slot_offset + BOX_DATA_SIZE_INTL, working);
+        save.bytes[Offsets::CurrentBoxIndex as usize] = index;
+        assert_eq!(save.current_box_index_raw(), index);
+        save
+    }
+
     const EXPECTED_MONS: &[ExpectedMonData] = &[
         ExpectedMonData::new(0, 8, NationalDex::Blastoise, "BLASTOISE", "RoC"),
         ExpectedMonData::new(6, 19, NationalDex::Kabuto, "KABUTO", "RoC"),
@@ -498,14 +524,8 @@ mod tests {
     fn insert_prevented_for_full_box() -> TestResult<()> {
         let mut save: Gen1SaveIntl = BLUE_SAVE.clone();
 
-        let box_index = BoxIndexIntl::check_bound(8).unwrap();
-        let box_slot = BoxSlotIntl::check_bound(6).unwrap();
-        let tangela = save.get_mon_at(box_index, box_slot)?.unwrap();
-
-        let box_index = BoxIndexIntl::check_bound(0).unwrap();
-        let box_slot = BoxSlotIntl::check_bound(8).unwrap();
         assert_matches!(
-            save.try_insert_mon_at(box_index, box_slot, tangela),
+            save.try_insert_mon_at(BoxIndexIntl::zero(), assert_slot(8), tangela()),
             Err(BoxFull)
         );
 
@@ -583,5 +603,52 @@ mod tests {
         }
 
         Ok(())
+    }
+
+    #[test]
+    fn saving_retains_current_box_changes() -> TestResult<()> {
+        let mut save = save_with_current_box(9);
+        let idx = assert_box(9);
+        let count_before = save.box_mon_count(idx);
+
+        // insert tangela
+        save.try_insert_mon_at(idx, BoxSlotIntl::zero(), tangela())
+            .unwrap();
+        save.prepare_for_saving();
+
+        // build new save out of byte output
+        let reloaded = Gen1SaveIntl::from_bytes(
+            &save.get_bytes_copied(),
+            Some(OriginGame::BlueGreen),
+            Language::English,
+        )?;
+
+        // check header count and inserted slot updates remain
+        assert_eq!(reloaded.box_mon_count(idx), count_before + 1);
+        assert_eq!(
+            reloaded
+                .get_mon_at(idx, BoxSlotIntl::zero())?
+                .expect("inserted mon present after reload")
+                .species_form(),
+            NationalDex::Tangela.base_form()
+        );
+
+        // check current box working copy was written back
+        assert!(reloaded.box_bytes(idx)[..] == reloaded.current_box_bytes()[..]);
+
+        Ok(())
+    }
+
+    #[test]
+    fn saving_refreshes_checksum() {
+        let mut save = save_with_current_box(9);
+        save.try_insert_mon_at(assert_box(9), BoxSlotIntl::zero(), tangela())
+            .unwrap();
+        save.prepare_for_saving();
+
+        assert_eq!(
+            save.bytes[CHECKSUM_OFFSET],
+            gen1_checksum(&save.bytes[CHECKSUM_RANGE_START..CHECKSUM_RANGE_END])
+        );
     }
 }

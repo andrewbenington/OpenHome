@@ -9,7 +9,7 @@ use crate::gen1::gen1_pokemon_index::Pk1StoredSpeciesRaw;
 use crate::gen1::pk1_buffer::{Pk1BoxRaw, Pk1PartyRaw};
 use crate::gen1::pk1_list::{LIST_HEADER_END, Pk1PartyListRaw};
 use crate::result::{Error, Result};
-use crate::strings::Gen1StringIntl;
+use crate::strings::Gen1String;
 use crate::traits::PkmBytes;
 
 const HEADER_SIZE: usize = 3;
@@ -23,8 +23,8 @@ pub type Pk1StoredRaw = Pk1PartyListRaw<1, { PK1_FILE_SIZE_INTL }>;
 impl Pk1StoredRaw {
     pub fn from_box_data(
         box_data: Pk1BoxRaw,
-        trainer_name: Gen1StringIntl,
-        nickname: Gen1StringIntl,
+        trainer_name: Gen1String,
+        nickname: Gen1String,
     ) -> Self {
         Self {
             count: 1,
@@ -49,11 +49,11 @@ impl Pk1StoredRaw {
         self.party_data[0]
     }
 
-    pub const fn trainer_name(&self) -> Gen1StringIntl {
+    pub const fn trainer_name(&self) -> Gen1String {
         self.trainer_names[0]
     }
 
-    pub const fn nickname(&self) -> Gen1StringIntl {
+    pub const fn nickname(&self) -> Gen1String {
         self.nicknames[0]
     }
 

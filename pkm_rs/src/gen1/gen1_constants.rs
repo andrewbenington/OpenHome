@@ -28,3 +28,32 @@ pub const STRING_LENGTH_INTL: usize = 11;
 pub const STRING_LENGTH_JP: usize = 6;
 
 pub const PK1_HEADER_SIZE: usize = 3;
+
+pub trait Gen1Constants {
+    const PK1_FILE_SIZE: usize;
+
+    const BOX_COUNT_U8: u8;
+    const BOX_COUNT: usize = Self::BOX_COUNT_U8 as usize;
+
+    const BOX_ROWS: u8;
+    const BOX_COLS: u8;
+    const BOX_SLOTS_U8: u8 = Self::BOX_ROWS * Self::BOX_COLS;
+    const BOX_SLOTS: usize = Self::BOX_SLOTS_U8 as usize;
+
+    const BOX_DATA_SIZE: usize =
+        (((Self::STRING_LENGTH * 2) + PK1_BOXDATA_SIZE + 1) * Self::BOX_SLOTS) + 2; // 0x462
+
+    const STRING_LENGTH: usize;
+}
+
+pub struct Intl;
+
+impl Gen1Constants for Intl {
+    const PK1_FILE_SIZE: usize = 69;
+
+    const BOX_COUNT_U8: u8 = 12;
+    const BOX_ROWS: u8 = 4;
+    const BOX_COLS: u8 = 5;
+
+    const STRING_LENGTH: usize = 11;
+}

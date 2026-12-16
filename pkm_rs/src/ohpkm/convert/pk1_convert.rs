@@ -17,7 +17,7 @@ use crate::ohpkm::OhpkmV2;
 use crate::ohpkm::data_sections::GameboyData;
 use crate::ohpkm::data_sections::pkm_bytes::{StoredPkmBytes, copy_to_sized_array_pk1};
 use crate::result::{Error, Result};
-use crate::strings::Gen1StringIntl;
+use crate::strings::Gen1String;
 use crate::traits::IsShiny;
 use crate::{format::PkmFormat, traits::HasSpeciesAndForm};
 
@@ -95,7 +95,7 @@ impl OhpkmConvert for Pk1Intl {
         let converter = PkmConverter::new(PkmFormat::PK1, strategy);
         let met_data = converter.met_data(ohpkm);
 
-        let mut nickname = Gen1StringIntl::from_string(converter.nickname(ohpkm));
+        let mut nickname = Gen1String::from_string(converter.nickname(ohpkm));
 
         // if the nickname has been otherwise unchanged, use a copy of the original data's nickname
         // to preserve trash bytes
@@ -171,7 +171,7 @@ impl OhpkmConvert for Pk1Intl {
             evs,
             dvs,
             nickname,
-            trainer_name: Gen1StringIntl::from_string(ohpkm.trainer_name()),
+            trainer_name: Gen1String::from_string(ohpkm.trainer_name()),
             language,
             origin_game,
             pikachu_friendship,
