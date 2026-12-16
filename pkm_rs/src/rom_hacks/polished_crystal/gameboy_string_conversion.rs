@@ -1,11 +1,10 @@
 pub(crate) use crate::rom_hacks::polished_crystal::utils::LazyMap;
+use pkm_rs_types::strings::SizedUtf16String;
 use std::collections::HashMap;
 use std::sync::LazyLock;
-use pkm_rs_types::strings::SizedUtf16String;
 
-static GAMEBOY_BYTE_CHAR_MAPPING: LazyMap<u8, char> = 
-  LazyLock::new(|| HashMap::from([
-    (0x7fu8, ' '),
+static GAMEBOY_BYTE_CHAR_MAPPING: LazyMap<u8, char> = LazyLock::new(|| {
+  HashMap::from([
     (0x80u8, 'A'),
     (0x81u8, 'B'),
     (0x82u8, 'C'),
@@ -34,10 +33,10 @@ static GAMEBOY_BYTE_CHAR_MAPPING: LazyMap<u8, char> =
     (0x99u8, 'Z'),
     (0x9au8, '('),
     (0x9bu8, ')'),
-    (0x9cu8, ':'),
-    (0x9du8, ';'),
-    (0x9eu8, '['),
-    (0x9fu8, ']'),
+    (0x9cu8, '.'),
+    (0x9du8, ','),
+    (0x9eu8, '?'),
+    (0x9fu8, '!'),
     (0xa0u8, 'a'),
     (0xa1u8, 'b'),
     (0xa2u8, 'c'),
@@ -64,59 +63,49 @@ static GAMEBOY_BYTE_CHAR_MAPPING: LazyMap<u8, char> =
     (0xb7u8, 'x'),
     (0xb8u8, 'y'),
     (0xb9u8, 'z'),
-    (0xbau8, 'à'),
-    (0xbbu8, 'è'),
-    (0xbcu8, 'é'),
-    (0xbdu8, 'ù'),
-    (0xbeu8, 'À'),
-    (0xbfu8, 'Á'),
-    (0xc0u8, 'Ä'),
-    (0xc1u8, 'Ö'),
-    (0xc2u8, 'Ü'),
-    (0xc3u8, 'ä'),
-    (0xc4u8, 'ö'),
-    (0xc5u8, 'ü'),
-    (0xc6u8, 'È'),
-    (0xc7u8, 'É'),
-    (0xc8u8, 'Ì'),
-    (0xc9u8, 'Í'),
-    (0xcau8, 'Ñ'),
-    (0xcbu8, 'Ò'),
-    (0xccu8, 'Ó'),
-    (0xcdu8, 'Ù'),
-    (0xceu8, 'Ú'),
-    (0xcfu8, 'á'),
-    (0xd0u8, 'ì'),
-    (0xd1u8, 'í'),
-    (0xd2u8, 'ñ'),
-    (0xd3u8, 'ò'),
-    (0xd4u8, 'ó'),
-    (0xd5u8, 'ú'),
-    (0xe0u8, '’'),
-    (0xe1u8, 'ᴘ'),
-    (0xe2u8, 'ᴍ'),
-    (0xe3u8, '-'),
-    (0xe6u8, '?'),
-    (0xe7u8, '!'),
-    (0xe8u8, '.'),
-    (0xefu8, '♂'),
+    (0xbau8, '“'),
+    (0xbbu8, '”'),
+    (0xbcu8, '-'),
+    (0xbdu8, ':'),
+    (0xbeu8, '♂'),
+    (0xbfu8, '♀'),
+    (0xc0u8, '\''),
+    (0xc9u8, 'É'),
+    (0xcau8, 'á'),
+    (0xc8u8, 'é'),
+    (0xcbu8, 'ê'),
+    (0xccu8, 'í'),
+    (0xcdu8, 'ó'),
+    (0xceu8, '¿'),
+    (0xcfu8, '¡'),
+    (0xd5u8, '№'),
+    (0xd8u8, '&'),
+    (0xd9u8, '♪'),
+    (0xdau8, '♥'),
+    (0xdbu8, '×'),
+    (0xdcu8, '/'),
+    (0xddu8, '%'),
+    (0xdeu8, '+'),
+    (0xe0u8, '0'),
+    (0xe1u8, '1'),
+    (0xe2u8, '2'),
+    (0xe3u8, '3'),
+    (0xe4u8, '4'),
+    (0xe5u8, '5'),
+    (0xe6u8, '6'),
+    (0xe7u8, '7'),
+    (0xe8u8, '8'),
+    (0xe9u8, '9'),
+    (0xeau8, '¥'),
+    (0xebu8, '…'),
+    (0xecu8, '★'),
+    (0xedu8, '▼'),
+    (0xeeu8, '▲'),
+    (0xefu8, '◀'),
+    (0xf0u8, '▶'),
     (0xf1u8, '×'),
-    (0xf2u8, '.'),
-    (0xf3u8, '/'),
-    (0xf4u8, ','),
-    (0xf5u8, '♀'),
-    (0xf6u8, '0'),
-    (0xf7u8, '1'),
-    (0xf8u8, '2'),
-    (0xf9u8, '3'),
-    (0xfau8, '4'),
-    (0xfbu8, '5'),
-    (0xfcu8, '6'),
-    (0xfdu8, '7'),
-    (0xfeu8, '8'),
-    (0xffu8, '9'),
-  ]))
-;
+  ])
+});
 
 pub fn get_gb_char_from_byte(byte: &u8) -> char {
   let map: HashMap<u8, char> = GAMEBOY_BYTE_CHAR_MAPPING.clone();
@@ -132,7 +121,6 @@ pub fn convert_to_gb_string<const N: usize>(name_arr: &[u8; N]) -> Vec<char> {
 }
 
 pub fn parse_gb_string<const N: usize>(name_arr: &[u8; N]) -> SizedUtf16String<26> {
-
   // Note that we call get_gb_char_from_byte() when processing the stored name, since
   // player names in Game Boy games have a different mapping to Latin characters than
   // other main series games.
