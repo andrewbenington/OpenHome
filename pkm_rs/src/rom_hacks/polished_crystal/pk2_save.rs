@@ -46,6 +46,8 @@ const POLISHED_CRYSTAL_SAVE_VERSION_INFO_SIZE: usize = 2;
 
 type BoxName = SizedUtf16String<BOX_NAME_BYTE_LENGTH>;
 
+type PolishedCrystalBoxNameString = SizedUtf16String<BOX_NAME_BYTE_LENGTH>;
+
 const MON_SPECIES_OFFSET_BYTE_INDEX: usize = 0;
 #[cfg(feature = "wasm")]
 const _POLISHED_CRYSTAL_PC_CHECKSUM_OFFSET: usize = 11533;
@@ -300,8 +302,13 @@ impl Gen2PolishedCrystalSave {
     let box_name_raw = array_ref!(self.bytes, start_address, 9);
     let vec = convert_to_gb_string(box_name_raw);
     let name_value = vec.iter().clone().collect::<String>();
-    SizedUtf16String::from(name_value.as_str())
+
+    println!("{}", name_value);
+
+    from_full_str(name_value.as_str())
   }
+
+
 
   pub fn box_mon_count(&self, box_index: BoxIndex) -> usize {
     BoxSlot::all()
@@ -364,6 +371,24 @@ impl Gen2PolishedCrystalSave {
   fn get_box_slot_address(&self, _box_index: BoxIndex, _box_slot: BoxSlot) -> usize {
     todo!()
   }
+}
+
+
+/**
+* A copy of SizedUtf16String<N>::from that allows for copying a string of size N / 2, SPECIFICALLY
+* in the context of box names in Polished Crystal whose names potentially equal the
+* maximum string length, so that no characters
+* are cut off. This function is created here and not in SizedUtf16String<N> to disrupt that file
+* as little as possible.
+*/
+pub fn from_full_str<const N : usize>(value: &str) -> SizedUtf16String<N> {
+  let mut raw_le = [0; N];
+  let encoded_le: Vec<u8> = value.encode_utf16().flat_map(|c| c.to_le_bytes()).collect();
+
+  let len = encoded_le.len();
+  raw_le[..len].copy_from_slice(&encoded_le[..len]);
+
+  SizedUtf16String::new(raw_le)
 }
 
 #[cfg(feature = "wasm")]
