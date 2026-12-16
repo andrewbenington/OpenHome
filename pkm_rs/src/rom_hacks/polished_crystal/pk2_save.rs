@@ -292,7 +292,10 @@ impl Gen2PolishedCrystalSave {
   }
 
   fn box_name(&self, _box_index: BoxIndex) -> BoxName {
-    let start_address = POLISHED_CRYSTAL_BOX_METADATA_OFFSET + (33usize * _box_index.get() as usize) + 23usize;
+    let start_address = POLISHED_CRYSTAL_BOX_METADATA_OFFSET + (33usize * _box_index.get()
+      as usize) + 23usize;
+
+    // todo!() In the event the box name is 9 characters long, be sure to grab an extra byte off.
 
     let box_name_raw = array_ref!(self.bytes, start_address, 9);
     let vec = convert_to_gb_string(box_name_raw);
@@ -570,6 +573,16 @@ mod tests {
 
     Ok(())
   }
+
+  #[test]
+  fn assert_max_box_name_length_valid() -> std::result::Result<(), Box<dyn std::error::Error>> {
+
+    let save = get_polished_crystal_save()?;
+    let box_name_raw = get_box_name(save, 18)?;
+    assert_eq!(box_name_raw, String::from("123456789"));
+
+    Ok(())
+}
 
   #[test]
   fn assert_items_render_properly() -> std::result::Result<(), Box<dyn std::error::Error>> {
