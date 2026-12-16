@@ -57,6 +57,11 @@ impl<const N: usize> SizedUtf16String<N> {
 
         SizedUtf16String { raw_le }
     }
+
+    pub fn new(this_raw_le : [u8; N]) -> Self {
+        Self { raw_le : this_raw_le }
+    }
+
 }
 
 impl<const N: usize> From<&str> for SizedUtf16String<N> {
@@ -64,12 +69,15 @@ impl<const N: usize> From<&str> for SizedUtf16String<N> {
         let mut raw_le = [0; N];
         let encoded_le: Vec<u8> = value.encode_utf16().flat_map(|c| c.to_le_bytes()).collect();
 
+        // We use N-2 to account for the null terminator
         let len = encoded_le.len().min(N - 2);
         raw_le[..len].copy_from_slice(&encoded_le[..len]);
         raw_le[len..].fill(0);
 
         SizedUtf16String { raw_le }
     }
+
+
 }
 
 impl<const N: usize> From<String> for SizedUtf16String<N> {
