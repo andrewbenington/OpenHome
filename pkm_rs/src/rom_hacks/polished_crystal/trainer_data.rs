@@ -1,4 +1,4 @@
-use crate::rom_hacks::polished_crystal::gameboy_string_conversion::parse_gb_string;
+use pkm_rs_types::strings::gameboy_byte_to_char_bi_mapping::parse_gb_string;
 use arrayref::array_ref;
 use pkm_rs_types::strings::SizedUtf16String;
 use pkm_rs_types::BinaryGender::Male;
@@ -7,6 +7,7 @@ use serde::Serialize;
 
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::wasm_bindgen;
+use pkm_rs_types::strings::polished_crystal_string::PolishedCrystalString;
 
 pub const POLISHED_CRYSTAL_TRAINER_DATA_OFFSET: usize = 4616;
 
@@ -22,13 +23,17 @@ pub const MALE_GENDER_BYTE: u8 = 0;
 pub const FEMALE_GENDER_BYTE: u8 = 1;
 pub const NON_BINARY_GENDER_BYTE: u8 = 2;
 
+const TRAINER_NAME_LENGTH: usize = 7;
+
+pub type PolishedCrystalPlayerName = PolishedCrystalString<TRAINER_NAME_LENGTH>;
+
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
 #[derive(Default, Debug, Serialize, Clone, Copy)]
 pub struct TrainerDataGen2PolishedCrystal {
   pub trainer_id: u16,
   pub trainer_gender: BinaryGender,
   #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
-  pub trainer_name: SizedUtf16String<26>,
+  pub trainer_name: PolishedCrystalPlayerName,
   pub is_non_binary: bool,
 }
 
@@ -38,7 +43,7 @@ impl TrainerDataGen2PolishedCrystal {
 
     // Trainer name stuff
     let trainer_name_as_array = array_ref!(block_bytes, TRAINER_NAME_SUB_OFFSET, 7);
-    let trainer_name = parse_gb_string(trainer_name_as_array);
+    let trainer_name = parse_gb_string::<7>(trainer_name_as_array);
 
     // Polished Crystal supports non-binary genders. To store this knowledge without altering
     // the existing BinaryGender structs (ugh!), we store a separate is_non_binary flag to

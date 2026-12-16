@@ -19,7 +19,7 @@ use crate::rom_hacks::polished_crystal::pkm_data::moves::moves_with_only_pp_up::
 use crate::rom_hacks::polished_crystal::pkm_data::pkm::pk2_polished_crystal_buffer::generate_shininess_ability_nature_byte;
 use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies;
 use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_to_global_dex_bimapping::POLISHED_TO_GLOBAL_DEX_BIMAPPING;
-use crate::rom_hacks::polished_crystal::PK2PolishedCrystal;
+use crate::rom_hacks::polished_crystal::{PK2PolishedCrystal, PolishedCrystalMonNicknameString};
 use crate::rom_hacks::polished_crystal::{BOX_SIZE, PARTY_SIZE};
 use crate::{ohpkm::OhpkmV2, traits::HasSpeciesAndForm};
 use pkm_rs_resources::abilities::AbilityIndexBounded;
@@ -51,7 +51,7 @@ impl OhpkmConvert for PK2PolishedCrystal {
       evs: self.evs,
       pokerus: self.pokerus,
       moves: self.moves.to_ohpkm_form(),
-      nickname: self.nickname.clone().resize::<26>(),
+      nickname: self.nickname.to_sized_utf16_string().resize::<26>(),
       is_egg: self.is_egg,
       handler_friendship: self.handler_friendship,
       game_of_origin: self.game_of_origin,
@@ -98,7 +98,7 @@ impl OhpkmConvert for PK2PolishedCrystal {
       gender: ohpkm.gender(),
       evs: ohpkm.evs(),
       pokerus: ohpkm.pokerus(),
-      nickname: ohpkm.nickname().resize::<10>(),
+      nickname: PolishedCrystalMonNicknameString::from(ohpkm.nickname().resize::<10>()),
       moves: MovesWithOnlyPPUp::from(moves),
       is_egg: ohpkm.is_egg(),
       handler_friendship: ohpkm.handler_friendship(),
@@ -191,7 +191,7 @@ fn convert_to_polished_crystal_ability_number(polished_pkm_form: PolishedPkmForm
 
 fn _get_move_pp(m: &&mut MoveSlotWithPp) -> u8 {
   let global_move_id = &m.move_index.get_metadata().unwrap().id;
-  let metadata = (get_move(global_move_id));
+  let metadata = get_move(global_move_id);
   let mapping = POLISHED_CRYSTAL_TO_GLOBAL_MOVE_BIMAPPING;
   let option: Option<&PolishedCrystalMove> = mapping.get_by_right(&metadata);
   option.unwrap().get_int("polishedPP").unwrap() as u8
@@ -230,7 +230,7 @@ impl PK2PolishedCrystal {
     let polished_ability = PolishedAbility::from(global_ability);
 
     // Map to the corresponding ability if the ability doesn't exist in Polished Crystal.
-    if (polished_ability == PolishedAbility::None) {
+    if polished_ability == PolishedAbility::None {
       let pkm_form: PolishedPkmForm = get_polished_form(ohpkm);
       let ability_index: u8 = convert_to_polished_ability_index(ohpkm.ability_index());
       POLISHED_PKM_FORM_TO_ABILITIES_MAPPING[&pkm_form][ability_index as usize]

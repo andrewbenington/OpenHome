@@ -1,4 +1,3 @@
-use crate::rom_hacks::polished_crystal::gameboy_string_conversion::LazyMap;
 use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_form::PolishedPkmForm::*;
 use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_form::{PolishedPkmForm as PCPF, PolishedPkmForm};
 use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies::*;
@@ -6,6 +5,7 @@ use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::{Po
 use crate::rom_hacks::polished_crystal::pkm_data::form::polished_form_index::PolishedFormIndex;
 use std::collections::HashMap;
 use std::sync::LazyLock;
+use crate::rom_hacks::polished_crystal::utils::LazyMap;
 
 pub static POLISHED_SPECIES_TO_FORM_MAPPING: LazyMap<PCPS, Vec<PCPF>> = {
   LazyLock::new(|| HashMap::from([

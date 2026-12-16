@@ -8,7 +8,6 @@ use super::BOX_SLOTS;
 use crate::result::{Error, Result};
 use crate::traits::PkmBytes;
 use arrayref::array_ref;
-use pkm_rs_types::strings::SizedUtf16String;
 use pkm_rs_types::OriginGame;
 use pkm_rs_types::BoundViolated;
 use std::collections::HashMap;
@@ -18,7 +17,7 @@ use std::sync::LazyLock;
 use serde::Serialize;
 
 use crate::log;
-use crate::rom_hacks::polished_crystal::gameboy_string_conversion::convert_to_gb_string;
+use pkm_rs_types::strings::gameboy_byte_to_char_bi_mapping::convert_to_gb_char_vec;
 pub(crate) use crate::rom_hacks::polished_crystal::trainer_data::TrainerDataGen2PolishedCrystal;
 use crate::rom_hacks::polished_crystal::trainer_data::{
   POLISHED_CRYSTAL_TRAINER_DATA_OFFSET, TRAINER_DATA_SIZE,
@@ -27,6 +26,7 @@ use crate::traits::OhpkmV2;
 use tsify::Ts;
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
+use pkm_rs_types::strings::polished_crystal_string::PolishedCrystalString;
 
 const POLISHED_CRYSTAL_SIZE_BYTES: usize = 32_816;
 
@@ -38,15 +38,19 @@ const MON_FORM_INFO_OFFSET_BYTE_INDEX: usize = 21;
 
 const POLISHED_CRYSTAL_NUM_BOXES: u8 = 20;
 
-const BOX_NAME_BYTE_LENGTH: usize = 18;
+const BOX_NAME_LENGTH: usize = 9;
 
 const BOX_MON_DATA_SIZE: usize = 49;
 
 const POLISHED_CRYSTAL_SAVE_VERSION_INFO_SIZE: usize = 2;
 
-type BoxName = SizedUtf16String<BOX_NAME_BYTE_LENGTH>;
+type BoxName = PolishedCrystalString<BOX_NAME_LENGTH>;
 
-type PolishedCrystalBoxNameString = SizedUtf16String<BOX_NAME_BYTE_LENGTH>;
+
+
+
+
+
 
 const MON_SPECIES_OFFSET_BYTE_INDEX: usize = 0;
 #[cfg(feature = "wasm")]
@@ -297,15 +301,13 @@ impl Gen2PolishedCrystalSave {
     let start_address = POLISHED_CRYSTAL_BOX_METADATA_OFFSET + (33usize * _box_index.get()
       as usize) + 23usize;
 
-    // todo!() In the event the box name is 9 characters long, be sure to grab an extra byte off.
-
     let box_name_raw = array_ref!(self.bytes, start_address, 9);
-    let vec = convert_to_gb_string(box_name_raw);
+    let vec = convert_to_gb_char_vec(box_name_raw);
     let name_value = vec.iter().clone().collect::<String>();
 
     println!("{}", name_value);
 
-    from_full_str(name_value.as_str())
+    PolishedCrystalString::from(name_value.as_str())
   }
 
 
@@ -371,24 +373,6 @@ impl Gen2PolishedCrystalSave {
   fn get_box_slot_address(&self, _box_index: BoxIndex, _box_slot: BoxSlot) -> usize {
     todo!()
   }
-}
-
-
-/**
-* A copy of SizedUtf16String<N>::from that allows for copying a string of size N / 2, SPECIFICALLY
-* in the context of box names in Polished Crystal whose names potentially equal the
-* maximum string length, so that no characters
-* are cut off. This function is created here and not in SizedUtf16String<N> to disrupt that file
-* as little as possible.
-*/
-pub fn from_full_str<const N : usize>(value: &str) -> SizedUtf16String<N> {
-  let mut raw_le = [0; N];
-  let encoded_le: Vec<u8> = value.encode_utf16().flat_map(|c| c.to_le_bytes()).collect();
-
-  let len = encoded_le.len();
-  raw_le[..len].copy_from_slice(&encoded_le[..len]);
-
-  SizedUtf16String::new(raw_le)
 }
 
 #[cfg(feature = "wasm")]
@@ -590,7 +574,7 @@ mod tests {
   }
 
   #[test]
-  fn assert_shininess_renders() -> std::result::Result<(), Box<dyn std::error::Error>> {
+  fn shininess_renders() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let save = get_polished_crystal_save()?;
 
     assert!(mon_at(&save, 11, 0)?.unwrap().is_shiny());
@@ -600,7 +584,7 @@ mod tests {
   }
 
   #[test]
-  fn assert_max_box_name_length_valid() -> std::result::Result<(), Box<dyn std::error::Error>> {
+  fn box_name_of_max_len_is_valid() -> std::result::Result<(), Box<dyn std::error::Error>> {
 
     let save = get_polished_crystal_save()?;
     let box_name_raw = get_box_name(save, 18)?;
@@ -610,7 +594,7 @@ mod tests {
 }
 
   #[test]
-  fn assert_items_render_properly() -> std::result::Result<(), Box<dyn std::error::Error>> {
+  fn items_render_properly() -> std::result::Result<(), Box<dyn std::error::Error>> {
 
     let save = get_polished_crystal_save()?;
     const LUCKY_EGG_ID : u16 = 231;
@@ -621,7 +605,7 @@ mod tests {
   }
 
   #[test]
-  fn valid_trainer_data() -> std::result::Result<(), Box<dyn std::error::Error>> {
+  fn trainer_data_is_valid() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let save = get_polished_crystal_save()?;
 
     let trainer_data = save.get_trainer_data();
@@ -634,7 +618,7 @@ mod tests {
   }
 
   #[test]
-  fn valid_box_name_6_chars() -> std::result::Result<(), Box<dyn std::error::Error>> {
+  fn box_name_with_6_chars_is_valid() -> std::result::Result<(), Box<dyn std::error::Error>> {
 
     let save = get_polished_crystal_save()?;
     let box_name_raw = get_box_name(save, 2)?;
@@ -650,7 +634,7 @@ mod tests {
   }
 
   #[test]
-  fn valid_item_data() -> std::result::Result<(), Box<dyn std::error::Error>> {
+  fn item_data_is_valid() -> std::result::Result<(), Box<dyn std::error::Error>> {
 
     let save = get_polished_crystal_save()?;
 
@@ -661,7 +645,7 @@ mod tests {
   }
 
   #[test]
-  fn verify_get_wasm() -> std::result::Result<(), Box<dyn std::error::Error>> {
+  fn retrieving_wasm_info_is_valid() -> std::result::Result<(), Box<dyn std::error::Error>> {
 
     let save = get_polished_crystal_save()?;
 
@@ -714,7 +698,7 @@ mod tests {
         let mon = mon_at(&save, i, j)?;
 
 
-        if (mon.is_none()) {
+        if mon.is_none() {
           continue;
         }
 
