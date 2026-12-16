@@ -1,10 +1,11 @@
-pub(crate) use crate::rom_hacks::polished_crystal::utils::LazyMap;
-use pkm_rs_types::strings::SizedUtf16String;
-use std::collections::HashMap;
+use bimap::BiMap;
+use pkm_rs_types::map_util::LazyBiMap;
+use pkm_rs_types::strings::polished_crystal_string::PolishedCrystalString;
 use std::sync::LazyLock;
 
-static GAMEBOY_BYTE_CHAR_MAPPING: LazyMap<u8, char> = LazyLock::new(|| {
-  HashMap::from([
+pub static GAMEBOY_BYTE_CHAR_BI_MAPPING: LazyBiMap<u8, char> = LazyLock::new(|| {
+  BiMap::from_iter([
+    (0x7fu8, ' '),
     (0x80u8, 'A'),
     (0x81u8, 'B'),
     (0x82u8, 'C'),
@@ -108,23 +109,20 @@ static GAMEBOY_BYTE_CHAR_MAPPING: LazyMap<u8, char> = LazyLock::new(|| {
 });
 
 pub fn get_gb_char_from_byte(byte: &u8) -> char {
-  let map: HashMap<u8, char> = GAMEBOY_BYTE_CHAR_MAPPING.clone();
-  if map.contains_key(byte) {
-    map[byte]
-  } else {
-    '\0'
-  }
+
+  *(GAMEBOY_BYTE_CHAR_BI_MAPPING.get_by_left(byte).unwrap_or(&'\0'))
 }
 
-pub fn convert_to_gb_string<const N: usize>(name_arr: &[u8; N]) -> Vec<char> {
+pub fn convert_to_gb_char_vec<const N: usize>(name_arr: &[u8; N]) -> Vec<char> {
   name_arr.iter().map(|x| get_gb_char_from_byte(x)).collect()
 }
 
-pub fn parse_gb_string<const N: usize>(name_arr: &[u8; N]) -> SizedUtf16String<26> {
+pub fn parse_gb_string<const N: usize>(name_arr: &[u8; N]) -> PolishedCrystalString<N> {
   // Note that we call get_gb_char_from_byte() when processing the stored name, since
   // player names in Game Boy games have a different mapping to Latin characters than
   // other main series games.
-  let vec_char: Vec<char> = convert_to_gb_string(name_arr);
+  let vec_char: Vec<char> = convert_to_gb_char_vec(name_arr);
   let name_as_string: String = vec_char.iter().cloned().collect::<String>();
-  SizedUtf16String::from(name_as_string.as_str())
+  PolishedCrystalString::from(name_as_string.as_str())
 }
+

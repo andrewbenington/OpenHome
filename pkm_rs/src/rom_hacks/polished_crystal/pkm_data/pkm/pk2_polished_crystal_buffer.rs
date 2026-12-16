@@ -11,7 +11,7 @@ use crate::rom_hacks::polished_crystal::pkm_data::moves::moves_with_only_pp_up::
 use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies;
 use crate::rom_hacks::polished_crystal::pkm_data::form::polished_form_index::PolishedFormIndex;
 use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_species_and_form::PolishedPkmSpeciesAndForm;
-use crate::rom_hacks::polished_crystal::{convert_to_polished_species_and_form, PK2PolishedCrystal, BOX_SIZE, PARTY_SIZE};
+use crate::rom_hacks::polished_crystal::{convert_to_polished_species_and_form, PK2PolishedCrystal, PolishedCrystalMonNicknameString, BOX_SIZE, PARTY_SIZE};
 use crate::util;
 use array_concat::concat_arrays;
 use arrayref::array_ref;
@@ -28,6 +28,7 @@ use pkm_rs_types::{AbilityNumber, Gender, HyperTraining, PokeDate, Pokerus, Stat
 use valued_enums::rust_enum;
 use Gender::{Genderless, Male};
 use crate::rom_hacks::polished_crystal::items::polished_item_index::PolishedItemIndex;
+use crate::rom_hacks::polished_crystal::trainer_data::PolishedCrystalPlayerName;
 
 const CHECKSUM_OFFSET: usize = 6;
 const MOVE_DATA_OFFSETS: MoveDataOffsets = MoveDataOffsets {
@@ -228,9 +229,9 @@ impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
     self.get_u8(PolishedCrystalMonDataOffset::PcMonLevelCaught)
   }
 
-  pub(crate) fn pc_mon_ot_nickname(&self) -> SizedUtf16String<26> {
-    let padded_nickname = concat_arrays!([0u8; 19], self.ot_nickname_raw());
-    SizedUtf16String::<26>::from_bytes(padded_nickname)
+  pub(crate) fn pc_mon_ot_nickname(&self) -> PolishedCrystalPlayerName {
+    let padded_nickname = concat_arrays!([0u8; 0], self.ot_nickname_raw());
+    PolishedCrystalPlayerName::from_bytes(padded_nickname)
   }
 
   pub(crate) fn pc_mon_level_current(&self) -> u8 {
@@ -355,8 +356,8 @@ impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
     self.get_array::<7>(PolishedCrystalMonDataOffset::PcMonOTNickname)
   }
 
-  pub fn pc_mon_nickname(&self) -> SizedUtf16String<10> {
-    SizedUtf16String::<10>::from_bytes(self.nickname_raw())
+  pub fn pc_mon_nickname(&self) -> PolishedCrystalMonNicknameString {
+    PolishedCrystalMonNicknameString::from_bytes(self.nickname_raw())
   }
 
   pub fn pc_mon_move_info(&self) -> MovesWithOnlyPPUp {
@@ -532,7 +533,7 @@ impl<S: AsRef<[u8]> + AsMut<[u8]>> PK2PolishedCrystalBuffer<S> {
     self.set_array(PolishedCrystalMonDataOffset::PcMonNickname, v);
   }
 
-  pub fn set_nickname(&mut self, v: &SizedUtf16String<10>) {
+  pub fn set_nickname(&mut self, v: &PolishedCrystalMonNicknameString) {
     self.set_nickname_raw(&v.bytes());
   }
 

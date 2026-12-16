@@ -3256,6 +3256,7 @@ name = "pkm_rs_types"
 version = "1.19.2"
 dependencies = [
  "arbitrary-int",
+ "bimap",
  "bounded_types",
  "chrono",
  "enum-iterator",

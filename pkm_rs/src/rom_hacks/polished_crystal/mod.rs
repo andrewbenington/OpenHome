@@ -5,7 +5,6 @@ pub mod pkm_data;
 pub mod utils;
 pub mod location;
 pub mod polished_held_item_index;
-pub mod gameboy_string_conversion;
 pub mod items;
 
 pub use pkm_data::pkm::pk2_polished_crystal::*;

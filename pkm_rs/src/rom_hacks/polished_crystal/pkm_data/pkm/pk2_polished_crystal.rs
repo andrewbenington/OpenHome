@@ -13,7 +13,6 @@ use pkm_rs_resources::species::SpeciesForm as NationalSpeciesForm;
 use pkm_rs_resources::species::SpeciesMetadata;
 use pkm_rs_resources::species::{get_ndex_species_metadata, SpeciesForm};
 use pkm_rs_resources::stats;
-use pkm_rs_types::strings::SizedUtf16String;
 use pkm_rs_types::{AbilityNumber, BinaryGender, Dvs, Gender, MarkingsSixShapesColors, PokeDate};
 use pkm_rs_types::{
     HyperTraining, Language, OriginGame, Pokerus, Stats16Le, Stats8, TryIntoTs, TsResult,
@@ -29,6 +28,7 @@ use crate::checksum::{Checksum, RefreshChecksum};
 #[cfg(feature = "wasm")]
 use crate::ohpkm::{OhpkmConvert, OhpkmV2};
 use crate::rom_hacks::polished_crystal::items::national_item_index::{convert_national_to_polished_item_index, NationalItemIndex};
+use crate::rom_hacks::polished_crystal::items::polished_item_index::convert_polished_to_national_item_index;
 use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_abilities::PolishedAbility;
 use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_pkm_form_to_abilities_mapping::POLISHED_PKM_FORM_TO_ABILITIES_MAPPING;
 use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_form::PolishedPkmForm;
@@ -40,13 +40,18 @@ use crate::rom_hacks::polished_crystal::pkm_data::pkm::pk2_polished_crystal_buff
     PK2PolishedCrystalBuffer, PK2PolishedCrystalBufferMut,
 };
 use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies;
+use crate::rom_hacks::polished_crystal::trainer_data::PolishedCrystalPlayerName;
 #[cfg(feature = "wasm")]
 use pkm_rs_resources::abilities::AbilityIndexWasm;
 use pkm_rs_resources::polished_crystal_moves::PolishedCrystalMove;
 use pkm_rs_types::polished_crystal_ivs::PolishedCrystalIvs;
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
-use crate::rom_hacks::polished_crystal::items::polished_item_index::{convert_polished_to_national_item_index, PolishedItemIndex};
+use pkm_rs_types::strings::polished_crystal_string::PolishedCrystalString;
+use pkm_rs_types::strings::SizedUtf16String;
+
+const MON_NICKNAME_LENGTH: usize = 10;
+pub type PolishedCrystalMonNicknameString = PolishedCrystalString<MON_NICKNAME_LENGTH>;
 
 #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = PK2PolishedCrystalWasm))]
 #[cfg_attr(feature = "randomize", derive(Randomize))]
@@ -109,10 +114,10 @@ pub struct PK2PolishedCrystal {
     pub shininess: bool,
     pub dvs: Dvs,
 
-    pub nickname: SizedUtf16String<10>,
+    pub nickname: PolishedCrystalMonNicknameString,
 
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
-    pub ot_nickname: SizedUtf16String<26>,
+    pub ot_nickname: PolishedCrystalPlayerName,
 
     // Placeholder, non-used fields
     pub trainer_gender: BinaryGender,
@@ -291,7 +296,7 @@ impl PK2PolishedCrystal {
     }
 
     #[allow(unused_variables)]
-    pub fn empty_box_slot_bytes(trainer_name: &SizedUtf16String<26>) -> Box<[u8]> {
+    pub fn empty_box_slot_bytes(trainer_name: &PolishedCrystalPlayerName) -> Box<[u8]> {
         let mut bytes = Box::new([0u8; Self::BOX_SIZE]);
         let mut buffer = PK2PolishedCrystalBufferMut::box_span_mut(bytes.as_mut_slice());
 
@@ -549,3 +554,4 @@ pub fn convert_to_polished_species_and_form(species_form: &SpeciesForm) -> Polis
         convert_to_polished_form_index(&polished_species, NationalFormIndex::from(species_form.get_form_index()))
     )
 }
+

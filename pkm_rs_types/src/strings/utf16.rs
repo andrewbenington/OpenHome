@@ -35,9 +35,14 @@ pub struct SizedUtf16String<const N: usize> {
     raw_le: [u8; N],
 }
 
+
 impl<const N: usize> SizedUtf16String<N> {
     pub const fn from_bytes(bytes: [u8; N]) -> Self {
         SizedUtf16String { raw_le: bytes }
+    }
+
+    pub(crate) fn get_raw_le(&self) -> [u8; N] {
+        self.raw_le
     }
 
     pub const fn bytes(&self) -> [u8; N] {
