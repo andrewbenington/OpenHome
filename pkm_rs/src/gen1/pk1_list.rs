@@ -1,11 +1,10 @@
 use std::mem::offset_of;
 
-use super::BoxSlotIntl;
-use crate::gen1::STRING_LENGTH_INTL;
+use super::BoxSlot;
 use crate::gen1::gen1_pokemon_index::Pk1StoredSpeciesRaw;
 use crate::gen1::pk1_buffer::{Pk1BoxRaw, Pk1PartyRaw};
 use crate::gen1::pk1_stored::Pk1StoredRaw;
-use crate::gen1::{BOX_DATA_SIZE_INTL, PK1_FILE_SIZE_INTL};
+use crate::gen1::{BOX_DATA_SIZE_INTL, PK1_FILE_SIZE_INTL, STRING_LENGTH_INTL};
 use crate::result::StdResult;
 use crate::strings::Gen1String;
 
@@ -34,13 +33,13 @@ pub struct Pk1BoxListRaw<const SLOTS: usize, const STR_LEN: usize> {
 #[error("the box is full")]
 pub struct BoxFull;
 
-impl<const SLOTS: usize, const STR_LEN: usize> Pk1BoxListRaw<SLOTS, STR_LEN> {
-    pub(crate) const fn slot_is_empty(&self, box_slot: BoxSlotIntl) -> bool {
+impl<const MAX_SLOT: usize, const STR_LEN: usize> Pk1BoxListRaw<MAX_SLOT, STR_LEN> {
+    pub(crate) const fn slot_is_empty(&self, box_slot: BoxSlot<MAX_SLOT>) -> bool {
         self.box_data[box_slot.to_usize()].is_empty_slot()
     }
 
     pub fn is_full(&self) -> bool {
-        for slot in BoxSlotIntl::all() {
+        for slot in BoxSlot::<MAX_SLOT>::all() {
             if self.box_data[slot.to_usize()].is_empty_slot() {
                 return false;
             }
@@ -53,7 +52,7 @@ impl<const SLOTS: usize, const STR_LEN: usize> Pk1BoxListRaw<SLOTS, STR_LEN> {
         let box_data = self.box_data;
         self.count = box_data.iter().filter(|slot| !slot.is_empty_slot()).count() as u8;
 
-        for i in 0..SLOTS {
+        for i in 0..MAX_SLOT {
             self.species_indexes[i] = box_data[i].species_raw.into();
         }
 
@@ -70,7 +69,7 @@ impl<const SLOTS: usize, const STR_LEN: usize> Pk1BoxListRaw<SLOTS, STR_LEN> {
     }
 }
 
-impl<const SLOTS: usize> Pk1BoxListRaw<SLOTS, STRING_LENGTH_INTL> {
+impl<const MAX_SLOT: usize> Pk1BoxListRaw<MAX_SLOT, STRING_LENGTH_INTL> {
     pub(crate) const fn new(bytes: &[u8; BOX_DATA_SIZE_INTL]) -> &Self {
         transmute_ref!(bytes)
     }
@@ -79,35 +78,39 @@ impl<const SLOTS: usize> Pk1BoxListRaw<SLOTS, STRING_LENGTH_INTL> {
         transmute_mut!(bytes)
     }
 
-    pub(crate) fn get_pk1_at(&self, box_slot: BoxSlotIntl) -> Pk1StoredRaw {
+    pub(crate) fn get_pk1_at(&self, box_slot: BoxSlot<MAX_SLOT>) -> Pk1StoredRaw {
         let box_data: Pk1BoxRaw = self.box_data[box_slot.to_usize()];
         let trainer_name = self.trainer_names[box_slot.to_usize()];
         let nickname = self.nicknames[box_slot.to_usize()];
         Pk1StoredRaw::from_box_data(box_data, trainer_name, nickname)
     }
 
-    fn set_pk1_at(&mut self, box_slot: BoxSlotIntl, mon: &Pk1StoredRaw) {
+    fn set_pk1_at(&mut self, box_slot: BoxSlot<MAX_SLOT>, mon: &Pk1StoredRaw) {
         self.box_data[box_slot.to_usize()] = mon.box_data();
         self.trainer_names[box_slot.to_usize()] = mon.trainer_name();
         self.nicknames[box_slot.to_usize()] = mon.nickname();
         self.refresh_header();
     }
 
-    pub fn replace_pk1_at(&mut self, box_slot: BoxSlotIntl, mon: &Pk1StoredRaw) -> Pk1StoredRaw {
+    pub fn replace_pk1_at(
+        &mut self,
+        box_slot: BoxSlot<MAX_SLOT>,
+        mon: &Pk1StoredRaw,
+    ) -> Pk1StoredRaw {
         let replaced = self.get_pk1_at(box_slot);
         self.set_pk1_at(box_slot, mon);
         self.condense_list();
         replaced
     }
 
-    fn clear_slot(&mut self, box_slot: BoxSlotIntl) -> Pk1StoredRaw {
+    fn clear_slot(&mut self, box_slot: BoxSlot<MAX_SLOT>) -> Pk1StoredRaw {
         let replaced = self.get_pk1_at(box_slot);
         self.set_pk1_at(box_slot, &transmute!([0u8; PK1_FILE_SIZE_INTL]));
         replaced
     }
 
     pub fn condense_list(&mut self) {
-        let mut next_empty = BoxSlotIntl::zero();
+        let mut next_empty = BoxSlot::zero();
 
         'outer: loop {
             while !self.slot_is_empty(next_empty) {
@@ -137,7 +140,7 @@ impl<const SLOTS: usize> Pk1BoxListRaw<SLOTS, STRING_LENGTH_INTL> {
 
     pub fn insert_pk1_at(
         &mut self,
-        box_slot: BoxSlotIntl,
+        box_slot: BoxSlot<MAX_SLOT>,
         mon: &Pk1StoredRaw,
     ) -> StdResult<(), BoxFull> {
         if self.is_full() {
@@ -148,7 +151,7 @@ impl<const SLOTS: usize> Pk1BoxListRaw<SLOTS, STRING_LENGTH_INTL> {
 
         let mut next = self.replace_pk1_at(box_slot, mon);
 
-        for slot in BoxSlotIntl::all_from(&box_slot).skip(1) {
+        for slot in BoxSlot::all_from(&box_slot).skip(1) {
             if next.is_empty_slot() {
                 return Ok(());
             };
@@ -158,7 +161,7 @@ impl<const SLOTS: usize> Pk1BoxListRaw<SLOTS, STRING_LENGTH_INTL> {
         Ok(())
     }
 
-    pub fn remove_mon_at(&mut self, box_slot: BoxSlotIntl) -> Pk1StoredRaw {
+    pub fn remove_mon_at(&mut self, box_slot: BoxSlot<MAX_SLOT>) -> Pk1StoredRaw {
         let removed = self.clear_slot(box_slot);
         self.condense_list();
         removed

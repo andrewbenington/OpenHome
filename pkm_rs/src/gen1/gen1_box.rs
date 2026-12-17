@@ -5,8 +5,8 @@ use static_assertions::const_assert_eq;
 
 use crate::{
     gen1::{
-        BOX_SLOTS_INTL, BoxFull, BoxSlotIntl, Gen1SaveContext, Pk1Intl, STRING_LENGTH_INTL,
-        pk1_list::Pk1BoxListRaw, pk1_stored::Pk1StoredRaw,
+        BOX_SLOTS_INTL, BoxFull, BoxSlot, BoxSlotIntl, Gen1SaveContext, Pk1Intl,
+        STRING_LENGTH_INTL, pk1_list::Pk1BoxListRaw, pk1_stored::Pk1StoredRaw,
     },
     result::{Result, StdResult},
 };
@@ -15,17 +15,17 @@ type Gen1BoxIntlRaw = Pk1BoxListRaw<BOX_SLOTS_INTL, STRING_LENGTH_INTL>;
 type PikachuFriendship = u8;
 
 #[derive(Debug)]
-pub struct BoxReader<'a> {
-    raw: &'a Gen1BoxIntlRaw,
+pub struct BoxReader<'a, const MAX_SLOT: usize, const STR_LEN: usize> {
+    raw: &'a Pk1BoxListRaw<MAX_SLOT, STR_LEN>,
     game: Option<OriginGame>,
     language: Language,
     pikachu_friendship: PikachuFriendship,
     save_trainer_id: u16,
 }
 
-impl<'a> BoxReader<'a> {
+impl<'a, const MAX_SLOT: usize, const STR_LEN: usize> BoxReader<'a, MAX_SLOT, STR_LEN> {
     pub(crate) const fn new(
-        raw: &'a Gen1BoxIntlRaw,
+        raw: &'a Pk1BoxListRaw<MAX_SLOT, STR_LEN>,
         game: Option<OriginGame>,
         language: Language,
         pikachu_friendship: u8,
@@ -40,11 +40,11 @@ impl<'a> BoxReader<'a> {
         }
     }
 
-    pub(crate) const fn slot_is_empty(&self, box_slot: BoxSlotIntl) -> bool {
+    pub(crate) const fn slot_is_empty(&self, box_slot: BoxSlot<MAX_SLOT>) -> bool {
         self.raw.slot_is_empty(box_slot)
     }
 
-    pub(crate) fn try_load_pk1_at(&self, box_slot: BoxSlotIntl) -> Result<Option<Pk1Intl>> {
+    pub(crate) fn try_load_pk1_at(&self, box_slot: BoxSlot<MAX_SLOT>) -> Result<Option<Pk1Intl>> {
         let slot_data = self.raw.get_pk1_at(box_slot);
         if slot_data.is_empty_slot() {
             Ok(None)
@@ -62,7 +62,9 @@ impl<'a> BoxReader<'a> {
     // }
 }
 
-impl<'a> Gen1SaveContext for BoxReader<'a> {
+impl<'a, const MAX_SLOT: usize, const STR_LEN: usize> Gen1SaveContext
+    for BoxReader<'a, MAX_SLOT, STR_LEN>
+{
     fn game(&self) -> Option<OriginGame> {
         self.game
     }
@@ -81,17 +83,17 @@ impl<'a> Gen1SaveContext for BoxReader<'a> {
 }
 
 #[derive(Debug)]
-pub struct BoxWriter<'a> {
-    raw: &'a mut Gen1BoxIntlRaw,
+pub struct BoxWriter<'a, const MAX_SLOT: usize, const STR_LEN: usize> {
+    raw: &'a mut Pk1BoxListRaw<MAX_SLOT, STR_LEN>,
     game: Option<OriginGame>,
     language: Language,
     pikachu_friendship: PikachuFriendship,
     save_trainer_id: u16,
 }
 
-impl<'a> BoxWriter<'a> {
+impl<'a, const MAX_SLOT: usize, const STR_LEN: usize> BoxWriter<'a, MAX_SLOT, STR_LEN> {
     pub(crate) const fn new(
-        raw: &'a mut Gen1BoxIntlRaw,
+        raw: &'a mut Pk1BoxListRaw<MAX_SLOT, STR_LEN>,
         game: Option<OriginGame>,
         language: Language,
         pikachu_friendship: u8,

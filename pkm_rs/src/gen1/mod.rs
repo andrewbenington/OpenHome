@@ -23,5 +23,8 @@ use crate::gen1::pk1_buffer::Pk1BoxRaw;
 
 const_assert!(PK1_BOXDATA_SIZE == size_of::<Pk1BoxRaw>());
 
-type BoxIndexIntl = pkm_rs_types::BoundedU8<{ BOX_COUNT_INTL_U8 - 1 }>;
-type BoxSlotIntl = pkm_rs_types::BoundedU8<{ BOX_SLOTS_INTL_U8 - 1 }>;
+type BoxIndex<const MAX: usize> = pkm_rs_types::BoundedUsize<MAX>;
+type BoxSlot<const MAX: usize> = pkm_rs_types::BoundedUsize<MAX>;
+
+type BoxIndexIntl = BoxIndex<{ BOX_COUNT_INTL - 1 }>;
+type BoxSlotIntl = BoxSlot<{ BOX_SLOTS_INTL - 1 }>;

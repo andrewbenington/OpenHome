@@ -2,8 +2,8 @@ use crate::convert_strategy::ConvertStrategy;
 use crate::gen1::gen1_save::Gen1SaveIntl;
 use crate::gen1::pk1_stored::Pk1StoredRaw;
 use crate::gen1::{
-    BOX_COLS_INTL, BOX_COUNT_INTL_U8, BOX_ROWS_INTL, BOX_SLOTS_INTL_U8, BoxIndexIntl,
-    Gen1SaveContext, Pk1Intl,
+    BOX_COLS_INTL, BOX_COUNT_INTL_U8, BOX_ROWS_INTL, BOX_SLOTS_INTL_U8, BoxIndex, Gen1SaveContext,
+    Pk1Intl,
 };
 use crate::ohpkm::{OhpkmConvert, OhpkmV2};
 use crate::result::{Error, Result, StdResult};
@@ -215,10 +215,14 @@ impl Pk1Intl {
 #[allow(clippy::missing_const_for_fn)]
 impl Gen1SaveIntl {
     #[wasm_bindgen(js_name = getMonAt)]
-    pub fn get_mon_at_wasm(&self, box_index: u8, box_slot: u8) -> Result<Option<Pk1Intl>> {
+    pub fn get_mon_at_wasm(&self, box_index: usize, box_slot: usize) -> Result<Option<Pk1Intl>> {
         self.get_mon_at(
-            box_index.try_into().or(Err(Error::BoxIndex(box_index)))?,
-            box_slot.try_into().or(Err(Error::BoxSlot(box_index)))?,
+            box_index
+                .try_into()
+                .or(Err(Error::BoxIndex(box_index as u8)))?,
+            box_slot
+                .try_into()
+                .or(Err(Error::BoxSlot(box_index as u8)))?,
         )
     }
 
@@ -287,7 +291,7 @@ impl Gen1SaveIntl {
     }
 
     #[wasm_bindgen(getter = currentPcBoxIdx)]
-    pub fn current_pc_box_idx_wasm(&self) -> u8 {
+    pub fn current_pc_box_idx_wasm(&self) -> usize {
         self.current_box_index_raw()
     }
 
@@ -307,8 +311,8 @@ impl Gen1SaveIntl {
     }
 
     #[wasm_bindgen(js_name = getBoxMonCount)]
-    pub fn box_mon_count_wasm(&mut self, box_index: u8) -> std::result::Result<usize, JsError> {
-        match BoxIndexIntl::check_bound(box_index) {
+    pub fn box_mon_count_wasm(&mut self, box_index: usize) -> std::result::Result<usize, JsError> {
+        match BoxIndex::check_bound(box_index) {
             Ok(index) => Ok(self.box_mon_count(index)),
             Err(BoundViolated) => Err(BoundViolated.into()),
         }
@@ -339,8 +343,8 @@ impl Gen1SaveIntl {
     }
 
     #[wasm_bindgen(js_name = getBoxName)]
-    pub fn box_name_wasm(&mut self, box_index: u8) -> JsResult<String> {
-        Ok(self.get_box_name(BoxIndexIntl::check_bound(box_index)?))
+    pub fn box_name_wasm(&mut self, box_index: usize) -> JsResult<String> {
+        Ok(self.get_box_name(BoxIndex::check_bound(box_index)?))
     }
 
     #[wasm_bindgen(getter = gameOfOrigin)]

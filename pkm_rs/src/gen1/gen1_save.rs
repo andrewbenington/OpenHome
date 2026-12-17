@@ -3,7 +3,9 @@ use crate::checksum::checksum_u8;
 use crate::gen1::gen1_box::{BoxReader, BoxWriter};
 use crate::gen1::gen1_pokemon_index::Gen1SpeciesIdx;
 use crate::gen1::pk1_list::{BoxFull, Pk1BoxListRaw};
-use crate::gen1::{BOX_DATA_SIZE_INTL, Pk1Intl, SAVE_SIZE_BYTES, STRING_LENGTH_INTL};
+use crate::gen1::{
+    BOX_COUNT_INTL, BOX_DATA_SIZE_INTL, Pk1Intl, SAVE_SIZE_BYTES, STRING_LENGTH_INTL,
+};
 use crate::result::{Error, Result, StdResult};
 use crate::strings::Gen1String;
 use crate::util;
@@ -45,7 +47,7 @@ enum Offsets {
     Checksum = 0x3523,
 }
 
-const BOX_COUNT_HALVED: u8 = BOX_COUNT_INTL_U8 / 2;
+const BOX_COUNT_HALVED: usize = BOX_COUNT_INTL / 2;
 
 const CHECKSUM_OFFSET: usize = Offsets::Checksum as usize;
 const CHECKSUM_RANGE_START: usize = Offsets::TrainerName as usize;
@@ -95,8 +97,8 @@ impl Gen1SaveIntl {
         self.language
     }
 
-    pub fn current_box_index_raw(&self) -> u8 {
-        self.bytes[Offsets::CurrentBoxIndex as usize] & 0x7F
+    pub fn current_box_index_raw(&self) -> usize {
+        (self.bytes[Offsets::CurrentBoxIndex as usize] & 0x7F) as usize
     }
 
     fn current_box_bytes(&self) -> &[u8; BOX_DATA_SIZE_INTL] {
@@ -214,10 +216,12 @@ impl Gen1SaveIntl {
     }
 
     pub fn get_mon_at_checked(&self, box_index: u8, box_slot: u8) -> Result<Option<Pk1Intl>> {
-        let pc_box = self
-            .get_box(BoxIndexIntl::check_bound(box_index).map_err(|_| Error::BoxIndex(box_index))?);
+        let pc_box = self.get_box(
+            BoxIndexIntl::check_bound(box_index as usize)
+                .map_err(|_| Error::BoxIndex(box_index))?,
+        );
         pc_box.try_load_pk1_at(
-            BoxSlotIntl::check_bound(box_slot).map_err(|_| Error::BoxIndex(box_index))?,
+            BoxSlotIntl::check_bound(box_slot as usize).map_err(|_| Error::BoxSlot(box_slot))?,
         )
     }
 
@@ -237,8 +241,9 @@ impl Gen1SaveIntl {
         mon: Pk1Intl,
     ) -> Result<()> {
         self.try_insert_mon_at(
-            BoxIndexIntl::check_bound(box_index).map_err(|_| Error::BoxIndex(box_index))?,
-            BoxSlotIntl::check_bound(box_slot).map_err(|_| Error::BoxIndex(box_index))?,
+            BoxIndexIntl::check_bound(box_index as usize)
+                .map_err(|_| Error::BoxIndex(box_index))?,
+            BoxSlotIntl::check_bound(box_slot as usize).map_err(|_| Error::BoxSlot(box_slot))?,
             mon,
         )
         .map_err(|BoxFull| Error::BoxFull { box_index })
@@ -260,8 +265,9 @@ impl Gen1SaveIntl {
         mon: Pk1Intl,
     ) -> Result<Option<Pk1Intl>> {
         self.try_replace_mon_at(
-            BoxIndexIntl::check_bound(box_index).map_err(|_| Error::BoxIndex(box_index))?,
-            BoxSlotIntl::check_bound(box_slot).map_err(|_| Error::BoxIndex(box_index))?,
+            BoxIndexIntl::check_bound(box_index as usize)
+                .map_err(|_| Error::BoxIndex(box_index))?,
+            BoxSlotIntl::check_bound(box_slot as usize).map_err(|_| Error::BoxIndex(box_index))?,
             mon,
         )
     }
@@ -272,8 +278,9 @@ impl Gen1SaveIntl {
 
     pub fn remove_mon_at_checked(&mut self, box_index: u8, box_slot: u8) -> Result<()> {
         self.remove_mon_at(
-            BoxIndexIntl::check_bound(box_index).map_err(|_| Error::BoxIndex(box_index))?,
-            BoxSlotIntl::check_bound(box_slot).map_err(|_| Error::BoxIndex(box_index))?,
+            BoxIndexIntl::check_bound(box_index as usize)
+                .map_err(|_| Error::BoxIndex(box_index))?,
+            BoxSlotIntl::check_bound(box_slot as usize).map_err(|_| Error::BoxIndex(box_index))?,
         );
 
         Ok(())
@@ -419,8 +426,8 @@ mod tests {
 
     #[derive(Debug, Clone, Copy)]
     struct ExpectedMonData {
-        index: u8,
-        slot: u8,
+        index: usize,
+        slot: usize,
         national_dex: NationalDex,
         nickname: &'static str,
         trainer_name: &'static str,
@@ -428,8 +435,8 @@ mod tests {
 
     impl ExpectedMonData {
         const fn new(
-            index: u8,
-            slot: u8,
+            index: usize,
+            slot: usize,
             national_dex: NationalDex,
             nickname: &'static str,
             trainer_name: &'static str,
@@ -444,11 +451,11 @@ mod tests {
         }
     }
 
-    fn assert_box(i: u8) -> BoxIndexIntl {
+    fn assert_box(i: usize) -> BoxIndexIntl {
         BoxIndexIntl::check_bound(i).unwrap()
     }
 
-    fn assert_slot(i: u8) -> BoxSlotIntl {
+    fn assert_slot(i: usize) -> BoxSlotIntl {
         BoxSlotIntl::check_bound(i).unwrap()
     }
 
@@ -460,13 +467,13 @@ mod tests {
     }
 
     /// Returns a clone of blue.sav with the box at the given index made current (including the working copy)
-    fn save_with_current_box(index: u8) -> Gen1SaveIntl {
+    fn save_with_current_box(index: usize) -> Gen1SaveIntl {
         let mut save = BLUE_SAVE.clone();
         let slot_offset = Gen1SaveIntl::box_data_offset(assert_box(index));
         let working = Offsets::CurrentBoxWorkingCopy as usize;
         save.bytes
             .copy_within(slot_offset..slot_offset + BOX_DATA_SIZE_INTL, working);
-        save.bytes[Offsets::CurrentBoxIndex as usize] = index;
+        save.bytes[Offsets::CurrentBoxIndex as usize] = index as u8;
         assert_eq!(save.current_box_index_raw(), index);
         save
     }
@@ -503,7 +510,7 @@ mod tests {
     fn current_box_saves_correctly() -> TestResult<()> {
         let mut save: Gen1SaveIntl = BLUE_SAVE.clone();
         let mon = save
-            .get_mon_at_checked(save.current_box_index_raw(), 0)?
+            .get_mon_at_checked(save.current_box_index_raw() as u8, 0)?
             .unwrap();
 
         assert_eq!(mon.national_dex, NationalDex::Starmie);
@@ -512,7 +519,7 @@ mod tests {
         save.prepare_for_saving();
 
         let mon = save
-            .get_mon_at_checked(save.current_box_index_raw(), 0)?
+            .get_mon_at_checked(save.current_box_index_raw() as u8, 0)?
             .unwrap();
 
         assert_eq!(mon.national_dex, NationalDex::Starmie);
@@ -536,7 +543,7 @@ mod tests {
     fn reserialization_gives_identical() -> TestResult<()> {
         let mut save: Gen1SaveIntl = BLUE_SAVE.clone();
 
-        save.remove_mon_at_checked(save.current_box_index_raw(), 3)?;
+        save.remove_mon_at_checked(save.current_box_index_raw() as u8, 3)?;
         save.prepare_for_saving();
 
         let bytes = save.get_bytes_copied();
