@@ -1,6 +1,6 @@
 pub(crate) const PK1_BOXDATA_SIZE: usize = 33;
 pub(crate) const PK1_FILE_SIZE_INTL: usize = 69;
-pub(crate) const PK1_FILE_SIZE_JP: usize = 59;
+// pub(crate) const PK1_FILE_SIZE_JP: usize = 59;
 
 pub const BOX_COUNT_INTL_U8: u8 = 12;
 pub const BOX_COUNT_INTL: usize = BOX_COUNT_INTL_U8 as usize;
@@ -46,9 +46,9 @@ pub trait Gen1Constants {
     const STRING_LENGTH: usize;
 }
 
-pub struct Intl;
+pub struct Gen1Intl;
 
-impl Gen1Constants for Intl {
+impl Gen1Constants for Gen1Intl {
     const PK1_FILE_SIZE: usize = 69;
 
     const BOX_COUNT_U8: u8 = 12;
@@ -56,4 +56,16 @@ impl Gen1Constants for Intl {
     const BOX_COLS: u8 = 5;
 
     const STRING_LENGTH: usize = 11;
+}
+
+pub struct Gen1Japan;
+
+impl Gen1Constants for Gen1Japan {
+    const PK1_FILE_SIZE: usize = 59;
+
+    const BOX_COUNT_U8: u8 = 8;
+    const BOX_ROWS: u8 = 5;
+    const BOX_COLS: u8 = 6;
+
+    const STRING_LENGTH: usize = 6;
 }

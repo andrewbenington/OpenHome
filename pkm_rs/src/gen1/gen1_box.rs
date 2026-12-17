@@ -5,13 +5,13 @@ use static_assertions::const_assert_eq;
 
 use crate::{
     gen1::{
-        BOX_SLOTS_INTL, BoxFull, BoxSlotIntl, Gen1SaveContext, PK1_BOXDATA_SIZE, Pk1Intl,
+        BOX_SLOTS_INTL, BoxFull, BoxSlotIntl, Gen1SaveContext, Pk1Intl, STRING_LENGTH_INTL,
         pk1_list::Pk1BoxListRaw, pk1_stored::Pk1StoredRaw,
     },
     result::{Result, StdResult},
 };
 
-type Gen1BoxIntlRaw = Pk1BoxListRaw<{ BOX_SLOTS_INTL }, { PK1_BOXDATA_SIZE }>;
+type Gen1BoxIntlRaw = Pk1BoxListRaw<BOX_SLOTS_INTL, STRING_LENGTH_INTL>;
 type PikachuFriendship = u8;
 
 #[derive(Debug)]
@@ -192,10 +192,7 @@ const BOX_PKM_DATA_OFFSET: usize = 0x16;
 const BOX_TRAINER_NAME_OFFSET: usize = 0x2aa;
 const BOX_NICKNAME_OFFSET: usize = 0x386;
 
-const_assert_eq!(
-    offset_of!(Gen1BoxIntlRaw, pkm_box_data),
-    BOX_PKM_DATA_OFFSET
-);
+const_assert_eq!(offset_of!(Gen1BoxIntlRaw, box_data), BOX_PKM_DATA_OFFSET);
 const_assert_eq!(
     offset_of!(Gen1BoxIntlRaw, trainer_names),
     BOX_TRAINER_NAME_OFFSET
