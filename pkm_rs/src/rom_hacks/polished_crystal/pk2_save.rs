@@ -535,7 +535,7 @@ mod tests {
   use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies;
   use crate::rom_hacks::polished_crystal::pkm_data::form::polished_form_index::PolishedFormIndex;
   use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_species_and_form::PolishedPkmSpeciesAndForm;
-  use crate::traits::IsShiny;
+  use crate::traits::{HasSpeciesAndForm, IsShiny};
   use pkm_rs_types::polished_crystal_ivs::{PolishedCrystalIv, PolishedCrystalIvs};
   use pkm_rs_types::BinaryGender::Male;
   use pkm_rs_types::NationalDex;
@@ -569,6 +569,10 @@ mod tests {
       PolishedCrystalIv::from(5),
       PolishedCrystalIv::from(10)
     ));
+
+    assert_eq!(heracross.level_current, 12);
+    assert_eq!(heracross.exp, 2160u32);
+    assert_eq!(heracross.calculate_level(), 12);
 
     Ok(())
   }
