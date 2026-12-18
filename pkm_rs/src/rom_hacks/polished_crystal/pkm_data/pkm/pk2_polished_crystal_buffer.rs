@@ -1,6 +1,7 @@
 #![allow(unused_variables)]
 #![allow(non_upper_case_globals)]
 
+use arbitrary_int::u24;
 use crate::bytes::{AsBytes, AsBytesMut};
 #[cfg(feature = "wasm")]
 use crate::checksum::{Checksum, ChecksumU16Le, RefreshChecksum};
@@ -23,7 +24,7 @@ use pkm_rs_resources::species::{GenderRatio, SpeciesForm};
 use pkm_rs_types::polished_crystal_ivs::PolishedCrystalIvs;
 use pkm_rs_types::strings::SizedUtf16String;
 use pkm_rs_types::Gender::Female;
-use pkm_rs_types::{read_u16_le, read_u32_le, BoundedU8, Dvs, Stats};
+use pkm_rs_types::{read_u16_le, read_u24_be, read_u32_le, BoundedU8, Dvs, Stats};
 use pkm_rs_types::{AbilityNumber, Gender, HyperTraining, PokeDate, Pokerus, Stats8};
 use valued_enums::rust_enum;
 use Gender::{Genderless, Male};
@@ -306,7 +307,7 @@ impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
   }
 
   pub fn exp(&self) -> u32 {
-    self.get_u24_le(PolishedCrystalMonDataOffset::Exp)
+    u32::from(self.get_u24_le(PolishedCrystalMonDataOffset::Exp))
   }
 
   pub fn ability_index_raw(&self) -> u8 {
@@ -444,9 +445,9 @@ impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
 
   fn get_u24_le(&self, offset: PolishedCrystalMonDataOffset) -> u32 {
     let offset_as_usize = offset.1 as usize;
-
-    let prepended = concat_arrays!([0u8], *array_ref!(&self.bytes(), offset_as_usize, 3));
-    u32::from_le_bytes(prepended)
+    println!("{}, {}, {}", self.bytes()[offset_as_usize], self.bytes()[offset_as_usize + 1],
+             self.bytes()[offset_as_usize + 2]);
+    read_u24_be!(self.bytes(), offset_as_usize)
   }
 }
 
