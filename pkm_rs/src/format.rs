@@ -998,7 +998,7 @@ impl PkmFormat {
             Self::PK3RR | Self::PK3UB => MetadataSource::FireRedLeafGreen,
             Self::PB8LUMI => MetadataSource::BrilliantDiamondShiningPearl,
             Self::PK9Compass => MetadataSource::ScarletViolet,
-            PkmFormat::PK2PolishedCrystal => todo!(),
+            PkmFormat::PK2PolishedCrystal => MetadataSource::Crystal,
         }
     }
 }
