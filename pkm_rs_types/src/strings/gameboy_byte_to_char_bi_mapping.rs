@@ -269,6 +269,7 @@ pub static GAMEBOY_BYTE_TO_CHAR_MAPPING: LazyMap<u8, char> = LazyLock::new(|| {
     (63, '♂'),
     (122, ' '),
     (250, ' '),
+    (83, '\0'),
     (28, '.')
   ])
 });
@@ -289,6 +290,9 @@ pub fn convert_gameboy_byte_to_chars(byte: &u8) -> String {
     GAMEBOY_BYTE_TO_STR_MAPPING[byte].parse().unwrap()
   }
   else {
+    print!("");
+    print!("");
+    println!("{}", byte);
     String::from(&*potential_char.unwrap_or(&'?').to_string())
   }
 
