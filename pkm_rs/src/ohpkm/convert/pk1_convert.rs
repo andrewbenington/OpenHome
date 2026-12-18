@@ -11,13 +11,13 @@ use crate::convert_strategy::{
     ConvertStrategy, PidGenerationParameters, PidInitialization, PidModificationStrategy,
     PkmConverter, generate_pk3_compatible_pid,
 };
-use crate::gen1::Pk1Intl;
+use crate::gen1::{Pk1Intl, Pk1RegionalData};
 use crate::ohpkm;
 use crate::ohpkm::OhpkmV2;
 use crate::ohpkm::data_sections::GameboyData;
 use crate::ohpkm::data_sections::pkm_bytes::{StoredPkmBytes, copy_to_sized_array_pk1};
 use crate::result::{Error, Result};
-use crate::strings::Gen1String;
+use crate::strings::{Gen1String, Gen1StringIntl, Gen1StringJp};
 use crate::traits::IsShiny;
 use crate::{format::PkmFormat, traits::HasSpeciesAndForm};
 
@@ -42,9 +42,9 @@ impl OhpkmConvert for Pk1Intl {
         let personality_value =
             generate_pk3_compatible_pid(pid_parameters, PidModificationStrategy::default());
 
-        let species_name = lookup::species_name(self.national_dex, self.language);
+        let species_name = lookup::species_name(self.national_dex, self.language());
 
-        let stored_nickname = self.nickname.to_string_lossy();
+        let stored_nickname = self.nickname_lossy();
         let is_nicknamed = !species_name.eq_ignore_ascii_case(&stored_nickname);
 
         // If the pokémon is not nicknamed, use species name to avoid ALL CAPS NAME
@@ -74,8 +74,8 @@ impl OhpkmConvert for Pk1Intl {
             ivs: self.dvs.to_ivs(),
             is_nicknamed,
             game_of_origin: self.origin_game,
-            language: self.language,
-            trainer_name: self.trainer_name.to_string_lossy().into(),
+            language: self.language(),
+            trainer_name: self.trainer_name_lossy().into(),
             trainer_friendship: self.pikachu_friendship,
             met_date: PokeDate::today(),
             trainer_gender: BinaryGender::Male,
@@ -94,18 +94,6 @@ impl OhpkmConvert for Pk1Intl {
     fn from_ohpkm(ohpkm: &OhpkmV2, strategy: ConvertStrategy) -> Result<Self> {
         let converter = PkmConverter::new(PkmFormat::PK1, strategy);
         let met_data = converter.met_data(ohpkm);
-
-        let mut nickname = Gen1String::from_string(converter.nickname(ohpkm));
-
-        // if the nickname has been otherwise unchanged, use a copy of the original data's nickname
-        // to preserve trash bytes
-        if let Some(StoredPkmBytes::Pk1(original_bytes)) = ohpkm.original_data_bytes()
-            && let Ok(original_pk1) =
-                Pk1Intl::from_stored_bytes_and_save_nonempty(original_bytes.as_ref(), ohpkm)
-            && original_pk1.nickname.identical_until_terminator(&nickname)
-        {
-            nickname = original_pk1.nickname;
-        }
 
         let national_dex = ohpkm.species_and_form().get_ndex();
 
@@ -155,6 +143,43 @@ impl OhpkmConvert for Pk1Intl {
             ohpkm.personality_value() as u16
         };
 
+        let original_pk1_data = if let Some(StoredPkmBytes::Pk1(original_bytes)) =
+            ohpkm.original_data_bytes()
+            && let Ok(original_pk1) =
+                Pk1Intl::from_stored_bytes_and_save_nonempty(original_bytes.as_ref(), ohpkm)
+        {
+            Some(original_pk1)
+        } else {
+            None
+        };
+
+        // if the current nickname is identical to a lossy conversion of the original nickname, use a copy of the original data's nickname to preserve trash bytes
+        let regional_data = match ohpkm.language() {
+            Language::Japanese => Pk1RegionalData::Japan {
+                nickname: if let Some(original) = original_pk1_data
+                    && converter.nickname(ohpkm) == original.nickname_lossy()
+                    && let Pk1RegionalData::Japan { nickname, .. } = original.regional_data
+                {
+                    nickname
+                } else {
+                    Gen1StringJp::from_string(ohpkm.nickname())
+                },
+                trainer_name: Gen1StringJp::from_string(ohpkm.trainer_name()),
+            },
+            _ => Pk1RegionalData::Intl {
+                nickname: if let Some(original) = original_pk1_data
+                    && converter.nickname(ohpkm) == original.nickname_lossy()
+                    && let Pk1RegionalData::Intl { nickname, .. } = original.regional_data
+                {
+                    nickname
+                } else {
+                    Gen1StringIntl::from_string(ohpkm.nickname())
+                },
+                trainer_name: Gen1StringIntl::from_string(ohpkm.trainer_name()),
+                language,
+            },
+        };
+
         let mut mon = Self {
             national_dex: ohpkm.species_and_form().get_ndex(),
             current_hp,
@@ -170,9 +195,7 @@ impl OhpkmConvert for Pk1Intl {
             exp,
             evs,
             dvs,
-            nickname,
-            trainer_name: Gen1String::from_string(ohpkm.trainer_name()),
-            language,
+            regional_data,
             origin_game,
             pikachu_friendship,
         };
@@ -193,21 +216,25 @@ impl OhpkmConvert for Pk1Intl {
 mod tests {
     use std::path::PathBuf;
 
-    use crate::gen1::{Pk1Intl, Pk1StoredRaw};
+    use crate::gen1::{Pk1Intl, Pk1SingleListIntl};
     use crate::ohpkm::convert::OhpkmConvert;
     use crate::tests::{self, TestResult};
 
     #[test]
     fn same_species_and_trainer_generate_different_pids() -> TestResult<()> {
         let clef1_file =
-            tests::pkm_from_file::<Pk1StoredRaw>(&PathBuf::from("pk1").join("CLEFAIRY1.pk1"))?.0;
+            tests::pkm_from_file::<Pk1SingleListIntl>(&PathBuf::from("pk1").join("CLEFAIRY1.pk1"))?
+                .0;
         let clef2_file =
-            tests::pkm_from_file::<Pk1StoredRaw>(&PathBuf::from("pk1").join("CLEFAIRY2.pk1"))?.0;
+            tests::pkm_from_file::<Pk1SingleListIntl>(&PathBuf::from("pk1").join("CLEFAIRY2.pk1"))?
+                .0;
 
         let clef1_pk1 =
-            Pk1Intl::from_stored_unknown_save_nonempty(&clef1_file).expect("file is valid pk1");
+            Pk1Intl::from_stored_unknown_save_intl_nonempty(&clef1_file.drop_party_data())
+                .expect("file is valid pk1");
         let clef2_pk1 =
-            Pk1Intl::from_stored_unknown_save_nonempty(&clef2_file).expect("file is valid pk1");
+            Pk1Intl::from_stored_unknown_save_intl_nonempty(&clef2_file.drop_party_data())
+                .expect("file is valid pk1");
 
         assert_ne!(
             clef1_pk1.dvs, clef2_pk1.dvs,

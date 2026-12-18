@@ -1,9 +1,9 @@
 use crate::convert_strategy::ConvertStrategy;
 use crate::gen1::gen1_save::Gen1SaveIntl;
-use crate::gen1::pk1_stored::Pk1StoredRaw;
+use crate::gen1::pk1_stored::Pk1SingleList;
 use crate::gen1::{
     BOX_COLS_INTL, BOX_COUNT_INTL_U8, BOX_ROWS_INTL, BOX_SLOTS_INTL_U8, BoxIndex, Gen1SaveContext,
-    Pk1Intl,
+    Pk1Intl, STRING_LENGTH_INTL, STRING_LENGTH_JP,
 };
 use crate::ohpkm::{OhpkmConvert, OhpkmV2};
 use crate::result::{Error, Result, StdResult};
@@ -65,7 +65,7 @@ impl Pk1Intl {
 
     #[wasm_bindgen(js_name = toPk1FileBytes)]
     pub fn to_pk1_file_bytes_wasm(&self) -> Result<Vec<u8>> {
-        self.to_file_bytes().map(|b| b.to_vec())
+        self.to_file_bytes_intl().map(|b| b.to_vec())
     }
 
     #[wasm_bindgen(getter)]
@@ -135,26 +135,22 @@ impl Pk1Intl {
 
     #[wasm_bindgen(getter = nickname)]
     pub fn nickname_wasm(&self) -> String {
-        self.nickname.to_string_lossy()
+        self.nickname_lossy()
     }
 
     #[wasm_bindgen(setter = nickname)]
     pub fn set_nickname_wasm(&mut self, v: String) {
-        use crate::strings::Gen1String;
-
-        self.nickname = Gen1String::from_string(v);
+        self.regional_data.set_nickname_lossy(&v);
     }
 
     #[wasm_bindgen(getter = trainerName)]
     pub fn trainer_name_wasm(&self) -> String {
-        self.trainer_name.to_string_lossy()
+        self.trainer_name_lossy()
     }
 
     #[wasm_bindgen(setter = trainerName)]
     pub fn set_trainer_name_wasm(&mut self, v: String) {
-        use crate::strings::Gen1String;
-
-        self.nickname = Gen1String::from_string(v);
+        self.regional_data.set_trainer_name_lossy(&v);
     }
 
     #[wasm_bindgen(getter = trainerGender)]
@@ -179,14 +175,17 @@ impl Pk1Intl {
 
     #[wasm_bindgen(js_name = toOhpkm)]
     pub fn to_ohpkm_wasm(&self) -> Result<OhpkmV2> {
-        OhpkmV2::convert_with_backup(self, self.to_file_bytes()?.as_ref())
+        OhpkmV2::convert_with_backup(self, self.to_file_bytes_intl()?.as_ref())
     }
 
     #[wasm_bindgen(js_name = isEmptySlot)]
     pub fn is_empty_slot_wasm(bytes: Vec<u8>) -> bool {
-        match Pk1StoredRaw::ref_from_bytes(&bytes) {
-            Ok(pk1_file_buffer) => pk1_file_buffer.is_empty_slot(),
-            Err(_) => false,
+        if let Ok(buffer) = Pk1SingleList::<STRING_LENGTH_INTL>::ref_from_bytes(&bytes) {
+            buffer.is_empty_slot()
+        } else if let Ok(buffer) = Pk1SingleList::<STRING_LENGTH_JP>::ref_from_bytes(&bytes) {
+            buffer.is_empty_slot()
+        } else {
+            false
         }
     }
 

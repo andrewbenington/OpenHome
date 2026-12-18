@@ -3,7 +3,7 @@ use serde::Serialize;
 use wasm_bindgen::prelude::*;
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::gen1::STRING_LENGTH_INTL;
+use crate::gen1::{STRING_LENGTH_INTL, STRING_LENGTH_JP};
 
 pub const fn decode_international(key: u8) -> Option<char> {
     match key {
@@ -343,6 +343,9 @@ impl<const LEN: usize> Randomize for Gen1String<LEN> {
         Self::from_string(&utf8)
     }
 }
+
+pub type Gen1StringIntl = Gen1String<STRING_LENGTH_INTL>;
+pub type Gen1StringJp = Gen1String<STRING_LENGTH_JP>;
 
 #[cfg(feature = "wasm")]
 #[wasm_bindgen(js_name = decodeGbStringInternational)]

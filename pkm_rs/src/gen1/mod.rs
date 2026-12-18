@@ -16,7 +16,7 @@ mod pk1_stored;
 pub use gen1_constants::*;
 pub use pk1_intl::*;
 pub use pk1_list::BoxFull;
-pub use pk1_stored::Pk1StoredRaw;
+pub use pk1_stored::{Pk1SingleList, Pk1SingleListIntl, Pk1SingleListJp};
 use static_assertions::const_assert;
 
 use crate::gen1::pk1_buffer::Pk1BoxRaw;
@@ -27,4 +27,7 @@ type BoxIndex<const MAX: usize> = pkm_rs_types::BoundedUsize<MAX>;
 type BoxSlot<const MAX: usize> = pkm_rs_types::BoundedUsize<MAX>;
 
 type BoxIndexIntl = BoxIndex<{ BOX_COUNT_INTL - 1 }>;
-type BoxSlotIntl = BoxSlot<{ BOX_SLOTS_INTL - 1 }>;
+type BoxSlotIntl = BoxSlot<MAX_BOX_SLOT_INTL>;
+
+type BoxIndexJp = BoxIndex<{ BOX_COUNT_JP - 1 }>;
+type BoxSlotJp = BoxSlot<MAX_BOX_SLOT_JP>;

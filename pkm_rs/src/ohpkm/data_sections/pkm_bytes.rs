@@ -1,5 +1,5 @@
 use crate::format::PkmFormat;
-use crate::gen1::Pk1StoredRaw;
+use crate::gen1::{Pk1SingleList, Pk1SingleListIntl};
 use crate::ohpkm::ohpkm_v2::OhpkmSectionTag;
 use crate::result::{Error, Result};
 use crate::sectioned_data::DataSection;
@@ -289,7 +289,7 @@ pub fn copy_to_sized_array_pk1(slice: &[u8]) -> Result<[u8; PK1_FILE_SIZE]> {
         PK1_FILE_SIZE => Ok(*array_ref![slice, 0, PK1_FILE_SIZE]),
         PK1_FILE_SIZE_NO_HEADER => {
             let array = array_ref![slice, 0, PK1_FILE_SIZE_NO_HEADER];
-            Ok(Pk1StoredRaw::from_bytes_no_header(array).into_bytes())
+            Ok(Pk1SingleListIntl::from_bytes_no_header(array).into_bytes())
         }
         other_len => Err(Error::buffer_size_with_source(
             "PK1 original bytes",

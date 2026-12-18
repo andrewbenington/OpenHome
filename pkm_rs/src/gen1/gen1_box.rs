@@ -3,29 +3,32 @@ use std::mem::offset_of;
 use pkm_rs_types::{Language, OriginGame};
 use static_assertions::const_assert_eq;
 
-use crate::{
-    gen1::{
-        BOX_SLOTS_INTL, BoxFull, BoxSlot, BoxSlotIntl, Gen1SaveContext, Pk1Intl,
-        STRING_LENGTH_INTL, pk1_list::Pk1BoxListRaw, pk1_stored::Pk1StoredRaw,
-    },
-    result::{Result, StdResult},
+use crate::gen1::gen1_constants::{MAX_BOX_SLOT_INTL, MAX_BOX_SLOT_JP, STRING_LENGTH_JP};
+use crate::gen1::pk1_list::{
+    Pk1BoxListIntl, Pk1BoxListRaw, Pk1SingleBoxList, Pk1SingleBoxListIntl, Pk1SingleBoxListJp,
 };
+use crate::gen1::pk1_stored::Pk1SingleList;
+use crate::gen1::{
+    BOX_SLOTS_INTL, BoxFull, BoxSlot, BoxSlotIntl, BoxSlotJp, Gen1SaveContext, Pk1Intl,
+    STRING_LENGTH_INTL,
+};
+use crate::result::{Error, Result, StdResult};
 
 type Gen1BoxIntlRaw = Pk1BoxListRaw<BOX_SLOTS_INTL, STRING_LENGTH_INTL>;
 type PikachuFriendship = u8;
 
 #[derive(Debug)]
-pub struct BoxReader<'a, const MAX_SLOT: usize, const STR_LEN: usize> {
-    raw: &'a Pk1BoxListRaw<MAX_SLOT, STR_LEN>,
+pub struct BoxReaderIntl<'a> {
+    raw: &'a Pk1BoxListIntl,
     game: Option<OriginGame>,
     language: Language,
     pikachu_friendship: PikachuFriendship,
     save_trainer_id: u16,
 }
 
-impl<'a, const MAX_SLOT: usize, const STR_LEN: usize> BoxReader<'a, MAX_SLOT, STR_LEN> {
+impl<'a> BoxReaderIntl<'a> {
     pub(crate) const fn new(
-        raw: &'a Pk1BoxListRaw<MAX_SLOT, STR_LEN>,
+        raw: &'a Pk1BoxListIntl,
         game: Option<OriginGame>,
         language: Language,
         pikachu_friendship: u8,
@@ -40,31 +43,25 @@ impl<'a, const MAX_SLOT: usize, const STR_LEN: usize> BoxReader<'a, MAX_SLOT, ST
         }
     }
 
-    pub(crate) const fn slot_is_empty(&self, box_slot: BoxSlot<MAX_SLOT>) -> bool {
-        self.raw.slot_is_empty(box_slot)
+    pub(crate) const fn slot_is_empty(&self, box_slot: BoxSlotIntl) -> bool {
+        self.raw.slot_is_empty(box_slot.to_usize())
     }
 
-    pub(crate) fn try_load_pk1_at(&self, box_slot: BoxSlot<MAX_SLOT>) -> Result<Option<Pk1Intl>> {
-        let slot_data = self.raw.get_pk1_at(box_slot);
+    fn pk1_from_stored(&self, stored: &Pk1SingleBoxListIntl) -> Result<Option<Pk1Intl>> {
+        Pk1Intl::from_stored_intl(stored, self)
+    }
+
+    pub(crate) fn try_load_pk1_at(&self, box_slot: BoxSlotIntl) -> Result<Option<Pk1Intl>> {
+        let slot_data = self.raw.get_pk1_at(box_slot.to_usize());
         if slot_data.is_empty_slot() {
             Ok(None)
         } else {
-            self.pk1_from_stored(&self.raw.get_pk1_at(box_slot))
+            self.pk1_from_stored(&self.raw.get_pk1_at(box_slot.to_usize()))
         }
     }
-
-    fn pk1_from_stored(&self, stored: &Pk1StoredRaw) -> Result<Option<Pk1Intl>> {
-        Pk1Intl::from_stored_and_save_ctx(stored, self)
-    }
-
-    // pub fn is_full(&self) -> bool {
-    //     self.raw.is_full()
-    // }
 }
 
-impl<'a, const MAX_SLOT: usize, const STR_LEN: usize> Gen1SaveContext
-    for BoxReader<'a, MAX_SLOT, STR_LEN>
-{
+impl<'a> Gen1SaveContext for BoxReaderIntl<'a> {
     fn game(&self) -> Option<OriginGame> {
         self.game
     }
@@ -83,17 +80,17 @@ impl<'a, const MAX_SLOT: usize, const STR_LEN: usize> Gen1SaveContext
 }
 
 #[derive(Debug)]
-pub struct BoxWriter<'a, const MAX_SLOT: usize, const STR_LEN: usize> {
-    raw: &'a mut Pk1BoxListRaw<MAX_SLOT, STR_LEN>,
+pub struct BoxWriterIntl<'a> {
+    raw: &'a mut Pk1BoxListIntl,
     game: Option<OriginGame>,
     language: Language,
     pikachu_friendship: PikachuFriendship,
     save_trainer_id: u16,
 }
 
-impl<'a, const MAX_SLOT: usize, const STR_LEN: usize> BoxWriter<'a, MAX_SLOT, STR_LEN> {
+impl<'a> BoxWriterIntl<'a> {
     pub(crate) const fn new(
-        raw: &'a mut Pk1BoxListRaw<MAX_SLOT, STR_LEN>,
+        raw: &'a mut Pk1BoxListIntl,
         game: Option<OriginGame>,
         language: Language,
         pikachu_friendship: u8,
@@ -108,49 +105,10 @@ impl<'a, const MAX_SLOT: usize, const STR_LEN: usize> BoxWriter<'a, MAX_SLOT, ST
         }
     }
 
-    // pub(crate) fn try_load_pk1_at(&self, box_slot: BoxSlotIntl) -> Result<Option<Pk1Intl>> {
-    //     self.pk1_from_stored(&self.raw.get_pk1_at(box_slot))
-    // }
-
-    // fn set_pk1_at(&mut self, box_slot: BoxSlotIntl, mon: Pk1Intl) {
-    //     if let Ok(mon) = Pk1StoredRaw::try_from(&mon) {
-    //         self.raw.set_pk1_at(box_slot, &mon);
-    //     }
-    // }
-
-    // fn try_replace_pk1_at(
-    //     &mut self,
-    //     box_slot: BoxSlotIntl,
-    //     mon: Pk1Intl,
-    // ) -> Result<Option<Pk1Intl>> {
-    //     let replaced = self.try_load_pk1_at(box_slot)?;
-    //     self.set_pk1_at(box_slot, mon);
-    //     Ok(replaced)
-    // }
-
-    // fn pk1_from_stored(&self, stored: &Pk1StoredRaw) -> Result<Option<Pk1Intl>> {
-    //     Pk1Intl::from_stored_and_save_ctx(stored, self).map(Some)
-    // }
-
-    // fn clear_slot(&mut self, box_slot: BoxSlotIntl) -> Result<Option<Pk1Intl>> {
-    //     let replaced = self.raw.clear_slot(box_slot);
-    //     if replaced.is_empty_slot() {
-    //         Ok(None)
-    //     } else {
-    //         self.pk1_from_stored(&replaced)
-    //     }
-    // }
-
-    pub fn insert_pk1_at(
-        &mut self,
-        box_slot: BoxSlotIntl,
-        mon: &Pk1Intl,
-    ) -> StdResult<(), BoxFull> {
-        if let Ok(mon) = Pk1StoredRaw::try_from(mon) {
-            self.raw.insert_pk1_at(box_slot, &mon)?;
-        }
-
-        Ok(())
+    pub fn insert_pk1_at(&mut self, box_slot: BoxSlotIntl, mon: &Pk1Intl) -> Result<()> {
+        Ok(self
+            .raw
+            .insert_pk1_at(box_slot.to_usize(), &mon.to_stored_intl()?)?)
     }
 
     pub fn replace_pk1_at(
@@ -158,21 +116,22 @@ impl<'a, const MAX_SLOT: usize, const STR_LEN: usize> BoxWriter<'a, MAX_SLOT, ST
         box_slot: BoxSlotIntl,
         mon: &Pk1Intl,
     ) -> Result<Option<Pk1Intl>> {
-        let mon = Pk1StoredRaw::try_from(mon)?;
-        let replaced = self.raw.replace_pk1_at(box_slot, &mon);
+        let replaced = self
+            .raw
+            .replace_pk1_at(box_slot.to_usize(), &mon.to_stored_intl()?);
         self.pk1_from_stored(&replaced)
     }
 
-    fn pk1_from_stored(&self, stored: &Pk1StoredRaw) -> Result<Option<Pk1Intl>> {
-        Pk1Intl::from_stored_and_save_ctx(stored, self)
+    fn pk1_from_stored(&self, stored: &Pk1SingleBoxListIntl) -> Result<Option<Pk1Intl>> {
+        Pk1Intl::from_stored_intl(stored, self)
     }
 
     pub fn remove_pk1_at(&mut self, box_slot: BoxSlotIntl) {
-        self.raw.remove_mon_at(box_slot);
+        self.raw.remove_mon_at(box_slot.to_usize());
     }
 }
 
-impl<'a> Gen1SaveContext for BoxWriter<'a> {
+impl<'a> Gen1SaveContext for BoxWriterIntl<'a> {
     fn game(&self) -> Option<OriginGame> {
         self.game
     }

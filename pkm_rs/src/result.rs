@@ -1,5 +1,6 @@
 #[cfg(feature = "wasm")]
 use crate::encryption::swish_crypto::SwishError;
+use crate::gen1::BoxFull;
 use crate::sectioned_data;
 
 use pkm_rs_resources::species::SpeciesForm;
@@ -32,8 +33,8 @@ pub enum Error {
     BoxIndex(u8),
     #[error("Invalid box slot: {0}")]
     BoxSlot(u8),
-    #[error("Box {box_index} is full")]
-    BoxFull { box_index: u8 },
+    #[error(transparent)]
+    BoxFull(#[from] BoxFull),
     #[error(
         "expected buffer size of {expected}, but received {received} (from: {requirement_source:?})"
     )]

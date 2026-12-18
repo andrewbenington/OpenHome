@@ -1,10 +1,11 @@
 use super::{BOX_COUNT_INTL_U8, BoxIndexIntl, BoxSlotIntl};
 use crate::checksum::checksum_u8;
-use crate::gen1::gen1_box::{BoxReader, BoxWriter};
+use crate::gen1::gen1_box::{BoxReaderIntl, BoxWriterIntl};
 use crate::gen1::gen1_pokemon_index::Gen1SpeciesIdx;
 use crate::gen1::pk1_list::{BoxFull, Pk1BoxListRaw};
 use crate::gen1::{
-    BOX_COUNT_INTL, BOX_DATA_SIZE_INTL, Pk1Intl, SAVE_SIZE_BYTES, STRING_LENGTH_INTL,
+    BOX_COUNT_INTL, BOX_DATA_SIZE_INTL, BOX_SLOTS_INTL, Pk1Intl, SAVE_SIZE_BYTES,
+    STRING_LENGTH_INTL,
 };
 use crate::result::{Error, Result, StdResult};
 use crate::strings::Gen1String;
@@ -163,15 +164,15 @@ impl Gen1SaveIntl {
         util::set_flag(&mut self.bytes, Offsets::CurrentBoxIndex as usize, 7, value);
     }
 
-    pub(crate) fn get_box(&self, box_index: BoxIndexIntl) -> BoxReader<'_> {
+    pub(crate) fn get_box(&self, box_index: BoxIndexIntl) -> BoxReaderIntl<'_> {
         let box_bytes = if box_index.get() == self.current_box_index_raw() {
             self.current_box_bytes()
         } else {
             self.box_bytes(box_index)
         };
 
-        BoxReader::new(
-            Pk1BoxListRaw::new(box_bytes),
+        BoxReaderIntl::new(
+            Pk1BoxListRaw::from_bytes_intl(box_bytes),
             self.game,
             self.language,
             self.pikachu_friendship(),
@@ -183,7 +184,7 @@ impl Gen1SaveIntl {
         format!("BOX{:2}", box_index.get() + 1)
     }
 
-    fn get_box_mut(&mut self, box_index: BoxIndexIntl) -> BoxWriter<'_> {
+    fn get_box_mut(&mut self, box_index: BoxIndexIntl) -> BoxWriterIntl<'_> {
         let (game, language, pikachu_friendship, trainer_id) = (
             self.game,
             self.language,
@@ -197,8 +198,8 @@ impl Gen1SaveIntl {
             self.box_bytes_mut(box_index)
         };
 
-        BoxWriter::new(
-            Pk1BoxListRaw::new_mut(box_bytes),
+        BoxWriterIntl::new(
+            Pk1BoxListRaw::from_bytes_intl_mut(box_bytes),
             game,
             language,
             pikachu_friendship,
@@ -230,7 +231,7 @@ impl Gen1SaveIntl {
         box_index: BoxIndexIntl,
         box_slot: BoxSlotIntl,
         mon: Pk1Intl,
-    ) -> StdResult<(), BoxFull> {
+    ) -> Result<()> {
         self.get_box_mut(box_index).insert_pk1_at(box_slot, &mon)
     }
 
@@ -246,7 +247,6 @@ impl Gen1SaveIntl {
             BoxSlotIntl::check_bound(box_slot as usize).map_err(|_| Error::BoxSlot(box_slot))?,
             mon,
         )
-        .map_err(|BoxFull| Error::BoxFull { box_index })
     }
 
     pub fn try_replace_mon_at(
@@ -499,8 +499,8 @@ mod tests {
             let mon = BLUE_SAVE.get_mon_at(box_index, box_slot)?.unwrap();
 
             assert_eq!(mon.national_dex, national_dex);
-            assert_eq!(mon.nickname.to_string_lossy(), nickname);
-            assert_eq!(mon.trainer_name.to_string_lossy(), trainer_name);
+            assert_eq!(mon.nickname_lossy(), nickname);
+            assert_eq!(mon.trainer_name_lossy(), trainer_name);
         }
 
         Ok(())
@@ -531,9 +531,10 @@ mod tests {
     fn insert_prevented_for_full_box() -> TestResult<()> {
         let mut save: Gen1SaveIntl = BLUE_SAVE.clone();
 
+        let box_index = BoxIndexIntl::zero();
         assert_matches!(
-            save.try_insert_mon_at(BoxIndexIntl::zero(), assert_slot(8), tangela()),
-            Err(BoxFull)
+            save.try_insert_mon_at(box_index, assert_slot(8), tangela()),
+            Err(Error::BoxFull(..))
         );
 
         Ok(())

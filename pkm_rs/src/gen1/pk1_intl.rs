@@ -4,11 +4,12 @@ use crate::gen1::gen1_pokemon_index::Gen1BoxSlotSpecies;
 use crate::gen1::gen1_save::Gen1SaveIntl;
 use crate::gen1::gen1_zerocopy::{BigEndianU24, MovePpData, MoveSlotZcpy, TypeGen1};
 use crate::gen1::pk1_buffer::Pk1BoxRaw;
-use crate::gen1::pk1_stored::Pk1StoredRaw;
+use crate::gen1::pk1_list::{Pk1SingleBoxList, Pk1SingleBoxListIntl};
+use crate::gen1::pk1_stored::{Pk1SingleList, Pk1SingleListIntl};
 use crate::gen1::{PK1_BOXDATA_SIZE, PK1_FILE_SIZE_INTL};
 use crate::ohpkm::OhpkmV2;
 use crate::result::{Error, Result, StdResult};
-use crate::strings::Gen1String;
+use crate::strings::{Gen1String, Gen1StringIntl, Gen1StringJp};
 use crate::traits::HasSpeciesAndForm;
 use crate::traits::{IsShiny, PkmBytes};
 
@@ -23,6 +24,8 @@ use zerocopy::{IntoBytes, transmute, transmute_ref};
 
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
+
+// pub type Pk1RegionFreeString = Gen1StringIntl; // japanese strings are 6 bytes long, so they will fit in an international string
 
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
@@ -47,17 +50,60 @@ pub struct Pk1Intl {
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
     pub evs: StatsPreSplit,
     pub dvs: Dvs,
-    #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
-    pub nickname: Gen1String,
-
-    // data stored separately
-    #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
-    pub trainer_name: Gen1String,
 
     // data from save file
-    pub language: Language,
+    #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
+    pub regional_data: Pk1RegionalData,
     pub origin_game: OriginGame,
     pub pikachu_friendship: u8,
+}
+
+#[derive(Debug, Clone, Copy, Serialize)]
+#[cfg_attr(feature = "randomize", derive(Randomize))]
+pub enum Pk1RegionalData {
+    Japan {
+        nickname: Gen1StringJp,
+        trainer_name: Gen1StringJp,
+    },
+    Intl {
+        nickname: Gen1StringIntl,
+        trainer_name: Gen1StringIntl,
+        language: Language,
+    },
+}
+
+impl Pk1RegionalData {
+    fn nickname_bytes(&self) -> &[u8] {
+        match self {
+            Pk1RegionalData::Japan { nickname, .. } => nickname.bytes(),
+            Pk1RegionalData::Intl { nickname, .. } => nickname.bytes(),
+        }
+    }
+
+    fn trainer_name_bytes(&self) -> &[u8] {
+        match self {
+            Pk1RegionalData::Japan { trainer_name, .. } => trainer_name.bytes(),
+            Pk1RegionalData::Intl { trainer_name, .. } => trainer_name.bytes(),
+        }
+    }
+
+    pub fn set_nickname_lossy(&mut self, v: &str) {
+        match self {
+            Pk1RegionalData::Japan { nickname, .. } => *nickname = Gen1StringJp::from_string(v),
+            Pk1RegionalData::Intl { nickname, .. } => *nickname = Gen1StringIntl::from_string(v),
+        }
+    }
+
+    pub fn set_trainer_name_lossy(&mut self, v: &str) {
+        match self {
+            Pk1RegionalData::Japan { trainer_name, .. } => {
+                *trainer_name = Gen1StringJp::from_string(v)
+            }
+            Pk1RegionalData::Intl { trainer_name, .. } => {
+                *trainer_name = Gen1StringIntl::from_string(v)
+            }
+        }
+    }
 }
 
 impl Pk1Intl {
@@ -71,7 +117,7 @@ impl Pk1Intl {
         .expect("national dex in Pk1Intl should always have metadata")
     }
 
-    pub fn from_stored_unknown_save(mon: &Pk1StoredRaw) -> Result<Option<Self>> {
+    pub fn from_stored_unknown_save_intl(mon: &Pk1SingleBoxListIntl) -> Result<Option<Self>> {
         let species_raw = mon.box_data().species_raw;
         let national_dex = match species_raw.parse()? {
             Some(index) => index.into_ndex(),
@@ -91,26 +137,32 @@ impl Pk1Intl {
             exp: mon.box_data().exp(),
             evs: mon.box_data().evs(),
             dvs: mon.box_data().dvs(),
-            nickname: mon.nickname(),
-            trainer_name: mon.trainer_name(),
-            language: Default::default(),
+            regional_data: Pk1RegionalData::Intl {
+                nickname: mon.nickname(),
+                trainer_name: mon.trainer_name(),
+                language: Default::default(),
+            },
             origin_game: OriginGame::Red,
             pikachu_friendship: 0,
         }))
     }
 
-    pub fn from_stored_unknown_save_nonempty(mon: &Pk1StoredRaw) -> Result<Self> {
-        Self::from_stored_unknown_save(mon)
+    pub fn from_stored_unknown_save_intl_nonempty(mon: &Pk1SingleBoxListIntl) -> Result<Self> {
+        Self::from_stored_unknown_save_intl(mon)
             .and_then(|slot| slot.ok_or(Error::other("Attempting to parse empty slot as Pk1Intl")))
     }
 
-    pub fn from_stored_and_save_ctx(
-        mon: &Pk1StoredRaw,
+    pub fn from_stored_intl(
+        mon: &Pk1SingleBoxListIntl,
         save: &impl Gen1SaveContext,
     ) -> Result<Option<Self>> {
-        match Self::from_stored_unknown_save(mon) {
+        match Self::from_stored_unknown_save_intl(mon) {
             Ok(Some(mut pk1)) => {
-                pk1.language = save.language();
+                pk1.regional_data = Pk1RegionalData::Intl {
+                    nickname: mon.nickname(),
+                    trainer_name: mon.trainer_name(),
+                    language: save.language(),
+                };
                 pk1.origin_game = save.game().unwrap_or(OriginGame::Red);
                 pk1.pikachu_friendship = save.pikachu_friendship();
 
@@ -120,19 +172,19 @@ impl Pk1Intl {
         }
     }
 
-    pub fn from_stored_and_save_ctx_nonempty(
-        mon: &Pk1StoredRaw,
+    pub fn from_stored_intl_nonempty(
+        mon: &Pk1SingleBoxListIntl,
         save: &impl Gen1SaveContext,
     ) -> Result<Self> {
-        Self::from_stored_and_save_ctx(mon, save)
+        Self::from_stored_intl(mon, save)
             .and_then(|slot| slot.ok_or(Error::other("Attempting to parse empty slot as Pk1Intl")))
     }
 
     pub fn from_stored_bytes_unknown_save(buf: &[u8]) -> Result<Option<Self>> {
-        let pk1_file_data = Pk1StoredRaw::ref_from_bytes(buf)
+        let pk1_file_data = Pk1SingleList::ref_from_bytes(buf)
             .or(Err(Error::buffer_size(PK1_FILE_SIZE_INTL, buf.len())))?;
 
-        Self::from_stored_unknown_save(pk1_file_data)
+        Self::from_stored_unknown_save_intl(&pk1_file_data.drop_party_data())
     }
 
     pub fn from_stored_bytes_unknown_save_nonempty(buf: &[u8]) -> Result<Self> {
@@ -144,10 +196,10 @@ impl Pk1Intl {
         buf: &[u8],
         save: &impl Gen1SaveContext,
     ) -> Result<Option<Self>> {
-        let pk1_file_data = Pk1StoredRaw::ref_from_bytes(buf)
+        let pk1_file_data = Pk1SingleList::ref_from_bytes(buf)
             .or(Err(Error::buffer_size(PK1_FILE_SIZE_INTL, buf.len())))?;
 
-        Self::from_stored_and_save_ctx(pk1_file_data, save)
+        Self::from_stored_intl(&pk1_file_data.drop_party_data(), save)
     }
 
     pub fn from_stored_bytes_and_save_nonempty(
@@ -158,6 +210,24 @@ impl Pk1Intl {
             .and_then(|slot| slot.ok_or(Error::other("Attempting to parse empty slot as Pk1Intl")))
     }
 
+    pub fn to_stored_intl(&self) -> Result<Pk1SingleBoxListIntl> {
+        let box_data = Pk1BoxRaw::try_from(self)?;
+        let Pk1RegionalData::Intl {
+            nickname,
+            trainer_name,
+            language,
+        } = self.regional_data
+        else {
+            panic!("JAPANESE")
+        };
+
+        Ok(Pk1SingleBoxList::from_box_data(
+            box_data,
+            trainer_name,
+            nickname,
+        ))
+    }
+
     pub fn to_box_bytes(&self) -> Result<Box<[u8; PK1_BOXDATA_SIZE]>> {
         let box_data = Pk1BoxRaw::try_from(self)?;
         let bytes_ref: &[u8; PK1_BOXDATA_SIZE] = transmute_ref!(&box_data);
@@ -165,10 +235,18 @@ impl Pk1Intl {
         Ok(Box::new(*bytes_ref))
     }
 
-    pub fn write_to_file_bytes(&self, bytes: &mut [u8]) -> Result<()> {
+    pub fn write_to_file_bytes_intl(&self, bytes: &mut [u8]) -> Result<()> {
         let box_data = Pk1BoxRaw::try_from(self)?;
+        let Pk1RegionalData::Intl {
+            nickname,
+            trainer_name,
+            language,
+        } = self.regional_data
+        else {
+            panic!("JAPANESE")
+        };
 
-        Pk1StoredRaw::from_box_data(box_data, self.trainer_name, self.nickname)
+        Pk1SingleList::from_box_data(box_data, trainer_name, nickname)
             .write_to(bytes)
             .map_err(|_| {
                 Error::buffer_size_with_source(
@@ -181,12 +259,21 @@ impl Pk1Intl {
         Ok(())
     }
 
-    pub fn to_file_bytes(&self) -> Result<Box<[u8; PK1_FILE_SIZE_INTL]>> {
+    pub fn to_file_bytes_intl(&self) -> Result<Box<[u8; PK1_FILE_SIZE_INTL]>> {
         let box_data = Pk1BoxRaw::try_from(self)?;
-        let bytes: [u8; PK1_FILE_SIZE_INTL] = transmute!(Pk1StoredRaw::from_box_data(
+        let Pk1RegionalData::Intl {
+            nickname,
+            trainer_name,
+            language,
+        } = self.regional_data
+        else {
+            panic!("JAPANESE")
+        };
+
+        let bytes: [u8; PK1_FILE_SIZE_INTL] = transmute!(Pk1SingleList::from_box_data(
             box_data,
-            self.trainer_name,
-            self.nickname
+            trainer_name,
+            nickname
         ));
 
         Ok(Box::new(bytes))
@@ -205,11 +292,31 @@ impl Pk1Intl {
         self.held_item_index.and_then(|item_g1| item_g1.to_modern())
     }
 
-    pub fn is_nicknamed(&self) -> bool {
-        let species_name = lookup::species_name(self.national_dex, self.language);
+    pub fn language(&self) -> Language {
+        match self.regional_data {
+            Pk1RegionalData::Japan { .. } => Language::Japanese,
+            Pk1RegionalData::Intl { language, .. } => language,
+        }
+    }
 
-        let stored_nickname = self.nickname.to_string_lossy();
-        !species_name.eq_ignore_ascii_case(&stored_nickname)
+    pub fn nickname_lossy(&self) -> String {
+        match self.regional_data {
+            Pk1RegionalData::Japan { nickname, .. } => nickname.to_string_lossy(),
+            Pk1RegionalData::Intl { nickname, .. } => nickname.to_string_lossy(),
+        }
+    }
+
+    pub fn trainer_name_lossy(&self) -> String {
+        match self.regional_data {
+            Pk1RegionalData::Japan { trainer_name, .. } => trainer_name.to_string_lossy(),
+            Pk1RegionalData::Intl { trainer_name, .. } => trainer_name.to_string_lossy(),
+        }
+    }
+
+    pub fn is_nicknamed(&self) -> bool {
+        let species_name = lookup::species_name(self.national_dex, self.language());
+
+        !species_name.eq_ignore_ascii_case(&self.nickname_lossy())
     }
 
     pub fn seed_u32(&self) -> u32 {
@@ -217,8 +324,8 @@ impl Pk1Intl {
         hasher.write_u16(self.trainer_id);
         hasher.write_u16(self.dvs.into_stored_u16());
         hasher.write_u16(self.national_dex as u16);
-        hasher.write(self.trainer_name.bytes());
-        hasher.write(self.nickname.bytes());
+        hasher.write(self.regional_data.trainer_name_bytes());
+        hasher.write(self.regional_data.nickname_bytes());
 
         hasher.finish() as u32
     }
@@ -311,8 +418,19 @@ impl PkmBytes for Pk1Intl {
             return;
         }
 
-        self.write_to_file_bytes(bytes)
-            .expect("bytes has length PK1_FILE_BYTES")
+        match self.regional_data {
+            Pk1RegionalData::Japan {
+                nickname,
+                trainer_name,
+            } => todo!(),
+            Pk1RegionalData::Intl {
+                nickname,
+                trainer_name,
+                language,
+            } => self
+                .write_to_file_bytes_intl(bytes)
+                .expect("bytes has length PK1_FILE_BYTES"),
+        }
     }
 
     fn write_party_bytes(&self, bytes: &mut [u8]) {
@@ -356,26 +474,13 @@ impl TryFrom<&Pk1Intl> for Pk1BoxRaw {
     }
 }
 
-impl TryFrom<&Pk1Intl> for Pk1StoredRaw {
-    type Error = crate::result::Error;
-
-    fn try_from(value: &Pk1Intl) -> StdResult<Self, Self::Error> {
-        let box_data = Pk1BoxRaw::try_from(value)?;
-        Ok(Self::from_box_data(
-            box_data,
-            value.trainer_name,
-            value.nickname,
-        ))
-    }
-}
-
 #[cfg(test)]
 impl crate::tests::PkhexJson for Pk1Intl {
     fn to_pkhex_json_value(&self) -> std::result::Result<serde_json::Value, serde_json::Error> {
         let mut value = serde_json::to_value(self)?;
         value["nickname_trash"] = serde_json::json!(
-            self.nickname
-                .bytes()
+            self.regional_data
+                .nickname_bytes()
                 .iter()
                 .map(|b| format!("{:02X}", b))
                 .collect::<String>()
