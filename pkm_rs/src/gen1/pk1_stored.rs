@@ -6,22 +6,69 @@ use zerocopy::{FromBytes, IntoBytes, transmute, transmute_ref};
 
 use crate::gen1::gen1_pokemon_index::Pk1StoredSpeciesRaw;
 use crate::gen1::pk1_buffer::{Pk1BoxRaw, Pk1PartyRaw};
-use crate::gen1::pk1_list::{LIST_HEADER_END, Pk1PartyListRaw, Pk1SingleBoxList};
+use crate::gen1::pk1_list::{LIST_HEADER_END, StoredPkmBoxList, StoredPkmPartyList};
 use crate::gen1::{PK1_FILE_SIZE_INTL, PK1_FILE_SIZE_JP, STRING_LENGTH_INTL, STRING_LENGTH_JP};
 use crate::result::{Error, Result};
 use crate::strings::Gen1String;
 use crate::traits::PkmBytes;
 
-const HEADER_SIZE: usize = 3;
+pub type SingleStoredPkm<const STR_LEN: usize> = StoredPkmBoxList<1, STR_LEN>;
+pub type SingleStoredPkmIntl = SingleStoredPkm<STRING_LENGTH_INTL>;
+pub type SingleStoredPkmJp = SingleStoredPkm<STRING_LENGTH_JP>;
 
+impl<const STR_LEN: usize> SingleStoredPkm<STR_LEN> {
+    pub fn from_box_data(
+        box_data: Pk1BoxRaw,
+        trainer_name: Gen1String<STR_LEN>,
+        nickname: Gen1String<STR_LEN>,
+    ) -> Self {
+        Self {
+            count: 1,
+            species_indexes: [Pk1StoredSpeciesRaw::from(box_data.species_raw)],
+            _header_end: LIST_HEADER_END,
+            box_data: [box_data],
+            trainer_names: [trainer_name],
+            nicknames: [nickname],
+        }
+    }
+
+    pub fn empty() -> Self {
+        Self {
+            count: 0,
+            species_indexes: [Pk1StoredSpeciesRaw::from_optional_index(None)],
+            _header_end: 0,
+            box_data: [Pk1BoxRaw::default()],
+            trainer_names: [Gen1String::from_bytes(&[0u8; STR_LEN])],
+            nicknames: [Gen1String::from_bytes(&[0u8; STR_LEN])],
+        }
+    }
+
+    pub const fn box_data(&self) -> Pk1BoxRaw {
+        self.box_data[0]
+    }
+
+    pub const fn trainer_name(&self) -> Gen1String<STR_LEN> {
+        self.trainer_names[0]
+    }
+
+    pub const fn nickname(&self) -> Gen1String<STR_LEN> {
+        self.nicknames[0]
+    }
+
+    pub const fn is_empty_slot(&self) -> bool {
+        self.box_data().species_raw.is_empty()
+    }
+}
+
+const HEADER_SIZE: usize = 3;
 const PK1_FILE_SIZE_NO_HEADER_INTL: usize = PK1_FILE_SIZE_INTL - HEADER_SIZE;
 const PK1_FILE_SIZE_NO_HEADER_JP: usize = PK1_FILE_SIZE_JP - HEADER_SIZE;
 
-/// Pk1SingleList is an alias for a single-length pk1 list with party data. This is how PKHeX saves .pk1 files, and is equivalent
+/// Pk1File is an alias for a single-length pk1 list with party data. This is how PKHeX saves .pk1 files, and is equivalent
 /// to how the game would store party data if the maximum party size was only 1
-pub type Pk1SingleList<const STR_LEN: usize> = Pk1PartyListRaw<1, STR_LEN>;
+pub type Pk1File<const STR_LEN: usize> = StoredPkmPartyList<1, STR_LEN>;
 
-impl<const STR_LEN: usize> Pk1SingleList<STR_LEN> {
+impl<const STR_LEN: usize> Pk1File<STR_LEN> {
     pub fn from_box_data(
         box_data: Pk1BoxRaw,
         trainer_name: Gen1String<STR_LEN>,
@@ -74,8 +121,8 @@ impl<const STR_LEN: usize> Pk1SingleList<STR_LEN> {
         self.box_data().species_raw.is_empty()
     }
 
-    pub const fn drop_party_data(&self) -> Pk1SingleBoxList<STR_LEN> {
-        Pk1SingleBoxList {
+    pub const fn drop_party_data(&self) -> SingleStoredPkm<STR_LEN> {
+        SingleStoredPkm {
             count: self.count,
             species_indexes: self.species_indexes,
             _header_end: self._header_end,
@@ -86,7 +133,7 @@ impl<const STR_LEN: usize> Pk1SingleList<STR_LEN> {
     }
 }
 
-pub type Pk1SingleListIntl = Pk1SingleList<STRING_LENGTH_INTL>;
+pub type Pk1SingleListIntl = Pk1File<STRING_LENGTH_INTL>;
 
 impl Pk1SingleListIntl {
     pub const fn into_bytes(self) -> [u8; PK1_FILE_SIZE_INTL] {
@@ -149,7 +196,7 @@ const_assert_eq!(offset_of!(Pk1SingleListIntl, nicknames), 0x3a);
 
 const_assert_eq!(size_of::<Pk1SingleListIntl>(), PK1_FILE_SIZE_INTL);
 
-pub type Pk1SingleListJp = Pk1SingleList<STRING_LENGTH_JP>;
+pub type Pk1SingleListJp = Pk1File<STRING_LENGTH_JP>;
 
 impl Pk1SingleListJp {
     pub const fn into_bytes(self) -> [u8; PK1_FILE_SIZE_JP] {

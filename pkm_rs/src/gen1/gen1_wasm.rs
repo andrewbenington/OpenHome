@@ -1,9 +1,9 @@
 use crate::convert_strategy::ConvertStrategy;
-use crate::gen1::gen1_save::Gen1SaveIntl;
-use crate::gen1::pk1_stored::Pk1SingleList;
+use crate::gen1::gen1_save_intl::Gen1SaveIntl;
+use crate::gen1::pk1_stored::Pk1File;
 use crate::gen1::{
     BOX_COLS_INTL, BOX_COUNT_INTL_U8, BOX_ROWS_INTL, BOX_SLOTS_INTL_U8, BoxIndex, Gen1SaveContext,
-    Pk1Intl, STRING_LENGTH_INTL, STRING_LENGTH_JP,
+    Pk1Complete, STRING_LENGTH_INTL, STRING_LENGTH_JP,
 };
 use crate::ohpkm::{OhpkmConvert, OhpkmV2};
 use crate::result::{Error, Result, StdResult};
@@ -45,7 +45,7 @@ impl Gen1SaveContext for Gen1SaveFileDataWasm {
 
 #[wasm_bindgen(js_class = Pk1IntlWasm)]
 #[allow(clippy::missing_const_for_fn)]
-impl Pk1Intl {
+impl Pk1Complete {
     #[wasm_bindgen(js_name = fromOhpkmBytes)]
     pub fn from_ohpkm_bytes(bytes: Vec<u8>, strategy: Ts<ConvertStrategy>) -> JsResult<Self> {
         let ohpkm = OhpkmV2::from_bytes(&bytes)?;
@@ -180,9 +180,9 @@ impl Pk1Intl {
 
     #[wasm_bindgen(js_name = isEmptySlot)]
     pub fn is_empty_slot_wasm(bytes: Vec<u8>) -> bool {
-        if let Ok(buffer) = Pk1SingleList::<STRING_LENGTH_INTL>::ref_from_bytes(&bytes) {
+        if let Ok(buffer) = Pk1File::<STRING_LENGTH_INTL>::ref_from_bytes(&bytes) {
             buffer.is_empty_slot()
-        } else if let Ok(buffer) = Pk1SingleList::<STRING_LENGTH_JP>::ref_from_bytes(&bytes) {
+        } else if let Ok(buffer) = Pk1File::<STRING_LENGTH_JP>::ref_from_bytes(&bytes) {
             buffer.is_empty_slot()
         } else {
             false
@@ -214,7 +214,11 @@ impl Pk1Intl {
 #[allow(clippy::missing_const_for_fn)]
 impl Gen1SaveIntl {
     #[wasm_bindgen(js_name = getMonAt)]
-    pub fn get_mon_at_wasm(&self, box_index: usize, box_slot: usize) -> Result<Option<Pk1Intl>> {
+    pub fn get_mon_at_wasm(
+        &self,
+        box_index: usize,
+        box_slot: usize,
+    ) -> Result<Option<Pk1Complete>> {
         self.get_mon_at(
             box_index
                 .try_into()
@@ -230,7 +234,7 @@ impl Gen1SaveIntl {
         &mut self,
         box_index: u8,
         box_slot: u8,
-        mon: Option<Pk1Intl>,
+        mon: Option<Pk1Complete>,
     ) -> Result<()> {
         match mon {
             Some(mon) => {
@@ -327,7 +331,7 @@ impl Gen1SaveIntl {
         &self,
         ohpkm: crate::ohpkm::OhpkmV2,
         strategy: Ts<crate::convert_strategy::ConvertStrategy>,
-    ) -> Result<Pk1Intl> {
+    ) -> Result<Pk1Complete> {
         self.convert_ohpkm(ohpkm, strategy.to_rust()?)
     }
 

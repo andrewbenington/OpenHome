@@ -11,7 +11,7 @@ use crate::convert_strategy::{
     ConvertStrategy, PidGenerationParameters, PidInitialization, PidModificationStrategy,
     PkmConverter, generate_pk3_compatible_pid,
 };
-use crate::gen1::{Pk1Intl, Pk1RegionalData};
+use crate::gen1::{Pk1Complete, Pk1RegionalData};
 use crate::ohpkm;
 use crate::ohpkm::OhpkmV2;
 use crate::ohpkm::data_sections::GameboyData;
@@ -21,7 +21,7 @@ use crate::strings::{Gen1String, Gen1StringIntl, Gen1StringJp};
 use crate::traits::IsShiny;
 use crate::{format::PkmFormat, traits::HasSpeciesAndForm};
 
-impl OhpkmConvert for Pk1Intl {
+impl OhpkmConvert for Pk1Complete {
     fn to_main_data(&self) -> ohpkm::data_sections::MainDataV2 {
         let form_metadata = self.get_form_metadata();
 
@@ -146,7 +146,7 @@ impl OhpkmConvert for Pk1Intl {
         let original_pk1_data = if let Some(StoredPkmBytes::Pk1(original_bytes)) =
             ohpkm.original_data_bytes()
             && let Ok(original_pk1) =
-                Pk1Intl::from_stored_bytes_and_save_nonempty(original_bytes.as_ref(), ohpkm)
+                Pk1Complete::from_stored_bytes_and_save_nonempty(original_bytes.as_ref(), ohpkm)
         {
             Some(original_pk1)
         } else {
@@ -216,7 +216,7 @@ impl OhpkmConvert for Pk1Intl {
 mod tests {
     use std::path::PathBuf;
 
-    use crate::gen1::{Pk1Intl, Pk1SingleListIntl};
+    use crate::gen1::{Pk1Complete, Pk1SingleListIntl};
     use crate::ohpkm::convert::OhpkmConvert;
     use crate::tests::{self, TestResult};
 
@@ -230,10 +230,10 @@ mod tests {
                 .0;
 
         let clef1_pk1 =
-            Pk1Intl::from_stored_unknown_save_intl_nonempty(&clef1_file.drop_party_data())
+            Pk1Complete::from_stored_unknown_save_intl_nonempty(&clef1_file.drop_party_data())
                 .expect("file is valid pk1");
         let clef2_pk1 =
-            Pk1Intl::from_stored_unknown_save_intl_nonempty(&clef2_file.drop_party_data())
+            Pk1Complete::from_stored_unknown_save_intl_nonempty(&clef2_file.drop_party_data())
                 .expect("file is valid pk1");
 
         assert_ne!(

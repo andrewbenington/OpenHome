@@ -1,15 +1,14 @@
 use std::hash::{DefaultHasher, Hasher};
 
 use crate::gen1::gen1_pokemon_index::Gen1BoxSlotSpecies;
-use crate::gen1::gen1_save::Gen1SaveIntl;
+use crate::gen1::gen1_save_intl::Gen1SaveIntl;
 use crate::gen1::gen1_zerocopy::{BigEndianU24, MovePpData, MoveSlotZcpy, TypeGen1};
 use crate::gen1::pk1_buffer::Pk1BoxRaw;
-use crate::gen1::pk1_list::{Pk1SingleBoxList, Pk1SingleBoxListIntl};
-use crate::gen1::pk1_stored::{Pk1SingleList, Pk1SingleListIntl};
+use crate::gen1::pk1_stored::{Pk1File, SingleStoredPkmIntl};
 use crate::gen1::{PK1_BOXDATA_SIZE, PK1_FILE_SIZE_INTL};
 use crate::ohpkm::OhpkmV2;
 use crate::result::{Error, Result, StdResult};
-use crate::strings::{Gen1String, Gen1StringIntl, Gen1StringJp};
+use crate::strings::{Gen1StringIntl, Gen1StringJp};
 use crate::traits::HasSpeciesAndForm;
 use crate::traits::{IsShiny, PkmBytes};
 
@@ -32,7 +31,8 @@ use pkm_rs_types::randomize::Randomize;
 #[derive(Debug, Clone, Copy, Serialize)]
 #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = Pk1IntlWasm))]
 #[cfg_attr(feature = "randomize", derive(Randomize))]
-pub struct Pk1Intl {
+/// Structure holding either Japanese or international PK1 data, including data derived from the save file
+pub struct Pk1Complete {
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
     pub national_dex: NationalDex,
     pub current_hp: u16,
@@ -73,14 +73,14 @@ pub enum Pk1RegionalData {
 }
 
 impl Pk1RegionalData {
-    fn nickname_bytes(&self) -> &[u8] {
+    const fn nickname_bytes(&self) -> &[u8] {
         match self {
             Pk1RegionalData::Japan { nickname, .. } => nickname.bytes(),
             Pk1RegionalData::Intl { nickname, .. } => nickname.bytes(),
         }
     }
 
-    fn trainer_name_bytes(&self) -> &[u8] {
+    const fn trainer_name_bytes(&self) -> &[u8] {
         match self {
             Pk1RegionalData::Japan { trainer_name, .. } => trainer_name.bytes(),
             Pk1RegionalData::Intl { trainer_name, .. } => trainer_name.bytes(),
@@ -106,7 +106,7 @@ impl Pk1RegionalData {
     }
 }
 
-impl Pk1Intl {
+impl Pk1Complete {
     pub fn calculate_stats(&self) -> StatsPreSplit {
         calculate_stats_gen1(
             self.national_dex,
@@ -117,7 +117,7 @@ impl Pk1Intl {
         .expect("national dex in Pk1Intl should always have metadata")
     }
 
-    pub fn from_stored_unknown_save_intl(mon: &Pk1SingleBoxListIntl) -> Result<Option<Self>> {
+    pub fn from_stored_unknown_save_intl(mon: &SingleStoredPkmIntl) -> Result<Option<Self>> {
         let species_raw = mon.box_data().species_raw;
         let national_dex = match species_raw.parse()? {
             Some(index) => index.into_ndex(),
@@ -147,13 +147,13 @@ impl Pk1Intl {
         }))
     }
 
-    pub fn from_stored_unknown_save_intl_nonempty(mon: &Pk1SingleBoxListIntl) -> Result<Self> {
+    pub fn from_stored_unknown_save_intl_nonempty(mon: &SingleStoredPkmIntl) -> Result<Self> {
         Self::from_stored_unknown_save_intl(mon)
             .and_then(|slot| slot.ok_or(Error::other("Attempting to parse empty slot as Pk1Intl")))
     }
 
     pub fn from_stored_intl(
-        mon: &Pk1SingleBoxListIntl,
+        mon: &SingleStoredPkmIntl,
         save: &impl Gen1SaveContext,
     ) -> Result<Option<Self>> {
         match Self::from_stored_unknown_save_intl(mon) {
@@ -173,7 +173,7 @@ impl Pk1Intl {
     }
 
     pub fn from_stored_intl_nonempty(
-        mon: &Pk1SingleBoxListIntl,
+        mon: &SingleStoredPkmIntl,
         save: &impl Gen1SaveContext,
     ) -> Result<Self> {
         Self::from_stored_intl(mon, save)
@@ -181,7 +181,7 @@ impl Pk1Intl {
     }
 
     pub fn from_stored_bytes_unknown_save(buf: &[u8]) -> Result<Option<Self>> {
-        let pk1_file_data = Pk1SingleList::ref_from_bytes(buf)
+        let pk1_file_data = Pk1File::ref_from_bytes(buf)
             .or(Err(Error::buffer_size(PK1_FILE_SIZE_INTL, buf.len())))?;
 
         Self::from_stored_unknown_save_intl(&pk1_file_data.drop_party_data())
@@ -196,7 +196,7 @@ impl Pk1Intl {
         buf: &[u8],
         save: &impl Gen1SaveContext,
     ) -> Result<Option<Self>> {
-        let pk1_file_data = Pk1SingleList::ref_from_bytes(buf)
+        let pk1_file_data = Pk1File::ref_from_bytes(buf)
             .or(Err(Error::buffer_size(PK1_FILE_SIZE_INTL, buf.len())))?;
 
         Self::from_stored_intl(&pk1_file_data.drop_party_data(), save)
@@ -210,7 +210,7 @@ impl Pk1Intl {
             .and_then(|slot| slot.ok_or(Error::other("Attempting to parse empty slot as Pk1Intl")))
     }
 
-    pub fn to_stored_intl(&self) -> Result<Pk1SingleBoxListIntl> {
+    pub fn to_stored_intl(&self) -> Result<SingleStoredPkmIntl> {
         let box_data = Pk1BoxRaw::try_from(self)?;
         let Pk1RegionalData::Intl {
             nickname,
@@ -221,7 +221,7 @@ impl Pk1Intl {
             panic!("JAPANESE")
         };
 
-        Ok(Pk1SingleBoxList::from_box_data(
+        Ok(SingleStoredPkmIntl::from_box_data(
             box_data,
             trainer_name,
             nickname,
@@ -246,7 +246,7 @@ impl Pk1Intl {
             panic!("JAPANESE")
         };
 
-        Pk1SingleList::from_box_data(box_data, trainer_name, nickname)
+        Pk1File::from_box_data(box_data, trainer_name, nickname)
             .write_to(bytes)
             .map_err(|_| {
                 Error::buffer_size_with_source(
@@ -264,17 +264,14 @@ impl Pk1Intl {
         let Pk1RegionalData::Intl {
             nickname,
             trainer_name,
-            language,
+            ..
         } = self.regional_data
         else {
             panic!("JAPANESE")
         };
 
-        let bytes: [u8; PK1_FILE_SIZE_INTL] = transmute!(Pk1SingleList::from_box_data(
-            box_data,
-            trainer_name,
-            nickname
-        ));
+        let bytes: [u8; PK1_FILE_SIZE_INTL] =
+            transmute!(Pk1File::from_box_data(box_data, trainer_name, nickname));
 
         Ok(Box::new(bytes))
     }
@@ -292,7 +289,7 @@ impl Pk1Intl {
         self.held_item_index.and_then(|item_g1| item_g1.to_modern())
     }
 
-    pub fn language(&self) -> Language {
+    pub const fn language(&self) -> Language {
         match self.regional_data {
             Pk1RegionalData::Japan { .. } => Language::Japanese,
             Pk1RegionalData::Intl { language, .. } => language,
@@ -379,7 +376,7 @@ impl Gen1SaveContext for OhpkmV2 {
     }
 }
 
-impl HasSpeciesAndForm for Pk1Intl {
+impl HasSpeciesAndForm for Pk1Complete {
     fn get_species_metadata(&self) -> &'static SpeciesMetadata {
         self.national_dex.get_species_metadata()
     }
@@ -395,7 +392,7 @@ impl HasSpeciesAndForm for Pk1Intl {
     }
 }
 
-impl IsShiny for Pk1Intl {
+impl IsShiny for Pk1Complete {
     fn is_shiny(&self) -> bool {
         self.dvs.shiny()
     }
@@ -405,7 +402,7 @@ impl IsShiny for Pk1Intl {
     }
 }
 
-impl PkmBytes for Pk1Intl {
+impl PkmBytes for Pk1Complete {
     const BOX_SIZE: usize = PK1_BOXDATA_SIZE;
     const PARTY_SIZE: usize = PK1_BOXDATA_SIZE;
 
@@ -452,10 +449,10 @@ impl PkmBytes for Pk1Intl {
     }
 }
 
-impl TryFrom<&Pk1Intl> for Pk1BoxRaw {
+impl TryFrom<&Pk1Complete> for Pk1BoxRaw {
     type Error = crate::result::Error;
 
-    fn try_from(value: &Pk1Intl) -> StdResult<Self, Self::Error> {
+    fn try_from(value: &Pk1Complete) -> StdResult<Self, Self::Error> {
         Ok(Self {
             species_raw: Gen1BoxSlotSpecies::from_ndex(value.national_dex)?,
             current_hp: value.current_hp.into(),
@@ -475,7 +472,7 @@ impl TryFrom<&Pk1Intl> for Pk1BoxRaw {
 }
 
 #[cfg(test)]
-impl crate::tests::PkhexJson for Pk1Intl {
+impl crate::tests::PkhexJson for Pk1Complete {
     fn to_pkhex_json_value(&self) -> std::result::Result<serde_json::Value, serde_json::Error> {
         let mut value = serde_json::to_value(self)?;
         value["nickname_trash"] = serde_json::json!(
@@ -496,14 +493,14 @@ impl crate::tests::PkhexJson for Pk1Intl {
 mod tests {
     use pkm_rs_types::{NationalDex, PkmType};
 
-    use crate::gen1::Pk1Intl;
+    use crate::gen1::Pk1Complete;
     use crate::ohpkm::{OhpkmConvert, OhpkmV2};
     use crate::tests::TestResult;
 
     #[test]
     fn gen1_types_used_in_conversion() -> TestResult<()> {
         let mon = OhpkmV2::new(NationalDex::Clefable as u16, 0)?;
-        let pk1 = Pk1Intl::from_ohpkm(&mon, Default::default())?;
+        let pk1 = Pk1Complete::from_ohpkm(&mon, Default::default())?;
 
         assert_eq!(pk1.type1, PkmType::Normal);
 

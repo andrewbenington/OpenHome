@@ -1,3 +1,6 @@
+use std::mem::offset_of;
+use std::num::NonZeroU8;
+
 use crate::gen1::gen1_pokemon_index::Gen1BoxSlotSpecies;
 use crate::gen1::gen1_zerocopy::MovePpData;
 use crate::gen1::gen1_zerocopy::MoveSlotZcpy;
@@ -9,6 +12,7 @@ use pkm_rs_resources::stats::calculate_stats_gen1;
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
 use pkm_rs_types::{Dvs, StatsPreSplit};
+use static_assertions::const_assert_eq;
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
@@ -93,4 +97,4 @@ impl Pk1PartyRaw {
     }
 }
 
-use std::num::NonZeroU8;
+const_assert_eq!(offset_of!(Pk1BoxRaw, evs), 0x11);

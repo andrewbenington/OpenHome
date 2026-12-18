@@ -3,20 +3,20 @@ mod gen1_pokemon_index;
 // these types are specialized to be compatible with zerocopy and should not be used outside the gen 1 code.
 mod gen1_zerocopy;
 
-mod gen1_box;
+mod gen1_boxes_intl;
 mod gen1_constants;
-mod gen1_save;
+mod gen1_save_intl;
 #[cfg(feature = "wasm")]
 mod gen1_wasm;
 mod pk1_buffer;
-mod pk1_intl;
+mod pk1_complete;
 mod pk1_list;
 mod pk1_stored;
 
 pub use gen1_constants::*;
-pub use pk1_intl::*;
+pub use pk1_complete::*;
 pub use pk1_list::BoxFull;
-pub use pk1_stored::{Pk1SingleList, Pk1SingleListIntl, Pk1SingleListJp};
+pub use pk1_stored::{Pk1File, Pk1SingleListIntl, Pk1SingleListJp};
 use static_assertions::const_assert;
 
 use crate::gen1::pk1_buffer::Pk1BoxRaw;

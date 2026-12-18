@@ -3,18 +3,12 @@ use std::mem::offset_of;
 use pkm_rs_types::{Language, OriginGame};
 use static_assertions::const_assert_eq;
 
-use crate::gen1::gen1_constants::{MAX_BOX_SLOT_INTL, MAX_BOX_SLOT_JP, STRING_LENGTH_JP};
-use crate::gen1::pk1_list::{
-    Pk1BoxListIntl, Pk1BoxListRaw, Pk1SingleBoxList, Pk1SingleBoxListIntl, Pk1SingleBoxListJp,
-};
-use crate::gen1::pk1_stored::Pk1SingleList;
-use crate::gen1::{
-    BOX_SLOTS_INTL, BoxFull, BoxSlot, BoxSlotIntl, BoxSlotJp, Gen1SaveContext, Pk1Intl,
-    STRING_LENGTH_INTL,
-};
-use crate::result::{Error, Result, StdResult};
+use crate::gen1::pk1_list::{Pk1BoxListIntl, StoredPkmBoxList};
+use crate::gen1::pk1_stored::SingleStoredPkmIntl;
+use crate::gen1::{BOX_SLOTS_INTL, BoxSlotIntl, Gen1SaveContext, Pk1Complete, STRING_LENGTH_INTL};
+use crate::result::Result;
 
-type Gen1BoxIntlRaw = Pk1BoxListRaw<BOX_SLOTS_INTL, STRING_LENGTH_INTL>;
+type Gen1BoxIntlRaw = StoredPkmBoxList<BOX_SLOTS_INTL, STRING_LENGTH_INTL>;
 type PikachuFriendship = u8;
 
 #[derive(Debug)]
@@ -47,11 +41,11 @@ impl<'a> BoxReaderIntl<'a> {
         self.raw.slot_is_empty(box_slot.to_usize())
     }
 
-    fn pk1_from_stored(&self, stored: &Pk1SingleBoxListIntl) -> Result<Option<Pk1Intl>> {
-        Pk1Intl::from_stored_intl(stored, self)
+    fn pk1_from_stored(&self, stored: &SingleStoredPkmIntl) -> Result<Option<Pk1Complete>> {
+        Pk1Complete::from_stored_intl(stored, self)
     }
 
-    pub(crate) fn try_load_pk1_at(&self, box_slot: BoxSlotIntl) -> Result<Option<Pk1Intl>> {
+    pub(crate) fn try_load_pk1_at(&self, box_slot: BoxSlotIntl) -> Result<Option<Pk1Complete>> {
         let slot_data = self.raw.get_pk1_at(box_slot.to_usize());
         if slot_data.is_empty_slot() {
             Ok(None)
@@ -105,7 +99,7 @@ impl<'a> BoxWriterIntl<'a> {
         }
     }
 
-    pub fn insert_pk1_at(&mut self, box_slot: BoxSlotIntl, mon: &Pk1Intl) -> Result<()> {
+    pub fn insert_pk1_at(&mut self, box_slot: BoxSlotIntl, mon: &Pk1Complete) -> Result<()> {
         Ok(self
             .raw
             .insert_pk1_at(box_slot.to_usize(), &mon.to_stored_intl()?)?)
@@ -114,16 +108,16 @@ impl<'a> BoxWriterIntl<'a> {
     pub fn replace_pk1_at(
         &mut self,
         box_slot: BoxSlotIntl,
-        mon: &Pk1Intl,
-    ) -> Result<Option<Pk1Intl>> {
+        mon: &Pk1Complete,
+    ) -> Result<Option<Pk1Complete>> {
         let replaced = self
             .raw
             .replace_pk1_at(box_slot.to_usize(), &mon.to_stored_intl()?);
         self.pk1_from_stored(&replaced)
     }
 
-    fn pk1_from_stored(&self, stored: &Pk1SingleBoxListIntl) -> Result<Option<Pk1Intl>> {
-        Pk1Intl::from_stored_intl(stored, self)
+    fn pk1_from_stored(&self, stored: &SingleStoredPkmIntl) -> Result<Option<Pk1Complete>> {
+        Pk1Complete::from_stored_intl(stored, self)
     }
 
     pub fn remove_pk1_at(&mut self, box_slot: BoxSlotIntl) {

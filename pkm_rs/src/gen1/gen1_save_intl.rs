@@ -1,13 +1,12 @@
-use super::{BOX_COUNT_INTL_U8, BoxIndexIntl, BoxSlotIntl};
+use super::{BoxIndexIntl, BoxSlotIntl};
 use crate::checksum::checksum_u8;
-use crate::gen1::gen1_box::{BoxReaderIntl, BoxWriterIntl};
+use crate::gen1::gen1_boxes_intl::{BoxReaderIntl, BoxWriterIntl};
 use crate::gen1::gen1_pokemon_index::Gen1SpeciesIdx;
-use crate::gen1::pk1_list::{BoxFull, Pk1BoxListRaw};
+use crate::gen1::pk1_list::StoredPkmBoxList;
 use crate::gen1::{
-    BOX_COUNT_INTL, BOX_DATA_SIZE_INTL, BOX_SLOTS_INTL, Pk1Intl, SAVE_SIZE_BYTES,
-    STRING_LENGTH_INTL,
+    BOX_COUNT_INTL, BOX_DATA_SIZE_INTL, Pk1Complete, SAVE_SIZE_BYTES, STRING_LENGTH_INTL,
 };
-use crate::result::{Error, Result, StdResult};
+use crate::result::{Error, Result};
 use crate::strings::Gen1String;
 use crate::util;
 
@@ -141,7 +140,7 @@ impl Gen1SaveIntl {
     }
 
     const fn box_offset_second_half(index: BoxIndexIntl) -> usize {
-        0x6000 + ((index.get() - BOX_COUNT_HALVED) as usize * BOX_DATA_SIZE_INTL)
+        0x6000 + ((index.get() - BOX_COUNT_HALVED) * BOX_DATA_SIZE_INTL)
     }
 
     fn flush_current_box(&mut self) {
@@ -172,7 +171,7 @@ impl Gen1SaveIntl {
         };
 
         BoxReaderIntl::new(
-            Pk1BoxListRaw::from_bytes_intl(box_bytes),
+            StoredPkmBoxList::from_bytes_intl(box_bytes),
             self.game,
             self.language,
             self.pikachu_friendship(),
@@ -199,7 +198,7 @@ impl Gen1SaveIntl {
         };
 
         BoxWriterIntl::new(
-            Pk1BoxListRaw::from_bytes_intl_mut(box_bytes),
+            StoredPkmBoxList::from_bytes_intl_mut(box_bytes),
             game,
             language,
             pikachu_friendship,
@@ -211,12 +210,12 @@ impl Gen1SaveIntl {
         &self,
         box_index: BoxIndexIntl,
         box_slot: BoxSlotIntl,
-    ) -> Result<Option<Pk1Intl>> {
+    ) -> Result<Option<Pk1Complete>> {
         let pc_box = self.get_box(box_index);
         pc_box.try_load_pk1_at(box_slot)
     }
 
-    pub fn get_mon_at_checked(&self, box_index: u8, box_slot: u8) -> Result<Option<Pk1Intl>> {
+    pub fn get_mon_at_checked(&self, box_index: u8, box_slot: u8) -> Result<Option<Pk1Complete>> {
         let pc_box = self.get_box(
             BoxIndexIntl::check_bound(box_index as usize)
                 .map_err(|_| Error::BoxIndex(box_index))?,
@@ -230,7 +229,7 @@ impl Gen1SaveIntl {
         &mut self,
         box_index: BoxIndexIntl,
         box_slot: BoxSlotIntl,
-        mon: Pk1Intl,
+        mon: Pk1Complete,
     ) -> Result<()> {
         self.get_box_mut(box_index).insert_pk1_at(box_slot, &mon)
     }
@@ -239,7 +238,7 @@ impl Gen1SaveIntl {
         &mut self,
         box_index: u8,
         box_slot: u8,
-        mon: Pk1Intl,
+        mon: Pk1Complete,
     ) -> Result<()> {
         self.try_insert_mon_at(
             BoxIndexIntl::check_bound(box_index as usize)
@@ -253,8 +252,8 @@ impl Gen1SaveIntl {
         &mut self,
         box_index: BoxIndexIntl,
         box_slot: BoxSlotIntl,
-        mon: Pk1Intl,
-    ) -> Result<Option<Pk1Intl>> {
+        mon: Pk1Complete,
+    ) -> Result<Option<Pk1Complete>> {
         self.get_box_mut(box_index).replace_pk1_at(box_slot, &mon)
     }
 
@@ -262,8 +261,8 @@ impl Gen1SaveIntl {
         &mut self,
         box_index: u8,
         box_slot: u8,
-        mon: Pk1Intl,
-    ) -> Result<Option<Pk1Intl>> {
+        mon: Pk1Complete,
+    ) -> Result<Option<Pk1Complete>> {
         self.try_replace_mon_at(
             BoxIndexIntl::check_bound(box_index as usize)
                 .map_err(|_| Error::BoxIndex(box_index))?,
@@ -316,7 +315,7 @@ impl Gen1SaveIntl {
         self.starter() == Some(NationalDex::Pikachu) || self.pikachu_friendship() > 0
     }
 
-    pub fn is_trainers_starter_pikachu(&self, mon: &Pk1Intl) -> bool {
+    pub fn is_trainers_starter_pikachu(&self, mon: &Pk1Complete) -> bool {
         matches!(mon.national_dex, NationalDex::Pikachu | NationalDex::Raichu)
             && matches!(self.game(), Some(OriginGame::Yellow))
             && mon.trainer_id == self.trainer_id()
@@ -359,9 +358,9 @@ impl Gen1SaveIntl {
         &self,
         ohpkm: crate::ohpkm::OhpkmV2,
         strategy: crate::convert_strategy::ConvertStrategy,
-    ) -> Result<Pk1Intl> {
+    ) -> Result<Pk1Complete> {
         use crate::ohpkm::OhpkmConvert;
-        Pk1Intl::from_ohpkm(&ohpkm, strategy)
+        Pk1Complete::from_ohpkm(&ohpkm, strategy)
     }
 
     fn calculate_checksum(&self) -> u8 {
@@ -459,7 +458,7 @@ mod tests {
         BoxSlotIntl::check_bound(i).unwrap()
     }
 
-    fn tangela() -> Pk1Intl {
+    fn tangela() -> Pk1Complete {
         BLUE_SAVE
             .get_mon_at(assert_box(8), assert_slot(6))
             .expect("box 8 slot 6 is well-formed")
