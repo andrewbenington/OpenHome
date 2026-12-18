@@ -349,7 +349,8 @@ impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
   }
 
   pub fn nickname_raw(&self) -> [u8; 10] {
-    self.get_array::<10>(PolishedCrystalMonDataOffset::PcMonNickname)
+    let raw_nickname = self.get_array::<10>(PolishedCrystalMonDataOffset::PcMonNickname);
+    raw_nickname
   }
 
   pub fn ot_nickname_raw(&self) -> [u8; 7] {

@@ -305,10 +305,5 @@ pub static POLISHED_SPECIES_TO_FORM_MAPPING: LazyMap<PCPS, Vec<PCPF>> = {
 };
 
 pub fn get_form_data(polished_dex: &PolishedPkmSpecies, form_index: PolishedFormIndex) -> PolishedPkmForm {
-
-  if (form_index.0 as usize >= (POLISHED_SPECIES_TO_FORM_MAPPING[polished_dex].len())) {
-    println!("{}", form_index.0);
-  }
-
   POLISHED_SPECIES_TO_FORM_MAPPING[polished_dex][form_index.0 as usize]
 }

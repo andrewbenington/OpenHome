@@ -17,7 +17,7 @@ use std::sync::LazyLock;
 use serde::Serialize;
 
 use crate::log;
-use pkm_rs_types::strings::gameboy_byte_to_char_bi_mapping::convert_to_gb_char_vec;
+use pkm_rs_types::strings::gameboy_byte_to_char_bi_mapping::convert_gameboy_byte_array_to_char_vec;
 pub(crate) use crate::rom_hacks::polished_crystal::trainer_data::TrainerDataGen2PolishedCrystal;
 use crate::rom_hacks::polished_crystal::trainer_data::{
   POLISHED_CRYSTAL_TRAINER_DATA_OFFSET, TRAINER_DATA_SIZE,
@@ -302,10 +302,8 @@ impl Gen2PolishedCrystalSave {
       as usize) + 23usize;
 
     let box_name_raw = array_ref!(self.bytes, start_address, 9);
-    let vec = convert_to_gb_char_vec(box_name_raw);
-    let name_value = vec.iter().clone().collect::<String>();
-
-    println!("{}", name_value);
+    let vec = convert_gameboy_byte_array_to_char_vec(box_name_raw);
+    let name_value = vec.join("");
 
     PolishedCrystalString::from(name_value.as_str())
   }
@@ -529,6 +527,8 @@ impl Gen2PolishedCrystalSave {
 #[cfg(test)]
 mod tests {
   use std::path::Path;
+  use wasm_bindgen::convert::IntoWasmAbi;
+  use wasm_bindgen_test::wasm_bindgen_test;
   use super::*;
   use crate::rom_hacks::polished_crystal::convert_to_polished_species_and_form;
   use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_form::PolishedPkmForm;
@@ -645,7 +645,7 @@ mod tests {
   }
 
   #[test]
-  fn retrieving_wasm_info_is_valid() -> std::result::Result<(), Box<dyn std::error::Error>> {
+  fn retrieving_pkm_wasm_info_is_valid() -> std::result::Result<(), Box<dyn std::error::Error>> {
 
     let save = get_polished_crystal_save()?;
 

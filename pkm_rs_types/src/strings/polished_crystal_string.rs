@@ -18,6 +18,7 @@ use wasm_bindgen::convert::*;
 #[cfg(feature = "wasm")]
 use wasm_bindgen::describe::*;
 use pkm_rs_types::strings::gameboy_byte_to_char_bi_mapping::GAMEBOY_BYTE_CHAR_BI_MAPPING;
+use crate::strings::gameboy_byte_to_char_bi_mapping::convert_gameboy_byte_to_chars;
 use crate::strings::SizedUtf16String;
 
 
@@ -36,7 +37,6 @@ use crate::strings::SizedUtf16String;
 pub struct PolishedCrystalString<const N: usize> {
   raw_le: [u8; N],
 }
-
 
 impl<const N: usize> PolishedCrystalString<N> {
   pub const fn from_bytes(bytes: [u8; N]) -> Self {
@@ -109,15 +109,11 @@ impl<const N: usize> From<&PolishedCrystalString<N>> for String {
   fn from(value: &PolishedCrystalString<N>) -> Self {
     let str: String = value.raw_le
       .bytes()
-      .map(|byte| convert_gameboy_byte_to_char(byte.unwrap()))
+      .map(|byte| convert_gameboy_byte_to_chars(&byte.unwrap()))
       .collect();
 
     String::from(str.trim())
   }
-}
-
-fn convert_gameboy_byte_to_char(byte: u8) -> char {
-  *GAMEBOY_BYTE_CHAR_BI_MAPPING.get_by_left(&byte).unwrap_or(&'\0')
 }
 
 impl<const N: usize> Display for PolishedCrystalString<N> {
@@ -197,8 +193,8 @@ impl<const N: usize> FromWasmAbi for PolishedCrystalString<N> {
     Self::from(val.as_string().unwrap_or_default())
   }
 }
-impl <const N: usize> From<SizedUtf16String<N>> for PolishedCrystalString<N> {
-  fn from(value: SizedUtf16String<N>) -> PolishedCrystalString<N> {
-    PolishedCrystalString { raw_le : value.get_raw_le() }
+impl <const N: usize, const M:usize> From<SizedUtf16String<N>> for PolishedCrystalString<M> {
+  fn from(value: SizedUtf16String<N>) -> PolishedCrystalString<M> {
+    PolishedCrystalString::from(value.to_string())
   }
 }
