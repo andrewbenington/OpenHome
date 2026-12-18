@@ -102,6 +102,18 @@ macro_rules! read_u32_le {
 }
 
 #[macro_export]
+macro_rules! read_u24_be {
+    ($bytes:expr, $start:expr) => {
+        u32::from_be_bytes([
+            0,
+            $bytes[$start],
+            $bytes[$start + 1],
+            $bytes[$start + 2],
+        ])
+    };
+}
+
+#[macro_export]
 macro_rules! read_u64_le {
     ($bytes:expr, $start:expr) => {
         u64::from_le_bytes([
