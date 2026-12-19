@@ -1,486 +1,317 @@
-// https://github.com/rh-hideout/pokeemerald-expansion/blob/master/include/pokemon.h
-
-// TODO: switch to using zerocopy, as this code is very likely to be referenced later
-
-use crate::bytes::{AsBytes, AsBytesMut};
+//use crate::checksum::{Checksum, ChecksumU16Le, RefreshChecksum};
 use crate::result::Result;
-use crate::strings::{Gen3Encoding, Gen3NicknameString, Gen3TrainerString};
-use crate::util;
-
-use arbitrary_int::{u2, u3, u4, u5, u6, u7, u10, u11, u14, u21};
-use pkm_rs_resources::ball::Ball;
-use pkm_rs_resources::moves::{MoveSlot, MoveSlots};
-use pkm_rs_resources::natures::NatureIndex;
-use pkm_rs_resources::ribbons::Gen3RibbonSet;
-use pkm_rs_types::{
-    AbilityNumber, BinaryGender, ContestStats, Ivs, Language, MarkingsFourShapes, OriginGame,
-    Pokerus, Stats8, read_u16_le, read_u32_le,
+use crate::rom_hacks::emerald_expn::conversion::species::pokemon_index::SpeciesEmeraldExpn;
+use crate::rom_hacks::emerald_expn::pk3expn_zerocopy::{
+    ContestZcpy, Pk3ExpnData0x1BZcpy, Pk3ExpnData0x1EZcpy, Pk3ExpnData0x2AZcpy,
+    Pk3ExpnData0x2CZcpy, Pk3ExpnData0x4CZcpy, Pk3ExpnData0x12Zcpy, Pk3ExpnData0x13Zcpy,
+    Pk3ExpnData0x20Zcpy, Pk3ExpnData0x24Zcpy, Pk3ExpnData0x34Zcpy, Pk3ExpnData0x46Zcpy,
+    Pk3ExpnData0x48Zcpy, StatsU8Zcpy, TeraTypeEmeraldExpn,
 };
+use crate::strings::{Gen3Encoding, Gen3NicknameString, Gen3TrainerString};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Offset {
+use super::pk3expn_zerocopy::{LittleEndianU16, LittleEndianU32};
+
+use pkm_rs_resources::ball::Ball;
+use pkm_rs_resources::natures::NatureIndex;
+use pkm_rs_types::{
+    AbilityNumber, BinaryGender, ContestStats, HyperTraining, Ivs, Language, MarkingsFourShapes,
+    OriginGame, Pokerus, Stats8,
+};
+use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
+
+#[derive(Debug, Clone, Copy, Default, FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned)]
+#[repr(C, packed)]
+pub struct Pk3ExpnBoxRaw {
     // BoxPokemon
-    PersonalityValue = 0x0,
-    TrainerId = 0x4,
-    SecretId = 0x6,
-    NicknameFirstTen = 0x8,
-    Data0x12 = 0x12,
-    Data0x13 = 0x13,
-    TrainerName = 0x14,
-    MarkingsStatus = 0x1B,
-    Checksum = 0x1C,
-    Data0x1E = 0x1E,
+    pub(crate) personality_value: LittleEndianU32,
+    pub(crate) trainer_id: LittleEndianU16,
+    pub(crate) secret_id: LittleEndianU16,
+    pub(crate) nickname_first_10_raw: [u8; 10],
+    pub(crate) data_0x12: Pk3ExpnData0x12Zcpy,
+    pub(crate) data_0x13: Pk3ExpnData0x13Zcpy,
+    pub(crate) trainer_name: [u8; 7],
+    pub(crate) data_0x1b: Pk3ExpnData0x1BZcpy,
+    pub(crate) checksum: LittleEndianU16,
+    pub(crate) data_0x1e: Pk3ExpnData0x1EZcpy,
     // PokemonSubstruct0
-    SpeciesTeraType = 0x20,
-    HeldItem = 0x22,
-    ExpNickname11 = 0x24,
-    PpUps = 0x28,
-    Friendship = 0x29,
-    Data0x2A = 0x2A,
+    pub(crate) data_0x20: Pk3ExpnData0x20Zcpy,
+    pub(crate) data_0x24: Pk3ExpnData0x24Zcpy,
+    pub(crate) pp_ups: u8,
+    pub(crate) friendship: u8,
+    pub(crate) data_0x2a: Pk3ExpnData0x2AZcpy,
     // PokemonSubstruct1
-    Move1 = 0x2C,
-    Move2 = 0x2E,
-    Move3 = 0x30,
-    Move4 = 0x32,
-    Pp1 = 0x34,
-    Pp2 = 0x35,
-    Pp3 = 0x36,
-    Pp4 = 0x37,
+    pub(crate) data_0x2c: Pk3ExpnData0x2CZcpy,
+    pub(crate) data_0x34: Pk3ExpnData0x34Zcpy,
     // PokemonSubstruct2
-    Evs = 0x38,
-    Contest = 0x3E,
+    pub(crate) evs: StatsU8Zcpy,
+    pub(crate) contest: ContestZcpy,
     // PokemonSubstruct3
-    Pokerus = 0x44,
-    MetLocation = 0x45,
-    Data0x46 = 0x46,
-    IvsEggGmax = 0x48,
-    Data0x4C = 0x4C,
+    pub(crate) pokerus: u8,
+    pub(crate) met_location_index: u8,
+    pub(crate) data_0x46: Pk3ExpnData0x46Zcpy,
+    pub(crate) data_0x48: Pk3ExpnData0x48Zcpy,
+    pub(crate) data_0x4c: Pk3ExpnData0x4CZcpy,
 }
 
-impl From<Offset> for usize {
-    fn from(offset: Offset) -> usize {
-        offset as usize
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Pk3ExpnBuffer<S> — generic over the byte storage so that a single impl block
-// covers all getters, and a second (narrower) block covers setters.
-//
-//   Pk3ExpnBufferRef<'a>  = Pk3ExpnBuffer<&'a [u8]>       — read-only
-//   Pk3ExpnBufferMut<'a>  = Pk3ExpnBuffer<&'a mut [u8]>   — read + write
-// ---------------------------------------------------------------------------
-
-//pub type Pk3ExpnBufferMut<'a> = Pk3ExpnBuffer<&'a mut [u8]>;
-
-#[derive(Default, Clone, Copy)]
-pub struct Pk3ExpnBuffer<S: AsRef<[u8]>>(S);
-
-// ------------------------------------------------------------------
-// Constructors — immutable
-// ------------------------------------------------------------------
-
-impl<'a> Pk3ExpnBuffer<&'a [u8]> {
-    pub fn box_span(span: &'a [u8]) -> Self {
-        assert_eq!(span.len(), super::BOX_SIZE);
-        Self(span)
-    }
-
-    pub fn party_span(span: &'a [u8]) -> Self {
-        assert_eq!(span.len(), super::PARTY_SIZE);
-        Self(span)
-    }
-
-    pub fn box_or_party_span(span: &'a [u8]) -> Self {
-        debug_assert!(span.len() == super::PARTY_SIZE || span.len() == super::BOX_SIZE);
-        Self(span)
-    }
-}
-
-// ------------------------------------------------------------------
-// Methods — mutable
-// ------------------------------------------------------------------
-
-impl<'a> Pk3ExpnBuffer<&'a mut [u8]> {
-    pub fn box_span_mut(span: &'a mut [u8]) -> Self {
-        assert_eq!(span.len(), super::BOX_SIZE);
-        Self(span)
-    }
-
-    pub fn party_span_mut(span: &'a mut [u8]) -> Self {
-        assert_eq!(span.len(), super::PARTY_SIZE);
-        Self(span)
-    }
-
-    pub fn box_or_party_span_mut(span: &'a mut [u8]) -> Self {
-        debug_assert!(span.len() == super::PARTY_SIZE || span.len() == super::BOX_SIZE);
-        Self(span)
-    }
-}
-
-// ------------------------------------------------------------------
-// Accessors
-// ------------------------------------------------------------------
-
-impl<S: AsRef<[u8]>> Pk3ExpnBuffer<S> {
-    fn get_u8(&self, offset: Offset) -> u8 {
-        let offset = offset as usize;
-        self.bytes()[offset]
-    }
-
-    fn get_u16_le(&self, offset: Offset) -> u16 {
-        let offset = offset as usize;
-        read_u16_le!(self.bytes(), offset)
-    }
-
-    fn get_u32_le(&self, offset: Offset) -> u32 {
-        let offset = offset as usize;
-        read_u32_le!(self.bytes(), offset)
-    }
-
-    fn get_flag(&self, offset: Offset, bit_index: usize) -> bool {
-        util::get_flag(self.bytes(), offset as usize, bit_index)
-    }
-
-    fn get_array<const N: usize>(&self, offset: Offset) -> [u8; N] {
-        let offset = offset as usize;
-        self.bytes()[offset..offset + N].try_into().unwrap()
-    }
-}
-
-//impl<S: AsRef<[u8]> + AsMut<[u8]>> Pk3ExpnBuffer<S> {
-//    fn set_u8(&mut self, offset: Offset, v: u8) {
-//        let offset = offset as usize;
-//        self.bytes_mut()[offset] = v;
-//    }
-//
-//    fn set_u16_le(&mut self, offset: Offset, v: u16) {
-//        let offset = offset as usize;
-//        self.bytes_mut()[offset..offset + 2].copy_from_slice(&v.to_le_bytes());
-//    }
-//
-//    fn set_u32_le(&mut self, offset: Offset, v: u32) {
-//        let offset = offset as usize;
-//        self.bytes_mut()[offset..offset + 4].copy_from_slice(&v.to_le_bytes());
-//    }
-//
-//    fn set_flag(&mut self, offset: Offset, bit_index: usize, v: bool) {
-//        let offset = offset as usize;
-//        util::set_flag(self.bytes_mut(), offset, bit_index, v);
-//    }
-//
-//    fn set_array<const N: usize>(&mut self, offset: Offset, v: &[u8; N]) {
-//        let offset = offset as usize;
-//        self.bytes_mut()[offset..offset + N].copy_from_slice(v);
-//    }
-//}
-
-// ------------------------------------------------------------------
-// Shared methods
-// ------------------------------------------------------------------
-
-impl<S: AsRef<[u8]>> Pk3ExpnBuffer<S> {
-    fn bytes(&self) -> &[u8] {
-        self.0.as_ref()
-    }
-
-    pub fn personality_value(&self) -> u32 {
-        self.get_u32_le(Offset::PersonalityValue)
-    }
-
-    pub fn trainer_id(&self) -> u16 {
-        self.get_u16_le(Offset::TrainerId)
-    }
-
-    pub fn secret_id(&self) -> u16 {
-        self.get_u16_le(Offset::SecretId)
-    }
-
-    pub fn trainer_and_secret_id(&self) -> u32 {
-        self.get_u32_le(Offset::TrainerId)
-    }
-
-    fn nickname_first_ten_raw(&self) -> [u8; 10] {
-        self.get_array(Offset::NicknameFirstTen)
-    }
-
-    fn nickname_11_raw(&self) -> u8 {
-        let offset = Offset::ExpNickname11 as usize + 21;
-        self.bytes()[offset]
-    }
-
-    fn nickname_12_raw(&self) -> u8 {
-        let offset = Offset::Data0x2A as usize + 6;
-        self.bytes()[offset]
-    }
-
+impl Pk3ExpnBoxRaw {
     pub fn nickname(&self, encoding: Gen3Encoding) -> Gen3NicknameString<12> {
         let mut array = [0u8; 12];
-        array[..10].copy_from_slice(&self.nickname_first_ten_raw());
-        array[10] = self.nickname_11_raw();
-        array[11] = self.nickname_12_raw();
+        array[..10].copy_from_slice(&self.nickname_first_10_raw);
+        array[10] = self.data_0x24.parse().nickname_char_11();
+        array[11] = self.data_0x2a.parse().nickname_char_12();
         Gen3NicknameString::<12>::from_raw(array, encoding)
     }
-
-    pub fn language_raw(&self) -> u3 {
-        u3::extract_u8(self.get_u8(Offset::Data0x12), 0)
+    pub fn set_nickname(&mut self, v: &Gen3NicknameString<12>) {
+        let bytes = v.bytes();
+        self.nickname_first_10_raw.copy_from_slice(&bytes[..10]);
+        self.data_0x24.parse().set_nickname_char_11(bytes[10]);
+        self.data_0x2a.parse().set_nickname_char_12(bytes[11]);
     }
 
     pub fn language(&self) -> Result<Language> {
-        Ok(Language::try_from(u8::from(self.language_raw()))?)
+        Ok(Language::try_from(self.data_0x12.parse().language())?)
     }
-
-    pub fn mint_nature_raw(&self) -> u8 {
-        u5::extract_u8(self.get_u8(Offset::Data0x12), 3).into()
+    pub const fn set_language(&mut self, v: Language) {
+        self.data_0x12.parse().set_language(v as u8);
     }
 
     pub fn mint_nature(&self) -> Result<NatureIndex> {
-        Ok(NatureIndex::try_from(self.mint_nature_raw())?)
+        Ok(NatureIndex::try_from(self.data_0x12.parse().mint_nature())?)
+    }
+    pub const fn set_mint_nature(&mut self, v: NatureIndex) {
+        self.data_0x12.parse().set_mint_nature(v.to_byte());
     }
 
-    pub fn is_bad_egg(&self) -> bool {
-        self.get_flag(Offset::Data0x13, 0)
+    pub const fn is_bad_egg(&self) -> bool {
+        self.data_0x13.parse().is_bad_egg()
+    }
+    pub const fn set_is_bad_egg(&mut self, v: bool) {
+        self.data_0x13.parse().set_is_bad_egg(v);
     }
 
-    pub fn has_species(&self) -> bool {
-        self.get_flag(Offset::Data0x13, 1)
+    pub const fn has_species(&self) -> bool {
+        self.data_0x13.parse().has_species()
+    }
+    pub const fn set_has_species(&mut self, v: bool) {
+        self.data_0x13.parse().set_has_species(v);
     }
 
-    pub fn block_box_rs(&self) -> bool {
-        self.get_flag(Offset::Data0x13, 2)
+    pub const fn is_egg_flag_1(&self) -> bool {
+        self.data_0x13.parse().is_egg()
+    }
+    pub const fn set_is_egg_flag_1(&mut self, v: bool) {
+        self.data_0x13.parse().set_is_egg(v);
     }
 
-    pub fn form_argument_raw(&self) -> u3 {
-        u3::extract_u8(self.get_u8(Offset::Data0x13), 3)
+    pub const fn is_egg_flag_2(&self) -> bool {
+        self.data_0x48.parse().is_egg()
+    }
+    pub const fn set_is_egg_flag_2(&mut self, v: bool) {
+        self.data_0x48.parse().set_is_egg(v);
     }
 
-    fn trainer_name_raw(&self) -> [u8; 7] {
-        self.get_array(Offset::TrainerName)
+    pub const fn block_box_rs(&self) -> bool {
+        self.data_0x13.parse().block_box_rs()
+    }
+    pub const fn set_block_box_rs(&mut self, v: bool) {
+        self.data_0x13.parse().set_block_box_rs(v);
     }
 
-    pub fn trainer_name(&self, encoding: Gen3Encoding) -> Gen3TrainerString<7> {
-        Gen3TrainerString::<7>::from_raw(self.trainer_name_raw(), encoding)
+    pub const fn days_since_form_change(&self) -> u8 {
+        self.data_0x13.parse().days_since_form_change()
+    }
+    pub const fn set_days_since_form_change(&mut self, v: u8) {
+        self.data_0x13.parse().set_days_since_form_change(v);
     }
 
-    fn markings_raw(&self) -> u4 {
-        u4::extract_u8(self.get_u8(Offset::MarkingsStatus), 0)
+    pub const fn trainer_name(&self, encoding: Gen3Encoding) -> Gen3TrainerString<7> {
+        Gen3TrainerString::<7>::from_raw(self.trainer_name, encoding)
     }
 
-    pub fn markings(&self) -> MarkingsFourShapes {
-        MarkingsFourShapes::from_byte(u8::from(self.markings_raw()))
+    pub const fn markings(&self) -> MarkingsFourShapes {
+        MarkingsFourShapes::from_byte(self.data_0x1b.parse().markings())
+    }
+    pub fn set_markings(&mut self, v: MarkingsFourShapes) {
+        self.data_0x1b.parse().set_markings(v.to_byte());
     }
 
-    //fn status_condition_raw(&self) -> u4 {
-    //    u4::extract_u8(self.get_u8(Offset::MarkingsStatus), 4)
-    //}
-
-    // TODO: uncompress status condition
-    // https://github.com/rh-hideout/pokeemerald-expansion/blob/master/src/pokemon.c#L783
-    // https://github.com/kwsch/PKHeX/blob/master/PKHeX.Core/PKM/Enums/StatusCondition.cs#L12
-
-    pub fn checksum(&self) -> u16 {
-        self.get_u16_le(Offset::Checksum)
+    pub const fn compressed_status_raw(&self) -> u8 {
+        self.data_0x1b.parse().compressed_status()
+    }
+    pub const fn set_compressed_status_raw(&mut self, v: u8) {
+        self.data_0x1b.parse().set_compressed_status(v);
     }
 
-    pub fn hp_lost_raw(&self) -> u14 {
-        u14::extract_u16(self.get_u16_le(Offset::Data0x1E), 0)
+    pub const fn hp_lost(&self) -> u16 {
+        self.data_0x1e.parse().hp_lost()
+    }
+    pub const fn set_hp_lost(&mut self, v: u16) {
+        self.data_0x1e.parse().set_hp_lost(v);
     }
 
-    pub fn shiny_modifier(&self) -> bool {
-        self.get_flag(Offset::Data0x1E, 14)
+    pub const fn is_shiny(&self) -> bool {
+        self.data_0x1e.parse().is_shiny()
+    }
+    pub const fn set_is_shiny(&mut self, v: bool) {
+        self.data_0x1e.parse().set_is_shiny(v);
     }
 
-    fn data_0x20(&self) -> u16 {
-        self.get_u16_le(Offset::SpeciesTeraType)
+    pub fn species(&self) -> Result<SpeciesEmeraldExpn> {
+        Ok(SpeciesEmeraldExpn::new(
+            self.data_0x20.parse().species_index(),
+        )?)
+    }
+    pub fn set_species(&mut self, v: SpeciesEmeraldExpn) {
+        self.data_0x20.parse().set_species_index(v.into());
     }
 
-    pub fn species_index(&self) -> u16 {
-        u11::extract_u16(self.data_0x20(), 0).into()
+    pub const fn tera_type(&self) -> TeraTypeEmeraldExpn {
+        TeraTypeEmeraldExpn(self.data_0x20.parse().tera_type())
+    }
+    pub const fn set_tera_type(&mut self, v: TeraTypeEmeraldExpn) {
+        self.data_0x20.parse().set_tera_type(v.get());
     }
 
-    pub fn tera_type(&self) -> u8 {
-        u5::extract_u16(self.data_0x20(), 11).into()
+    pub const fn held_item_index(&self) -> u16 {
+        self.data_0x20.parse().held_item_index()
+    }
+    pub const fn set_held_item_index(&mut self, v: u16) {
+        self.data_0x20.parse().set_held_item_index(v);
     }
 
-    pub fn held_item_index(&self) -> u16 {
-        u10::extract_u16(self.get_u16_le(Offset::HeldItem), 0).into()
+    pub const fn exp(&self) -> u32 {
+        self.data_0x24.parse().experience()
     }
-
-    fn data_0x24(&self) -> u32 {
-        self.get_u32_le(Offset::ExpNickname11)
-    }
-
-    pub fn exp(&self) -> u32 {
-        u21::extract_u32(self.data_0x24(), 0).into()
-    }
-
-    pub fn friendship(&self) -> u8 {
-        self.get_u8(Offset::Friendship)
-    }
-
-    fn data_0x2a(&self) -> u16 {
-        self.get_u16_le(Offset::Data0x2A)
-    }
-
-    fn ball_raw(&self) -> u8 {
-        u6::extract_u16(self.data_0x2a(), 0).into()
+    pub const fn set_exp(&mut self, v: u32) {
+        self.data_0x24.parse().set_experience(v);
     }
 
     pub fn ball(&self) -> Ball {
-        Ball::from(self.ball_raw())
+        self.data_0x2a.parse().ball().into()
+    }
+    pub const fn set_ball(&mut self, v: Ball) {
+        self.data_0x2a.parse().set_ball(v as u8);
     }
 
-    fn move_indices(&self) -> [MoveSlot; 4] {
-        let mut combined = [MoveSlot::empty(); 4];
+    // TODO: moves, evolution trackers
 
-        combined[0] =
-            MoveSlot::from_u16(u11::extract_u16(self.get_u16_le(Offset::Move1), 0).into());
-        combined[1] =
-            MoveSlot::from_u16(u11::extract_u16(self.get_u16_le(Offset::Move2), 0).into());
-        combined[2] =
-            MoveSlot::from_u16(u11::extract_u16(self.get_u16_le(Offset::Move3), 0).into());
-        combined[3] =
-            MoveSlot::from_u16(u11::extract_u16(self.get_u16_le(Offset::Move4), 0).into());
+    pub const fn hyper_training(&self) -> HyperTraining {
+        let data_1 = self.data_0x2c.parse();
+        let data_2 = self.data_0x34.parse();
 
-        combined
+        HyperTraining {
+            hp: data_1.hyper_trained_hp(),
+            atk: data_1.hyper_trained_atk(),
+            def: data_2.hyper_trained_def(),
+            spa: data_2.hyper_trained_spa(),
+            spd: data_2.hyper_trained_spd(),
+            spe: data_2.hyper_trained_spe(),
+        }
+    }
+    pub const fn set_hyper_training(&mut self, v: HyperTraining) {
+        let mut data_1 = self.data_0x2c.parse();
+        let mut data_2 = self.data_0x34.parse();
+
+        data_1.set_hyper_trained_hp(v.hp);
+        data_1.set_hyper_trained_atk(v.atk);
+        data_2.set_hyper_trained_def(v.def);
+        data_2.set_hyper_trained_spa(v.spa);
+        data_2.set_hyper_trained_spd(v.spd);
+        data_2.set_hyper_trained_spe(v.spe);
     }
 
-    fn move_pp(&self) -> [u8; 4] {
-        let mut combined = [0u8; 4];
-
-        combined[0] = u7::extract_u8(self.get_u8(Offset::Pp1), 0).into();
-        combined[1] = u7::extract_u8(self.get_u8(Offset::Pp2), 0).into();
-        combined[2] = u7::extract_u8(self.get_u8(Offset::Pp3), 0).into();
-        combined[3] = u7::extract_u8(self.get_u8(Offset::Pp4), 0).into();
-
-        combined
+    pub const fn met_level(&self) -> u8 {
+        self.data_0x46.parse().met_level()
     }
-
-    fn move_pp_ups(&self) -> [u8; 4] {
-        let raw = self.get_u8(Offset::PpUps);
-        let mut combined = [0u8; 4];
-
-        combined[0] = raw & 3;
-        combined[1] = (raw >> 2) & 3;
-        combined[2] = (raw >> 4) & 3;
-        combined[3] = (raw >> 6) & 3;
-
-        combined
-    }
-
-    pub fn move_slots(&self) -> MoveSlots {
-        MoveSlots::from_arrays(self.move_indices(), self.move_pp(), self.move_pp_ups())
-    }
-
-    // TODO: evolution trackers, hyper training
-
-    fn evs_raw(&self) -> [u8; 6] {
-        self.get_array(Offset::Evs)
-    }
-
-    pub fn evs(&self) -> Stats8 {
-        Stats8::from_bytes(self.evs_raw())
-    }
-
-    pub fn contest_raw(&self) -> [u8; 6] {
-        self.get_array(Offset::Contest)
-    }
-
-    pub fn contest(&self) -> ContestStats {
-        ContestStats::from_bytes(self.contest_raw())
-    }
-
-    pub fn pokerus(&self) -> Pokerus {
-        Pokerus::from_byte(self.get_u8(Offset::Pokerus))
-    }
-
-    pub fn met_location_index(&self) -> u8 {
-        self.get_u8(Offset::MetLocation)
-    }
-
-    fn data_0x46(&self) -> u16 {
-        self.get_u16_le(Offset::Data0x46)
-    }
-
-    pub fn met_level(&self) -> u8 {
-        u7::extract_u16(self.data_0x46(), 0).into()
-    }
-
-    fn game_of_origin_raw(&self) -> u8 {
-        u4::extract_u16(self.data_0x46(), 7).into()
+    pub const fn set_met_level(&mut self, v: u8) {
+        self.data_0x46.parse().set_met_level(v);
     }
 
     pub fn game_of_origin(&self) -> OriginGame {
-        OriginGame::from(self.game_of_origin_raw())
+        OriginGame::from(self.data_0x46.parse().game_of_origin())
+    }
+    pub const fn set_game_of_origin(&mut self, v: OriginGame) {
+        self.data_0x46.parse().set_game_of_origin(v as u8);
     }
 
-    pub fn dynamax_level(&self) -> u8 {
-        u4::extract_u16(self.data_0x46(), 11).into()
+    pub const fn dynamax_level(&self) -> u8 {
+        self.data_0x46.parse().dynamax_level()
+    }
+    pub const fn set_dynamax_level(&mut self, v: u8) {
+        self.data_0x46.parse().set_dynamax_level(v);
     }
 
     pub fn trainer_gender(&self) -> BinaryGender {
-        BinaryGender::from(self.get_flag(Offset::Data0x46, 15))
+        self.data_0x46.parse().trainer_gender().into()
+    }
+    pub fn set_trainer_gender(&mut self, v: BinaryGender) {
+        self.data_0x46.parse().set_trainer_gender(v.into());
     }
 
-    fn ivs_egg_gmax_raw(&self) -> [u8; 4] {
-        self.get_array(Offset::IvsEggGmax)
+    pub fn evs(&self) -> Stats8 {
+        self.evs.into()
+    }
+    pub fn set_evs(&mut self, v: Stats8) {
+        self.evs = v.into();
+    }
+
+    pub fn contest(&self) -> ContestStats {
+        self.contest.into()
+    }
+    pub fn set_contest(&mut self, v: ContestStats) {
+        self.contest = v.into();
+    }
+
+    pub const fn pokerus(&self) -> Pokerus {
+        Pokerus::from_byte(self.pokerus)
+    }
+    pub const fn set_pokerus(&mut self, v: Pokerus) {
+        self.pokerus = v.to_byte();
     }
 
     pub fn ivs(&self) -> Ivs {
-        Ivs::from_30_bits(self.ivs_egg_gmax_raw())
+        Ivs::from_u30(arbitrary_int::u30::extract_u32(
+            self.data_0x48.parse().ivs(),
+            0,
+        ))
+    }
+    // TODO: ivs setter
+
+    pub const fn can_gigantamax(&self) -> bool {
+        self.data_0x48.parse().can_gigantamax()
+    }
+    pub const fn set_can_gigantamax(&mut self, v: bool) {
+        self.data_0x48.parse().set_can_gigantamax(v);
     }
 
-    pub fn is_egg(&self) -> bool {
-        self.get_flag(Offset::IvsEggGmax, 30)
-    }
+    // TODO: ribbons
 
-    pub fn can_gigantamax(&self) -> bool {
-        self.get_flag(Offset::IvsEggGmax, 31)
+    pub const fn is_shadow(&self) -> bool {
+        self.data_0x4c.parse().is_shadow()
     }
-
-    fn data_0x4c(&self) -> u32 {
-        self.get_u32_le(Offset::Data0x4C)
-    }
-
-    pub fn ribbons(&self) -> Gen3RibbonSet {
-        Gen3RibbonSet::from_u32(self.get_u32_le(Offset::Data0x4C))
-    }
-
-    pub fn is_shadow(&self) -> bool {
-        self.get_flag(Offset::Data0x4C, 29)
+    pub const fn set_is_shadow(&mut self, v: bool) {
+        self.data_0x4c.parse().set_is_shadow(v);
     }
 
     pub fn ability_num(&self) -> Result<AbilityNumber> {
-        Ok(u2::extract_u32(self.data_0x4c(), 29).try_into()?)
+        Ok(arbitrary_int::u2::from_u8(self.data_0x4c.parse().ability_num() + 1).try_into()?)
+    }
+    pub const fn set_ability_num(&mut self, v: AbilityNumber) {
+        let byte = match v.to_byte() {
+            4 => 2,
+            _ => v.to_byte() - 1,
+        };
+        self.data_0x4c.parse().set_ability_num(byte);
     }
 
-    pub fn is_fateful_encounter(&self) -> bool {
-        self.get_flag(Offset::Data0x4C, 31)
+    pub const fn is_fateful_encounter(&self) -> bool {
+        self.data_0x4c.parse().is_fateful_encounter()
     }
-}
-
-// ==================================================================
-// Setters  (available only on Pk3BufferMut)
-// ==================================================================
-
-//impl<S: AsRef<[u8]> + AsMut<[u8]>> Pk3ExpnBuffer<S> {
-//    fn bytes_mut(&mut self) -> &mut [u8] {
-//        self.0.as_mut()
-//    }
-//}
-
-// ==================================================================
-// Trait impls
-// ==================================================================
-
-impl<S: AsRef<[u8]>> AsBytes for Pk3ExpnBuffer<S> {
-    fn as_bytes(&self) -> &[u8] {
-        self.0.as_ref()
+    pub const fn set_is_fateful_encounter(&mut self, v: bool) {
+        self.data_0x4c.parse().set_is_fateful_encounter(v);
     }
-}
 
-impl<S: AsRef<[u8]> + AsMut<[u8]>> AsBytesMut for Pk3ExpnBuffer<S> {
-    fn as_bytes_mut(&mut self) -> &mut [u8] {
-        self.0.as_mut()
+    pub const fn is_empty_slot(&self) -> bool {
+        self.data_0x20.parse().species_index() == 0
     }
 }

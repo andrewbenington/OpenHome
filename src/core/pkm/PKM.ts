@@ -23,6 +23,7 @@ import PK8 from './PK8'
 import PK9 from './PK9'
 import { PkmBuildOptions, PkmFromBytesOptions } from './types'
 import XDPKM from './XDPKM'
+import PK3EmeraldExpn from './rom_hacks/PK3EmeraldExpn'
 
 export type PKM =
   | PK1
@@ -56,7 +57,7 @@ export function isWasmFormat(pkm: PKMInterface | object): pkm is WasmPkmFormat {
   return WasmPkmFormats.some((P) => pkm instanceof P)
 }
 
-export type RomHackPKM = PK3RR | PK3UB | PB8LUMI | PK9Compass
+export type RomHackPKM = PK3RR | PK3UB | PK3EmeraldExpn | PB8LUMI | PK9Compass
 
 export type PkmClass<P extends PKMInterface> = {
   fromBytes(bytes: ArrayBuffer, options: PkmFromBytesOptions): P

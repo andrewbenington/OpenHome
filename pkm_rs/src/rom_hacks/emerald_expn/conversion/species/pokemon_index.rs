@@ -5,17 +5,24 @@ use super::indices::{EMERALD_EX_ALCREMIE_MAP, EMERALD_EX_EXTRA_FORM_MAP, EMERALD
 use pkm_rs_types::NationalDex;
 use serde::Serialize;
 use std::num::NonZeroU16;
+use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
 
+#[derive(
+    Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned, Serialize,
+)]
+#[repr(C, packed)]
+pub struct OptionalSpeciesEmeraldExpn(Option<NonZeroU16>);
+
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-pub struct EmeraldExpnPokemonIndex(NonZeroU16);
+pub struct SpeciesEmeraldExpn(NonZeroU16);
 
-const INVALID_INDEX_MESSAGE: &str = "EmeraldExpnPokemonIndex should always be valid for conversion";
+const INVALID_INDEX_MESSAGE: &str = "SpeciesEmeraldExpn should always be valid for conversion";
 
-impl EmeraldExpnPokemonIndex {
+impl SpeciesEmeraldExpn {
     pub fn new(expn_index: u16) -> Result<Self, InvalidEmeraldExpnPokemonIndex> {
         if let Some(non_zero) = NonZeroU16::new(expn_index)
             && EMERALD_EX_SPECIES_MAP
@@ -39,7 +46,7 @@ impl EmeraldExpnPokemonIndex {
         if national_dex == NationalDex::Alcremie as u16 {
             let &index = EMERALD_EX_ALCREMIE_MAP
                 .get_by_right(&(form, form_argument))
-                .expect("");
+                .expect("Emerald Expn. Alcremie form index should be valid");
             if let Some(non_zero) = NonZeroU16::new(index) {
                 Ok(Self(non_zero))
             } else {
@@ -108,9 +115,15 @@ impl EmeraldExpnPokemonIndex {
     }
 }
 
-impl Default for EmeraldExpnPokemonIndex {
+impl Default for SpeciesEmeraldExpn {
     fn default() -> Self {
         Self(unsafe { NonZeroU16::new_unchecked(1) })
+    }
+}
+
+impl From<SpeciesEmeraldExpn> for u16 {
+    fn from(index: SpeciesEmeraldExpn) -> Self {
+        index.0.get()
     }
 }
 
