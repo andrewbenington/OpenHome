@@ -178,11 +178,11 @@ impl Pk1BoxListIntl {
 }
 
 impl Pk1BoxListJp {
-    pub(crate) const fn from_bytes_intl(bytes: &[u8; BOX_DATA_SIZE_JP]) -> &Self {
+    pub(crate) const fn from_bytes(bytes: &[u8; BOX_DATA_SIZE_JP]) -> &Self {
         transmute_ref!(bytes)
     }
 
-    pub(crate) fn from_bytes_intl_mut(bytes: &mut [u8; BOX_DATA_SIZE_JP]) -> &mut Self {
+    pub(crate) fn from_bytes_mut(bytes: &mut [u8; BOX_DATA_SIZE_JP]) -> &mut Self {
         transmute_mut!(bytes)
     }
 }

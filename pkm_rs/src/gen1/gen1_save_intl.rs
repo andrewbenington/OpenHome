@@ -1,92 +1,42 @@
 use super::{BoxIndexIntl, BoxSlotIntl};
-use crate::checksum::checksum_u8;
 use crate::gen1::gen1_boxes::{BoxReaderIntl, BoxWriterIntl};
-use crate::gen1::gen1_pokemon_index::Gen1SpeciesIdx;
+use crate::gen1::gen1_save::{BOX_COUNT_HALVED, Gen1SaveBytes, SaveOffsets};
 use crate::gen1::gen1_string::Gen1StringIntl;
 use crate::gen1::pk1_list::Pk1BoxListIntl;
-use crate::gen1::{
-    BOX_COUNT_INTL, BOX_DATA_SIZE_INTL, Pk1Complete, SAVE_SIZE_BYTES, STRING_LENGTH_INTL,
-};
+use crate::gen1::{BOX_DATA_SIZE_INTL, Pk1Complete, SAVE_SIZE_BYTES, STRING_LENGTH_INTL};
 use crate::result::{Error, Result};
 use crate::util;
 
 use arrayref::{array_mut_ref, array_ref};
-use pkm_rs_types::{BinaryGender, Language, NationalDex, OriginGame, read_u16_le};
+use pkm_rs_types::{BinaryGender, Language, NationalDex, OriginGame};
 use zerocopy::transmute_ref;
 
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
 
-#[derive(Debug, PartialEq, Eq, Clone, Copy)]
-#[repr(u32)]
-enum Offsets {
-    TrainerName = 0x2598,
-    //DexCaught = 0x25A3,
-    //DexSeen = 0x25B6,
-    // Items = 0x25C9,
-    // Money = 0x25F3,
-    //Rival = 0x25F6,
-    //Options = 0x2601,
-    //Badges = 0x2602,
-    TID16 = 0x2605,
-    PikaFriendship = 0x271C,
-    //PikaBeachScore = 0x2741,
-    //PrinterBrightness = 0x2744,
-    // PCItems = 0x27E6,
-    CurrentBoxIndex = 0x284C,
-    //HallOfFameCount = 0x284E,
-    //Coin = 0x2850,
-    //ObjectSpawnFlags = 0x2852,
-    //EventWork = 0x289C,
-    Starter = 0x29C3,
-    //EventFlag = 0x29F3,
-    //PlayTime = 0x2CED,
-    //Daycare = 0x2CF4,
-    //Party = 0x2F2C,
-    CurrentBoxWorkingCopy = 0x30C0,
-    Checksum = 0x3523,
-}
-
-const BOX_COUNT_HALVED: usize = BOX_COUNT_INTL / 2;
-
-const CHECKSUM_OFFSET: usize = Offsets::Checksum as usize;
-const CHECKSUM_RANGE_START: usize = Offsets::TrainerName as usize;
-const CHECKSUM_RANGE_END: usize = CHECKSUM_OFFSET;
-
 #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = Gen1SaveIntlRust))]
 #[derive(Debug, Clone)]
 pub struct Gen1SaveIntl {
-    bytes: Vec<u8>,
+    bytes: Gen1SaveBytes,
     game: Option<OriginGame>,
     language: Language,
 }
 
 impl Gen1SaveIntl {
     pub fn from_bytes(bytes: &[u8], game: Option<OriginGame>, language: Language) -> Result<Self> {
-        let byte_length = bytes.len();
+        let bytes = Gen1SaveBytes::from_bytes(bytes)?;
+        let has_yellow_data = bytes.has_yellow_data();
 
-        if byte_length != SAVE_SIZE_BYTES {
-            return Err(Error::buffer_size_with_source(
-                "gen 1 save file",
-                SAVE_SIZE_BYTES,
-                byte_length,
-            ));
-        }
-
-        let mut save = Self {
-            bytes: bytes.to_vec(),
-            game,
+        // use game if specified, then yellow if yellow data present, otherwise no game
+        Ok(Self {
+            bytes,
+            game: game.or(has_yellow_data.then_some(OriginGame::Yellow)),
             language,
-        };
-        if save.game.is_none() && save.has_yellow_data() {
-            save.game = Some(OriginGame::Yellow)
-        }
-
-        Ok(save)
+        })
     }
 
     pub fn get_bytes_copied(&self) -> Vec<u8> {
-        self.bytes.clone()
+        self.bytes.get_bytes_copied()
     }
 
     pub const fn game(&self) -> Option<OriginGame> {
@@ -98,21 +48,21 @@ impl Gen1SaveIntl {
     }
 
     pub fn current_box_index_raw(&self) -> usize {
-        (self.bytes[Offsets::CurrentBoxIndex as usize] & 0x7F) as usize
+        self.bytes.current_box_index_raw()
     }
 
     fn current_box_bytes(&self) -> &[u8; BOX_DATA_SIZE_INTL] {
         array_ref![
-            &self.bytes,
-            Offsets::CurrentBoxWorkingCopy as usize,
+            self.bytes,
+            SaveOffsets::CurrentBoxWorkingCopy as usize,
             BOX_DATA_SIZE_INTL
         ]
     }
 
     fn current_box_bytes_mut(&mut self) -> &mut [u8; BOX_DATA_SIZE_INTL] {
         array_mut_ref![
-            &mut self.bytes,
-            Offsets::CurrentBoxWorkingCopy as usize,
+            self.bytes,
+            SaveOffsets::CurrentBoxWorkingCopy as usize,
             BOX_DATA_SIZE_INTL
         ]
     }
@@ -145,7 +95,7 @@ impl Gen1SaveIntl {
 
     fn flush_current_box(&mut self) {
         if let Some(box_index) = self.current_pc_box_idx() {
-            let working_copy_offset = Offsets::CurrentBoxWorkingCopy as usize;
+            let working_copy_offset = SaveOffsets::CurrentBoxWorkingCopy as usize;
             let saved_copy_offset = Self::box_data_offset(box_index);
             self.bytes.copy_within(
                 working_copy_offset..working_copy_offset + BOX_DATA_SIZE_INTL,
@@ -160,7 +110,12 @@ impl Gen1SaveIntl {
     // }
 
     fn set_current_box_flushed(&mut self, value: bool) {
-        util::set_flag(&mut self.bytes, Offsets::CurrentBoxIndex as usize, 7, value);
+        util::set_flag(
+            &mut self.bytes,
+            SaveOffsets::CurrentBoxIndex as usize,
+            7,
+            value,
+        );
     }
 
     pub(crate) fn get_box(&self, box_index: BoxIndexIntl) -> BoxReaderIntl<'_> {
@@ -288,7 +243,7 @@ impl Gen1SaveIntl {
     fn trainer_name_raw(&self) -> &[u8; STRING_LENGTH_INTL] {
         transmute_ref!(array_ref![
             self.bytes,
-            Offsets::TrainerName as usize,
+            SaveOffsets::TrainerName as usize,
             STRING_LENGTH_INTL
         ])
     }
@@ -298,7 +253,7 @@ impl Gen1SaveIntl {
     }
 
     pub fn trainer_id(&self) -> u16 {
-        read_u16_le!(self.bytes, Offsets::TID16 as usize)
+        self.bytes.trainer_id()
     }
 
     pub const fn trainer_gender(&self) -> BinaryGender {
@@ -306,17 +261,15 @@ impl Gen1SaveIntl {
     }
 
     pub fn pikachu_friendship(&self) -> u8 {
-        self.bytes[Offsets::PikaFriendship as usize]
+        self.bytes.pikachu_friendship()
     }
 
     pub fn starter(&self) -> Option<NationalDex> {
-        let starter_raw = self.bytes[Offsets::Starter as usize];
-        let species = Gen1SpeciesIdx::from_byte(starter_raw)?;
-        Some(species.into_ndex())
+        self.bytes.starter()
     }
 
     pub fn has_yellow_data(&self) -> bool {
-        self.starter() == Some(NationalDex::Pikachu) || self.pikachu_friendship() > 0
+        self.bytes.has_yellow_data()
     }
 
     pub fn is_trainers_starter_pikachu(&self, mon: &Pk1Complete) -> bool {
@@ -326,7 +279,7 @@ impl Gen1SaveIntl {
     }
 
     pub fn current_pc_box_idx(&self) -> Option<BoxIndexIntl> {
-        BoxIndexIntl::check_bound(self.current_box_index_raw()).ok()
+        self.bytes.current_pc_box_idx()
     }
 
     pub const fn is_save(bytes: &[u8]) -> bool {
@@ -334,7 +287,7 @@ impl Gen1SaveIntl {
     }
 
     pub fn display_tid(&self) -> String {
-        util::five_digit_trainer_id_padded(self.trainer_id())
+        self.bytes.display_tid()
     }
 
     pub const fn includes_origin(origin: OriginGame) -> bool {
@@ -363,26 +316,17 @@ impl Gen1SaveIntl {
         ohpkm: crate::ohpkm::OhpkmV2,
         strategy: crate::convert_strategy::ConvertStrategy,
     ) -> Result<Pk1Complete> {
-        use crate::ohpkm::OhpkmConvert;
-        Pk1Complete::from_ohpkm(&ohpkm, strategy)
-    }
-
-    fn calculate_checksum(&self) -> u8 {
-        gen1_checksum(&self.bytes[CHECKSUM_RANGE_START..CHECKSUM_RANGE_END])
+        self.bytes.convert_ohpkm(ohpkm, strategy)
     }
 
     pub fn refresh_checksum(&mut self) {
-        self.bytes[CHECKSUM_OFFSET] = self.calculate_checksum();
+        self.bytes.refresh_checksum();
     }
 
     pub fn prepare_for_saving(&mut self) {
         self.flush_current_box();
         self.refresh_checksum();
     }
-}
-
-fn gen1_checksum(bytes: &[u8]) -> u8 {
-    !checksum_u8(bytes)
 }
 
 #[cfg(test)]
@@ -396,6 +340,9 @@ mod tests {
     use pkm_rs_types::Language;
 
     use super::*;
+    use crate::gen1::gen1_save::{
+        CHECKSUM_OFFSET, CHECKSUM_RANGE_END, CHECKSUM_RANGE_START, gen1_checksum,
+    };
     use crate::tests;
     use crate::tests::TestResult;
 
@@ -473,10 +420,10 @@ mod tests {
     fn save_with_current_box(index: usize) -> Gen1SaveIntl {
         let mut save = BLUE_SAVE.clone();
         let slot_offset = Gen1SaveIntl::box_data_offset(assert_box(index));
-        let working = Offsets::CurrentBoxWorkingCopy as usize;
+        let working = SaveOffsets::CurrentBoxWorkingCopy as usize;
         save.bytes
             .copy_within(slot_offset..slot_offset + BOX_DATA_SIZE_INTL, working);
-        save.bytes[Offsets::CurrentBoxIndex as usize] = index as u8;
+        save.bytes[SaveOffsets::CurrentBoxIndex as usize] = index as u8;
         assert_eq!(save.current_box_index_raw(), index);
         save
     }

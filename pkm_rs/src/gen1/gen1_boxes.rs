@@ -156,43 +156,38 @@ const_assert_eq!(
 );
 const_assert_eq!(offset_of!(Gen1BoxIntlRaw, nicknames), BOX_NICKNAME_OFFSET);
 
-type Gen1BoxJpRaw = StoredPkmBoxList<BOX_SLOTS_INTL, STRING_LENGTH_INTL>;
-
 #[derive(Debug)]
 pub struct BoxReaderJp<'a> {
-    raw: &'a Pk1BoxListIntl,
+    raw: &'a Pk1BoxListJp,
     game: Option<OriginGame>,
-    language: Language,
     pikachu_friendship: PikachuFriendship,
     save_trainer_id: u16,
 }
 
 impl<'a> BoxReaderJp<'a> {
     pub(crate) const fn new(
-        raw: &'a Pk1BoxListIntl,
+        raw: &'a Pk1BoxListJp,
         game: Option<OriginGame>,
-        language: Language,
         pikachu_friendship: u8,
         save_trainer_id: u16,
     ) -> Self {
         Self {
             raw,
             game,
-            language,
             pikachu_friendship,
             save_trainer_id,
         }
     }
 
-    pub(crate) const fn slot_is_empty(&self, box_slot: BoxSlotIntl) -> bool {
+    pub(crate) const fn slot_is_empty(&self, box_slot: BoxSlotJp) -> bool {
         self.raw.slot_is_empty(box_slot.to_usize())
     }
 
-    fn pk1_from_stored(&self, stored: &SingleStoredPkmIntl) -> Result<Option<Pk1Complete>> {
-        Pk1Complete::from_stored_intl(stored, self)
+    fn pk1_from_stored(&self, stored: &SingleStoredPkmJp) -> Result<Option<Pk1Complete>> {
+        Pk1Complete::from_stored_jp(stored, self)
     }
 
-    pub(crate) fn try_load_pk1_at(&self, box_slot: BoxSlotIntl) -> Result<Option<Pk1Complete>> {
+    pub(crate) fn try_load_pk1_at(&self, box_slot: BoxSlotJp) -> Result<Option<Pk1Complete>> {
         let slot_data = self.raw.get_pk1_at(box_slot.to_usize());
         if slot_data.is_empty_slot() {
             Ok(None)
@@ -224,7 +219,6 @@ impl<'a> Gen1SaveContext for BoxReaderJp<'a> {
 pub struct BoxWriterJp<'a> {
     raw: &'a mut Pk1BoxListJp,
     game: Option<OriginGame>,
-    language: Language,
     pikachu_friendship: PikachuFriendship,
     save_trainer_id: u16,
 }
@@ -233,14 +227,12 @@ impl<'a> BoxWriterJp<'a> {
     pub(crate) const fn new(
         raw: &'a mut Pk1BoxListJp,
         game: Option<OriginGame>,
-        language: Language,
         pikachu_friendship: u8,
         save_trainer_id: u16,
     ) -> Self {
         Self {
             raw,
             game,
-            language,
             pikachu_friendship,
             save_trainer_id,
         }
@@ -278,7 +270,7 @@ impl<'a> Gen1SaveContext for BoxWriterJp<'a> {
     }
 
     fn language(&self) -> Language {
-        self.language
+        Language::Japanese
     }
 
     fn pikachu_friendship(&self) -> u8 {

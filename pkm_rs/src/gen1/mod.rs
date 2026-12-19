@@ -5,7 +5,9 @@ mod gen1_zerocopy;
 
 mod gen1_boxes;
 mod gen1_constants;
+mod gen1_save;
 mod gen1_save_intl;
+mod gen1_save_jp;
 mod gen1_string;
 #[cfg(feature = "wasm")]
 mod gen1_wasm;
