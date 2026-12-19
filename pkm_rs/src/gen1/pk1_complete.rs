@@ -10,7 +10,7 @@ use crate::gen1::{PK1_BOXDATA_SIZE, PK1_FILE_SIZE_INTL};
 use crate::ohpkm::OhpkmV2;
 use crate::result::{Error, Result, StdResult};
 use crate::traits::HasSpeciesAndForm;
-use crate::traits::{IsShiny, PkmBytes};
+use crate::traits::IsShiny;
 
 use pkm_rs_resources::items::Item;
 use pkm_rs_resources::lookup;
@@ -418,52 +418,52 @@ impl IsShiny for Pk1Complete {
     }
 }
 
-impl PkmBytes for Pk1Complete {
-    const BOX_SIZE: usize = PK1_BOXDATA_SIZE;
-    const PARTY_SIZE: usize = PK1_BOXDATA_SIZE;
+// impl PkmBytes for Pk1Complete {
+//     const BOX_SIZE: usize = PK1_BOXDATA_SIZE;
+//     const PARTY_SIZE: usize = PK1_BOXDATA_SIZE;
 
-    fn from_bytes(bytes: &[u8]) -> Result<Self> {
-        Self::from_stored_bytes_unknown_save_nonempty(bytes)
-    }
+//     fn from_bytes(bytes: &[u8]) -> Result<Self> {
+//         Self::from_stored_bytes_unknown_save_nonempty(bytes)
+//     }
 
-    fn write_box_bytes(&self, bytes: &mut [u8]) {
-        if bytes.len() != PK1_FILE_SIZE_INTL {
-            return;
-        }
+//     fn write_box_bytes(&self, bytes: &mut [u8]) {
+//         if bytes.len() != PK1_FILE_SIZE_INTL {
+//             return;
+//         }
 
-        match self.regional_data {
-            Pk1RegionalData::Japan {
-                nickname,
-                trainer_name,
-            } => todo!(),
-            Pk1RegionalData::Intl {
-                nickname,
-                trainer_name,
-                language,
-            } => self
-                .write_to_file_bytes_intl(bytes)
-                .expect("bytes has length PK1_FILE_BYTES"),
-        }
-    }
+//         match self.regional_data {
+//             Pk1RegionalData::Japan {
+//                 nickname,
+//                 trainer_name,
+//             } => todo!(),
+//             Pk1RegionalData::Intl {
+//                 nickname,
+//                 trainer_name,
+//                 language,
+//             } => self
+//                 .write_to_file_bytes_intl(bytes)
+//                 .expect("bytes has length PK1_FILE_BYTES"),
+//         }
+//     }
 
-    fn write_party_bytes(&self, bytes: &mut [u8]) {
-        self.write_box_bytes(bytes);
-    }
+//     fn write_party_bytes(&self, bytes: &mut [u8]) {
+//         self.write_box_bytes(bytes);
+//     }
 
-    fn to_box_bytes(&self) -> Box<[u8]> {
-        let mut bytes = Box::new([0u8; Self::BOX_SIZE]);
-        self.write_box_bytes(bytes.as_mut_slice());
+//     fn to_box_bytes(&self) -> Box<[u8]> {
+//         let mut bytes = Box::new([0u8; Self::BOX_SIZE]);
+//         self.write_box_bytes(bytes.as_mut_slice());
 
-        bytes
-    }
+//         bytes
+//     }
 
-    fn to_party_bytes(&self) -> Box<[u8]> {
-        let mut bytes = Box::new([0u8; Self::PARTY_SIZE]);
-        self.write_party_bytes(bytes.as_mut_slice());
+//     fn to_party_bytes(&self) -> Box<[u8]> {
+//         let mut bytes = Box::new([0u8; Self::PARTY_SIZE]);
+//         self.write_party_bytes(bytes.as_mut_slice());
 
-        bytes
-    }
-}
+//         bytes
+//     }
+// }
 
 impl TryFrom<&Pk1Complete> for Pk1BoxRaw {
     type Error = crate::result::Error;

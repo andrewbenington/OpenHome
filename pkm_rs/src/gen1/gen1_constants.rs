@@ -1,5 +1,4 @@
 pub(crate) const PK1_BOXDATA_SIZE: usize = 33;
-pub(crate) const PK1_PARTYDATA_SIZE: usize = 11;
 pub(crate) const PK1_FILE_SIZE_INTL: usize = 69;
 pub(crate) const PK1_FILE_SIZE_JP: usize = 59;
 

@@ -57,15 +57,6 @@ impl<const LEN: usize> Gen1StringRaw<LEN> {
 
         Self(encoded)
     }
-
-    // because both have the same N, both are enforced to be the same length and no length check is needed
-    pub fn identical_until_terminator(&self, other: &Self) -> bool {
-        self.0
-            .into_iter()
-            .take_while(|byte| *byte != STRING_TERMINATOR)
-            .enumerate()
-            .all(|(index, byte)| other.0[index] == byte)
-    }
 }
 
 impl<const LEN: usize> Serialize for Gen1StringRaw<LEN> {
@@ -111,7 +102,6 @@ impl<const LEN: usize> Randomize for Gen1StringRaw<LEN> {
 }
 
 type Gen1IntlStringRaw = Gen1StringRaw<STRING_LENGTH_INTL>;
-type Gen1JpStringRaw = Gen1StringRaw<STRING_LENGTH_JP>;
 
 #[cfg_attr(feature = "randomize", derive(Randomize))]
 #[derive(Clone, Copy)]
@@ -175,6 +165,8 @@ impl Display for Gen1StringIntl {
         f.write_str(&self.to_string_lossy())
     }
 }
+
+type Gen1JpStringRaw = Gen1StringRaw<STRING_LENGTH_JP>;
 
 #[cfg_attr(feature = "randomize", derive(Randomize))]
 #[derive(Clone, Copy)]

@@ -8,7 +8,9 @@ use crate::gen1::gen1_pokemon_index::Pk1StoredSpeciesRaw;
 use crate::gen1::gen1_string::Gen1StringRaw;
 use crate::gen1::pk1_buffer::{Pk1BoxRaw, Pk1PartyRaw};
 use crate::gen1::pk1_list::{LIST_HEADER_END, StoredPkmBoxList, StoredPkmPartyList};
-use crate::gen1::{PK1_FILE_SIZE_INTL, PK1_FILE_SIZE_JP, STRING_LENGTH_INTL, STRING_LENGTH_JP};
+use crate::gen1::{
+    PK1_FILE_SIZE_INTL, PK1_FILE_SIZE_JP, PK1_HEADER_SIZE, STRING_LENGTH_INTL, STRING_LENGTH_JP,
+};
 use crate::result::{Error, Result};
 use crate::traits::PkmBytes;
 
@@ -60,9 +62,8 @@ impl<const STR_LEN: usize> SingleStoredPkm<STR_LEN> {
     }
 }
 
-const HEADER_SIZE: usize = 3;
-const PK1_FILE_SIZE_NO_HEADER_INTL: usize = PK1_FILE_SIZE_INTL - HEADER_SIZE;
-const PK1_FILE_SIZE_NO_HEADER_JP: usize = PK1_FILE_SIZE_JP - HEADER_SIZE;
+const PK1_FILE_SIZE_NO_HEADER_INTL: usize = PK1_FILE_SIZE_INTL - PK1_HEADER_SIZE;
+const PK1_FILE_SIZE_NO_HEADER_JP: usize = PK1_FILE_SIZE_JP - PK1_HEADER_SIZE;
 
 /// Pk1File is an alias for a single-length pk1 list with party data. This is how PKHeX saves .pk1 files, and is equivalent
 /// to how the game would store party data if the maximum party size was only 1
@@ -146,7 +147,7 @@ impl Pk1SingleListIntl {
 
     pub fn from_bytes_no_header(bytes: &[u8; PK1_FILE_SIZE_NO_HEADER_INTL]) -> Self {
         let mut bytes_with_header = [0u8; PK1_FILE_SIZE_INTL];
-        bytes_with_header[HEADER_SIZE..].copy_from_slice(bytes);
+        bytes_with_header[PK1_HEADER_SIZE..].copy_from_slice(bytes);
 
         let mut pk1_file: Self = transmute!(bytes_with_header);
         pk1_file.refresh_header();
@@ -186,10 +187,10 @@ impl PkmBytes for Pk1SingleListIntl {
     }
 }
 
-const_assert_eq!(offset_of!(Pk1SingleListIntl, box_data), HEADER_SIZE);
+const_assert_eq!(offset_of!(Pk1SingleListIntl, box_data), PK1_HEADER_SIZE);
 const_assert_eq!(
     offset_of!(Pk1SingleListIntl, party_data),
-    0x21 + HEADER_SIZE
+    0x21 + PK1_HEADER_SIZE
 );
 const_assert_eq!(offset_of!(Pk1SingleListIntl, trainer_names), 0x2f);
 const_assert_eq!(offset_of!(Pk1SingleListIntl, nicknames), 0x3a);
@@ -209,7 +210,7 @@ impl Pk1SingleListJp {
 
     pub fn from_bytes_no_header(bytes: &[u8; PK1_FILE_SIZE_NO_HEADER_JP]) -> Self {
         let mut bytes_with_header = [0u8; PK1_FILE_SIZE_JP];
-        bytes_with_header[HEADER_SIZE..].copy_from_slice(bytes);
+        bytes_with_header[PK1_HEADER_SIZE..].copy_from_slice(bytes);
 
         let mut pk1_file: Self = transmute!(bytes_with_header);
         pk1_file.refresh_header();
