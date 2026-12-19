@@ -136,7 +136,7 @@ function GeneralSettings() {
               <div>{dataDirPath}</div>
               <PromptDialog
                 title="Switch Data Directory"
-                description="Switch data directory? The app will restart using the specified directory as its datastore. No data will be copied or moved. THis is useful when you'd like to treat different directories as multiple 'profiles'. Note that Pokémon tracking data is independent per-directory."
+                description="Switch data directory? The app will restart using the specified directory as its datastore. No data will be copied or moved. This is useful when you'd like to treat different directories as multiple 'profiles'. Note that Pokémon tracking data is independent per-directory."
                 triggerButton="Switch Profile"
                 actions={[
                   { uniqueLabel: 'Cancel', action: () => {}, type: 'cancel' },
