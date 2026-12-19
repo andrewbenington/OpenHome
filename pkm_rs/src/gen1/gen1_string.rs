@@ -186,11 +186,11 @@ impl Gen1StringJp {
     }
 
     pub fn to_string_lossy(self) -> String {
-        self.0.to_string_lossy(INTL_ENCODING)
+        self.0.to_string_lossy(GbStringEncoding::Japanese)
     }
 
     pub fn from_string(s: impl ToString) -> Self {
-        Self(Gen1StringRaw::from_string(s, INTL_ENCODING))
+        Self(Gen1StringRaw::from_string(s, GbStringEncoding::Japanese))
     }
 
     pub const fn bytes(&self) -> &[u8] {

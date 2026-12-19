@@ -1,9 +1,9 @@
 use super::{BoxIndexIntl, BoxSlotIntl};
 use crate::checksum::checksum_u8;
-use crate::gen1::gen1_boxes_intl::{BoxReaderIntl, BoxWriterIntl};
+use crate::gen1::gen1_boxes::{BoxReaderIntl, BoxWriterIntl};
 use crate::gen1::gen1_pokemon_index::Gen1SpeciesIdx;
 use crate::gen1::gen1_string::Gen1StringIntl;
-use crate::gen1::pk1_list::StoredPkmBoxList;
+use crate::gen1::pk1_list::Pk1BoxListIntl;
 use crate::gen1::{
     BOX_COUNT_INTL, BOX_DATA_SIZE_INTL, Pk1Complete, SAVE_SIZE_BYTES, STRING_LENGTH_INTL,
 };
@@ -171,7 +171,7 @@ impl Gen1SaveIntl {
         };
 
         BoxReaderIntl::new(
-            StoredPkmBoxList::from_bytes_intl(box_bytes),
+            Pk1BoxListIntl::from_bytes(box_bytes),
             self.game,
             self.language,
             self.pikachu_friendship(),
@@ -198,7 +198,7 @@ impl Gen1SaveIntl {
         };
 
         BoxWriterIntl::new(
-            StoredPkmBoxList::from_bytes_intl_mut(box_bytes),
+            Pk1BoxListIntl::from_bytes_mut(box_bytes),
             game,
             language,
             pikachu_friendship,

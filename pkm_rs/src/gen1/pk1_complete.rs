@@ -5,7 +5,7 @@ use crate::gen1::gen1_save_intl::Gen1SaveIntl;
 use crate::gen1::gen1_string::{Gen1StringIntl, Gen1StringJp};
 use crate::gen1::gen1_zerocopy::{BigEndianU24, MovePpData, MoveSlotZcpy, TypeGen1};
 use crate::gen1::pk1_buffer::Pk1BoxRaw;
-use crate::gen1::pk1_stored::{Pk1File, SingleStoredPkmIntl};
+use crate::gen1::pk1_stored::{Pk1File, SingleStoredPkmIntl, SingleStoredPkmJp};
 use crate::gen1::{PK1_BOXDATA_SIZE, PK1_FILE_SIZE_INTL};
 use crate::ohpkm::OhpkmV2;
 use crate::result::{Error, Result, StdResult};
@@ -117,8 +117,11 @@ impl Pk1Complete {
         .expect("national dex in Pk1Intl should always have metadata")
     }
 
-    pub fn from_stored_unknown_save_intl(mon: &SingleStoredPkmIntl) -> Result<Option<Self>> {
-        let species_raw = mon.box_data().species_raw;
+    fn from_stored_unknown_save(
+        box_data: &Pk1BoxRaw,
+        regional_data: Pk1RegionalData,
+    ) -> Result<Option<Self>> {
+        let species_raw = box_data.species_raw;
         let national_dex = match species_raw.parse()? {
             Some(index) => index.into_ndex(),
             None => return Ok(None),
@@ -126,25 +129,40 @@ impl Pk1Complete {
 
         Ok(Some(Self {
             national_dex,
-            current_hp: mon.box_data().current_hp.get(),
-            level_stored: mon.box_data().level_stored,
-            status_condition: mon.box_data().status_condition,
-            type1: PkmType::from_byte_gen12(mon.box_data().type1.0).unwrap_or_default(),
-            type2: PkmType::from_byte_gen12(mon.box_data().type2.0).unwrap_or_default(),
-            held_item_index: mon.box_data().held_item.map(ItemGen1::from_nonzero),
-            moves: mon.box_data().move_slots(),
-            trainer_id: mon.box_data().trainer_id.get(),
-            exp: mon.box_data().exp(),
-            evs: mon.box_data().evs(),
-            dvs: mon.box_data().dvs(),
-            regional_data: Pk1RegionalData::Intl {
-                nickname: Gen1StringIntl::from_raw(mon.nickname()),
-                trainer_name: Gen1StringIntl::from_raw(mon.trainer_name()),
-                language: Default::default(),
-            },
+            current_hp: box_data.current_hp.get(),
+            level_stored: box_data.level_stored,
+            status_condition: box_data.status_condition,
+            type1: PkmType::from_byte_gen12(box_data.type1.0).unwrap_or_default(),
+            type2: PkmType::from_byte_gen12(box_data.type2.0).unwrap_or_default(),
+            held_item_index: box_data.held_item.map(ItemGen1::from_nonzero),
+            moves: box_data.move_slots(),
+            trainer_id: box_data.trainer_id.get(),
+            exp: box_data.exp(),
+            evs: box_data.evs(),
+            dvs: box_data.dvs(),
+            regional_data,
             origin_game: OriginGame::Red,
             pikachu_friendship: 0,
         }))
+    }
+
+    pub fn from_stored_unknown_save_intl(mon: &SingleStoredPkmIntl) -> Result<Option<Self>> {
+        let regional_data = Pk1RegionalData::Intl {
+            nickname: Gen1StringIntl::from_raw(mon.nickname()),
+            trainer_name: Gen1StringIntl::from_raw(mon.trainer_name()),
+            language: Default::default(),
+        };
+
+        Self::from_stored_unknown_save(&mon.box_data(), regional_data)
+    }
+
+    pub fn from_stored_unknown_save_jp(mon: &SingleStoredPkmJp) -> Result<Option<Self>> {
+        let regional_data = Pk1RegionalData::Japan {
+            nickname: Gen1StringJp::from_raw(mon.nickname()),
+            trainer_name: Gen1StringJp::from_raw(mon.trainer_name()),
+        };
+
+        Self::from_stored_unknown_save(&mon.box_data(), regional_data)
     }
 
     pub fn from_stored_unknown_save_intl_nonempty(mon: &SingleStoredPkmIntl) -> Result<Self> {
@@ -162,6 +180,25 @@ impl Pk1Complete {
                     nickname: Gen1StringIntl::from_raw(mon.nickname()),
                     trainer_name: Gen1StringIntl::from_raw(mon.trainer_name()),
                     language: save.language(),
+                };
+                pk1.origin_game = save.game().unwrap_or(OriginGame::Red);
+                pk1.pikachu_friendship = save.pikachu_friendship();
+
+                Ok(Some(pk1))
+            }
+            other => other,
+        }
+    }
+
+    pub fn from_stored_jp(
+        mon: &SingleStoredPkmJp,
+        save: &impl Gen1SaveContext,
+    ) -> Result<Option<Self>> {
+        match Self::from_stored_unknown_save_jp(mon) {
+            Ok(Some(mut pk1)) => {
+                pk1.regional_data = Pk1RegionalData::Japan {
+                    nickname: Gen1StringJp::from_raw(mon.nickname()),
+                    trainer_name: Gen1StringJp::from_raw(mon.trainer_name()),
                 };
                 pk1.origin_game = save.game().unwrap_or(OriginGame::Red);
                 pk1.pikachu_friendship = save.pikachu_friendship();
@@ -229,6 +266,31 @@ impl Pk1Complete {
         };
 
         Ok(SingleStoredPkmIntl::from_box_data(
+            box_data,
+            trainer_name.raw(),
+            nickname.raw(),
+        ))
+    }
+
+    pub fn to_stored_jp(&self) -> Result<SingleStoredPkmJp> {
+        let box_data = Pk1BoxRaw::try_from(self)?;
+
+        let (nickname, trainer_name) = match self.regional_data {
+            Pk1RegionalData::Japan {
+                nickname,
+                trainer_name,
+            } => (nickname, trainer_name),
+            Pk1RegionalData::Intl {
+                nickname,
+                trainer_name,
+                ..
+            } => (
+                Gen1StringJp::from_string(nickname),
+                Gen1StringJp::from_string(trainer_name),
+            ),
+        };
+
+        Ok(SingleStoredPkmJp::from_box_data(
             box_data,
             trainer_name.raw(),
             nickname.raw(),

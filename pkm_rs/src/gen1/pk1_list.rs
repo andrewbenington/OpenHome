@@ -2,7 +2,10 @@ use crate::gen1::gen1_pokemon_index::Pk1StoredSpeciesRaw;
 use crate::gen1::gen1_string::Gen1StringRaw;
 use crate::gen1::pk1_buffer::{Pk1BoxRaw, Pk1PartyRaw};
 use crate::gen1::pk1_stored::SingleStoredPkm;
-use crate::gen1::{BOX_DATA_SIZE_INTL, BOX_SLOTS_INTL, STRING_LENGTH_INTL};
+use crate::gen1::{
+    BOX_DATA_SIZE_INTL, BOX_DATA_SIZE_JP, BOX_SLOTS_INTL, BOX_SLOTS_JP, STRING_LENGTH_INTL,
+    STRING_LENGTH_JP,
+};
 use crate::result::StdResult;
 
 #[cfg(feature = "randomize")]
@@ -25,6 +28,7 @@ pub struct StoredPkmBoxList<const SLOTS: usize, const STR_LEN: usize> {
 }
 
 pub type Pk1BoxListIntl = StoredPkmBoxList<BOX_SLOTS_INTL, STRING_LENGTH_INTL>;
+pub type Pk1BoxListJp = StoredPkmBoxList<BOX_SLOTS_JP, STRING_LENGTH_JP>;
 
 #[derive(Debug, Clone, Copy, thiserror::Error)]
 #[error("the box is full")]
@@ -163,12 +167,22 @@ impl<const SLOTS: usize, const STR_LEN: usize> StoredPkmBoxList<SLOTS, STR_LEN> 
     }
 }
 
-impl StoredPkmBoxList<BOX_SLOTS_INTL, STRING_LENGTH_INTL> {
-    pub(crate) const fn from_bytes_intl(bytes: &[u8; BOX_DATA_SIZE_INTL]) -> &Self {
+impl Pk1BoxListIntl {
+    pub(crate) const fn from_bytes(bytes: &[u8; BOX_DATA_SIZE_INTL]) -> &Self {
         transmute_ref!(bytes)
     }
 
-    pub(crate) fn from_bytes_intl_mut(bytes: &mut [u8; BOX_DATA_SIZE_INTL]) -> &mut Self {
+    pub(crate) fn from_bytes_mut(bytes: &mut [u8; BOX_DATA_SIZE_INTL]) -> &mut Self {
+        transmute_mut!(bytes)
+    }
+}
+
+impl Pk1BoxListJp {
+    pub(crate) const fn from_bytes_intl(bytes: &[u8; BOX_DATA_SIZE_JP]) -> &Self {
+        transmute_ref!(bytes)
+    }
+
+    pub(crate) fn from_bytes_intl_mut(bytes: &mut [u8; BOX_DATA_SIZE_JP]) -> &mut Self {
         transmute_mut!(bytes)
     }
 }

@@ -3,7 +3,7 @@ mod gen1_pokemon_index;
 // these types are specialized to be compatible with zerocopy and should not be used outside the gen 1 code.
 mod gen1_zerocopy;
 
-mod gen1_boxes_intl;
+mod gen1_boxes;
 mod gen1_constants;
 mod gen1_save_intl;
 mod gen1_string;
