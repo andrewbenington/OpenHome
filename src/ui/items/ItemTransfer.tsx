@@ -256,7 +256,7 @@ function SingletonItemControls(props: ItemTransferControlsProps) {
           style={{ padding: '0.5rem', marginLeft: 'auto', marginRight: 'auto' }}
           type="warning"
         >
-          {sourceItem?.name} is a singleton in this game and cannot be transferred in.
+          You can only hold one {sourceItem?.name} in this game, so you can't move it.
         </MessageRibbon>
       )}
     </OhoFlex.Row>
