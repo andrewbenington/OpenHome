@@ -1,3 +1,5 @@
+// noinspection ES6UnusedImports
+
 import {OHPKM} from '@openhome-core/pkm/OHPKM.ts'
 import {Errorable, R} from '@openhome-core/util/functional.ts'
 import {FourMoves, PKMDate} from '@openhome-core/util/types.ts'
@@ -25,6 +27,7 @@ import {
 import {PkmBuildOptions} from "@openhome-core/pkm/types.ts";
 
 
+// noinspection JSUnusedGlobalSymbols
 export default class PK2PolishedCrystal {
   format = 'PK2PolishedCrystal' as const
 

@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 use std::sync::LazyLock;
-use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies;
-use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies::{*};
-use crate::rom_hacks::polished_crystal::utils::LazyMap;
+use crate::polished_crystal::polished_pkm_species::PolishedPkmSpecies;
+use crate::polished_crystal::polished_pkm_species::PolishedPkmSpecies::{*};
+use crate::utils::utils::LazyMap;
 
 pub static GLOBAL_TO_POLISHED_FORM_INDEX_MAPPING:
 LazyMap<PolishedPkmSpecies, HashMap<u16, u8>> = LazyLock::new(|| HashMap::from(

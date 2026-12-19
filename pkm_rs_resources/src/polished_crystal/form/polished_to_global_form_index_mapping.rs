@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 use std::sync::LazyLock;
-use crate::rom_hacks::polished_crystal::utils::LazyMap;
-use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies;
-use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies::{FarfetchD, Magikarp, Slowpoke, Voltorb};
+use crate::polished_crystal::polished_pkm_species::PolishedPkmSpecies;
+use crate::polished_crystal::polished_pkm_species::PolishedPkmSpecies::{*};
+use crate::utils::utils::LazyMap;
 
 /**
 * A mapping between the indices of forms as they are stored in Polished Crystal, mapped to how

@@ -1,5 +1,4 @@
 use pkm_rs_resources::moves::{MoveDataOffsets, MoveMetadata, MoveSlot, MoveSlotWithPp, MoveSlots, PpUpStorage, POLISHED_CRYSTAL_TO_GLOBAL_MOVE_BIMAPPING};
-use pkm_rs_resources::polished_crystal_moves::PolishedCrystalMove;
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
 use serde::Serialize;
@@ -7,6 +6,7 @@ use serde::Serialize;
 use crate::rom_hacks::polished_crystal::utils::u2;
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::wasm_bindgen;
+use pkm_rs_resources::polished_crystal::polished_crystal_moves::PolishedCrystalMove;
 
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
 #[cfg_attr(feature = "randomize", derive(Randomize))]

@@ -1,25 +1,25 @@
 #![allow(unused_variables)]
 #![allow(non_upper_case_globals)]
 
-use arbitrary_int::u24;
 use crate::bytes::{AsBytes, AsBytesMut};
 #[cfg(feature = "wasm")]
 use crate::checksum::{Checksum, ChecksumU16Le, RefreshChecksum};
 use crate::result::Result;
+use crate::rom_hacks::polished_crystal::items::polished_item_index::PolishedItemIndex;
 use crate::rom_hacks::polished_crystal::pkm_data::moves::moves_with_only_pp_up::{
   MovesWithOnlyPPUp, PolishedCrystalMoveSlot,
 };
-use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies;
-use crate::rom_hacks::polished_crystal::pkm_data::form::polished_form_index::PolishedFormIndex;
-use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_species_and_form::PolishedPkmSpeciesAndForm;
+use crate::rom_hacks::polished_crystal::trainer_data::PolishedCrystalPlayerName;
 use crate::rom_hacks::polished_crystal::{convert_to_polished_species_and_form, PK2PolishedCrystal, PolishedCrystalMonNicknameString, BOX_SIZE, PARTY_SIZE};
 use crate::util;
 use array_concat::concat_arrays;
-use arrayref::array_ref;
 use intbits::Bits;
 use pkm_rs_resources::ball::Ball;
 use pkm_rs_resources::moves::{MoveDataOffsets, MoveSlot, PpUpStorage};
 use pkm_rs_resources::natures::NatureIndex;
+use pkm_rs_resources::polished_crystal::form::polished_form_index::PolishedFormIndex;
+use pkm_rs_resources::polished_crystal::form::polished_pkm_species_and_form::PolishedPkmSpeciesAndForm;
+use pkm_rs_resources::polished_crystal::polished_pkm_species::PolishedPkmSpecies;
 use pkm_rs_resources::species::{GenderRatio, SpeciesForm};
 use pkm_rs_types::polished_crystal_ivs::PolishedCrystalIvs;
 use pkm_rs_types::strings::SizedUtf16String;
@@ -28,8 +28,6 @@ use pkm_rs_types::{read_u16_le, read_u24_be, read_u32_le, BoundedU8, Dvs, Stats}
 use pkm_rs_types::{AbilityNumber, Gender, HyperTraining, PokeDate, Pokerus, Stats8};
 use valued_enums::rust_enum;
 use Gender::{Genderless, Male};
-use crate::rom_hacks::polished_crystal::items::polished_item_index::PolishedItemIndex;
-use crate::rom_hacks::polished_crystal::trainer_data::PolishedCrystalPlayerName;
 
 const CHECKSUM_OFFSET: usize = 6;
 const MOVE_DATA_OFFSETS: MoveDataOffsets = MoveDataOffsets {
@@ -55,6 +53,7 @@ pub enum PolishedCrystalMonDataOffset(u16) {
   ShininessAbilityNature = 20,
   GenderEggForm = 21,
 
+  // Offsets for Pokémon data are different between party mons and box mons.
   PcMonPpUps = 22,
   PcMonFriendship = 23,
   PcMonPokerus = 24,
@@ -690,7 +689,7 @@ pub fn generate_shininess_ability_nature_byte(is_shiny: bool, ability_number: Ab
 #[cfg(test)]
 mod tests {
   use crate::rom_hacks::polished_crystal::PK2PolishedCrystal;
-  use pkm_rs_resources::polished_crystal_moves::PolishedCrystalMove;
+  use pkm_rs_resources::polished_crystal::polished_crystal_moves::PolishedCrystalMove;
   // todo!() A UI test case that verifies we can open up a save file, move a single mon within the
   // file, and then close and save it.
 
