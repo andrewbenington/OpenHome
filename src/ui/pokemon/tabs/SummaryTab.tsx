@@ -2,7 +2,7 @@ import { PKMInterface, PKMInterface as PkmInterface } from '@openhome-core/pkm/i
 import { getLocationString, getLocationStringOrOrigin } from '@openhome-core/pkm/MetLocation'
 import { OHPKM } from '@openhome-core/pkm/OHPKM'
 import { PKM } from '@openhome-core/pkm/PKM'
-import { getCharacteristic, getTypes } from '@openhome-core/pkm/util'
+import {getCharacteristic, getTypes, PkmOrOhpkmFormat} from '@openhome-core/pkm/util'
 import { SAVClass } from '@openhome-core/save/types'
 import { getPluginIdentifier } from '@openhome-core/save/util'
 import { FullMetadataLookup, getDisplayID } from '@openhome-core/util'
@@ -45,10 +45,11 @@ import './SummaryTab.css'
 
 type SummaryDisplayProps = {
   mon: PkmInterface
+  displayFormat : Option<PkmOrOhpkmFormat>
 }
 
 export default function SummaryTab(props: SummaryDisplayProps) {
-  const { mon } = props
+  const { mon, displayFormat } = props
   const [spriteError, setSpriteError] = useState<string>()
 
   const monMetadata = FullMetadataLookup(mon)
@@ -161,7 +162,7 @@ export default function SummaryTab(props: SummaryDisplayProps) {
             <Badge.NsPokemon showIf={mon.isNsPokemon} showLabel />
           </div>
         </Flex>
-        <SummaryAttributeRows mon={mon} monMetadata={monMetadata} />
+        <SummaryAttributeRows mon={mon} monMetadata={monMetadata} displayFormat={displayFormat}/>
       </Flex>
       <div
         className="pokemon-modal-card"
@@ -194,11 +195,73 @@ export default function SummaryTab(props: SummaryDisplayProps) {
 type SummaryAttributeRowsProps = {
   mon: PkmInterface
   monMetadata: Option<FormMetadata | ExtraFormMetadata>
+  displayFormat: Option<PkmOrOhpkmFormat>
 }
 
 function SummaryAttributeRows(props: SummaryAttributeRowsProps) {
-  const { mon, monMetadata } = props
+  const { mon, monMetadata, displayFormat } = props
   const { revertMonAbility } = useSaves()
+
+  function getAbilityAttributeRows() {
+
+    // noinspection SuspiciousTypeOfGuard
+    if (mon.ability !== undefined && mon instanceof OHPKM && mon.abilityWasChanged()) {
+      return <>
+        {<AttributeRow label="Ability">
+          {mon.ability.name} ({mon.abilityNum === 4 ? 'HA' : mon.abilityNum})
+          {monMetadata &&
+            'abilityByNum' in monMetadata &&
+            !monMetadata
+              .abilityByNum(AbilityNumber.First)
+              .equals(monMetadata?.abilityByNum(AbilityNumber.Second)) && (
+              <Button
+                size="1"
+                radius="full"
+                style={{height: '1rem', marginLeft: 5}}
+                onClick={() => revertMonAbility(mon.openhomeId)}
+              >
+                Revert
+              </Button>
+            )}
+        </AttributeRow>}
+      </>;
+    }
+    else if (displayFormat == "PK2PolishedCrystal") {
+      return <>
+        {monMetadata &&
+          'abilityByNum' in monMetadata && (
+            <AttributeRow label="Ability">
+              <ToggleTabs
+                options={[
+                  {id: '1', display: `1. ${monMetadata?.abilityByNumGen2PolishedCrystal(1).name}`},
+                  {id: '2', display: `2. ${monMetadata?.abilityByNumGen2PolishedCrystal(2).name}`},
+                  {id: '4', display: `HA. ${monMetadata?.abilityByNumGen2PolishedCrystal(4).name}`},
+                ]}
+                active={String(mon.abilityNum)}
+              />
+            </AttributeRow>
+          )}
+      </>;
+    }
+
+    else {
+      return <>
+        {monMetadata &&
+          'abilityByNum' in monMetadata && (
+            <AttributeRow label="Ability">
+              <ToggleTabs
+                options={[
+                  {id: '1', display: `1. ${monMetadata?.abilityByNum(1).name}`},
+                  {id: '2', display: `2. ${monMetadata?.abilityByNum(2).name}`},
+                  {id: '4', display: `HA. ${monMetadata?.abilityByNum(4).name}`},
+                ]}
+                active={String(mon.abilityNum)}
+              />
+            </AttributeRow>
+          )}
+      </>;
+    }
+  }
 
   return (
     <Flex direction="column" gap="2px" flexGrow="1">
@@ -225,55 +288,23 @@ function SummaryAttributeRows(props: SummaryAttributeRowsProps) {
           ) : (
             monMetadata?.formName
           )}
-          <GenderIcon gender={mon.gender} />
+          <GenderIcon gender={mon.gender}/>
         </Flex>
       </AttributeRow>
-      <AttributeRow label="Dex No." value={`${mon.nationalDex}`} />
+      <AttributeRow label="Dex No." value={`${mon.nationalDex}`}/>
       <AttributeRow label="Type">
         {getTypes(mon)?.map((type) => (
-          <TypeIcon type={type} key={`${type}_type_icon`} />
+          <TypeIcon type={type} key={`${type}_type_icon`}/>
         ))}
       </AttributeRow>
       <AttributeRow label="OT">
         <Flex gap="1">
           {mon.trainerName}
-          <GenderIcon gender={mon.trainerGender} />
+          <GenderIcon gender={mon.trainerGender}/>
         </Flex>
       </AttributeRow>
-      <AttributeRow label="Trainer ID" value={getDisplayID(mon as PKM)} />
-      {mon.ability !== undefined && mon instanceof OHPKM && mon.abilityWasChanged() ? (
-        <AttributeRow label="Ability">
-          {mon.ability.name} ({mon.abilityNum === 4 ? 'HA' : mon.abilityNum})
-          {monMetadata &&
-            'abilityByNum' in monMetadata &&
-            !monMetadata
-              .abilityByNum(AbilityNumber.First)
-              .equals(monMetadata?.abilityByNum(AbilityNumber.Second)) && (
-              <Button
-                size="1"
-                radius="full"
-                style={{ height: '1rem', marginLeft: 5 }}
-                onClick={() => revertMonAbility(mon.openhomeId)}
-              >
-                Revert
-              </Button>
-            )}
-        </AttributeRow>
-      ) : (
-        monMetadata &&
-        'abilityByNum' in monMetadata && (
-          <AttributeRow label="Ability">
-            <ToggleTabs
-              options={[
-                { id: '1', display: `1. ${monMetadata?.abilityByNum(1).name}` },
-                { id: '2', display: `2. ${monMetadata?.abilityByNum(2).name}` },
-                { id: '4', display: `HA. ${monMetadata?.abilityByNum(4).name}` },
-              ]}
-              active={String(mon.abilityNum)}
-            />
-          </AttributeRow>
-        )
-      )}
+      <AttributeRow label="Trainer ID" value={getDisplayID(mon as PKM)}/>
+      {getAbilityAttributeRows()}
       <AttributeRow label="Level">{mon.getLevel()}</AttributeRow>
       <AttributeRow label="EXP">{mon.exp}</AttributeRow>
     </Flex>

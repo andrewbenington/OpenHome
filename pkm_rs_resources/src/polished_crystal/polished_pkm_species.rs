@@ -6,9 +6,9 @@ use std::fmt::Error;
 use strum::EnumCount;
 use strum_macros::{Display, EnumString};
 
-use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_to_global_dex_bimapping::POLISHED_TO_GLOBAL_DEX_BIMAPPING;
-use pkm_rs_resources::species::{get_ndex_species_metadata, SpeciesMetadata};
+use crate::species::{get_ndex_species_metadata, SpeciesMetadata};
 use pkm_rs_types::NationalDex;
+use crate::polished_crystal::polished_to_global_dex_bimapping::POLISHED_TO_GLOBAL_DEX_BIMAPPING;
 
 #[derive(EnumString, Display, PartialEq, Hash, Eq, IntoPrimitive, FromPrimitive, Debug, Default,
   Clone, Copy, Serialize, EnumCount)]
@@ -311,11 +311,11 @@ pub enum PolishedPkmSpecies {
 }
 
 impl PolishedPkmSpecies {
-  pub(crate) fn get_species_metadata(&self) -> &'static SpeciesMetadata {
+  pub fn get_species_metadata(&self) -> &'static SpeciesMetadata {
     get_ndex_species_metadata(NationalDex::from(*self))
   }
 
-  pub(crate) fn randomized_pokemon_index() -> Result<usize, Error> {
+  pub fn randomized_pokemon_index() -> Result<usize, Error> {
     let excluded_numbers = &[u16::from(PolishedPkmSpecies::Egg) as usize,
       u16::from(PolishedPkmSpecies::Null) as usize,
       u16::from(PolishedPkmSpecies::None) as usize];

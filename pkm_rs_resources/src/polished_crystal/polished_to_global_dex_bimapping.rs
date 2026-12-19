@@ -1,8 +1,8 @@
-use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies;
-use crate::rom_hacks::polished_crystal::utils::LazyBiMap;
 use bimap::BiMap;
 use pkm_rs_types::NationalDex as ND;
 use std::sync::LazyLock;
+use crate::polished_crystal::polished_pkm_species::PolishedPkmSpecies;
+use crate::utils::utils::LazyBiMap;
 
 pub static POLISHED_TO_GLOBAL_DEX_BIMAPPING: LazyBiMap<PolishedPkmSpecies, ND> =
   LazyLock::new(|| {

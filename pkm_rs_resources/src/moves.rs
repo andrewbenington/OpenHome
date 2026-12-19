@@ -19,9 +19,9 @@ use std::sync::LazyLock;
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
 
-use crate::polished_crystal_moves::PolishedCrystalMove;
 pub use max_pp::adjust_pp_between_games;
 pub use max_pp::get_base_max_pp;
+use crate::polished_crystal::polished_crystal_moves::PolishedCrystalMove;
 
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
 #[cfg_attr(feature = "randomize", derive(Randomize))]

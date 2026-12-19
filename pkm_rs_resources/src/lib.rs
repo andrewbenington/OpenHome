@@ -4,7 +4,7 @@ mod result;
 #[cfg(test)]
 mod tests;
 
-pub mod abilities;
+pub mod polished_crystal;
 pub mod ball;
 pub mod items;
 pub mod levelup;
@@ -13,13 +13,14 @@ pub mod metadata_source;
 pub mod move_data;
 pub mod moves;
 pub mod natures;
-pub mod polished_crystal_moves;
 pub mod restrictions;
 pub mod ribbons;
 pub mod species;
 pub mod stats;
 pub mod text_resource;
 pub mod variants;
+pub mod utils;
+pub mod abilities;
 
 pub use pkhex_text::species_names::*;
 pub use result::*;

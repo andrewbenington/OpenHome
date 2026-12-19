@@ -1,8 +1,8 @@
 use std::sync::LazyLock;
 use bimap::BiMap;
-use crate::rom_hacks::polished_crystal::pkm_data::abilities::global_abilities::GlobalAbility;
-use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_abilities::PolishedAbility;
-use crate::rom_hacks::polished_crystal::utils::LazyBiMap;
+use crate::polished_crystal::global_abilities::GlobalAbility;
+use crate::polished_crystal::polished_abilities::PolishedAbility;
+use crate::utils::utils::LazyBiMap;
 
 pub const POLISHED_TO_GLOBAL_ABILITIES_BIMAPPING: LazyBiMap<PolishedAbility, GlobalAbility> =
 LazyLock::new(|| BiMap::from_iter([

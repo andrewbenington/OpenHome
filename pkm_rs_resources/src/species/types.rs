@@ -31,6 +31,7 @@ use pkm_rs_types::{JsResult, Stat};
 use tsify::Ts;
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
+use crate::polished_crystal::polished_abilities::PolishedAbility;
 
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
 #[derive(Debug, Default, PartialEq, Eq, Clone, Copy, EnumString, Display, Serialize)]
@@ -516,6 +517,14 @@ impl FormMetadata {
         }
         .into()
     }
+
+    #[wasm_bindgen(js_name = abilityByNumGen2PolishedCrystal)]
+    pub fn ability_by_num_pk2_polished_crystal(&self, ability_num: AbilityNumber) -> AbilityIndexWasm {
+
+
+        self.get_ability(ability_num).into()
+    }
+
 
     #[wasm_bindgen(getter = hiddenAbility)]
     pub fn hidden_ability(&self) -> Option<AbilityIndexWasm> {

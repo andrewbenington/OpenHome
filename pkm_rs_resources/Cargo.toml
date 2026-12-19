@@ -26,6 +26,7 @@ num_enum = "0.7.6"
 thiserror = "2.0.21"
 console_error_panic_hook = "0.1.7"
 bimap = "0.6.3"
+adv_random = "3.1.0"
 
 [lib]
 name = "pkm_rs_resources"

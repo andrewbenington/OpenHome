@@ -240,7 +240,7 @@ function ModalContents(props: ModalContentsProps) {
         (mon) => (
           <Fallback>
             <SideTabs.Panel value="summary">
-              <SummaryTab mon={mon} />
+              <SummaryTab mon={mon} displayFormat={displayFormat} />
             </SideTabs.Panel>
             <SideTabs.Panel value="moves">
               <MovesTab mon={mon} />

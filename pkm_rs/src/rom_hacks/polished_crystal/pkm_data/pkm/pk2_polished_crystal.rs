@@ -1,6 +1,6 @@
 use crate::convert_strategy::ConvertStrategy;
 use crate::result::{Error, Result};
-use crate::rom_hacks::polished_crystal::pkm_data::form::polished_form_index::NationalFormIndex;
+use pkm_rs_resources::polished_crystal::form::polished_form_index::NationalFormIndex;
 use crate::traits::{HasSpeciesAndForm, PkmBytes};
 #[cfg(feature = "wasm")]
 use pkm_rs_types::JsResult;
@@ -29,26 +29,25 @@ use crate::checksum::{Checksum, RefreshChecksum};
 use crate::ohpkm::{OhpkmConvert, OhpkmV2};
 use crate::rom_hacks::polished_crystal::items::national_item_index::{convert_national_to_polished_item_index, NationalItemIndex};
 use crate::rom_hacks::polished_crystal::items::polished_item_index::convert_polished_to_national_item_index;
-use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_abilities::PolishedAbility;
-use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_pkm_form_to_abilities_mapping::POLISHED_PKM_FORM_TO_ABILITIES_MAPPING;
-use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_form::PolishedPkmForm;
-use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_species_and_form::convert_to_polished_form_index;
-use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_species_and_form::PolishedPkmSpeciesAndForm;
+use pkm_rs_resources::polished_crystal::polished_pkm_form::PolishedPkmForm;
+use pkm_rs_resources::polished_crystal::form::polished_pkm_species_and_form::convert_to_polished_form_index;
+use pkm_rs_resources::polished_crystal::form::polished_pkm_species_and_form::PolishedPkmSpeciesAndForm;
 use crate::rom_hacks::polished_crystal::pkm_data::moves::moves_with_only_pp_up::MovesWithOnlyPPUp;
 #[cfg(feature = "wasm")]
 use crate::rom_hacks::polished_crystal::pkm_data::pkm::pk2_polished_crystal_buffer::{
     PK2PolishedCrystalBuffer, PK2PolishedCrystalBufferMut,
 };
-use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies;
+use pkm_rs_resources::polished_crystal::polished_pkm_species::PolishedPkmSpecies;
 use crate::rom_hacks::polished_crystal::trainer_data::PolishedCrystalPlayerName;
 #[cfg(feature = "wasm")]
 use pkm_rs_resources::abilities::AbilityIndexWasm;
-use pkm_rs_resources::polished_crystal_moves::PolishedCrystalMove;
+use pkm_rs_resources::polished_crystal::polished_abilities::PolishedAbility;
+use pkm_rs_resources::polished_crystal::polished_crystal_moves::PolishedCrystalMove;
+use pkm_rs_resources::polished_crystal::polished_pkm_form_to_abilities_mapping::POLISHED_PKM_FORM_TO_ABILITIES_MAPPING;
 use pkm_rs_types::polished_crystal_ivs::PolishedCrystalIvs;
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
 use pkm_rs_types::strings::polished_crystal_string::PolishedCrystalString;
-use pkm_rs_types::strings::SizedUtf16String;
 
 const MON_NICKNAME_LENGTH: usize = 10;
 pub type PolishedCrystalMonNicknameString = PolishedCrystalString<MON_NICKNAME_LENGTH>;

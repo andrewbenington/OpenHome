@@ -2,8 +2,6 @@ use num_enum::{FromPrimitive, IntoPrimitive};
 use serde::Serialize;
 use strum_macros::{Display, EnumProperty, EnumString};
 
-#[cfg(feature = "randomize")]
-use pkm_rs_derive::Randomize;
 
 
 #[derive(
