@@ -2,12 +2,12 @@ use super::{BoxIndexIntl, BoxSlotIntl};
 use crate::checksum::checksum_u8;
 use crate::gen1::gen1_boxes_intl::{BoxReaderIntl, BoxWriterIntl};
 use crate::gen1::gen1_pokemon_index::Gen1SpeciesIdx;
+use crate::gen1::gen1_string::{Gen1StringIntl, Gen1StringRaw};
 use crate::gen1::pk1_list::StoredPkmBoxList;
 use crate::gen1::{
     BOX_COUNT_INTL, BOX_DATA_SIZE_INTL, Pk1Complete, SAVE_SIZE_BYTES, STRING_LENGTH_INTL,
 };
 use crate::result::{Error, Result};
-use crate::strings::Gen1String;
 use crate::util;
 
 use arrayref::{array_mut_ref, array_ref};
@@ -285,12 +285,16 @@ impl Gen1SaveIntl {
         Ok(())
     }
 
-    pub fn trainer_name(&self) -> &Gen1String {
+    fn trainer_name_raw(&self) -> &[u8; STRING_LENGTH_INTL] {
         transmute_ref!(array_ref![
             self.bytes,
             Offsets::TrainerName as usize,
             STRING_LENGTH_INTL
         ])
+    }
+
+    pub fn trainer_name(&self) -> Gen1StringIntl {
+        Gen1StringIntl::new(*self.trainer_name_raw())
     }
 
     pub fn trainer_id(&self) -> u16 {

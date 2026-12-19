@@ -11,13 +11,14 @@ use crate::convert_strategy::{
     ConvertStrategy, PidGenerationParameters, PidInitialization, PidModificationStrategy,
     PkmConverter, generate_pk3_compatible_pid,
 };
+use crate::gen1::{Gen1StringIntl, Gen1StringJp};
 use crate::gen1::{Pk1Complete, Pk1RegionalData};
 use crate::ohpkm;
 use crate::ohpkm::OhpkmV2;
 use crate::ohpkm::data_sections::GameboyData;
 use crate::ohpkm::data_sections::pkm_bytes::{StoredPkmBytes, copy_to_sized_array_pk1};
 use crate::result::{Error, Result};
-use crate::strings::{Gen1String, Gen1StringIntl, Gen1StringJp};
+use crate::strings::GbStringEncoding;
 use crate::traits::IsShiny;
 use crate::{format::PkmFormat, traits::HasSpeciesAndForm};
 
@@ -162,9 +163,12 @@ impl OhpkmConvert for Pk1Complete {
                 {
                     nickname
                 } else {
-                    Gen1StringJp::from_string(ohpkm.nickname())
+                    Gen1StringJp::from_string(ohpkm.nickname(), GbStringEncoding::Japanese)
                 },
-                trainer_name: Gen1StringJp::from_string(ohpkm.trainer_name()),
+                trainer_name: Gen1StringJp::from_string(
+                    ohpkm.trainer_name(),
+                    GbStringEncoding::Japanese,
+                ),
             },
             _ => Pk1RegionalData::Intl {
                 nickname: if let Some(original) = original_pk1_data

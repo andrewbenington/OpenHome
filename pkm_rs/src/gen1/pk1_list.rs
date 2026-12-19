@@ -1,9 +1,9 @@
 use crate::gen1::gen1_pokemon_index::Pk1StoredSpeciesRaw;
+use crate::gen1::gen1_string::Gen1StringRaw;
 use crate::gen1::pk1_buffer::{Pk1BoxRaw, Pk1PartyRaw};
 use crate::gen1::pk1_stored::SingleStoredPkm;
 use crate::gen1::{BOX_DATA_SIZE_INTL, BOX_SLOTS_INTL, STRING_LENGTH_INTL};
 use crate::result::StdResult;
-use crate::strings::Gen1String;
 
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
@@ -20,8 +20,8 @@ pub struct StoredPkmBoxList<const SLOTS: usize, const STR_LEN: usize> {
     pub species_indexes: [Pk1StoredSpeciesRaw; SLOTS],
     pub _header_end: u8, // seems to always be 0xff
     pub box_data: [Pk1BoxRaw; SLOTS],
-    pub trainer_names: [Gen1String<STR_LEN>; SLOTS],
-    pub nicknames: [Gen1String<STR_LEN>; SLOTS],
+    pub trainer_names: [Gen1StringRaw<STR_LEN>; SLOTS],
+    pub nicknames: [Gen1StringRaw<STR_LEN>; SLOTS],
 }
 
 pub type Pk1BoxListIntl = StoredPkmBoxList<BOX_SLOTS_INTL, STRING_LENGTH_INTL>;
@@ -181,13 +181,13 @@ impl<const SLOTS: usize, const STR_LEN: usize> Randomize for StoredPkmBoxList<SL
             species_indexes: [Pk1StoredSpeciesRaw::from_optional_index(None); SLOTS],
             _header_end: LIST_HEADER_END,
             box_data: Randomize::randomized(rng),
-            trainer_names: [Gen1String::from_bytes(&[0u8; STR_LEN]); SLOTS],
-            nicknames: [Gen1String::from_bytes(&[0u8; STR_LEN]); SLOTS],
+            trainer_names: [Gen1StringRaw::from_bytes(&[0u8; STR_LEN]); SLOTS],
+            nicknames: [Gen1StringRaw::from_bytes(&[0u8; STR_LEN]); SLOTS],
         };
 
         for i in 0..SLOTS {
-            list.trainer_names[i] = Gen1String::randomized(rng);
-            list.nicknames[i] = Gen1String::randomized(rng);
+            list.trainer_names[i] = Gen1StringRaw::randomized(rng);
+            list.nicknames[i] = Gen1StringRaw::randomized(rng);
         }
 
         list.refresh_header();
@@ -204,8 +204,8 @@ pub struct StoredPkmPartyList<const SLOTS: usize, const STR_LEN: usize> {
     pub(crate) _header_end: u8, // seems to always be 0xff
     pub box_data: [Pk1BoxRaw; SLOTS],
     pub party_data: [Pk1PartyRaw; SLOTS],
-    pub trainer_names: [Gen1String<STR_LEN>; SLOTS],
-    pub nicknames: [Gen1String<STR_LEN>; SLOTS],
+    pub trainer_names: [Gen1StringRaw<STR_LEN>; SLOTS],
+    pub nicknames: [Gen1StringRaw<STR_LEN>; SLOTS],
 }
 
 impl<const SLOTS: usize, const STR_LEN: usize> StoredPkmPartyList<SLOTS, STR_LEN> {

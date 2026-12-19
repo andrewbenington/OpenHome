@@ -1,8 +1,8 @@
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
 
-pub const fn decode_international(key: u8) -> Option<char> {
-    match key {
+pub const fn decode_international(byte: u8) -> Option<char> {
+    match byte {
         127 => Some(' '),
         128 => Some('A'),
         129 => Some('B'),
@@ -349,6 +349,7 @@ const fn encode_japanese(v: char) -> Option<u8> {
     })
 }
 
+#[derive(Debug, Clone, Copy)]
 pub enum PeriodType {
     WesternGen1, // used in user input in western gen 1 games, but not in MR.MIME
     Standard,    // used for non-western game user input, MR.MIME, and all gen 2 user input
@@ -469,6 +470,28 @@ pub const fn encode_international(value: char, period_type: PeriodType) -> Optio
         '8' => Some(254),
         '9' => Some(255),
         _ => None,
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+pub enum GbStringEncoding {
+    Japanese,
+    International(PeriodType),
+}
+
+impl GbStringEncoding {
+    pub fn decode(self, byte: u8) -> Option<char> {
+        match self {
+            Self::Japanese => decode_japanese(byte),
+            Self::International(..) => decode_international(byte),
+        }
+    }
+
+    pub fn encode(self, c: char) -> Option<u8> {
+        match self {
+            Self::Japanese => encode_japanese(c),
+            Self::International(period_type) => encode_international(c, period_type),
+        }
     }
 }
 

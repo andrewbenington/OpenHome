@@ -15,6 +15,7 @@ mod pk1_list;
 mod pk1_stored;
 
 pub use gen1_constants::*;
+pub use gen1_string::{Gen1StringIntl, Gen1StringJp};
 pub use pk1_complete::*;
 pub use pk1_list::BoxFull;
 pub use pk1_stored::{Pk1File, Pk1SingleListIntl, Pk1SingleListJp};

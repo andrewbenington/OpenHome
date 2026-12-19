@@ -5,11 +5,11 @@ use static_assertions::const_assert_eq;
 use zerocopy::{FromBytes, IntoBytes, transmute, transmute_ref};
 
 use crate::gen1::gen1_pokemon_index::Pk1StoredSpeciesRaw;
+use crate::gen1::gen1_string::Gen1StringRaw;
 use crate::gen1::pk1_buffer::{Pk1BoxRaw, Pk1PartyRaw};
 use crate::gen1::pk1_list::{LIST_HEADER_END, StoredPkmBoxList, StoredPkmPartyList};
 use crate::gen1::{PK1_FILE_SIZE_INTL, PK1_FILE_SIZE_JP, STRING_LENGTH_INTL, STRING_LENGTH_JP};
 use crate::result::{Error, Result};
-use crate::strings::Gen1String;
 use crate::traits::PkmBytes;
 
 pub type SingleStoredPkm<const STR_LEN: usize> = StoredPkmBoxList<1, STR_LEN>;
@@ -19,8 +19,8 @@ pub type SingleStoredPkmJp = SingleStoredPkm<STRING_LENGTH_JP>;
 impl<const STR_LEN: usize> SingleStoredPkm<STR_LEN> {
     pub fn from_box_data(
         box_data: Pk1BoxRaw,
-        trainer_name: Gen1String<STR_LEN>,
-        nickname: Gen1String<STR_LEN>,
+        trainer_name: Gen1StringRaw<STR_LEN>,
+        nickname: Gen1StringRaw<STR_LEN>,
     ) -> Self {
         Self {
             count: 1,
@@ -38,8 +38,8 @@ impl<const STR_LEN: usize> SingleStoredPkm<STR_LEN> {
             species_indexes: [Pk1StoredSpeciesRaw::from_optional_index(None)],
             _header_end: 0,
             box_data: [Pk1BoxRaw::default()],
-            trainer_names: [Gen1String::from_bytes(&[0u8; STR_LEN])],
-            nicknames: [Gen1String::from_bytes(&[0u8; STR_LEN])],
+            trainer_names: [Gen1StringRaw::from_bytes(&[0u8; STR_LEN])],
+            nicknames: [Gen1StringRaw::from_bytes(&[0u8; STR_LEN])],
         }
     }
 
@@ -47,11 +47,11 @@ impl<const STR_LEN: usize> SingleStoredPkm<STR_LEN> {
         self.box_data[0]
     }
 
-    pub const fn trainer_name(&self) -> Gen1String<STR_LEN> {
+    pub const fn trainer_name(&self) -> Gen1StringRaw<STR_LEN> {
         self.trainer_names[0]
     }
 
-    pub const fn nickname(&self) -> Gen1String<STR_LEN> {
+    pub const fn nickname(&self) -> Gen1StringRaw<STR_LEN> {
         self.nicknames[0]
     }
 
@@ -71,8 +71,8 @@ pub type Pk1File<const STR_LEN: usize> = StoredPkmPartyList<1, STR_LEN>;
 impl<const STR_LEN: usize> Pk1File<STR_LEN> {
     pub fn from_box_data(
         box_data: Pk1BoxRaw,
-        trainer_name: Gen1String<STR_LEN>,
-        nickname: Gen1String<STR_LEN>,
+        trainer_name: Gen1StringRaw<STR_LEN>,
+        nickname: Gen1StringRaw<STR_LEN>,
     ) -> Self {
         Self {
             count: 1,
@@ -92,8 +92,8 @@ impl<const STR_LEN: usize> Pk1File<STR_LEN> {
             _header_end: 0,
             box_data: [Pk1BoxRaw::default()],
             party_data: [Pk1PartyRaw::default()],
-            trainer_names: [Gen1String::from_bytes(&[0u8; STR_LEN])],
-            nicknames: [Gen1String::from_bytes(&[0u8; STR_LEN])],
+            trainer_names: [Gen1StringRaw::from_bytes(&[0u8; STR_LEN])],
+            nicknames: [Gen1StringRaw::from_bytes(&[0u8; STR_LEN])],
         }
     }
 
@@ -109,11 +109,11 @@ impl<const STR_LEN: usize> Pk1File<STR_LEN> {
         self.party_data[0]
     }
 
-    pub const fn trainer_name(&self) -> Gen1String<STR_LEN> {
+    pub const fn trainer_name(&self) -> Gen1StringRaw<STR_LEN> {
         self.trainer_names[0]
     }
 
-    pub const fn nickname(&self) -> Gen1String<STR_LEN> {
+    pub const fn nickname(&self) -> Gen1StringRaw<STR_LEN> {
         self.nicknames[0]
     }
 

@@ -1,20 +1,21 @@
 use serde::Serialize;
-#[cfg(feature = "wasm")]
-use wasm_bindgen::prelude::*;
-use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
+use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned, transmute};
 
 use crate::gen1::{STRING_LENGTH_INTL, STRING_LENGTH_JP};
-
-#[derive(Clone, Copy, PartialEq, Eq, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
-#[repr(C)]
-pub struct Gen1String<const LEN: usize = STRING_LENGTH_INTL>([u8; LEN]);
+use crate::strings::GbStringEncoding;
+#[cfg(feature = "randomize")]
+use crate::strings::PeriodType;
 
 const TRAINER_TRADE_CODE: u8 = 0x5D;
 const TRAINER_ENGLISH: &str = "Trainer";
 const PLACEHOLDER_CHAR: char = '\u{FFFD}';
 const STRING_TERMINATOR: u8 = 0x50;
 
-impl<const LEN: usize> Gen1String<LEN> {
+#[derive(Clone, Copy, PartialEq, Eq, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
+#[repr(C)]
+pub struct Gen1StringRaw<const LEN: usize = STRING_LENGTH_INTL>([u8; LEN]);
+
+impl<const LEN: usize> Gen1StringRaw<LEN> {
     pub const fn from_bytes(bytes: &[u8; LEN]) -> Self {
         Self(*bytes)
     }
@@ -23,7 +24,7 @@ impl<const LEN: usize> Gen1String<LEN> {
         &self.0
     }
 
-    pub fn to_string_lossy(self) -> String {
+    pub fn to_string_lossy(self, encoding: GbStringEncoding) -> String {
         if self.0[0] == TRAINER_TRADE_CODE {
             return TRAINER_ENGLISH.to_owned();
         }
@@ -31,50 +32,16 @@ impl<const LEN: usize> Gen1String<LEN> {
         self.0
             .into_iter()
             .take_while(|v| *v != STRING_TERMINATOR)
-            .map(decode_international)
+            .map(|v| encoding.decode(v))
             .map(|o| o.unwrap_or(PLACEHOLDER_CHAR))
             .collect()
     }
 
-    pub fn to_string_lossy_jpn(self) -> String {
-        if self.0[0] == TRAINER_TRADE_CODE {
-            return TRAINER_ENGLISH.to_owned();
-        }
-
-        self.0
-            .into_iter()
-            .take_while(|v| *v != STRING_TERMINATOR)
-            .map(decode_japanese)
-            .map(|o| o.unwrap_or(PLACEHOLDER_CHAR))
-            .collect()
-    }
-
-    pub fn from_string(s: impl ToString) -> Self {
+    pub fn from_string(s: impl ToString, encoding: GbStringEncoding) -> Self {
         let mut encoded = [0u8; LEN];
         let mut next_pos = 0usize;
 
-        let encode = |c: char| encode_international(c, PeriodType::WesternGen1);
-
-        for encoded_byte in s.to_string().chars().filter_map(encode) {
-            encoded[next_pos] = encoded_byte;
-            next_pos += 1;
-            if next_pos >= LEN {
-                break;
-            }
-        }
-
-        if next_pos < LEN {
-            encoded[next_pos] = STRING_TERMINATOR;
-        }
-
-        Self(encoded)
-    }
-
-    pub fn from_string_jpn(s: impl ToString) -> Self {
-        let mut encoded = [0u8; LEN];
-        let mut next_pos = 0usize;
-
-        for encoded_byte in s.to_string().chars().filter_map(encode_japanese) {
+        for encoded_byte in s.to_string().chars().filter_map(|c| encoding.encode(c)) {
             encoded[next_pos] = encoded_byte;
             next_pos += 1;
             if next_pos >= LEN {
@@ -99,7 +66,83 @@ impl<const LEN: usize> Gen1String<LEN> {
     }
 }
 
-impl<const LEN: usize> Serialize for Gen1String<LEN> {
+impl<const LEN: usize> Serialize for Gen1StringRaw<LEN> {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        self.to_string_lossy(GbStringEncoding::International(PeriodType::WesternGen1))
+            .serialize(serializer)
+    }
+}
+
+impl<const LEN: usize> std::fmt::Debug for Gen1StringRaw<LEN> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        use std::fmt::Write;
+
+        let mut byte_string = String::from("0x");
+        for byte in self.0 {
+            write!(byte_string, "{:02X}", byte)?;
+        }
+
+        f.debug_tuple("Gen1StringIntl")
+            .field(&self.to_string_lossy(GbStringEncoding::International(PeriodType::WesternGen1)))
+            .field(&byte_string)
+            .finish()
+    }
+}
+
+#[cfg(feature = "randomize")]
+use pkm_rs_types::randomize::Randomize;
+
+#[cfg(feature = "randomize")]
+impl<const LEN: usize> Randomize for Gen1StringRaw<LEN> {
+    fn randomized<R: rand::Rng>(rng: &mut R) -> Self {
+        use rand::distr::{Alphanumeric, SampleString};
+
+        let utf8: String = Alphanumeric.sample_string(rng, LEN);
+        Self::from_string(
+            &utf8,
+            GbStringEncoding::International(PeriodType::WesternGen1),
+        )
+    }
+}
+
+type Gen1IntlStringRaw = Gen1StringRaw<STRING_LENGTH_INTL>;
+
+#[cfg_attr(feature = "randomize", derive(Randomize))]
+#[derive(Clone, Copy)]
+pub struct Gen1StringIntl(Gen1IntlStringRaw);
+
+const INTL_ENCODING: GbStringEncoding = GbStringEncoding::International(PeriodType::WesternGen1);
+
+impl Gen1StringIntl {
+    pub const fn from_raw(raw: Gen1IntlStringRaw) -> Self {
+        Self(raw)
+    }
+
+    pub fn new(bytes: [u8; STRING_LENGTH_INTL]) -> Self {
+        Self(transmute!(bytes))
+    }
+
+    pub const fn raw(self) -> Gen1IntlStringRaw {
+        self.0
+    }
+
+    pub fn to_string_lossy(self) -> String {
+        self.0.to_string_lossy(INTL_ENCODING)
+    }
+
+    pub fn from_string(s: impl ToString) -> Self {
+        Self(Gen1StringRaw::from_string(s, INTL_ENCODING))
+    }
+
+    pub const fn bytes(&self) -> &[u8] {
+        self.0.bytes()
+    }
+}
+
+impl Serialize for Gen1StringIntl {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
         S: serde::Serializer,
@@ -108,12 +151,12 @@ impl<const LEN: usize> Serialize for Gen1String<LEN> {
     }
 }
 
-impl<const LEN: usize> std::fmt::Debug for Gen1String<LEN> {
+impl std::fmt::Debug for Gen1StringIntl {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         use std::fmt::Write;
 
         let mut byte_string = String::from("0x");
-        for byte in self.0 {
+        for byte in self.0.bytes() {
             write!(byte_string, "{:02X}", byte)?;
         }
 
@@ -124,30 +167,20 @@ impl<const LEN: usize> std::fmt::Debug for Gen1String<LEN> {
     }
 }
 
-#[cfg(feature = "randomize")]
-use pkm_rs_types::randomize::Randomize;
-
-#[cfg(feature = "randomize")]
-impl<const LEN: usize> Randomize for Gen1String<LEN> {
-    fn randomized<R: rand::Rng>(rng: &mut R) -> Self {
-        use rand::distr::{Alphanumeric, SampleString};
-
-        let utf8: String = Alphanumeric.sample_string(rng, LEN);
-        Self::from_string(&utf8)
-    }
-}
-
-pub type Gen1StringIntl = Gen1String<STRING_LENGTH_INTL>;
-pub type Gen1StringJp = Gen1String<STRING_LENGTH_JP>;
+pub type Gen1StringJp = Gen1StringRaw<STRING_LENGTH_JP>;
 
 #[cfg(test)]
 mod tests {
+    use super::*;
 
     const MACHOP_NAME_JPN: &str = "ワンリキー";
 
     #[test]
     fn machop_japanese_name_preserved_after_encode_decode() {
-        let encoded = Gen1StringJp::from_string_jpn(MACHOP_NAME_JPN);
-        assert_eq!(encoded.to_string_lossy_jpn(), MACHOP_NAME_JPN);
+        let encoded = Gen1StringJp::from_string(MACHOP_NAME_JPN, GbStringEncoding::Japanese);
+        assert_eq!(
+            encoded.to_string_lossy(GbStringEncoding::Japanese),
+            MACHOP_NAME_JPN
+        );
     }
 }

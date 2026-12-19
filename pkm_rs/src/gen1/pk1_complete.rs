@@ -2,13 +2,14 @@ use std::hash::{DefaultHasher, Hasher};
 
 use crate::gen1::gen1_pokemon_index::Gen1BoxSlotSpecies;
 use crate::gen1::gen1_save_intl::Gen1SaveIntl;
+use crate::gen1::gen1_string::{Gen1StringIntl, Gen1StringJp};
 use crate::gen1::gen1_zerocopy::{BigEndianU24, MovePpData, MoveSlotZcpy, TypeGen1};
 use crate::gen1::pk1_buffer::Pk1BoxRaw;
 use crate::gen1::pk1_stored::{Pk1File, SingleStoredPkmIntl};
 use crate::gen1::{PK1_BOXDATA_SIZE, PK1_FILE_SIZE_INTL};
 use crate::ohpkm::OhpkmV2;
 use crate::result::{Error, Result, StdResult};
-use crate::strings::{Gen1StringIntl, Gen1StringJp};
+use crate::strings::GbStringEncoding;
 use crate::traits::HasSpeciesAndForm;
 use crate::traits::{IsShiny, PkmBytes};
 
@@ -89,7 +90,9 @@ impl Pk1RegionalData {
 
     pub fn set_nickname_lossy(&mut self, v: &str) {
         match self {
-            Pk1RegionalData::Japan { nickname, .. } => *nickname = Gen1StringJp::from_string(v),
+            Pk1RegionalData::Japan { nickname, .. } => {
+                *nickname = Gen1StringJp::from_string(v, GbStringEncoding::Japanese)
+            }
             Pk1RegionalData::Intl { nickname, .. } => *nickname = Gen1StringIntl::from_string(v),
         }
     }
@@ -97,7 +100,7 @@ impl Pk1RegionalData {
     pub fn set_trainer_name_lossy(&mut self, v: &str) {
         match self {
             Pk1RegionalData::Japan { trainer_name, .. } => {
-                *trainer_name = Gen1StringJp::from_string(v)
+                *trainer_name = Gen1StringJp::from_string(v, GbStringEncoding::Japanese)
             }
             Pk1RegionalData::Intl { trainer_name, .. } => {
                 *trainer_name = Gen1StringIntl::from_string(v)
@@ -138,8 +141,8 @@ impl Pk1Complete {
             evs: mon.box_data().evs(),
             dvs: mon.box_data().dvs(),
             regional_data: Pk1RegionalData::Intl {
-                nickname: mon.nickname(),
-                trainer_name: mon.trainer_name(),
+                nickname: Gen1StringIntl::from_raw(mon.nickname()),
+                trainer_name: Gen1StringIntl::from_raw(mon.trainer_name()),
                 language: Default::default(),
             },
             origin_game: OriginGame::Red,
@@ -159,8 +162,8 @@ impl Pk1Complete {
         match Self::from_stored_unknown_save_intl(mon) {
             Ok(Some(mut pk1)) => {
                 pk1.regional_data = Pk1RegionalData::Intl {
-                    nickname: mon.nickname(),
-                    trainer_name: mon.trainer_name(),
+                    nickname: Gen1StringIntl::from_raw(mon.nickname()),
+                    trainer_name: Gen1StringIntl::from_raw(mon.trainer_name()),
                     language: save.language(),
                 };
                 pk1.origin_game = save.game().unwrap_or(OriginGame::Red);
@@ -223,8 +226,8 @@ impl Pk1Complete {
 
         Ok(SingleStoredPkmIntl::from_box_data(
             box_data,
-            trainer_name,
-            nickname,
+            trainer_name.raw(),
+            nickname.raw(),
         ))
     }
 
@@ -246,7 +249,7 @@ impl Pk1Complete {
             panic!("JAPANESE")
         };
 
-        Pk1File::from_box_data(box_data, trainer_name, nickname)
+        Pk1File::from_box_data(box_data, trainer_name.raw(), nickname.raw())
             .write_to(bytes)
             .map_err(|_| {
                 Error::buffer_size_with_source(
@@ -270,8 +273,11 @@ impl Pk1Complete {
             panic!("JAPANESE")
         };
 
-        let bytes: [u8; PK1_FILE_SIZE_INTL] =
-            transmute!(Pk1File::from_box_data(box_data, trainer_name, nickname));
+        let bytes: [u8; PK1_FILE_SIZE_INTL] = transmute!(Pk1File::from_box_data(
+            box_data,
+            trainer_name.raw(),
+            nickname.raw()
+        ));
 
         Ok(Box::new(bytes))
     }
@@ -298,14 +304,18 @@ impl Pk1Complete {
 
     pub fn nickname_lossy(&self) -> String {
         match self.regional_data {
-            Pk1RegionalData::Japan { nickname, .. } => nickname.to_string_lossy(),
+            Pk1RegionalData::Japan { nickname, .. } => {
+                nickname.to_string_lossy(GbStringEncoding::Japanese)
+            }
             Pk1RegionalData::Intl { nickname, .. } => nickname.to_string_lossy(),
         }
     }
 
     pub fn trainer_name_lossy(&self) -> String {
         match self.regional_data {
-            Pk1RegionalData::Japan { trainer_name, .. } => trainer_name.to_string_lossy(),
+            Pk1RegionalData::Japan { trainer_name, .. } => {
+                trainer_name.to_string_lossy(GbStringEncoding::Japanese)
+            }
             Pk1RegionalData::Intl { trainer_name, .. } => trainer_name.to_string_lossy(),
         }
     }
