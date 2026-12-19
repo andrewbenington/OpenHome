@@ -531,15 +531,15 @@ mod tests {
   use wasm_bindgen_test::wasm_bindgen_test;
   use super::*;
   use crate::rom_hacks::polished_crystal::convert_to_polished_species_and_form;
-  use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_form::PolishedPkmForm;
-  use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies;
-  use crate::rom_hacks::polished_crystal::pkm_data::form::polished_form_index::PolishedFormIndex;
-  use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_species_and_form::PolishedPkmSpeciesAndForm;
+  use pkm_rs_resources::polished_crystal::polished_pkm_form::PolishedPkmForm;
+  use pkm_rs_resources::polished_crystal::polished_pkm_species::PolishedPkmSpecies;
+  use pkm_rs_resources::polished_crystal::form::polished_form_index::PolishedFormIndex;
+  use pkm_rs_resources::polished_crystal::form::polished_pkm_species_and_form::PolishedPkmSpeciesAndForm;
   use crate::traits::{HasSpeciesAndForm, IsShiny};
   use pkm_rs_types::polished_crystal_ivs::{PolishedCrystalIv, PolishedCrystalIvs};
   use pkm_rs_types::BinaryGender::Male;
   use pkm_rs_types::NationalDex;
-  use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_to_global_dex_bimapping::POLISHED_TO_GLOBAL_DEX_BIMAPPING;
+  use pkm_rs_resources::polished_crystal::polished_to_global_dex_bimapping::POLISHED_TO_GLOBAL_DEX_BIMAPPING;
   use crate::tests::save_bytes_from_file;
   // todo!() A UI test case that verifies we can open up a save file, move a single mon within the
   // file, and then close and save it.

@@ -6,11 +6,11 @@ use serde::Serialize;
 use pkm_rs_types::randomize::Randomize;
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::wasm_bindgen;
-use pkm_rs_resources::abilities::AbilityIndexBounded;
-use crate::rom_hacks::polished_crystal::pkm_data::abilities::global_abilities::GlobalAbility;
-use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_pkm_form_to_abilities_mapping::POLISHED_PKM_FORM_TO_ABILITIES_MAPPING;
-use crate::rom_hacks::polished_crystal::pkm_data::abilities::polished_to_global_abilities_bimapping::POLISHED_TO_GLOBAL_ABILITIES_BIMAPPING;
-use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_species_and_form::PolishedPkmSpeciesAndForm;
+use crate::abilities::AbilityIndexBounded;
+use crate::polished_crystal::form::polished_pkm_species_and_form::PolishedPkmSpeciesAndForm;
+use crate::polished_crystal::global_abilities::GlobalAbility;
+use crate::polished_crystal::polished_pkm_form_to_abilities_mapping::POLISHED_PKM_FORM_TO_ABILITIES_MAPPING;
+use crate::polished_crystal::polished_to_global_abilities_bimapping::POLISHED_TO_GLOBAL_ABILITIES_BIMAPPING;
 
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
 #[cfg_attr(feature = "randomize", derive(Randomize))]

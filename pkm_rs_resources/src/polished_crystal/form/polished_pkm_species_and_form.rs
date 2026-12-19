@@ -1,23 +1,20 @@
-use crate::result::MoveErrorSource::NationalIndex;
-use crate::rom_hacks::polished_crystal::pkm_data::form::global_to_polished_form_index_mapping::GLOBAL_TO_POLISHED_FORM_INDEX_MAPPING;
-use crate::rom_hacks::polished_crystal::pkm_data::form::polished_pkm_form::PolishedPkmForm;
-use crate::rom_hacks::polished_crystal::pkm_data::pkm::polished_pkm_species::PolishedPkmSpecies;
-use crate::rom_hacks::polished_crystal::pkm_data::form::polished_species_to_form_mapping::get_form_data;
-use crate::rom_hacks::polished_crystal::pkm_data::form::polished_to_global_form_index_mapping::POLISHED_TO_GLOBAL_FORM_INDEX_MAPPING;
-use crate::rom_hacks::polished_crystal::pkm_data::form::polished_form_index::{
-  NationalFormIndex, PolishedFormIndex,
-};
 use num::ToPrimitive;
-use pkm_rs_resources::species::FormMetadata;
-use pkm_rs_resources::species::SpeciesForm as NationalSpeciesForm;
-use pkm_rs_resources::species::SpeciesMetadata;
-use pkm_rs_resources::species::get_ndex_species_metadata;
+use crate::species::FormMetadata;
+use crate::species::SpeciesForm as NationalSpeciesForm;
+use crate::species::SpeciesMetadata;
+use crate::species::get_ndex_species_metadata;
 use pkm_rs_types::NationalDex;
 
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
 use rand::RngExt;
 use serde::Serialize;
+use crate::polished_crystal::form::global_to_polished_form_index_mapping::GLOBAL_TO_POLISHED_FORM_INDEX_MAPPING;
+use crate::polished_crystal::form::polished_form_index::{NationalFormIndex, PolishedFormIndex};
+use crate::polished_crystal::form::polished_species_to_form_mapping::get_form_data;
+use crate::polished_crystal::form::polished_to_global_form_index_mapping::POLISHED_TO_GLOBAL_FORM_INDEX_MAPPING;
+use crate::polished_crystal::polished_pkm_form::PolishedPkmForm;
+use crate::polished_crystal::polished_pkm_species::PolishedPkmSpecies;
 
 #[derive(Debug, Clone, Copy, Default, Serialize, Eq, PartialEq)]
 #[cfg_attr(feature = "wasm", derive(tsify::Tsify))]
@@ -39,21 +36,21 @@ impl PolishedPkmSpeciesAndForm {
       .unwrap()
   }
 
-  pub(crate) fn get_species_metadata(&self) -> &SpeciesMetadata {
+  pub fn get_species_metadata(&self) -> &SpeciesMetadata {
     get_ndex_species_metadata(NationalDex::from(self.species))
   }
 
-  pub(crate) fn get_form_metadata(&self) -> &FormMetadata {
+  pub fn get_form_metadata(&self) -> &FormMetadata {
     let metadata = self.get_species_metadata();
     let national_form_index =
       convert_to_national_form_index(&self.species, self.get_polished_form_index());
 
     // Unique case if a genderless mon has a regional form:
-    if (national_form_index.0 < 1) {
-      return &metadata.forms[(national_form_index.0) as usize]
+    if national_form_index.0 < 1 {
+      return &metadata.forms[national_form_index.0 as usize]
     }
 
-    if (national_form_index.0 - 1 >= (metadata.forms.len() as u16)) {
+    if national_form_index.0 - 1 >= (metadata.forms.len() as u16) {
       println!("{:?}", national_form_index);
     }
 
@@ -72,7 +69,7 @@ impl PolishedPkmSpeciesAndForm {
     self.form_index
   }
 
-  pub(crate) fn to_nat_dex(&self) -> NationalDex {
+  pub fn to_nat_dex(&self) -> NationalDex {
     NationalDex::from(self.species)
   }
 
@@ -124,10 +121,8 @@ pub fn convert_to_polished_form_index(
   polished_dex: &PolishedPkmSpecies,
   national_form_index: NationalFormIndex,
 ) -> PolishedFormIndex {
-  if (GLOBAL_TO_POLISHED_FORM_INDEX_MAPPING.contains_key(polished_dex) &&
-    GLOBAL_TO_POLISHED_FORM_INDEX_MAPPING[polished_dex].contains_key(&(national_form_index.0))
-
-  ) {
+  if GLOBAL_TO_POLISHED_FORM_INDEX_MAPPING.contains_key(polished_dex) &&
+    GLOBAL_TO_POLISHED_FORM_INDEX_MAPPING[polished_dex].contains_key(&(national_form_index.0)) {
     PolishedFormIndex::from(
       GLOBAL_TO_POLISHED_FORM_INDEX_MAPPING[polished_dex][&(national_form_index.0)],
     )
