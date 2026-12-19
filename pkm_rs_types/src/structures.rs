@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 use arbitrary_int::{u3, u4};
 use chrono::Datelike;
-use num_enum::FromPrimitive;
+use num_enum::{FromPrimitive, IntoPrimitive};
 use serde::{Deserialize, Serialize, Serializer};
 
 use strum_macros::{Display, EnumString};
@@ -980,7 +980,7 @@ impl From<AbilityNumber> for SimpleAbilityNumber {
 
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
 #[cfg_attr(feature = "randomize", derive(Randomize))]
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Display, Serialize, FromPrimitive)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Display, Serialize, FromPrimitive, IntoPrimitive)]
 #[repr(u8)]
 pub enum AbilityNumber {
     #[default]

@@ -1145,7 +1145,7 @@ function monFormatToOriginalDataTag(format: PkmFormat): Option<Tag> {
     case 'PK9Compass':
       return Tag.Pk9Compass
     case 'PK2PolishedCrystal':
-      return Tag.PK2PolishedCrystal;
+      return Tag.Pk2PolishedCrystal;
     case 'COLOPKM':
     case 'XDPKM':
       return undefined
@@ -1161,6 +1161,8 @@ export function originalDataTagToMonFormat(tag: Tag): PkmFormat {
     case Tag.Pk2:
       return 'PK2'
     case Tag.Pk3:
+    case Tag.Pk3Colo:
+    case Tag.Pk3Xd:
       return 'PK3'
     case Tag.Pk4:
       return 'PK4'
@@ -1192,7 +1194,7 @@ export function originalDataTagToMonFormat(tag: Tag): PkmFormat {
       return 'PK3UB'
     case Tag.Pk9Compass:
       return 'PK9Compass'
-    case Tag.PK2PolishedCrystal:
+    case Tag.Pk2PolishedCrystal:
       return 'PK2PolishedCrystal'
     default:
       expectExhaustive(tag, `unrecognized tag: ${tag}`)

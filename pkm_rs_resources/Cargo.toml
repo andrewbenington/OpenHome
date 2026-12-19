@@ -40,3 +40,4 @@ missing_const_for_fn = "warn"
 wasm = ["wasm-bindgen", "js-sys", "serde-wasm-bindgen", "getrandom/wasm_js", "pkm_rs_types/wasm"]
 randomize = ["rand", "pkm_rs_types/randomize"]
 specta = ["dep:specta"]
+rand = ["dep:rand"]

@@ -166,7 +166,7 @@ impl PK2PolishedCrystal {
             ivs,
             dvs: buf.convert_to_dvs(ivs),
             shininess: buf.shininess(),
-            ability: PolishedAbility::get_ability(species_and_form, ability_index),
+            ability: PolishedAbility::get_ability_from_species_and_form(species_and_form, ability_index),
             nature: buf.nature()?,
             shininess_ability_nature_byte: buf.shininess_ability_nature_byte(),
             gender: buf.gender(),

@@ -9,6 +9,7 @@ use wasm_bindgen::prelude::wasm_bindgen;
 use crate::abilities::AbilityIndexBounded;
 use crate::polished_crystal::form::polished_pkm_species_and_form::PolishedPkmSpeciesAndForm;
 use crate::polished_crystal::global_abilities::GlobalAbility;
+use crate::polished_crystal::polished_pkm_form::PolishedPkmForm;
 use crate::polished_crystal::polished_pkm_form_to_abilities_mapping::POLISHED_PKM_FORM_TO_ABILITIES_MAPPING;
 use crate::polished_crystal::polished_to_global_abilities_bimapping::POLISHED_TO_GLOBAL_ABILITIES_BIMAPPING;
 
@@ -184,9 +185,13 @@ impl PolishedAbility {
       "The provided Polished ability index {} was out of bounds!", index.to_string()).as_str())
   }
 
-  pub fn get_ability(species_and_form: PolishedPkmSpeciesAndForm, ability_index : u8) -> PolishedAbility {
+  pub fn get_ability_from_species_and_form(species_and_form: PolishedPkmSpeciesAndForm, ability_index : u8) -> PolishedAbility {
 
     let form_dex = species_and_form.form;
+    Self::get_ability_from_form(&form_dex, ability_index)
+  }
+
+  pub fn get_ability_from_form(form_dex: &PolishedPkmForm, ability_index: u8) -> PolishedAbility {
     POLISHED_PKM_FORM_TO_ABILITIES_MAPPING[&form_dex][ability_index as usize]
   }
 }
