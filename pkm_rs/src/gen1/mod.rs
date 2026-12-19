@@ -6,6 +6,7 @@ mod gen1_zerocopy;
 mod gen1_boxes_intl;
 mod gen1_constants;
 mod gen1_save_intl;
+mod gen1_string;
 #[cfg(feature = "wasm")]
 mod gen1_wasm;
 mod pk1_buffer;
