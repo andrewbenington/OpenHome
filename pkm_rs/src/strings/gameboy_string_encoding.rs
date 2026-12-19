@@ -78,10 +78,12 @@ pub const fn decode_international(key: u8) -> Option<char> {
         195 => Some('ä'),
         196 => Some('ö'),
         197 => Some('ü'),
+
+        // unused characters
         198 => Some('È'),
         199 => Some('É'),
         200 => Some('Ì'),
-        201 => Some('Í'),
+        201 => Some('Í'), // Used in Spanish MANÍA in-game trade: inaccessible from keyboard
         202 => Some('Ñ'),
         203 => Some('Ò'),
         204 => Some('Ó'),
@@ -95,12 +97,12 @@ pub const fn decode_international(key: u8) -> Option<char> {
         212 => Some('ó'),
         213 => Some('ú'),
         224 => Some('’'),
-        225 => Some('ᴘ'),
-        226 => Some('ᴍ'),
+        225 => Some('ᴘ'), /* Pk */
+        226 => Some('ᴍ'), /* Mn */
         227 => Some('-'),
         230 => Some('?'),
         231 => Some('!'),
-        232 => Some('.'),
+        232 => Some('.'), // Alias decimal point to .
         239 => Some('♂'),
         241 => Some('×'),
         242 => Some('.'),
@@ -119,6 +121,236 @@ pub const fn decode_international(key: u8) -> Option<char> {
         255 => Some('9'),
         _ => None,
     }
+}
+
+/*
+ * The Japanese Gen 1/2 character table. Katakana run from 0x80 but omit ヘ
+ * and リ (the games share the hiragana glyphs for them); hiragana follow
+ * from 0xB1. Dakuten/handakuten kana are precomposed glyphs stored at low
+ * code points offset from their plain counterparts:
+ *   katakana + dakuten:    plain byte - 0x80 (ガ 0x05 ... ド 0x13, バ行 0x19-0x1C)
+ *   hiragana + dakuten:    plain byte - 0x90 (が 0x26 ... ど 0x34, ば行 0x3A-0x3E)
+ *   katakana + handakuten: plain byte - 0x59 (パ 0x40 ... ポ 0x43)
+ *   hiragana + handakuten: plain byte - 0x86 (ぱ 0x44 ... ぽ 0x48)
+ * ベ/ペ share the hiragana べ/ぺ glyphs (as ヘ shares へ).
+ */
+
+// Below arrays are named after the difference between each character's array index and its encoded byte (i.e. KATAKANA_19 characters correspond to their array index plus 0x19)
+
+const KATAKANA_80: [char; 49] = [
+    'ア', 'イ', 'ウ', 'エ', 'オ', 'カ', 'キ', 'ク', 'ケ', 'コ', 'サ', 'シ', 'ス', 'セ', 'ソ', 'タ',
+    'チ', 'ツ', 'テ', 'ト', 'ナ', 'ニ', 'ヌ', 'ネ', 'ノ', 'ハ', 'ヒ', 'フ', 'ホ', 'マ', 'ミ', 'ム',
+    'メ', 'モ', 'ヤ', 'ユ', 'ヨ', 'ラ', 'ル', 'レ', 'ロ', 'ワ', 'ヲ', 'ン', 'ッ', 'ャ', 'ュ', 'ョ',
+    'ィ',
+];
+const HIRAGANA_B1: [char; 50] = [
+    'あ', 'い', 'う', 'え', 'お', 'か', 'き', 'く', 'け', 'こ', 'さ', 'し', 'す', 'せ', 'そ', 'た',
+    'ち', 'つ', 'て', 'と', 'な', 'に', 'ぬ', 'ね', 'の', 'は', 'ひ', 'ふ', 'へ', 'ほ', 'ま', 'み',
+    'む', 'め', 'も', 'や', 'ゆ', 'よ', 'ら', 'リ', 'る', 'れ', 'ろ', 'わ', 'を', 'ん', 'っ', 'ゃ',
+    'ゅ', 'ょ',
+];
+const KATAKANA_05: [char; 15] = [
+    'ガ', 'ギ', 'グ', 'ゲ', 'ゴ', 'ザ', 'ジ', 'ズ', 'ゼ', 'ゾ', 'ダ', 'ヂ', 'ヅ', 'デ', 'ド',
+];
+const KATAKANA_19: [char; 4] = ['バ', 'ビ', 'ブ', 'ボ'];
+const KATAKANA_40: [char; 4] = ['パ', 'ピ', 'プ', 'ポ'];
+const HIRAGANA_26: [char; 15] = [
+    'が', 'ぎ', 'ぐ', 'げ', 'ご', 'ざ', 'じ', 'ず', 'ぜ', 'ぞ', 'だ', 'ぢ', 'づ', 'で', 'ど',
+];
+const HIRAGANA_3A: [char; 5] = ['ば', 'び', 'ぶ', 'べ', 'ぼ'];
+const HIRAGANA_44: [char; 5] = ['ぱ', 'ぴ', 'ぷ', 'ぺ', 'ぽ'];
+
+pub const fn decode_japanese(byte: u8) -> Option<char> {
+    Some(match byte {
+        0x05..=0x13 => KATAKANA_05[(byte - 0x05) as usize],
+        0x19..=0x1C => KATAKANA_19[(byte - 0x19) as usize],
+        0x26..=0x34 => HIRAGANA_26[(byte - 0x26) as usize],
+        0x3A..=0x3E => HIRAGANA_3A[(byte - 0x3A) as usize],
+        0x40..=0x43 => KATAKANA_40[(byte - 0x40) as usize],
+        0x44..=0x48 => HIRAGANA_44[(byte - 0x44) as usize],
+
+        0x7F => ' ',
+        0x80..=0xB0 => KATAKANA_80[(byte - 0x80) as usize],
+        0xB1..=0xE2 => HIRAGANA_B1[(byte - 0xB1) as usize],
+        0xE3 => 'ー',
+        0xE9 => 'ァ',
+        0xEA => 'ゥ',
+        0xEB => 'ェ',
+        0xEF => '♂',
+        0xF4 => 'ォ',
+        0xF5 => '♀',
+        0xF6..=0xFF => (b'0' + (byte - 0xF6)) as char,
+
+        _ => return None,
+    })
+}
+
+pub const fn encode_japanese(v: char) -> Option<u8> {
+    Some(match v {
+        ' ' => 0x7F,
+        'ー' => 0xE3,
+        'ァ' => 0xE9,
+        'ゥ' => 0xEA,
+        'ェ' => 0xEB,
+        '♂' => 0xEF,
+        'ォ' => 0xF4,
+        '♀' => 0xF5,
+        '0'..='9' => 0xF6 + (v as u8 - b'0'),
+
+        'ア' => 0x80,
+        'イ' => 0x81,
+        'ウ' => 0x82,
+        'エ' => 0x83,
+        'オ' => 0x84,
+        'カ' => 0x85,
+        'キ' => 0x86,
+        'ク' => 0x87,
+        'ケ' => 0x88,
+        'コ' => 0x89,
+        'サ' => 0x8A,
+        'シ' => 0x8B,
+        'ス' => 0x8C,
+        'セ' => 0x8D,
+        'ソ' => 0x8E,
+        'タ' => 0x8F,
+        'チ' => 0x90,
+        'ツ' => 0x91,
+        'テ' => 0x92,
+        'ト' => 0x93,
+        'ナ' => 0x94,
+        'ニ' => 0x95,
+        'ヌ' => 0x96,
+        'ネ' => 0x97,
+        'ノ' => 0x98,
+        'ハ' => 0x99,
+        'ヒ' => 0x9A,
+        'フ' => 0x9B,
+        'ホ' => 0x9C,
+        'マ' => 0x9D,
+        'ミ' => 0x9E,
+        'ム' => 0x9F,
+        'メ' => 0xA0,
+        'モ' => 0xA1,
+        'ヤ' => 0xA2,
+        'ユ' => 0xA3,
+        'ヨ' => 0xA4,
+        'ラ' => 0xA5,
+        'ル' => 0xA6,
+        'レ' => 0xA7,
+        'ロ' => 0xA8,
+        'ワ' => 0xA9,
+        'ヲ' => 0xAA,
+        'ン' => 0xAB,
+        'ッ' => 0xAC,
+        'ャ' => 0xAD,
+        'ュ' => 0xAE,
+        'ョ' => 0xAF,
+        'ィ' => 0xB0,
+
+        'あ' => 0xB1,
+        'い' => 0xB2,
+        'う' => 0xB3,
+        'え' => 0xB4,
+        'お' => 0xB5,
+        'か' => 0xB6,
+        'き' => 0xB7,
+        'く' => 0xB8,
+        'け' => 0xB9,
+        'こ' => 0xBA,
+        'さ' => 0xBB,
+        'し' => 0xBC,
+        'す' => 0xBD,
+        'せ' => 0xBE,
+        'そ' => 0xBF,
+        'た' => 0xC0,
+        'ち' => 0xC1,
+        'つ' => 0xC2,
+        'て' => 0xC3,
+        'と' => 0xC4,
+        'な' => 0xC5,
+        'に' => 0xC6,
+        'ぬ' => 0xC7,
+        'ね' => 0xC8,
+        'の' => 0xC9,
+        'は' => 0xCA,
+        'ひ' => 0xCB,
+        'ふ' => 0xCC,
+        'へ' | 'ヘ' => 0xCD,
+        'ほ' => 0xCE,
+        'ま' => 0xCF,
+        'み' => 0xD0,
+        'む' => 0xD1,
+        'め' => 0xD2,
+        'も' => 0xD3,
+        'や' => 0xD4,
+        'ゆ' => 0xD5,
+        'よ' => 0xD6,
+        'ら' => 0xD7,
+        'リ' | 'り' => 0xD8,
+        'る' => 0xD9,
+        'れ' => 0xDA,
+        'ろ' => 0xDB,
+        'わ' => 0xDC,
+        'を' => 0xDD,
+        'ん' => 0xDE,
+        'っ' => 0xDF,
+        'ゃ' => 0xE0,
+        'ゅ' => 0xE1,
+        'ょ' => 0xE2,
+
+        'ガ' => 0x05,
+        'ギ' => 0x06,
+        'グ' => 0x07,
+        'ゲ' => 0x08,
+        'ゴ' => 0x09,
+        'ザ' => 0x0A,
+        'ジ' => 0x0B,
+        'ズ' => 0x0C,
+        'ゼ' => 0x0D,
+        'ゾ' => 0x0E,
+        'ダ' => 0x0F,
+        'ヂ' => 0x10,
+        'ヅ' => 0x11,
+        'デ' => 0x12,
+        'ド' => 0x13,
+        'バ' => 0x19,
+        'ビ' => 0x1A,
+        'ブ' => 0x1B,
+        'ボ' => 0x1C, // ベ is below
+
+        'が' => 0x26,
+        'ぎ' => 0x27,
+        'ぐ' => 0x28,
+        'げ' => 0x29,
+        'ご' => 0x2A,
+        'ざ' => 0x2B,
+        'じ' => 0x2C,
+        'ず' => 0x2D,
+        'ぜ' => 0x2E,
+        'ぞ' => 0x2F,
+        'だ' => 0x30,
+        'ぢ' => 0x31,
+        'づ' => 0x32,
+        'で' => 0x33,
+        'ど' => 0x34,
+        'ば' => 0x3A,
+        'び' => 0x3B,
+        'ぶ' => 0x3C,
+        'べ' | 'ベ' => 0x3D,
+        'ぼ' => 0x3E,
+
+        'パ' => 0x40,
+        'ピ' => 0x41,
+        'プ' => 0x42,
+        'ポ' => 0x43, // ペ is below
+        'ぱ' => 0x44,
+        'ぴ' => 0x45,
+        'ぷ' => 0x46,
+        'ぺ' | 'ペ' => 0x47,
+        'ぽ' => 0x48,
+
+        _ => return None,
+    })
 }
 
 pub enum PeriodType {
@@ -275,6 +507,19 @@ impl<const LEN: usize> Gen1String<LEN> {
             .collect()
     }
 
+    pub fn to_string_lossy_jpn(self) -> String {
+        if self.0[0] == TRAINER_TRADE_CODE {
+            return TRAINER_ENGLISH.to_owned();
+        }
+
+        self.0
+            .into_iter()
+            .take_while(|v| *v != STRING_TERMINATOR)
+            .map(decode_japanese)
+            .map(|o| o.unwrap_or(PLACEHOLDER_CHAR))
+            .collect()
+    }
+
     pub fn from_string(s: impl ToString) -> Self {
         let mut encoded = [0u8; LEN];
         let mut next_pos = 0usize;
@@ -282,6 +527,25 @@ impl<const LEN: usize> Gen1String<LEN> {
         let encode = |c: char| encode_international(c, PeriodType::WesternGen1);
 
         for encoded_byte in s.to_string().chars().filter_map(encode) {
+            encoded[next_pos] = encoded_byte;
+            next_pos += 1;
+            if next_pos >= LEN {
+                break;
+            }
+        }
+
+        if next_pos < LEN {
+            encoded[next_pos] = STRING_TERMINATOR;
+        }
+
+        Self(encoded)
+    }
+
+    pub fn from_string_jpn(s: impl ToString) -> Self {
+        let mut encoded = [0u8; LEN];
+        let mut next_pos = 0usize;
+
+        for encoded_byte in s.to_string().chars().filter_map(encode_japanese) {
             encoded[next_pos] = encoded_byte;
             next_pos += 1;
             if next_pos >= LEN {
@@ -366,4 +630,31 @@ pub fn encode_gen1_string_international(character: char) -> Option<u8> {
 #[allow(clippy::missing_const_for_fn)]
 pub fn encode_gen2_string_international(character: char) -> Option<u8> {
     encode_international(character, PeriodType::Standard)
+}
+
+#[cfg(feature = "wasm")]
+#[wasm_bindgen(js_name = decodeGbStringJapanese)]
+#[allow(clippy::missing_const_for_fn)]
+pub fn decode_gb_string_japanese(byte: u8) -> Option<char> {
+    decode_japanese(byte)
+}
+
+#[cfg(feature = "wasm")]
+#[wasm_bindgen(js_name = encodeGbStringJapanese)]
+#[allow(clippy::missing_const_for_fn)]
+pub fn encode_gb_string_japanese(character: char) -> Option<u8> {
+    encode_japanese(character)
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::strings::Gen1StringJp;
+
+    const MACHOP_NAME_JPN: &str = "ワンリキー";
+
+    #[test]
+    fn machop_japanese_name_preserved_after_encode_decode() {
+        let encoded = Gen1StringJp::from_string_jpn(MACHOP_NAME_JPN);
+        assert_eq!(encoded.to_string_lossy_jpn(), MACHOP_NAME_JPN);
+    }
 }
