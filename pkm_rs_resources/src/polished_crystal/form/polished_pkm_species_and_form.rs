@@ -7,6 +7,8 @@ use pkm_rs_types::NationalDex;
 
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
+
+#[cfg(feature = "randomize")]
 use rand::RngExt;
 use serde::Serialize;
 use crate::polished_crystal::form::global_to_polished_form_index_mapping::GLOBAL_TO_POLISHED_FORM_INDEX_MAPPING;

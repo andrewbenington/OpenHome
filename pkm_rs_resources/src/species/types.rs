@@ -1,3 +1,4 @@
+use std::num::NonZeroU16;
 use crate::ExpectLog;
 #[cfg(feature = "wasm")]
 use crate::levelup::LevelupLearnsetMove;
@@ -31,7 +32,13 @@ use pkm_rs_types::{JsResult, Stat};
 use tsify::Ts;
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
+use crate::polished_crystal::form::polished_form_index::NationalFormIndex;
+use crate::polished_crystal::form::polished_pkm_species_and_form::convert_to_polished_form_index;
+use crate::polished_crystal::form::polished_species_to_form_mapping::get_form_data;
+use crate::polished_crystal::global_abilities::GlobalAbility;
 use crate::polished_crystal::polished_abilities::PolishedAbility;
+use crate::polished_crystal::polished_pkm_form::PolishedPkmForm;
+use crate::polished_crystal::polished_pkm_species::PolishedPkmSpecies;
 
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
 #[derive(Debug, Default, PartialEq, Eq, Clone, Copy, EnumString, Display, Serialize)]
@@ -520,9 +527,18 @@ impl FormMetadata {
 
     #[wasm_bindgen(js_name = abilityByNumGen2PolishedCrystal)]
     pub fn ability_by_num_pk2_polished_crystal(&self, ability_num: AbilityNumber) -> AbilityIndexWasm {
+        let nat_dex = NationalDex::try_from(Into::<u16>::into(self.national_dex)).unwrap();
 
+        let polished_species = PolishedPkmSpecies::from(nat_dex);
 
-        self.get_ability(ability_num).into()
+        let polished_form = convert_to_polished_form_index(&polished_species, NationalFormIndex::from(self.form_index));
+
+        let form_data = get_form_data(&polished_species, polished_form);
+
+        let polished_ability = PolishedAbility::get_ability_from_form(&form_data, Into::<u8>::into(ability_num) / 2u8);
+
+        let value_as_u16 : u16 = polished_ability.to_global_ability_index().into();
+        AbilityIndexWasm::new(value_as_u16).unwrap()
     }
 
 
