@@ -25,11 +25,10 @@ use crate::ohpkm::data_sections::ScarletVioletData;
 use crate::ohpkm::data_sections::SwordShieldData;
 use crate::ohpkm::data_sections::pkm_bytes::StoredPkmBytes;
 use crate::result::Result;
-use crate::traits::Pkm;
 
 use super::data_sections::{Gen67Data, MainDataV2};
 
-pub trait OhpkmConvert: Pkm {
+pub trait OhpkmConvert: Sized {
     fn to_main_data(&self) -> MainDataV2;
 
     fn to_gameboy_data(&self) -> Option<GameboyData> {

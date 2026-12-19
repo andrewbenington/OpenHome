@@ -9,7 +9,6 @@ use crate::gen1::pk1_stored::{Pk1File, SingleStoredPkmIntl};
 use crate::gen1::{PK1_BOXDATA_SIZE, PK1_FILE_SIZE_INTL};
 use crate::ohpkm::OhpkmV2;
 use crate::result::{Error, Result, StdResult};
-use crate::strings::GbStringEncoding;
 use crate::traits::HasSpeciesAndForm;
 use crate::traits::{IsShiny, PkmBytes};
 
@@ -90,9 +89,7 @@ impl Pk1RegionalData {
 
     pub fn set_nickname_lossy(&mut self, v: &str) {
         match self {
-            Pk1RegionalData::Japan { nickname, .. } => {
-                *nickname = Gen1StringJp::from_string(v, GbStringEncoding::Japanese)
-            }
+            Pk1RegionalData::Japan { nickname, .. } => *nickname = Gen1StringJp::from_string(v),
             Pk1RegionalData::Intl { nickname, .. } => *nickname = Gen1StringIntl::from_string(v),
         }
     }
@@ -100,7 +97,7 @@ impl Pk1RegionalData {
     pub fn set_trainer_name_lossy(&mut self, v: &str) {
         match self {
             Pk1RegionalData::Japan { trainer_name, .. } => {
-                *trainer_name = Gen1StringJp::from_string(v, GbStringEncoding::Japanese)
+                *trainer_name = Gen1StringJp::from_string(v)
             }
             Pk1RegionalData::Intl { trainer_name, .. } => {
                 *trainer_name = Gen1StringIntl::from_string(v)
@@ -215,13 +212,20 @@ impl Pk1Complete {
 
     pub fn to_stored_intl(&self) -> Result<SingleStoredPkmIntl> {
         let box_data = Pk1BoxRaw::try_from(self)?;
-        let Pk1RegionalData::Intl {
-            nickname,
-            trainer_name,
-            language,
-        } = self.regional_data
-        else {
-            panic!("JAPANESE")
+
+        let (nickname, trainer_name) = match self.regional_data {
+            Pk1RegionalData::Japan {
+                nickname,
+                trainer_name,
+            } => (
+                Gen1StringIntl::from_string(nickname),
+                Gen1StringIntl::from_string(trainer_name),
+            ),
+            Pk1RegionalData::Intl {
+                nickname,
+                trainer_name,
+                ..
+            } => (nickname, trainer_name),
         };
 
         Ok(SingleStoredPkmIntl::from_box_data(
@@ -240,13 +244,19 @@ impl Pk1Complete {
 
     pub fn write_to_file_bytes_intl(&self, bytes: &mut [u8]) -> Result<()> {
         let box_data = Pk1BoxRaw::try_from(self)?;
-        let Pk1RegionalData::Intl {
-            nickname,
-            trainer_name,
-            language,
-        } = self.regional_data
-        else {
-            panic!("JAPANESE")
+        let (nickname, trainer_name) = match self.regional_data {
+            Pk1RegionalData::Japan {
+                nickname,
+                trainer_name,
+            } => (
+                Gen1StringIntl::from_string(nickname),
+                Gen1StringIntl::from_string(trainer_name),
+            ),
+            Pk1RegionalData::Intl {
+                nickname,
+                trainer_name,
+                ..
+            } => (nickname, trainer_name),
         };
 
         Pk1File::from_box_data(box_data, trainer_name.raw(), nickname.raw())
@@ -304,18 +314,14 @@ impl Pk1Complete {
 
     pub fn nickname_lossy(&self) -> String {
         match self.regional_data {
-            Pk1RegionalData::Japan { nickname, .. } => {
-                nickname.to_string_lossy(GbStringEncoding::Japanese)
-            }
+            Pk1RegionalData::Japan { nickname, .. } => nickname.to_string_lossy(),
             Pk1RegionalData::Intl { nickname, .. } => nickname.to_string_lossy(),
         }
     }
 
     pub fn trainer_name_lossy(&self) -> String {
         match self.regional_data {
-            Pk1RegionalData::Japan { trainer_name, .. } => {
-                trainer_name.to_string_lossy(GbStringEncoding::Japanese)
-            }
+            Pk1RegionalData::Japan { trainer_name, .. } => trainer_name.to_string_lossy(),
             Pk1RegionalData::Intl { trainer_name, .. } => trainer_name.to_string_lossy(),
         }
     }

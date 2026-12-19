@@ -480,14 +480,14 @@ pub enum GbStringEncoding {
 }
 
 impl GbStringEncoding {
-    pub fn decode(self, byte: u8) -> Option<char> {
+    pub const fn decode(self, byte: u8) -> Option<char> {
         match self {
             Self::Japanese => decode_japanese(byte),
             Self::International(..) => decode_international(byte),
         }
     }
 
-    pub fn encode(self, c: char) -> Option<u8> {
+    pub const fn encode(self, c: char) -> Option<u8> {
         match self {
             Self::Japanese => encode_japanese(c),
             Self::International(period_type) => encode_international(c, period_type),

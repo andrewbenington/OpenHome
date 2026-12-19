@@ -18,7 +18,6 @@ use crate::ohpkm::OhpkmV2;
 use crate::ohpkm::data_sections::GameboyData;
 use crate::ohpkm::data_sections::pkm_bytes::{StoredPkmBytes, copy_to_sized_array_pk1};
 use crate::result::{Error, Result};
-use crate::strings::GbStringEncoding;
 use crate::traits::IsShiny;
 use crate::{format::PkmFormat, traits::HasSpeciesAndForm};
 
@@ -163,12 +162,9 @@ impl OhpkmConvert for Pk1Complete {
                 {
                     nickname
                 } else {
-                    Gen1StringJp::from_string(ohpkm.nickname(), GbStringEncoding::Japanese)
+                    Gen1StringJp::from_string(ohpkm.nickname())
                 },
-                trainer_name: Gen1StringJp::from_string(
-                    ohpkm.trainer_name(),
-                    GbStringEncoding::Japanese,
-                ),
+                trainer_name: Gen1StringJp::from_string(ohpkm.trainer_name()),
             },
             _ => Pk1RegionalData::Intl {
                 nickname: if let Some(original) = original_pk1_data
