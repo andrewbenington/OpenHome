@@ -41,7 +41,7 @@ impl OhpkmConvert for Pk3 {
 
         let is_nicknamed = !species_name.eq_ignore_ascii_case(&self.nickname.to_string());
 
-        // If the pokémon is not nicknamed, use species name to avoid ALL CAPS NAME
+        // If the Pokémon is not nicknamed, use species name to avoid ALL CAPS NAME
         let adjusted_nickname: String = if is_nicknamed {
             self.nickname.convert_to_string()
         } else {

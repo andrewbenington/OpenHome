@@ -63,6 +63,10 @@ pub const fn pid_upper_lower(pid: u32) -> (u16, u16) {
     (((pid >> 16) & 0xffff) as u16, (pid & 0xffff) as u16)
 }
 
+pub const fn extract_shininess_from_byte_polished_crystal(shiny_byte : u8) -> bool {
+    (shiny_byte >> 7) == 1
+}
+
 pub const fn shiny_xor_value(pid: u32, trainer_id: u16, secret_id: u16) -> u16 {
     let (pid_upper, pid_lower) = pid_upper_lower(pid);
     pid_upper ^ pid_lower ^ trainer_id ^ secret_id
@@ -79,6 +83,13 @@ macro_rules! read_u16_le {
 }
 
 #[macro_export]
+macro_rules! read_u16_be {
+    ($bytes:expr, $start:expr) => {
+        u16::from_be_bytes([$bytes[$start], $bytes[$start + 1]])
+    };
+}
+
+#[macro_export]
 macro_rules! read_u32_le {
     ($bytes:expr, $start:expr) => {
         u32::from_le_bytes([
@@ -86,6 +97,18 @@ macro_rules! read_u32_le {
             $bytes[$start + 1],
             $bytes[$start + 2],
             $bytes[$start + 3],
+        ])
+    };
+}
+
+#[macro_export]
+macro_rules! read_u24_be {
+    ($bytes:expr, $start:expr) => {
+        u32::from_be_bytes([
+            0,
+            $bytes[$start],
+            $bytes[$start + 1],
+            $bytes[$start + 2],
         ])
     };
 }

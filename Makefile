@@ -137,6 +137,16 @@ generate: gen-tauri-commands
 	@pnpm generate
 	@pnpm wasm-compile-dev
 
+.PHONY: gen-wasm
+gen-wasm:
+	@node generate/gen_abilities.ts
+	@node generate/gen_items.ts
+	@node generate/gen_moves.ts
+	@node generate/gen_polished_crystal_move_mapping.ts
+	@node generate/gen_species_data.ts
+	@node generate/gen_megas.ts
+	@cd pkm_rs_resources && cargo fmt
+
 .PHONY: gen-tauri-commands
 gen-tauri-commands:
 	@cargo test --package OpenHome --lib -- tests::export_typescript_bindings --exact --nocapture --include-ignored

@@ -26,6 +26,7 @@ import { MonDisplayState } from '@openhome-ui/hooks/monDisplay'
 import { SaveViewMode } from '@openhome-ui/saves/util'
 import { updateStyleForUiScale } from '@openhome-ui/util/style'
 import { Dispatch, Reducer, createContext } from 'react'
+import {Gen2PolishedCrystalSave} from "@openhome-core/save/rom_hacks/polished_crystal/Gen2PolishedCrystalSave.ts";
 
 const ScarletViolet = ScarletVioletSave
 
@@ -49,7 +50,7 @@ export const OFFICIAL_SAVE_TYPES: SAVClass<OfficialSAV>[] = [
   ScarletViolet,
   LegendsZaSave,
 ]
-export const EXTRA_SAVE_TYPES = [G3RRSAV, G3UBSAV, G8LumiSAV, CompassSave]
+export const EXTRA_SAVE_TYPES = [G3RRSAV, G3UBSAV, G8LumiSAV, CompassSave, Gen2PolishedCrystalSave]
 
 export function isOfficialSaveType(save: SAV) {
   return (OFFICIAL_SAVE_TYPES as SAVClass[]).includes(saveClassOf(save))
