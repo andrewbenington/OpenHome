@@ -162,7 +162,7 @@ impl OhpkmConvert for Pk1Complete {
                 {
                     nickname
                 } else {
-                    Gen1StringJp::from_string(ohpkm.nickname())
+                    Gen1StringJp::from_string(converter.nickname(ohpkm))
                 },
                 trainer_name: Gen1StringJp::from_string(ohpkm.trainer_name()),
             },
@@ -173,7 +173,7 @@ impl OhpkmConvert for Pk1Complete {
                 {
                     nickname
                 } else {
-                    Gen1StringIntl::from_string(ohpkm.nickname())
+                    Gen1StringIntl::from_string(converter.nickname(ohpkm))
                 },
                 trainer_name: Gen1StringIntl::from_string(ohpkm.trainer_name()),
                 language,
@@ -216,7 +216,9 @@ impl OhpkmConvert for Pk1Complete {
 mod tests {
     use std::path::PathBuf;
 
+    use crate::convert_strategy::{ConvertStrategy, NicknameCapitalization};
     use crate::gen1::{Pk1Complete, Pk1SingleListIntl};
+    use crate::ohpkm::OhpkmV2;
     use crate::ohpkm::convert::OhpkmConvert;
     use crate::tests::{self, TestResult};
 
@@ -245,6 +247,24 @@ mod tests {
             clef1_pk1.to_main_data().personality_value,
             clef2_pk1.to_main_data().personality_value
         );
+
+        Ok(())
+    }
+
+    #[test]
+    fn pk1_from_ohpkm_nickname_all_caps_if_unnicknamed() -> TestResult<()> {
+        let path = PathBuf::from("ohpkm").join("slowbro.ohpkm");
+        let ohpkm = tests::pkm_from_file::<OhpkmV2>(&path)?.0;
+
+        let pk1 = Pk1Complete::from_ohpkm(
+            &ohpkm,
+            ConvertStrategy {
+                nickname_capitalization: NicknameCapitalization::GameDefault,
+                ..Default::default()
+            },
+        )?;
+
+        assert_eq!(pk1.nickname_lossy(), "SLOWBRO");
 
         Ok(())
     }

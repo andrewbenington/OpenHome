@@ -9,9 +9,6 @@ use crate::util;
 
 use pkm_rs_types::{NationalDex, read_u16_le};
 
-#[cfg(feature = "wasm")]
-use wasm_bindgen::prelude::*;
-
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 #[repr(u32)]
 pub enum SaveOffsets {
@@ -48,7 +45,6 @@ pub const CHECKSUM_OFFSET: usize = SaveOffsets::Checksum as usize;
 pub const CHECKSUM_RANGE_START: usize = SaveOffsets::TrainerName as usize;
 pub const CHECKSUM_RANGE_END: usize = CHECKSUM_OFFSET;
 
-#[cfg_attr(feature = "wasm", wasm_bindgen(js_name = Gen1SaveIntlRust))]
 #[derive(Debug, Clone)]
 pub struct Gen1SaveBytes {
     inner: Vec<u8>,

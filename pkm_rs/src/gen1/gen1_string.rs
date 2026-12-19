@@ -5,7 +5,6 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned, transmut
 
 use crate::gen1::{STRING_LENGTH_INTL, STRING_LENGTH_JP};
 use crate::strings::GbStringEncoding;
-#[cfg(feature = "randomize")]
 use crate::strings::PeriodType;
 
 const TRAINER_TRADE_CODE: u8 = 0x5D;
