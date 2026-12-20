@@ -5,9 +5,10 @@
 use std::collections::BTreeMap;
 use std::ops::{Deref, DerefMut};
 
-use super::{BOX_NAME_LENGTH, BOX_SLOTS, BoxName, Pk8};
+use super::{BOX_SLOTS, Pk8};
 use crate::encryption::swish_crypto::{self, NumericBlock, ObjectBlock, SwishBlocks};
-use crate::gen8_swsh_bdsp::swsh::{BoxIndex, BoxSlot};
+use crate::gen8::swsh::{BoxIndex, BoxSlot};
+use crate::gen8::{BOX_NAME_LENGTH, BoxName};
 use crate::items::{ItemDataTs, SwshItemPouch, SwshItemStorage};
 use crate::result::{Error, Result, StdResult};
 use crate::traits::PkmBytes;

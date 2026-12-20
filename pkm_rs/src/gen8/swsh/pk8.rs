@@ -1,6 +1,7 @@
-use super::super::pk8_pb8_buffer::{Pk8Pb8Buffer, Pk8Pb8BufferMut};
-use super::{Gen8AbilityIndex, Pk8SpeciesAndForm};
+use super::Pk8SpeciesAndForm;
 use crate::checksum::{Checksum, RefreshChecksum};
+use crate::gen8::Gen8AbilityIndex;
+use crate::gen8::pk8_pb8_buffer::{Pk8Pb8Buffer, Pk8Pb8BufferMut};
 use crate::result::{Error, Result};
 use crate::traits::ModernEvs;
 use crate::traits::{HasSpeciesAndForm, PkmBytes};
@@ -645,8 +646,8 @@ mod tests {
 
     use crate::checksum::Checksum;
     use crate::convert_strategy::ConvertStrategy;
-    use crate::gen8_swsh_bdsp::pk8_pb8_buffer::Pk8Pb8Buffer;
-    use crate::gen8_swsh_bdsp::swsh::Pk8;
+    use crate::gen8::pk8_pb8_buffer::Pk8Pb8Buffer;
+    use crate::gen8::swsh::Pk8;
     use crate::ohpkm::{OhpkmConvert, OhpkmV2};
 
     #[cfg(feature = "randomize")]

@@ -14,7 +14,7 @@ use crate::ohpkm::data_sections::{PluginData, ScarletVioletData};
 use crate::ohpkm::id::OpenHomeId;
 use crate::result::{Error, Result};
 use crate::traits::HasSpeciesAndForm;
-use crate::{PluginIdentifier, gen8_swsh_bdsp};
+use crate::{PluginIdentifier, gen8};
 
 impl OhpkmConvert for Pk9 {
     fn to_main_data(&self) -> ohpkm::data_sections::MainDataV2 {
@@ -228,7 +228,7 @@ impl OhpkmConvert for Pk9 {
     fn bytes_to_stored(bytes: &[u8]) -> Result<StoredPkmBytes> {
         Box::new(bytes.as_array().ok_or(Error::buffer_size_with_source(
             "Pk9::OhpkmConvert::bytes_to_stored",
-            gen8_swsh_bdsp::swsh::PKM_DATA_SIZE,
+            gen8::swsh::PKM_DATA_SIZE,
             bytes.len(),
         )))
         .copied()
@@ -261,7 +261,7 @@ impl OhpkmConvert for CompassPk9 {
             .as_array()
             .ok_or(Error::buffer_size_with_source(
                 "CompassPk9::OhpkmConvert::bytes_to_stored",
-                gen8_swsh_bdsp::swsh::PKM_DATA_SIZE,
+                gen8::swsh::PKM_DATA_SIZE,
                 bytes.len(),
             ))
             .copied()

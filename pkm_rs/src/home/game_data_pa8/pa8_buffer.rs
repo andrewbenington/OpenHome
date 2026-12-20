@@ -1,6 +1,6 @@
 use super::MOVE_FLAG_BYTE_LENGTH;
 use crate::bytes::{AsBytes, AsBytesMut};
-use crate::gen8_swsh_bdsp::swsh::Gen8AbilityIndex;
+use crate::gen8::Gen8AbilityIndex;
 use crate::result::Result;
 use crate::util;
 use arrayref::array_ref;

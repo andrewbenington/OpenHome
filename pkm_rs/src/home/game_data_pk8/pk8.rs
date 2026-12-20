@@ -1,6 +1,6 @@
 use super::PkhPk8Buffer;
 use super::pk8_buffer::PkhPk8BufferMut;
-use crate::gen8_swsh_bdsp::swsh::Gen8AbilityIndex;
+use crate::gen8::Gen8AbilityIndex;
 use crate::result::{Error, Result};
 
 use pkm_rs_resources::abilities::{AbilityIndexBounded, AbilityIndexWasm};

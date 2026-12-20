@@ -1,10 +1,11 @@
-use super::swsh::{Gen8AbilityIndex, Pk8SpeciesAndForm};
+use super::Gen8AbilityIndex;
+use super::swsh::Pk8SpeciesAndForm;
 use crate::bytes::{AsBytes, AsBytesMut};
 use crate::checksum::{Checksum, ChecksumU16Le, RefreshChecksum};
 use crate::encryption::BlockCrypto;
 use crate::result::{Error, Result};
 use crate::traits::OhpkmByte;
-use crate::{gen8_swsh_bdsp, util};
+use crate::{gen8, util};
 use arbitrary_int::{u3, u7};
 use pkm_rs_resources::abilities::AbilityIndexWasm;
 use pkm_rs_resources::ball::Ball;
@@ -117,7 +118,7 @@ pub struct Pk8Pb8Buffer<S: AsRef<[u8]>>(S);
 
 impl<'a> Pk8Pb8Buffer<&'a [u8]> {
     pub fn new(span: &'a [u8]) -> Self {
-        assert_eq!(span.len(), gen8_swsh_bdsp::swsh::PKM_DATA_SIZE);
+        assert_eq!(span.len(), gen8::swsh::PKM_DATA_SIZE);
         Self(span)
     }
 }
@@ -128,7 +129,7 @@ impl<'a> Pk8Pb8Buffer<&'a [u8]> {
 
 impl<'a> Pk8Pb8Buffer<&'a mut [u8]> {
     pub fn new_mut(span: &'a mut [u8]) -> Self {
-        assert_eq!(span.len(), gen8_swsh_bdsp::swsh::PKM_DATA_SIZE);
+        assert_eq!(span.len(), gen8::swsh::PKM_DATA_SIZE);
         Self(span)
     }
 }
@@ -338,7 +339,7 @@ impl<S: AsRef<[u8]>> Pk8Pb8Buffer<S> {
         self.get_array(Offset::RibbonsB)
     }
 
-    pub fn ribbons(&self) -> ModernRibbonSet<14, { super::swsh::MAX_RIBBON_SWSH }> {
+    pub fn ribbons(&self) -> ModernRibbonSet<14, { super::MAX_RIBBON_SWSH_BDSP }> {
         let mut combined = [0u8; 14];
         combined[..8].copy_from_slice(&self.ribbons_a_raw());
         combined[8..14].copy_from_slice(&self.ribbons_b_raw());
@@ -783,7 +784,7 @@ impl<S: AsRef<[u8]> + AsMut<[u8]>> Pk8Pb8Buffer<S> {
         self.set_array(Offset::RibbonsB, v);
     }
 
-    pub fn set_ribbons(&mut self, v: ModernRibbonSet<14, { super::swsh::MAX_RIBBON_SWSH }>) {
+    pub fn set_ribbons(&mut self, v: ModernRibbonSet<14, { super::MAX_RIBBON_SWSH_BDSP }>) {
         let bytes = v.to_bytes();
         let mut a = [0u8; 8];
         let mut b = [0u8; 6];

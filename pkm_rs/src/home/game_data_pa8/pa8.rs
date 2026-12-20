@@ -1,7 +1,7 @@
 use super::MOVE_FLAG_BYTE_LENGTH;
 use super::PkhPa8Buffer;
 use super::pa8_buffer::PkhPa8BufferMut;
-use crate::gen8_swsh_bdsp::swsh::Gen8AbilityIndex;
+use crate::gen8::Gen8AbilityIndex;
 use crate::result::{Error, Result};
 
 use pkm_rs_resources::abilities::AbilityIndexBounded;

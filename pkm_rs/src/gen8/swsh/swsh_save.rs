@@ -2,12 +2,13 @@
 use std::collections::BTreeMap;
 
 use super::swsh_save_blocks::{BoxBlock, MyStatusBlock, SwordShieldBlocks};
-use super::{BOX_COLS, BOX_ROWS, BoxName, MAX_BOX_COUNT, Pk8, Pk8Pb8Buffer};
+use super::{BOX_COLS, BOX_ROWS, MAX_BOX_COUNT, Pk8, Pk8Pb8Buffer};
 use crate::checksum::RefreshChecksum;
 use crate::convert_strategy::ConvertStrategy;
 use crate::encryption::swish_crypto;
 use crate::encryption::swish_crypto::{NumericBlock, SwishBlocks};
-use crate::gen8_swsh_bdsp::swsh::{BoxIndex, BoxSlot};
+use crate::gen8::BoxName;
+use crate::gen8::swsh::{BoxIndex, BoxSlot};
 use crate::result::{Error, Result};
 use crate::traits::PkmBytes;
 
@@ -19,7 +20,7 @@ use pkm_rs_types::{BinaryGender, Language};
 use strum::IntoEnumIterator;
 
 #[cfg(feature = "wasm")]
-use crate::gen8_swsh_bdsp::swsh::swsh_save_blocks::SwShBlockKey;
+use crate::gen8::swsh::swsh_save_blocks::SwShBlockKey;
 #[cfg(feature = "wasm")]
 use crate::items::{ItemDataTs, SwshItemPouch, SwshItemStorage};
 #[cfg(feature = "wasm")]
