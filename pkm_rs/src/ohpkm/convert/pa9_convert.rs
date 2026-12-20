@@ -7,7 +7,7 @@ use super::OhpkmConvert;
 use crate::convert_strategy::ConvertStrategy;
 use crate::convert_strategy::PkmConverter;
 use crate::format::PkmFormat;
-use crate::gen8_swsh;
+use crate::gen8_swsh_bdsp;
 use crate::gen9_lza::{Pa9, Pa9SpeciesAndForm};
 use crate::ohpkm;
 use crate::ohpkm::OhpkmV2;
@@ -224,7 +224,7 @@ impl OhpkmConvert for Pa9 {
     fn bytes_to_stored(bytes: &[u8]) -> Result<StoredPkmBytes> {
         Box::new(bytes.as_array().ok_or(Error::buffer_size_with_source(
             "Pa9::OhpkmConvert::bytes_to_stored",
-            gen8_swsh::PKM_DATA_SIZE,
+            gen8_swsh_bdsp::swsh::PKM_DATA_SIZE,
             bytes.len(),
         )))
         .copied()

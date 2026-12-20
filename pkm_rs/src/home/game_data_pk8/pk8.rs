@@ -1,6 +1,6 @@
 use super::PkhPk8Buffer;
 use super::pk8_buffer::PkhPk8BufferMut;
-use crate::gen8_swsh::Pk8AbilityIndex;
+use crate::gen8_swsh_bdsp::swsh::Gen8AbilityIndex;
 use crate::result::{Error, Result};
 
 use pkm_rs_resources::abilities::{AbilityIndexBounded, AbilityIndexWasm};
@@ -44,7 +44,7 @@ pub struct HomePk8Data {
     pub met_location_index: u16,
     pub pokerus: Pokerus,
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
-    pub ability_index: Pk8AbilityIndex,
+    pub ability_index: Gen8AbilityIndex,
     pub ability_num: AbilityNumber,
 }
 

@@ -1,6 +1,6 @@
 use super::MOVE_FLAG_BYTE_LENGTH;
 use crate::bytes::{AsBytes, AsBytesMut};
-use crate::gen8_swsh::Pk8AbilityIndex;
+use crate::gen8_swsh_bdsp::swsh::Gen8AbilityIndex;
 use crate::result::Result;
 use crate::util;
 use arrayref::array_ref;
@@ -352,7 +352,7 @@ impl<S: AsRef<[u8]> + AsMut<[u8]>> PkhPa8Buffer<S> {
         self.set_u16_le(Offset::AbilityIndex, v);
     }
 
-    pub fn set_ability_index(&mut self, v: Pk8AbilityIndex) {
+    pub fn set_ability_index(&mut self, v: Gen8AbilityIndex) {
         self.set_ability_index_raw(u16::from(v));
     }
 

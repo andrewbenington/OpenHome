@@ -1,9 +1,9 @@
 use pkm_rs_resources::metadata_source::MetadataSource;
 use pkm_rs_types::strings::SizedUtf16String;
 
+use super::pk8_pb8_buffer::Pk8Pb8Buffer;
 use crate::result::Error;
 pub use pk8::*;
-use pk8_buffer::Pk8Buffer;
 use pkm_rs_resources;
 use pkm_rs_resources::abilities::AbilityIndexBounded;
 use pkm_rs_resources::ribbons::ModernRibbon;
@@ -14,7 +14,6 @@ use pkm_rs_resources::species::metadata_table::source_has_form_metadata;
 use pkm_rs_types::randomize::Randomize;
 
 mod pk8;
-mod pk8_buffer;
 mod swsh_save;
 mod swsh_save_blocks;
 
@@ -26,17 +25,17 @@ const BOX_COLS: u8 = 6;
 pub const BOX_SLOTS: u8 = BOX_ROWS * BOX_COLS;
 const BOX_NAME_LENGTH: usize = 34;
 const MAX_ABILITY_INDEX: u16 = 267; // As One (Calyrex Shadow Rider)
-const MAX_RIBBON_SWSH: usize = ModernRibbon::TowerMaster as usize;
+pub const MAX_RIBBON_SWSH: usize = ModernRibbon::TowerMaster as usize;
 
-pub type Pk8AbilityIndex = AbilityIndexBounded<MAX_ABILITY_INDEX>;
+pub type Gen8AbilityIndex = AbilityIndexBounded<MAX_ABILITY_INDEX>;
 
 type BoxName = SizedUtf16String<BOX_NAME_LENGTH>;
 
 #[derive(Debug, Clone, Copy, Default)]
-pub struct Pk8SpeciesAndForm(SpeciesForm);
+pub struct Pk8SpeciesAndForm(pub(crate) SpeciesForm);
 
 impl Pk8SpeciesAndForm {
-    fn try_new(species_and_form: SpeciesForm) -> Option<Self> {
+    pub fn try_new(species_and_form: SpeciesForm) -> Option<Self> {
         if source_has_form_metadata(
             MetadataSource::SwordShield,
             species_and_form.get_ndex() as u16,

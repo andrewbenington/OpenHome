@@ -7,7 +7,7 @@ use std::ops::{Deref, DerefMut};
 
 use super::{BOX_NAME_LENGTH, BOX_SLOTS, BoxName, Pk8};
 use crate::encryption::swish_crypto::{self, NumericBlock, ObjectBlock, SwishBlocks};
-use crate::gen8_swsh::{BoxIndex, BoxSlot};
+use crate::gen8_swsh_bdsp::swsh::{BoxIndex, BoxSlot};
 use crate::items::{ItemDataTs, SwshItemPouch, SwshItemStorage};
 use crate::result::{Error, Result, StdResult};
 use crate::traits::PkmBytes;

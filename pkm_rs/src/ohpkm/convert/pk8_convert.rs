@@ -6,8 +6,8 @@ use super::OhpkmConvert;
 use crate::convert_strategy::ConvertStrategy;
 use crate::convert_strategy::PkmConverter;
 use crate::format::PkmFormat;
-use crate::gen8_swsh;
-use crate::gen8_swsh::Pk8;
+use crate::gen8_swsh_bdsp;
+use crate::gen8_swsh_bdsp::swsh::Pk8;
 use crate::ohpkm;
 use crate::ohpkm::OhpkmV2;
 use crate::ohpkm::data_sections::pkm_bytes::StoredPkmBytes;
@@ -229,7 +229,7 @@ impl OhpkmConvert for Pk8 {
             .as_array()
             .ok_or(Error::buffer_size_with_source(
                 "Pk8::OhpkmConvert::bytes_to_stored",
-                gen8_swsh::PKM_DATA_SIZE,
+                gen8_swsh_bdsp::swsh::PKM_DATA_SIZE,
                 bytes.len(),
             ))
             .copied()

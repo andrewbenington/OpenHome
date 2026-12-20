@@ -2,12 +2,12 @@
 use std::collections::BTreeMap;
 
 use super::swsh_save_blocks::{BoxBlock, MyStatusBlock, SwordShieldBlocks};
-use super::{BOX_COLS, BOX_ROWS, BoxName, MAX_BOX_COUNT, Pk8, Pk8Buffer};
+use super::{BOX_COLS, BOX_ROWS, BoxName, MAX_BOX_COUNT, Pk8, Pk8Pb8Buffer};
 use crate::checksum::RefreshChecksum;
 use crate::convert_strategy::ConvertStrategy;
 use crate::encryption::swish_crypto;
 use crate::encryption::swish_crypto::{NumericBlock, SwishBlocks};
-use crate::gen8_swsh::{BoxIndex, BoxSlot};
+use crate::gen8_swsh_bdsp::swsh::{BoxIndex, BoxSlot};
 use crate::result::{Error, Result};
 use crate::traits::PkmBytes;
 
@@ -19,7 +19,7 @@ use pkm_rs_types::{BinaryGender, Language};
 use strum::IntoEnumIterator;
 
 #[cfg(feature = "wasm")]
-use crate::gen8_swsh::swsh_save_blocks::SwShBlockKey;
+use crate::gen8_swsh_bdsp::swsh::swsh_save_blocks::SwShBlockKey;
 #[cfg(feature = "wasm")]
 use crate::items::{ItemDataTs, SwshItemPouch, SwshItemStorage};
 #[cfg(feature = "wasm")]
@@ -124,7 +124,7 @@ impl SwordShieldSave {
 
     fn get_mon_bytes_decrypted(&self, box_index: BoxIndex, box_slot: BoxSlot) -> Box<[u8]> {
         let mut pokemon_bytes = self.get_mon_bytes_raw(box_index, box_slot);
-        Pk8Buffer::new_mut(&mut pokemon_bytes).decrypt();
+        Pk8Pb8Buffer::new_mut(&mut pokemon_bytes).decrypt();
 
         pokemon_bytes
     }
@@ -135,7 +135,7 @@ impl SwordShieldSave {
 
     fn get_mon_at(&self, box_index: BoxIndex, box_slot: BoxSlot) -> Option<Pk8> {
         let decrypted_bytes = self.get_mon_bytes_decrypted(box_index, box_slot);
-        let national_dex = Pk8Buffer::new(&decrypted_bytes).species_ndex();
+        let national_dex = Pk8Pb8Buffer::new(&decrypted_bytes).species_ndex();
 
         if national_dex > 0 {
             Pk8::from_bytes(&decrypted_bytes)
@@ -169,7 +169,7 @@ impl SwordShieldSave {
         // its previous slot is made empty does not result in a Bad Egg
         // being left in the slot
         let mut bytes = Box::new([0u8; Pk8::BOX_SIZE]);
-        let mut buffer = Pk8Buffer::new_mut(bytes.as_mut_slice());
+        let mut buffer = Pk8Pb8Buffer::new_mut(bytes.as_mut_slice());
 
         buffer.refresh_checksum();
         buffer.encrypt();
@@ -603,7 +603,7 @@ mod tests {
         for box_index in BoxIndex::all() {
             for box_slot in BoxSlot::all() {
                 let mon_bytes = save.get_mon_bytes_decrypted(box_index, box_slot);
-                let buffer = Pk8Buffer::new(&mon_bytes);
+                let buffer = Pk8Pb8Buffer::new(&mon_bytes);
                 if buffer.checksum() != buffer.calculate_checksum() {
                     return Err(Error::other(&format!(
                         "Invalid checksum for mon at box {box_index}, slot {box_slot}: expected {:#06x}, got {:#06x}",
@@ -676,8 +676,8 @@ mod tests {
         let mut expected_bytes = SwordShieldSave::empty_box_slot_bytes();
         let mut actual_bytes =
             save.get_mon_bytes_raw(initially_full_box_index, initially_full_slot);
-        Pk8Buffer::new_mut(&mut expected_bytes).decrypt();
-        Pk8Buffer::new_mut(&mut actual_bytes).decrypt();
+        Pk8Pb8Buffer::new_mut(&mut expected_bytes).decrypt();
+        Pk8Pb8Buffer::new_mut(&mut actual_bytes).decrypt();
 
         tests::assert_ranges_match(&actual_bytes, &expected_bytes, None)
     }

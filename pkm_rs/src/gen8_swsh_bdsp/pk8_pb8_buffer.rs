@@ -1,10 +1,10 @@
-use super::{Pk8AbilityIndex, Pk8SpeciesAndForm};
+use super::swsh::{Gen8AbilityIndex, Pk8SpeciesAndForm};
 use crate::bytes::{AsBytes, AsBytesMut};
 use crate::checksum::{Checksum, ChecksumU16Le, RefreshChecksum};
 use crate::encryption::BlockCrypto;
 use crate::result::{Error, Result};
 use crate::traits::OhpkmByte;
-use crate::util;
+use crate::{gen8_swsh_bdsp, util};
 use arbitrary_int::{u3, u7};
 use pkm_rs_resources::abilities::AbilityIndexWasm;
 use pkm_rs_resources::ball::Ball;
@@ -99,25 +99,25 @@ impl From<Offset> for usize {
 }
 
 // ---------------------------------------------------------------------------
-// Pk8Buffer<S> — generic over the byte storage so that a single impl block
+// Pk8Pb8Buffer<S> — generic over the byte storage so that a single impl block
 // covers all getters, and a second (narrower) block covers setters.
 //
-//   Pk8BufferRef<'a>  = Pk8Buffer<&'a [u8]>       — read-only
-//   Pk8BufferMut<'a>  = Pk8Buffer<&'a mut [u8]>   — read + write
+//   Pk8Pb8BufferRef<'a>  = Pk8Pb8Buffer<&'a [u8]>       — read-only
+//   Pk8Pb8BufferMut<'a>  = Pk8Pb8Buffer<&'a mut [u8]>   — read + write
 // ---------------------------------------------------------------------------
 
-pub type Pk8BufferMut<'a> = Pk8Buffer<&'a mut [u8]>;
+pub type Pk8Pb8BufferMut<'a> = Pk8Pb8Buffer<&'a mut [u8]>;
 
 #[derive(Default, Clone, Copy)]
-pub struct Pk8Buffer<S: AsRef<[u8]>>(S);
+pub struct Pk8Pb8Buffer<S: AsRef<[u8]>>(S);
 
 // ------------------------------------------------------------------
 // Constructors — immutable
 // ------------------------------------------------------------------
 
-impl<'a> Pk8Buffer<&'a [u8]> {
+impl<'a> Pk8Pb8Buffer<&'a [u8]> {
     pub fn new(span: &'a [u8]) -> Self {
-        assert_eq!(span.len(), super::PKM_DATA_SIZE);
+        assert_eq!(span.len(), gen8_swsh_bdsp::swsh::PKM_DATA_SIZE);
         Self(span)
     }
 }
@@ -126,9 +126,9 @@ impl<'a> Pk8Buffer<&'a [u8]> {
 // Constructors — mutable
 // ------------------------------------------------------------------
 
-impl<'a> Pk8Buffer<&'a mut [u8]> {
+impl<'a> Pk8Pb8Buffer<&'a mut [u8]> {
     pub fn new_mut(span: &'a mut [u8]) -> Self {
-        assert_eq!(span.len(), super::PKM_DATA_SIZE);
+        assert_eq!(span.len(), gen8_swsh_bdsp::swsh::PKM_DATA_SIZE);
         Self(span)
     }
 }
@@ -137,7 +137,7 @@ impl<'a> Pk8Buffer<&'a mut [u8]> {
 // Accessors
 // ------------------------------------------------------------------
 
-impl<S: AsRef<[u8]>> Pk8Buffer<S> {
+impl<S: AsRef<[u8]>> Pk8Pb8Buffer<S> {
     fn get_u8(&self, offset: Offset) -> u8 {
         let offset = offset as usize;
         self.bytes()[offset]
@@ -168,7 +168,7 @@ impl<S: AsRef<[u8]>> Pk8Buffer<S> {
     }
 }
 
-impl<S: AsRef<[u8]> + AsMut<[u8]>> Pk8Buffer<S> {
+impl<S: AsRef<[u8]> + AsMut<[u8]>> Pk8Pb8Buffer<S> {
     fn set_u8(&mut self, offset: Offset, v: u8) {
         let offset = offset as usize;
         self.bytes_mut()[offset] = v;
@@ -204,7 +204,7 @@ impl<S: AsRef<[u8]> + AsMut<[u8]>> Pk8Buffer<S> {
 // Shared methods
 // ------------------------------------------------------------------
 
-impl<S: AsRef<[u8]>> Pk8Buffer<S> {
+impl<S: AsRef<[u8]>> Pk8Pb8Buffer<S> {
     fn bytes(&self) -> &[u8] {
         self.0.as_ref()
     }
@@ -338,7 +338,7 @@ impl<S: AsRef<[u8]>> Pk8Buffer<S> {
         self.get_array(Offset::RibbonsB)
     }
 
-    pub fn ribbons(&self) -> ModernRibbonSet<14, { super::MAX_RIBBON_SWSH }> {
+    pub fn ribbons(&self) -> ModernRibbonSet<14, { super::swsh::MAX_RIBBON_SWSH }> {
         let mut combined = [0u8; 14];
         combined[..8].copy_from_slice(&self.ribbons_a_raw());
         combined[8..14].copy_from_slice(&self.ribbons_b_raw());
@@ -645,10 +645,10 @@ impl<S: AsRef<[u8]>> Pk8Buffer<S> {
 }
 
 // ==================================================================
-// Setters  (available only on Pk8BufferMut)
+// Setters  (available only on Pk8Pb8BufferMut)
 // ==================================================================
 
-impl<S: AsRef<[u8]> + AsMut<[u8]>> Pk8Buffer<S> {
+impl<S: AsRef<[u8]> + AsMut<[u8]>> Pk8Pb8Buffer<S> {
     fn bytes_mut(&mut self) -> &mut [u8] {
         self.0.as_mut()
     }
@@ -698,7 +698,7 @@ impl<S: AsRef<[u8]> + AsMut<[u8]>> Pk8Buffer<S> {
         self.set_u16_le(Offset::AbilityIndex, v);
     }
 
-    pub fn set_ability_index(&mut self, v: Pk8AbilityIndex) {
+    pub fn set_ability_index(&mut self, v: Gen8AbilityIndex) {
         self.set_ability_index_raw(u16::from(v));
     }
 
@@ -783,7 +783,7 @@ impl<S: AsRef<[u8]> + AsMut<[u8]>> Pk8Buffer<S> {
         self.set_array(Offset::RibbonsB, v);
     }
 
-    pub fn set_ribbons(&mut self, v: ModernRibbonSet<14, { super::MAX_RIBBON_SWSH }>) {
+    pub fn set_ribbons(&mut self, v: ModernRibbonSet<14, { super::swsh::MAX_RIBBON_SWSH }>) {
         let bytes = v.to_bytes();
         let mut a = [0u8; 8];
         let mut b = [0u8; 6];
@@ -1090,13 +1090,13 @@ impl<S: AsRef<[u8]> + AsMut<[u8]>> Pk8Buffer<S> {
 // Trait impls
 // ==================================================================
 
-impl<S: AsRef<[u8]>> AsBytes for Pk8Buffer<S> {
+impl<S: AsRef<[u8]>> AsBytes for Pk8Pb8Buffer<S> {
     fn as_bytes(&self) -> &[u8] {
         self.0.as_ref()
     }
 }
 
-impl<S: AsRef<[u8]> + AsMut<[u8]>> AsBytesMut for Pk8Buffer<S> {
+impl<S: AsRef<[u8]> + AsMut<[u8]>> AsBytesMut for Pk8Pb8Buffer<S> {
     fn as_bytes_mut(&mut self) -> &mut [u8] {
         self.0.as_mut()
     }
@@ -1105,12 +1105,12 @@ impl<S: AsRef<[u8]> + AsMut<[u8]>> AsBytesMut for Pk8Buffer<S> {
 const CHECKSUM_START: usize = 8;
 const CHECKSUM_END: usize = 328;
 
-impl<S: AsRef<[u8]>> Checksum for Pk8Buffer<S> {
+impl<S: AsRef<[u8]>> Checksum for Pk8Pb8Buffer<S> {
     type A = ChecksumU16Le;
     const SPAN_START: usize = CHECKSUM_START;
     const SPAN_END: usize = CHECKSUM_END;
 }
 
-impl<S: AsRef<[u8]> + AsMut<[u8]>> RefreshChecksum for Pk8Buffer<S> {
+impl<S: AsRef<[u8]> + AsMut<[u8]>> RefreshChecksum for Pk8Pb8Buffer<S> {
     const STORED_OFFSET: usize = CHECKSUM_OFFSET;
 }

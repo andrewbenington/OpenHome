@@ -19,7 +19,7 @@ pub mod gen6;
 pub mod gen7_alola;
 // pub mod gen7_lgpe;
 #[cfg(feature = "wasm")]
-pub mod gen8_swsh;
+pub mod gen8_swsh_bdsp;
 pub mod gen9;
 pub mod gen9_lza;
 pub mod gen9_sv;

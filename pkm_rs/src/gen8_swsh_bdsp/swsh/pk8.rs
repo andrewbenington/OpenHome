@@ -1,6 +1,5 @@
-use super::Pk8Buffer;
-use super::pk8_buffer::Pk8BufferMut;
-use super::{Pk8AbilityIndex, Pk8SpeciesAndForm};
+use super::super::pk8_pb8_buffer::{Pk8Pb8Buffer, Pk8Pb8BufferMut};
+use super::{Gen8AbilityIndex, Pk8SpeciesAndForm};
 use crate::checksum::{Checksum, RefreshChecksum};
 use crate::result::{Error, Result};
 use crate::traits::ModernEvs;
@@ -53,7 +52,7 @@ pub struct Pk8 {
     pub secret_id: u16,
     pub exp: u32,
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
-    pub ability_index: Pk8AbilityIndex,
+    pub ability_index: Gen8AbilityIndex,
     pub ability_num: AbilityNumber,
     pub is_favorite: bool,
     pub can_gigantamax: bool,
@@ -132,10 +131,10 @@ const MAX_RIBBON_SWSH: usize = ModernRibbon::TowerMaster as usize;
 
 impl Pk8 {
     // ------------------------------------------------------------------
-    // Deserialise from a Pk8Buffer (the single source of all byte offsets)
+    // Deserialise from a Pk8Pb8Buffer (the single source of all byte offsets)
     // ------------------------------------------------------------------
 
-    pub fn from_buffer<S: AsRef<[u8]>>(buf: &Pk8Buffer<S>) -> Result<Self> {
+    pub fn from_buffer<S: AsRef<[u8]>>(buf: &Pk8Pb8Buffer<S>) -> Result<Self> {
         let home_tracker_raw = buf.home_tracker_raw();
         let mut mon = Pk8 {
             encryption_constant: buf.encryption_constant(),
@@ -220,7 +219,7 @@ impl Pk8 {
         Ok(mon)
     }
 
-    pub fn write_to_box_buffer(&self, buf: &mut Pk8BufferMut) {
+    pub fn write_to_box_buffer(&self, buf: &mut Pk8Pb8BufferMut) {
         buf.set_encryption_constant(self.encryption_constant);
         buf.reset_sanity();
         buf.set_species_and_form(self.species_and_form.0);
@@ -295,25 +294,25 @@ impl Pk8 {
         buf.refresh_checksum();
     }
 
-    pub fn write_to_party_buffer(&self, buf: &mut Pk8BufferMut) {
+    pub fn write_to_party_buffer(&self, buf: &mut Pk8Pb8BufferMut) {
         self.write_to_box_buffer(buf);
     }
 
     pub fn try_from_bytes(bytes: &[u8]) -> Result<Self> {
         let size = bytes.len();
         match size {
-            Self::BOX_SIZE => Self::from_buffer(&Pk8Buffer::new(bytes)),
+            Self::BOX_SIZE => Self::from_buffer(&Pk8Pb8Buffer::new(bytes)),
             _ => Err(Error::buffer_size(Self::BOX_SIZE, size)),
         }
     }
 
     pub fn from_encrypted_bytes(mut bytes: Box<[u8]>) -> Result<Self> {
-        Self::from_buffer(Pk8Buffer::new_mut(&mut bytes).decrypted())
+        Self::from_buffer(Pk8Pb8Buffer::new_mut(&mut bytes).decrypted())
     }
 
     pub fn to_box_bytes_encrypted(self) -> Box<[u8]> {
         let mut bytes = self.to_box_bytes();
-        Pk8Buffer::new_mut(&mut bytes).encrypt();
+        Pk8Pb8Buffer::new_mut(&mut bytes).encrypt();
 
         bytes
     }
@@ -321,7 +320,7 @@ impl Pk8 {
     pub fn calculate_checksum(&self) -> u16 {
         let mut bytes = [0u8; Self::BOX_SIZE];
         self.write_box_bytes(&mut bytes);
-        Pk8Buffer::new(&bytes).calculate_checksum()
+        Pk8Pb8Buffer::new(&bytes).calculate_checksum()
     }
 
     pub fn refresh_checksum(&mut self) {
@@ -352,7 +351,7 @@ impl Pk8 {
 
     pub fn is_empty_slot(bytes: &[u8]) -> bool {
         let mut owned = bytes.to_owned();
-        let mut buffer = Pk8Buffer::new_mut(&mut owned);
+        let mut buffer = Pk8Pb8Buffer::new_mut(&mut owned);
         buffer.decrypt();
 
         buffer.species_ndex() == 0
@@ -368,7 +367,7 @@ impl PkmBytes for Pk8 {
     }
 
     fn write_box_bytes(&self, bytes: &mut [u8]) {
-        self.write_to_box_buffer(&mut Pk8BufferMut::new_mut(bytes))
+        self.write_to_box_buffer(&mut Pk8Pb8BufferMut::new_mut(bytes))
     }
 
     fn to_box_bytes(&self) -> Box<[u8]> {
@@ -646,8 +645,8 @@ mod tests {
 
     use crate::checksum::Checksum;
     use crate::convert_strategy::ConvertStrategy;
-    use crate::gen8_swsh::Pk8;
-    use crate::gen8_swsh::pk8_buffer::Pk8Buffer;
+    use crate::gen8_swsh_bdsp::pk8_pb8_buffer::Pk8Pb8Buffer;
+    use crate::gen8_swsh_bdsp::swsh::Pk8;
     use crate::ohpkm::{OhpkmConvert, OhpkmV2};
 
     #[cfg(feature = "randomize")]
@@ -717,11 +716,11 @@ mod tests {
             &PathBuf::from("pk8").join("toxtricity-garbage-bytes.pk8"),
         )?;
 
-        let buffer = Pk8Buffer::new(&bytes);
+        let buffer = Pk8Pb8Buffer::new(&bytes);
         assert_eq!(
             buffer.checksum(),
             buffer.calculate_checksum(),
-            "Pk8Buffer checksum calculation is correct"
+            "Pk8Pb8Buffer checksum calculation is correct"
         );
 
         assert_eq!(
