@@ -204,8 +204,6 @@ function SummaryAttributeRows(props: SummaryAttributeRowsProps) {
 
   function getAbilityAttributeRows() {
 
-    console.log(displayFormat);
-
     // noinspection SuspiciousTypeOfGuard
     if (mon.ability !== undefined && mon instanceof OHPKM && mon.abilityWasChanged()) {
       return <>
