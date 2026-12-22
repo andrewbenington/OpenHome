@@ -679,7 +679,7 @@ pub fn generate_shininess_ability_nature_byte(is_shiny: bool, ability_number: Ab
   match ability_number {
     AbilityNumber::First => { ret_val = ret_val | (1 << 5) }
     AbilityNumber::Second => { ret_val = ret_val | (2 << 5) }
-    AbilityNumber::Hidden => { ret_val = ret_val | (3 << 5) }
+    AbilityNumber::Hidden => { ret_val = ret_val | (4 << 5) }
   }
 
   ret_val

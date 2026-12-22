@@ -538,9 +538,9 @@ mod tests {
   use crate::traits::{HasSpeciesAndForm, IsShiny};
   use pkm_rs_types::polished_crystal_ivs::{PolishedCrystalIv, PolishedCrystalIvs};
   use pkm_rs_types::BinaryGender::Male;
-  use pkm_rs_types::NationalDex;
+  use pkm_rs_types::{AbilityNumber, NationalDex};
   use pkm_rs_resources::polished_crystal::polished_to_global_dex_bimapping::POLISHED_TO_GLOBAL_DEX_BIMAPPING;
-  use crate::tests::save_bytes_from_file;
+  use crate::tests::{save_bytes_from_file, TestResult};
   // todo!() A UI test case that verifies we can open up a save file, move a single mon within the
   // file, and then close and save it.
 
@@ -573,6 +573,7 @@ mod tests {
     assert_eq!(heracross.level_current, 12);
     assert_eq!(heracross.exp, 2160u32);
     assert_eq!(heracross.calculate_level(), 12);
+    assert_eq!(heracross.ability_number, AbilityNumber::from(4));
 
     Ok(())
   }
@@ -604,6 +605,17 @@ mod tests {
     const LUCKY_EGG_ID : u16 = 231;
 
     assert_eq!(mon_at(&save, 18, 4)?.unwrap().held_item_index, LUCKY_EGG_ID);
+
+    Ok(())
+  }
+
+  #[test]
+  fn ohpkm_preserves_data() -> TestResult<()> {
+    let save = get_polished_crystal_save()?;
+    let heracross = mon_at(&save, 0, 0)?.unwrap();
+    let converted_mon = OhpkmV2::convert_without_backup(&heracross);
+
+    assert_eq!(converted_mon.ability_num(), AbilityNumber::from(4));
 
     Ok(())
   }
