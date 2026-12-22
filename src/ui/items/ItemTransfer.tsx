@@ -121,9 +121,10 @@ type ItemTransferControlsProps = {
 const AMOUNT_INPUT_ID = 'item-transfer-amount-input'
 
 function ItemTransferControls(props: ItemTransferControlsProps) {
-  const [moveCount, setMoveCount] = useState<number | ''>(
+  const [transferCount, setTransferCount] = useState<number | ''>(
     props.sourceController?.selectedItem?.count ? 1 : 0
   )
+
   const sourceItem = props.sourceController?.selectedItem
     ? Item.fromIndex(props.sourceController?.selectedItem.index)
     : undefined
@@ -135,12 +136,21 @@ function ItemTransferControls(props: ItemTransferControlsProps) {
       variant="classic"
       style={{ fontWeight: 'bold', height: '2.5rem', width: '12rem' }}
       onClick={() => {
-        if (moveCount && sourceItem?.index) {
-          props.sourceController.source.removeItems(sourceItem.index, moveCount)
-          props.destController.source.addItems(sourceItem.index, moveCount)
+        const sourceCount = props.sourceController?.selectedItem?.count ?? 0
+        const destCount = props.destController?.selectedItem?.count ?? 0
+
+        if (transferCount && sourceCount >= transferCount && sourceItem?.index) {
+          const newSourceCount = sourceCount - transferCount
+          const newDestCount = destCount + transferCount
+
+          const newCountFieldValue = Math.min(transferCount, newSourceCount)
+
+          props.sourceController.source.setItemCount(sourceItem.index, newSourceCount)
+          props.destController.source.setItemCount(sourceItem.index, newDestCount)
+          setTransferCount(newCountFieldValue)
         }
       }}
-      disabled={!moveCount || !props.sourceController.selectedItem?.count}
+      disabled={!transferCount || !props.sourceController.selectedItem?.count}
     >
       {props.side === 'left' && <ArrowUpIcon />}
       Send Items
@@ -177,10 +187,10 @@ function ItemTransferControls(props: ItemTransferControlsProps) {
           <LabelledInput.Int
             id={AMOUNT_INPUT_ID}
             key={sourceItem?.index}
-            value={moveCount || 0}
+            value={transferCount || 0}
             min={0}
             max={max}
-            onChange={(v) => setMoveCount(v ?? 0)}
+            onChange={(v) => setTransferCount(v ?? 0)}
             style={{ width: '3.25rem' }}
             disabled={!sourceItem || !props.sourceController.selectedItem?.count}
             autoFocus
@@ -196,7 +206,7 @@ function ItemTransferControls(props: ItemTransferControlsProps) {
             }}
             onClick={() =>
               props.sourceController?.selectedItem?.count &&
-              setMoveCount(props.sourceController?.selectedItem?.count)
+              setTransferCount(props.sourceController?.selectedItem?.count)
             }
           >
             {props.sourceController?.selectedItem?.count ?? '--'}
