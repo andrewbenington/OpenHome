@@ -26,7 +26,7 @@ impl MovesWithOnlyPPUp {
         let move_slot_4 = self.at(3u8);
         MoveSlots::new([
                 MoveSlotWithPp {
-                    move_index: move_slot_1.polished_move_index,
+                    move_index: convert_polished_to_national_move_index(move_slot_1.polished_move_index),
                     pp: Self::convert_to_ohpkm_pp(move_slot_1),
                     pp_ups: move_slot_1.pp_ups,
                 },
@@ -48,10 +48,17 @@ impl MovesWithOnlyPPUp {
             ])
         }
 
-    fn convert_to_ohpkm_pp(move_slot_1: PolishedCrystalMoveSlot) -> u8 {
-        let polished_crystal_move_index = move_slot_1.get_local_game_move_index();
-        let move_metadata = get_global_metadata(
-            PolishedCrystalMove::try_from(polished_crystal_move_index).unwrap());
+    fn convert_to_ohpkm_pp(move_slot: PolishedCrystalMoveSlot) -> u8 {
+        let polished_crystal_move_index = move_slot.get_local_game_move_index();
+
+
+        let move_index = PolishedCrystalMove::try_from(polished_crystal_move_index);
+
+
+
+
+        let move_metadata = convert_polished_to_national_move_data(
+            move_index.unwrap());
         move_metadata.pp
     }
 
@@ -68,7 +75,7 @@ pub struct PolishedCrystalMoveSlot {
     pub pp_ups: u8,
 }
 
-fn get_global_metadata(polished_move: PolishedCrystalMove) -> MoveMetadata {
+fn convert_polished_to_national_move_data(polished_move: PolishedCrystalMove) -> MoveMetadata {
     **POLISHED_CRYSTAL_TO_GLOBAL_MOVE_BIMAPPING.get_by_left(&polished_move).unwrap()
 }
 

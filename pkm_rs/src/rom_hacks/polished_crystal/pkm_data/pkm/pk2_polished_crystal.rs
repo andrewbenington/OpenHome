@@ -81,7 +81,7 @@ pub struct PK2PolishedCrystal {
     pub pokerus: Pokerus,
     pub time_of_day_index_caught: u8,
 
-    // Placeholder value, since secret ID's don't exist in this game.
+    // Placeholder value, since secret IDs don't exist in this game.
     pub secret_id: u16,
 
     // Placeholder value, since personality values don't exist in this game.

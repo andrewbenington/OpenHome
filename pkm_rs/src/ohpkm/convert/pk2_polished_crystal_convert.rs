@@ -37,6 +37,10 @@ use pkm_rs_resources::polished_crystal::polished_to_global_abilities_bimapping::
 impl OhpkmConvert for PK2PolishedCrystal {
   fn to_main_data(&self) -> ohpkm::data_sections::MainDataV2 {
 
+    println!("Filler");
+    println!("Filler");
+    println!("Filler");
+
     ohpkm::data_sections::MainDataV2 {
       personality_value: self.personality_value,
       encryption_constant: self.encryption_constant,
@@ -46,6 +50,7 @@ impl OhpkmConvert for PK2PolishedCrystal {
       secret_id: self.secret_id,
       exp: self.exp,
       ability_index: self.as_global_ability(),
+      ability_num: self.ability_number,
       nature: self.nature,
       gender: self.gender,
       evs: self.evs,
