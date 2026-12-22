@@ -173,6 +173,11 @@ impl Pk1Complete {
         self.is_nicknamed()
     }
 
+    #[wasm_bindgen(getter = language)]
+    pub fn language_wasm(&self) -> Language {
+        self.language()
+    }
+
     #[wasm_bindgen(js_name = toOhpkm)]
     pub fn to_ohpkm_wasm(&self) -> Result<OhpkmV2> {
         OhpkmV2::convert_with_backup(self, self.to_file_bytes_intl()?.as_ref())

@@ -15,7 +15,10 @@ use crate::result::{Error, Result};
 use crate::traits::PkmBytes;
 
 pub type SingleStoredPkm<const STR_LEN: usize> = StoredPkmBoxList<1, STR_LEN>;
+
+#[cfg(feature = "wasm")]
 pub type SingleStoredPkmIntl = SingleStoredPkm<STRING_LENGTH_INTL>;
+#[cfg(feature = "wasm")]
 pub type SingleStoredPkmJp = SingleStoredPkm<STRING_LENGTH_JP>;
 
 impl<const STR_LEN: usize> SingleStoredPkm<STR_LEN> {

@@ -1,7 +1,7 @@
 use std::ops::{Deref, DerefMut};
 
 use super::BoxIndexIntl;
-use crate::checksum::{checksum_u8, checksum_u16_le};
+use crate::checksum::checksum_u8;
 use crate::gen1::gen1_pokemon_index::Gen1SpeciesIdx;
 use crate::gen1::{BOX_COUNT_INTL, Pk1Complete, SAVE_SIZE_BYTES};
 use crate::result::{Error, Result};
@@ -78,14 +78,6 @@ impl Gen1SaveBytes {
         (self.inner[SaveOffsets::CurrentBoxIndex as usize] & 0x7F) as usize
     }
 
-    // fn current_box_is_flushed(&self) -> bool {
-    //     (self.bytes[Offsets::CurrentBoxIndex as usize] & 0x80) != 0
-    // }
-
-    pub fn get_box_name(&self, box_index: BoxIndexIntl) -> String {
-        format!("BOX{:2}", box_index.get() + 1)
-    }
-
     pub fn trainer_id(&self) -> u16 {
         read_u16_le!(self.inner, SaveOffsets::TID16 as usize)
     }
@@ -142,15 +134,38 @@ pub fn gen1_checksum(bytes: &[u8]) -> u8 {
 }
 
 const G1_JP_CHECKSUM_START: usize = 0x2598;
-const G1_JP_CHECKSUM_END: usize = 0x3593; // inclusive
+const G1_JP_CHECKSUM_END: usize = 0x3594;
 pub const G1_JP_CHECKSUM_OFFSET: usize = 0x3594;
 
+pub fn gen1_jp_checksum(bytes: &[u8]) -> u8 {
+    gen1_checksum(&bytes[G1_JP_CHECKSUM_START..G1_JP_CHECKSUM_END])
+}
+
+pub fn gen1_jp_checksum_is_valid(bytes: &[u8]) -> bool {
+    gen1_jp_checksum(bytes) == bytes[G1_JP_CHECKSUM_OFFSET]
+}
+
+const G1_JP_PARTY_OFFSET: usize = 0x2ed5;
+
+// A Japanese Gen 1 save must have a valid main checksum AND a plausible party
+// list. The second condition guards against degenerate checksum collisions:
+// an international save whose Japanese checksum region is mostly zeroes can
+// accidentally "validate" (complement of a 0xFF sum against a 0x00 byte).
+pub fn resembles_jp_gen1_save(bytes: &[u8]) -> bool {
+    let party_count_valid = match bytes[G1_JP_PARTY_OFFSET] {
+        0 | 7.. => false,
+        6 => true,
+        party_count => bytes[G1_JP_PARTY_OFFSET + 1 + party_count as usize] == 0xff,
+    };
+    party_count_valid && gen1_jp_checksum_is_valid(bytes)
+}
+
+// gen 2 checksums used for save detection. included in the gen1 module until gen 2 is ported to rust.
 const G2_JP_CHECKSUM_START: usize = 0x2009;
 const G2_JP_CHECKSUM_END_GS: usize = 0x2c8b; // inclusive
 const G2_JP_CHECKSUM_END_CRYSTAL: usize = 0x2ae2; // inclusive
 const G2_JP_CHECKSUM_OFFSET_1: usize = 0x2d0d;
 const G2_JP_CHECKSUM_OFFSET_2: usize = 0x7f0d;
-const G2_JP_BACKUP_OFFSET: usize = 0x7209;
 
 fn gen2_jp_checksum(bytes: &[u8], range_end_inclusive: usize) -> u16 {
     bytes[G2_JP_CHECKSUM_START..=range_end_inclusive]
@@ -167,31 +182,12 @@ fn gen2_jp_checksums_valid(bytes: &[u8], range_end_inclusive: usize) -> bool {
     checksum == stored1 && checksum == stored2
 }
 
-pub(crate) fn gen2_jp_goldsilver_checksums_valid(bytes: &[u8]) -> bool {
+pub(crate) fn goldsilver_jp_checksums_valid(bytes: &[u8]) -> bool {
     gen2_jp_checksums_valid(bytes, G2_JP_CHECKSUM_END_GS)
 }
 
 pub(crate) fn crystal_jp_checksums_valid(bytes: &[u8]) -> bool {
     gen2_jp_checksums_valid(bytes, G2_JP_CHECKSUM_END_CRYSTAL)
-}
-
-pub fn gen1_jp_checksum(bytes: &[u8]) -> u8 {
-    gen1_checksum(&bytes[CHECKSUM_RANGE_START_JP..CHECKSUM_RANGE_END_JP])
-}
-
-pub fn gen1_jp_checksum_is_valid(bytes: &[u8]) -> bool {
-    gen1_jp_checksum(bytes) == bytes[G1_JP_CHECKSUM_OFFSET]
-}
-
-const G1_JP_PARTY_OFFSET: usize = 0x2ed5;
-
-pub fn resembles_jp_gen1_save(bytes: &[u8]) -> bool {
-    let party_count_valid = match bytes[G1_JP_PARTY_OFFSET] {
-        0 | 7.. => false,
-        6 => true,
-        party_count => bytes[G1_JP_PARTY_OFFSET + 1 + party_count as usize] == 0xff,
-    };
-    party_count_valid && gen1_jp_checksum_is_valid(bytes)
 }
 
 const GS_INTL_CHECKSUM_1_START: usize = 0x2009;
@@ -245,7 +241,7 @@ mod tests {
     use crate::tests;
 
     #[test]
-    fn japanese_checksum_is_valid() {
+    fn gen1_jp_checksum_valid() {
         let path = Path::new("gen1").join("jp-blue.sav");
         let bytes = tests::save_bytes_from_file(&path).expect("jp-blue.sav exists");
 

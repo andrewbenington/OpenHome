@@ -1,9 +1,11 @@
-import { decodeGbStringInternational, decodeGbStringJapanese, encodeGbStringJapanese, encodeGen1StringInternational } from '@pkm-rs/pkg'
-import { expect } from 'vitest'
 import {
-  GBStringDictInt,
-  GBStringDictJpn
-} from './stringConversion'
+  decodeGbStringInternational,
+  decodeGbStringJapanese,
+  encodeGbStringJapanese,
+  encodeGen1StringInternational,
+} from '@pkm-rs/pkg'
+import { expect } from 'vitest'
+import { GBStringDictInt, GBStringDictJpn } from './stringConversion'
 
 test('GBStringDictJpn snapshot remains identical', () => {
   // expect(GBStringDictJpn).toMatchSnapshot('GBStringDictJpn')

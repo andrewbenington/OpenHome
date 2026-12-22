@@ -2,7 +2,7 @@ use crate::gen1::gen1_boxes::{BoxReaderJp, BoxWriterJp};
 use crate::gen1::gen1_save::{
     BOX_COUNT_HALVED, CHECKSUM_OFFSET_JP, CHECKSUM_RANGE_END_JP, CHECKSUM_RANGE_START_JP,
     Gen1SaveBytes, SaveOffsets, crystal_jp_checksums_valid, gen1_checksum,
-    gen2_jp_goldsilver_checksums_valid,
+    goldsilver_jp_checksums_valid,
 };
 use crate::gen1::gen1_string::Gen1StringIntl;
 use crate::gen1::pk1_list::Pk1BoxListJp;
@@ -280,7 +280,7 @@ impl Gen1SaveJp {
     pub fn is_save(bytes: &[u8]) -> bool {
         bytes.len() == SAVE_SIZE_BYTES
             && Self::from_bytes(bytes, None, Language::None).is_ok_and(|b| b.checksum_is_valid())
-            && !gen2_jp_goldsilver_checksums_valid(bytes)
+            && !goldsilver_jp_checksums_valid(bytes)
             && !crystal_jp_checksums_valid(bytes)
     }
 

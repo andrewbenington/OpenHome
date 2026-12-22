@@ -174,9 +174,6 @@ export default class PK1INTL implements PKMInterface {
   get language() {
     return this.inner.language
   }
-  set language(value: number) {
-    this.inner.language = value
-  }
 
   get statusCondition() {
     return this.inner.status_condition

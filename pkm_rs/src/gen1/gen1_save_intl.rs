@@ -2,9 +2,9 @@ use super::{BoxIndexIntl, BoxSlotIntl};
 use crate::gen1::gen1_boxes::{BoxReaderIntl, BoxWriterIntl};
 use crate::gen1::gen1_save::{
     BOX_COUNT_HALVED, CHECKSUM_OFFSET_INTL, CHECKSUM_RANGE_END_INTL, CHECKSUM_RANGE_START_INTL,
-    Gen1SaveBytes, SaveOffsets, crystal_intl_checksums_valid, gen1_checksum,
-    crystal_jp_checksums_valid, gen2_jp_goldsilver_checksums_valid,
-    goldsilver_intl_checksums_valid, resembles_jp_gen1_save,
+    Gen1SaveBytes, SaveOffsets, crystal_intl_checksums_valid, crystal_jp_checksums_valid,
+    gen1_checksum, goldsilver_intl_checksums_valid, goldsilver_jp_checksums_valid,
+    resembles_jp_gen1_save,
 };
 use crate::gen1::gen1_string::Gen1StringIntl;
 use crate::gen1::pk1_list::Pk1BoxListIntl;
@@ -290,7 +290,7 @@ impl Gen1SaveIntl {
     pub fn is_save(bytes: &[u8]) -> bool {
         bytes.len() == SAVE_SIZE_BYTES
             && !resembles_jp_gen1_save(bytes)
-            && !gen2_jp_goldsilver_checksums_valid(bytes)
+            && !goldsilver_jp_checksums_valid(bytes)
             && !crystal_jp_checksums_valid(bytes)
             && !goldsilver_intl_checksums_valid(bytes)
             && !crystal_intl_checksums_valid(bytes)

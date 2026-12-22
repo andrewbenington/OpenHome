@@ -1,3 +1,4 @@
+#[cfg(feature = "wasm")]
 mod checksum;
 #[cfg(feature = "wasm")]
 mod encryption;

@@ -2,6 +2,7 @@ use crate::gen1::gen1_pokemon_index::Pk1StoredSpeciesRaw;
 use crate::gen1::gen1_string::Gen1StringRaw;
 use crate::gen1::pk1_buffer::{Pk1BoxRaw, Pk1PartyRaw};
 use crate::gen1::pk1_stored::SingleStoredPkm;
+#[cfg(feature = "wasm")]
 use crate::gen1::{
     BOX_DATA_SIZE_INTL, BOX_DATA_SIZE_JP, BOX_SLOTS_INTL, BOX_SLOTS_JP, STRING_LENGTH_INTL,
     STRING_LENGTH_JP,
@@ -10,9 +11,10 @@ use crate::result::StdResult;
 
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
-use zerocopy::{
-    FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned, transmute_mut, transmute_ref,
-};
+use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
+
+#[cfg(feature = "wasm")]
+use zerocopy::{transmute_mut, transmute_ref};
 
 pub const LIST_HEADER_END: u8 = 0xFF;
 
@@ -27,7 +29,9 @@ pub struct StoredPkmBoxList<const SLOTS: usize, const STR_LEN: usize> {
     pub nicknames: [Gen1StringRaw<STR_LEN>; SLOTS],
 }
 
+#[cfg(feature = "wasm")]
 pub type Pk1BoxListIntl = StoredPkmBoxList<BOX_SLOTS_INTL, STRING_LENGTH_INTL>;
+#[cfg(feature = "wasm")]
 pub type Pk1BoxListJp = StoredPkmBoxList<BOX_SLOTS_JP, STRING_LENGTH_JP>;
 
 #[derive(Debug, Clone, Copy, thiserror::Error)]
@@ -64,6 +68,7 @@ impl<const SLOTS: usize, const STR_LEN: usize> StoredPkmBoxList<SLOTS, STR_LEN> 
         self._header_end = LIST_HEADER_END;
     }
 
+    #[cfg(feature = "wasm")]
     #[cfg(test)]
     fn species_indexes_raw(&self) -> Vec<Option<u8>> {
         self.species_indexes
@@ -167,6 +172,7 @@ impl<const SLOTS: usize, const STR_LEN: usize> StoredPkmBoxList<SLOTS, STR_LEN> 
     }
 }
 
+#[cfg(feature = "wasm")]
 impl Pk1BoxListIntl {
     pub(crate) const fn from_bytes(bytes: &[u8; BOX_DATA_SIZE_INTL]) -> &Self {
         transmute_ref!(bytes)
@@ -177,6 +183,7 @@ impl Pk1BoxListIntl {
     }
 }
 
+#[cfg(feature = "wasm")]
 impl Pk1BoxListJp {
     pub(crate) const fn from_bytes(bytes: &[u8; BOX_DATA_SIZE_JP]) -> &Self {
         transmute_ref!(bytes)
@@ -240,6 +247,7 @@ impl<const SLOTS: usize, const STR_LEN: usize> StoredPkmPartyList<SLOTS, STR_LEN
 }
 
 #[cfg(test)]
+#[cfg(feature = "randomize")]
 mod tests {
 
     use rand::SeedableRng;
