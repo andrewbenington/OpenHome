@@ -3,10 +3,10 @@ import assert, { fail } from 'assert'
 import fs from 'fs'
 import path from 'path'
 import { beforeAll, expect, test } from 'vitest'
-import { G1SAV } from '../G1SAV'
 import { G1SAVJP } from '../G1SAVJP'
 import { G2SAV } from '../G2SAV'
 import { G2SAVJP } from '../G2SAVJP'
+import { Gen1Save } from '../Gen1Save'
 import { areGen2JapanCrystalChecksumsValid } from '../util/gbJapanChecksums'
 import { buildUnknownSaveFile } from '../util/load'
 import { emptyPathData } from '../util/path'
@@ -20,7 +20,7 @@ function saveTestFilePath(...pathElements: string[]): string {
   return path.join(__dirname, 'save-files', 'gen2', ...pathElements)
 }
 
-const ALL_GB_SAVE_TYPES = [G1SAV, G1SAVJP, G2SAV, G2SAVJP]
+const ALL_GB_SAVE_TYPES = [Gen1Save, G1SAVJP, G2SAV, G2SAVJP]
 
 beforeAll(() => {
   const result = buildUnknownSaveFile(

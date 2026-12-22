@@ -38,6 +38,9 @@ export class Gen1Save extends WasmOfficialSave<Pk1IntlWasm, PK1, Gen1SaveIntlRus
   constructor(path: PathData, bytes: Uint8Array) {
     super(Gen1SaveIntlRust.fromBytes(bytes))
     this.filePath = path
+    if (path.name.toLowerCase().includes('blue')) {
+      this.inner.gameOfOrigin = OriginGame.BlueGreen
+    }
   }
 
   static fileIsSave(bytes: Uint8Array): boolean {

@@ -9,9 +9,9 @@ import { beforeAll, describe, expect, test } from 'vitest'
 import { BW2SAV } from '../BW2SAV'
 import { BWSAV } from '../BWSAV'
 import { DPSAV } from '../DPSAV'
-import { G1SAV } from '../G1SAV'
 import { G2SAV } from '../G2SAV'
 import { G3SAV } from '../G3SAV'
+import { Gen1Save } from '../Gen1Save'
 import { Gen6Save } from '../Gen6Save'
 import { Gen7AlolaSave } from '../Gen7AlolaSave'
 import { LegendsArceusSave } from '../Gen89/LegendsArceus'
@@ -46,7 +46,7 @@ const saveTypesByFilename = {
 }
 
 const allSaveTypes = [
-  G1SAV,
+  Gen1Save,
   G2SAV,
   G3SAV,
   G3RRSAV,

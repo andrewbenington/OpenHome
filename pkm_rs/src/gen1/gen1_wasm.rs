@@ -356,8 +356,13 @@ impl Gen1SaveIntl {
     }
 
     #[wasm_bindgen(getter = gameOfOrigin)]
-    pub fn game_of_origin_wasm(&self) -> OriginGame {
+    pub fn origin_game_wasm(&self) -> OriginGame {
         self.game().unwrap_or(OriginGame::Red)
+    }
+
+    #[wasm_bindgen(setter = gameOfOrigin)]
+    pub fn set_origin_game_wasm(&mut self, game: OriginGame) {
+        self.game = Some(game);
     }
 
     #[wasm_bindgen(getter = language)]

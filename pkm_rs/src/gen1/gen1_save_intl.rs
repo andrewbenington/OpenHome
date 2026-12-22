@@ -23,7 +23,7 @@ use wasm_bindgen::prelude::*;
 #[derive(Debug, Clone)]
 pub struct Gen1SaveIntl {
     bytes: Gen1SaveBytes,
-    game: Option<OriginGame>,
+    pub(crate) game: Option<OriginGame>,
     language: Language,
 }
 
