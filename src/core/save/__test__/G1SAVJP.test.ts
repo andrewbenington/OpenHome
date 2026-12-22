@@ -4,11 +4,11 @@ import assert, { fail } from 'assert'
 import fs from 'fs'
 import path from 'path'
 import { beforeAll, expect, test } from 'vitest'
-import { G1SAV } from '../G1SAV'
 import { G1SAVJP } from '../G1SAVJP'
 import { G2SAV } from '../G2SAV'
 import { G2SAVJP } from '../G2SAVJP'
-import { isGen1JapanChecksumValid } from '../util/gbJapanChecksums'
+import { Gen1Save } from '../Gen1Save'
+import { getGen1JapanChecksum, isGen1JapanChecksumValid } from '../util/gbJapanChecksums'
 import { buildUnknownSaveFile } from '../util/load'
 import { emptyPathData } from '../util/path'
 import { initializeWasm } from './init'
@@ -21,7 +21,7 @@ function saveTestFilePath(...pathElements: string[]): string {
   return path.join(__dirname, 'save-files', 'gen1', ...pathElements)
 }
 
-const ALL_GB_SAVE_TYPES = [G1SAV, G1SAVJP, G2SAV, G2SAVJP]
+const ALL_GB_SAVE_TYPES = [Gen1Save, G1SAVJP, G2SAV, G2SAVJP]
 
 beforeAll(() => {
   const result = buildUnknownSaveFile(
@@ -37,6 +37,14 @@ beforeAll(() => {
 
 test('detected as Japanese Gen 1 save and nothing else', () => {
   expect(jpBlueSaveFile).toBeInstanceOf(G1SAVJP)
+})
+
+test('Japanese Gen 1 save checksums match', () => {
+  const jpBlueBytes1 = new Uint8Array(fs.readFileSync(saveTestFilePath('jp-blue.sav')))
+  expect(getGen1JapanChecksum(jpBlueBytes1)).toMatchSnapshot('jpBlueBytes1')
+
+  const jpBlueBytes2 = new Uint8Array(fs.readFileSync(saveTestFilePath('blue-jpn.SaveRAM')))
+  expect(getGen1JapanChecksum(jpBlueBytes2)).toMatchSnapshot('jpBlueBytes2')
 })
 
 test('trainer data decoded correctly', () => {

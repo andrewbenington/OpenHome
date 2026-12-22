@@ -1,6 +1,11 @@
 use super::{BoxIndexIntl, BoxSlotIntl};
 use crate::gen1::gen1_boxes::{BoxReaderIntl, BoxWriterIntl};
-use crate::gen1::gen1_save::{BOX_COUNT_HALVED, Gen1SaveBytes, SaveOffsets};
+use crate::gen1::gen1_save::{
+    BOX_COUNT_HALVED, CHECKSUM_OFFSET_INTL, CHECKSUM_RANGE_END_INTL, CHECKSUM_RANGE_START_INTL,
+    Gen1SaveBytes, SaveOffsets, crystal_intl_checksums_valid, gen1_checksum,
+    crystal_jp_checksums_valid, gen2_jp_goldsilver_checksums_valid,
+    goldsilver_intl_checksums_valid, resembles_jp_gen1_save,
+};
 use crate::gen1::gen1_string::Gen1StringIntl;
 use crate::gen1::pk1_list::Pk1BoxListIntl;
 use crate::gen1::{BOX_DATA_SIZE_INTL, Pk1Complete, SAVE_SIZE_BYTES, STRING_LENGTH_INTL};
@@ -282,8 +287,13 @@ impl Gen1SaveIntl {
         self.bytes.current_pc_box_idx()
     }
 
-    pub const fn is_save(bytes: &[u8]) -> bool {
+    pub fn is_save(bytes: &[u8]) -> bool {
         bytes.len() == SAVE_SIZE_BYTES
+            && !resembles_jp_gen1_save(bytes)
+            && !gen2_jp_goldsilver_checksums_valid(bytes)
+            && !crystal_jp_checksums_valid(bytes)
+            && !goldsilver_intl_checksums_valid(bytes)
+            && !crystal_intl_checksums_valid(bytes)
     }
 
     pub fn display_tid(&self) -> String {
@@ -319,8 +329,20 @@ impl Gen1SaveIntl {
         self.bytes.convert_ohpkm(ohpkm, strategy)
     }
 
+    fn calculate_checksum(&self) -> u8 {
+        gen1_checksum(&self.bytes[CHECKSUM_RANGE_START_INTL..CHECKSUM_RANGE_END_INTL])
+    }
+
     pub fn refresh_checksum(&mut self) {
-        self.bytes.refresh_checksum();
+        self.bytes[CHECKSUM_OFFSET_INTL] = self.calculate_checksum();
+    }
+
+    pub fn stored_checksum(&self) -> u8 {
+        self.bytes[CHECKSUM_OFFSET_INTL]
+    }
+
+    pub fn checksum_is_valid(&self) -> bool {
+        self.calculate_checksum() == self.stored_checksum()
     }
 
     pub fn prepare_for_saving(&mut self) {
@@ -341,7 +363,7 @@ mod tests {
 
     use super::*;
     use crate::gen1::gen1_save::{
-        CHECKSUM_OFFSET, CHECKSUM_RANGE_END, CHECKSUM_RANGE_START, gen1_checksum,
+        CHECKSUM_OFFSET_INTL, CHECKSUM_RANGE_END_INTL, CHECKSUM_RANGE_START_INTL, gen1_checksum,
     };
     use crate::tests;
     use crate::tests::TestResult;
@@ -605,8 +627,45 @@ mod tests {
         save.prepare_for_saving();
 
         assert_eq!(
-            save.bytes[CHECKSUM_OFFSET],
-            gen1_checksum(&save.bytes[CHECKSUM_RANGE_START..CHECKSUM_RANGE_END])
+            save.bytes[CHECKSUM_OFFSET_INTL],
+            gen1_checksum(&save.bytes[CHECKSUM_RANGE_START_INTL..CHECKSUM_RANGE_END_INTL])
         );
+    }
+
+    #[test]
+    fn japanese_save_file_not_recognized_as_intl_jp_blue_save() {
+        let path = Path::new("gen1").join("jp-blue.sav");
+        let bytes = tests::save_bytes_from_file(&path).expect("jp-blue.sav exists");
+
+        assert!(!Gen1SaveIntl::is_save(&bytes));
+    }
+
+    #[test]
+    fn japanese_save_file_not_recognized_as_intl_blue_jpn_saveram() {
+        let path = Path::new("gen1").join("blue-jpn.SaveRAM");
+        let bytes = tests::save_bytes_from_file(&path).expect("blue-jpn.SaveRAM exists");
+
+        assert!(!Gen1SaveIntl::is_save(&bytes));
+    }
+
+    #[test]
+    fn intl_crystal_not_recognized_as_gen1_intl() {
+        let path = Path::new("gen2").join("crystal-shinies.sav");
+        let bytes = tests::save_bytes_from_file(&path).expect("crystal-shinies.sav");
+
+        assert!(!Gen1SaveIntl::is_save(&bytes));
+    }
+
+    #[test]
+    fn intl_save_file_recognized() {
+        let path = Path::new("gen1").join("blue.sav");
+        let bytes = tests::save_bytes_from_file(&path).expect("blue.sav exists");
+
+        assert!(bytes.len() == SAVE_SIZE_BYTES);
+        assert!(
+            Gen1SaveIntl::from_bytes(&bytes, None, Language::None)
+                .is_ok_and(|b| b.checksum_is_valid())
+        );
+        assert!(Gen1SaveIntl::is_save(&bytes));
     }
 }

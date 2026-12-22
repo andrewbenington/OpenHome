@@ -1,5 +1,9 @@
 use crate::gen1::gen1_boxes::{BoxReaderJp, BoxWriterJp};
-use crate::gen1::gen1_save::{BOX_COUNT_HALVED, Gen1SaveBytes, SaveOffsets};
+use crate::gen1::gen1_save::{
+    BOX_COUNT_HALVED, CHECKSUM_OFFSET_JP, CHECKSUM_RANGE_END_JP, CHECKSUM_RANGE_START_JP,
+    Gen1SaveBytes, SaveOffsets, crystal_jp_checksums_valid, gen1_checksum,
+    gen2_jp_goldsilver_checksums_valid,
+};
 use crate::gen1::gen1_string::Gen1StringIntl;
 use crate::gen1::pk1_list::Pk1BoxListJp;
 use crate::gen1::{
@@ -273,8 +277,11 @@ impl Gen1SaveJp {
         self.bytes.current_pc_box_idx()
     }
 
-    pub const fn is_save(bytes: &[u8]) -> bool {
+    pub fn is_save(bytes: &[u8]) -> bool {
         bytes.len() == SAVE_SIZE_BYTES
+            && Self::from_bytes(bytes, None, Language::None).is_ok_and(|b| b.checksum_is_valid())
+            && !gen2_jp_goldsilver_checksums_valid(bytes)
+            && !crystal_jp_checksums_valid(bytes)
     }
 
     pub fn display_tid(&self) -> String {
@@ -310,8 +317,20 @@ impl Gen1SaveJp {
         self.bytes.convert_ohpkm(ohpkm, strategy)
     }
 
+    fn calculate_checksum(&self) -> u8 {
+        gen1_checksum(&self.bytes[CHECKSUM_RANGE_START_JP..CHECKSUM_RANGE_END_JP])
+    }
+
     pub fn refresh_checksum(&mut self) {
-        self.bytes.refresh_checksum();
+        self.bytes[CHECKSUM_OFFSET_JP] = self.calculate_checksum();
+    }
+
+    pub fn stored_checksum(&self) -> u8 {
+        self.bytes[CHECKSUM_OFFSET_JP]
+    }
+
+    pub fn checksum_is_valid(&self) -> bool {
+        self.calculate_checksum() == self.stored_checksum()
     }
 
     pub fn prepare_for_saving(&mut self) {

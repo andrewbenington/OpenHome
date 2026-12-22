@@ -31,6 +31,8 @@ pub const STRING_LENGTH_JP: usize = 6;
 
 pub const PK1_HEADER_SIZE: usize = 3;
 
+pub const PARTY_OFFSET_JP: usize = 0x2ed5;
+
 pub trait Gen1Constants {
     const PK1_FILE_SIZE: usize;
 

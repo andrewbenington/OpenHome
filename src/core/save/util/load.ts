@@ -20,7 +20,7 @@ export const buildUnknownSaveFile = (
 
   if (saveTypes.length > 1) {
     return R.Err(
-      'Could not distinguish between multiple possible save types: ' +
+      `Could not distinguish between multiple possible save types for ${filePath.name}: ` +
         saveTypes.map((st) => st.saveTypeName).join(', ')
     )
   }

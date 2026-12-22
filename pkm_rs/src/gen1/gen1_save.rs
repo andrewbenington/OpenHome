@@ -1,7 +1,7 @@
 use std::ops::{Deref, DerefMut};
 
 use super::BoxIndexIntl;
-use crate::checksum::checksum_u8;
+use crate::checksum::{checksum_u8, checksum_u16_le};
 use crate::gen1::gen1_pokemon_index::Gen1SpeciesIdx;
 use crate::gen1::{BOX_COUNT_INTL, Pk1Complete, SAVE_SIZE_BYTES};
 use crate::result::{Error, Result};
@@ -41,9 +41,13 @@ pub enum SaveOffsets {
 
 pub const BOX_COUNT_HALVED: usize = BOX_COUNT_INTL / 2;
 
-pub const CHECKSUM_OFFSET: usize = SaveOffsets::Checksum as usize;
-pub const CHECKSUM_RANGE_START: usize = SaveOffsets::TrainerName as usize;
-pub const CHECKSUM_RANGE_END: usize = CHECKSUM_OFFSET;
+pub const CHECKSUM_OFFSET_INTL: usize = SaveOffsets::Checksum as usize;
+pub const CHECKSUM_RANGE_START_INTL: usize = SaveOffsets::TrainerName as usize;
+pub const CHECKSUM_RANGE_END_INTL: usize = CHECKSUM_OFFSET_INTL;
+
+pub const CHECKSUM_OFFSET_JP: usize = 0x3594;
+pub const CHECKSUM_RANGE_START_JP: usize = 0x2598;
+pub const CHECKSUM_RANGE_END_JP: usize = 0x3594;
 
 #[derive(Debug, Clone)]
 pub struct Gen1SaveBytes {
@@ -104,10 +108,6 @@ impl Gen1SaveBytes {
         BoxIndexIntl::check_bound(self.current_box_index_raw()).ok()
     }
 
-    pub const fn is_save(bytes: &[u8]) -> bool {
-        bytes.len() == SAVE_SIZE_BYTES
-    }
-
     pub fn display_tid(&self) -> String {
         util::five_digit_trainer_id_padded(self.trainer_id())
     }
@@ -120,14 +120,6 @@ impl Gen1SaveBytes {
     ) -> Result<Pk1Complete> {
         use crate::ohpkm::OhpkmConvert;
         Pk1Complete::from_ohpkm(&ohpkm, strategy)
-    }
-
-    fn calculate_checksum(&self) -> u8 {
-        gen1_checksum(&self.inner[CHECKSUM_RANGE_START..CHECKSUM_RANGE_END])
-    }
-
-    pub fn refresh_checksum(&mut self) {
-        self.inner[CHECKSUM_OFFSET] = self.calculate_checksum();
     }
 }
 
@@ -147,4 +139,141 @@ impl DerefMut for Gen1SaveBytes {
 
 pub fn gen1_checksum(bytes: &[u8]) -> u8 {
     !checksum_u8(bytes)
+}
+
+const G1_JP_CHECKSUM_START: usize = 0x2598;
+const G1_JP_CHECKSUM_END: usize = 0x3593; // inclusive
+pub const G1_JP_CHECKSUM_OFFSET: usize = 0x3594;
+
+const G2_JP_CHECKSUM_START: usize = 0x2009;
+const G2_JP_CHECKSUM_END_GS: usize = 0x2c8b; // inclusive
+const G2_JP_CHECKSUM_END_CRYSTAL: usize = 0x2ae2; // inclusive
+const G2_JP_CHECKSUM_OFFSET_1: usize = 0x2d0d;
+const G2_JP_CHECKSUM_OFFSET_2: usize = 0x7f0d;
+const G2_JP_BACKUP_OFFSET: usize = 0x7209;
+
+fn gen2_jp_checksum(bytes: &[u8], range_end_inclusive: usize) -> u16 {
+    bytes[G2_JP_CHECKSUM_START..=range_end_inclusive]
+        .iter()
+        .fold(0u16, |sum, &b| sum.wrapping_add(u16::from(b)))
+}
+
+fn gen2_jp_checksums_valid(bytes: &[u8], range_end_inclusive: usize) -> bool {
+    let checksum = gen2_jp_checksum(bytes, range_end_inclusive);
+
+    let stored1 = read_u16_le!(bytes, G2_JP_CHECKSUM_OFFSET_1);
+    let stored2 = read_u16_le!(bytes, G2_JP_CHECKSUM_OFFSET_2);
+
+    checksum == stored1 && checksum == stored2
+}
+
+pub(crate) fn gen2_jp_goldsilver_checksums_valid(bytes: &[u8]) -> bool {
+    gen2_jp_checksums_valid(bytes, G2_JP_CHECKSUM_END_GS)
+}
+
+pub(crate) fn crystal_jp_checksums_valid(bytes: &[u8]) -> bool {
+    gen2_jp_checksums_valid(bytes, G2_JP_CHECKSUM_END_CRYSTAL)
+}
+
+pub fn gen1_jp_checksum(bytes: &[u8]) -> u8 {
+    gen1_checksum(&bytes[CHECKSUM_RANGE_START_JP..CHECKSUM_RANGE_END_JP])
+}
+
+pub fn gen1_jp_checksum_is_valid(bytes: &[u8]) -> bool {
+    gen1_jp_checksum(bytes) == bytes[G1_JP_CHECKSUM_OFFSET]
+}
+
+const G1_JP_PARTY_OFFSET: usize = 0x2ed5;
+
+pub fn resembles_jp_gen1_save(bytes: &[u8]) -> bool {
+    let party_count_valid = match bytes[G1_JP_PARTY_OFFSET] {
+        0 | 7.. => false,
+        6 => true,
+        party_count => bytes[G1_JP_PARTY_OFFSET + 1 + party_count as usize] == 0xff,
+    };
+    party_count_valid && gen1_jp_checksum_is_valid(bytes)
+}
+
+const GS_INTL_CHECKSUM_1_START: usize = 0x2009;
+const GS_INTL_CHECKSUM_1_END: usize = 0x2d68;
+const GS_INTL_CHECKSUM_1_OFFSET: usize = 0x2d69;
+const GS_INTL_CHECKSUM_2_OFFSET: usize = 0x7e6d;
+
+pub fn goldsilver_intl_checksum_1(bytes: &[u8]) -> u8 {
+    checksum_u8(&bytes[GS_INTL_CHECKSUM_1_START..=GS_INTL_CHECKSUM_1_END])
+}
+
+pub fn goldsilver_intl_checksum_2(bytes: &[u8]) -> u8 {
+    checksum_u8(&bytes[0x15c7..=0x17ec])
+        .wrapping_add(checksum_u8(&bytes[0x3d96..=0x3f3f]))
+        .wrapping_add(checksum_u8(&bytes[0x0c6b..=0x10e7]))
+        .wrapping_add(checksum_u8(&bytes[0x7e39..=0x7e6c]))
+        .wrapping_add(checksum_u8(&bytes[0x10e8..=0x15c6]))
+}
+
+pub fn goldsilver_intl_checksums_valid(bytes: &[u8]) -> bool {
+    goldsilver_intl_checksum_1(bytes) == bytes[GS_INTL_CHECKSUM_1_OFFSET]
+        && goldsilver_intl_checksum_2(bytes) == bytes[GS_INTL_CHECKSUM_2_OFFSET]
+}
+
+const CRYSTAL_INTL_CHECKSUM_1_START: usize = 0x2009;
+const CRYSTAL_INTL_CHECKSUM_1_END: usize = 0x2b82;
+const CRYSTAL_INTL_CHECKSUM_1_OFFSET: usize = 0x2d0d;
+const CRYSTAL_INTL_CHECKSUM_2_START: usize = 0x1209;
+const CRYSTAL_INTL_CHECKSUM_2_END: usize = 0x1d82;
+const CRYSTAL_INTL_CHECKSUM_2_OFFSET: usize = 0x1f0d;
+
+pub fn crystal_intl_checksum_1(bytes: &[u8]) -> u8 {
+    checksum_u8(&bytes[CRYSTAL_INTL_CHECKSUM_1_START..=CRYSTAL_INTL_CHECKSUM_1_END])
+}
+
+pub fn crystal_intl_checksum_2(bytes: &[u8]) -> u8 {
+    checksum_u8(&bytes[CRYSTAL_INTL_CHECKSUM_2_START..=CRYSTAL_INTL_CHECKSUM_2_END])
+}
+
+pub fn crystal_intl_checksums_valid(bytes: &[u8]) -> bool {
+    crystal_intl_checksum_1(bytes) == bytes[CRYSTAL_INTL_CHECKSUM_1_OFFSET]
+        && crystal_intl_checksum_2(bytes) == bytes[CRYSTAL_INTL_CHECKSUM_2_OFFSET]
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+
+    use super::*;
+    use crate::gen1::gen1_save::gen1_jp_checksum;
+    use crate::tests;
+
+    #[test]
+    fn japanese_checksum_is_valid() {
+        let path = Path::new("gen1").join("jp-blue.sav");
+        let bytes = tests::save_bytes_from_file(&path).expect("jp-blue.sav exists");
+
+        assert_eq!(gen1_jp_checksum(&bytes), bytes[G1_JP_CHECKSUM_OFFSET]);
+        assert!(gen1_jp_checksum_is_valid(&bytes))
+    }
+
+    #[test]
+    fn intl_goldsilver_checksums_valid() {
+        let path = Path::new("gen2").join("gold.sav");
+        let bytes = tests::save_bytes_from_file(&path).expect("gold.sav from bytes");
+
+        assert!(goldsilver_intl_checksums_valid(&bytes));
+    }
+
+    #[test]
+    fn intl_crystal_checksums_valid() {
+        let path = Path::new("gen2").join("crystal-shinies.sav");
+        let bytes = tests::save_bytes_from_file(&path).expect("crystal-shinies.sav");
+
+        assert!(crystal_intl_checksums_valid(&bytes));
+    }
+
+    #[test]
+    fn jp_crystal_checksums_valid() {
+        let path = Path::new("gen2").join("jp-crystal.sav");
+        let bytes = tests::save_bytes_from_file(&path).expect("jp-crystal.sav");
+
+        assert!(crystal_jp_checksums_valid(&bytes));
+    }
 }
