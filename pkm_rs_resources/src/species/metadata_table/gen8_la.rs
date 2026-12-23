@@ -8,7 +8,7 @@ const LA_ENTRY_SIZE: usize = 0xB0;
 type GameMetadataLa = GameMetadata<PersonalInfoLa, LA_ENTRY_SIZE>;
 
 pub static METADATA_TABLE_LA: GameMetadataLa =
-    GameMetadataLa::from_binary(LA_PERSONAL_FILE, LA_LEVELUP_PKL, "Legends Arceus");
+    GameMetadataLa::from_binary(LA_PERSONAL_FILE, Some(LA_LEVELUP_PKL), "Legends Arceus");
 
 const LA_MOVE_MASTERY: LevelupLearnsetFileReader =
     LevelupLearnsetFileReader::from_pkl(LA_MASTERY_PKL);

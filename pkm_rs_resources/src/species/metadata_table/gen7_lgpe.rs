@@ -8,7 +8,7 @@ type GameMetadataLgpe = GameMetadata<PersonalInfoLgpe, LGPE_ENTRY_SIZE>;
 
 pub static METADATA_TABLE_LGPE: GameMetadataLgpe = GameMetadataLgpe::from_binary(
     LGPE_PERSONAL_FILE,
-    LGPE_LEVELUP_PKL,
+    Some(LGPE_LEVELUP_PKL),
     "Let's Go Pikachu/Eevee",
 );
 

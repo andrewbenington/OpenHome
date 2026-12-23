@@ -7,7 +7,7 @@ const SWSH_ENTRY_SIZE: usize = 0xB0;
 type GameMetadataSwsh = GameMetadata<PersonalInfoSwsh, SWSH_ENTRY_SIZE>;
 
 pub static METADATA_TABLE_SWSH: GameMetadataSwsh =
-    GameMetadataSwsh::from_binary(SWSH_PERSONAL_FILE, SWSH_LEVELUP_PKL, "Sword/Shield");
+    GameMetadataSwsh::from_binary(SWSH_PERSONAL_FILE, Some(SWSH_LEVELUP_PKL), "Sword/Shield");
 
 #[derive(Debug, Clone, Copy)]
 pub struct PersonalInfoSwsh(&'static [u8]);

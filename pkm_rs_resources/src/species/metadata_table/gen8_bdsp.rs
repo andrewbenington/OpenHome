@@ -2,13 +2,13 @@ use crate::pkhex_bin::{BDSP_LEVELUP_PKL, BDSP_PERSONAL_FILE};
 use crate::species::metadata_table::{BaseStats, GameMetadata, PersonalInfo};
 use pkm_rs_types::{NationalDex, PkmType, Stats8};
 
-const BDSP_ENTRY_SIZE: usize = 0x44;
+pub const BDSP_ENTRY_SIZE: usize = 0x44;
 
-type GameMetadataBdsp = GameMetadata<PersonalInfoBdsp, BDSP_ENTRY_SIZE>;
+pub type GameMetadataBdsp = GameMetadata<PersonalInfoBdsp, BDSP_ENTRY_SIZE>;
 
 pub static METADATA_TABLE_BDSP: GameMetadataBdsp = GameMetadataBdsp::from_binary(
     BDSP_PERSONAL_FILE,
-    BDSP_LEVELUP_PKL,
+    Some(BDSP_LEVELUP_PKL),
     "Brilliant Diamond/Shining Pearl",
 );
 

@@ -44,6 +44,7 @@ pub enum MetadataSource {
     #[default]
     ScarletViolet,
     LegendsZa,
+    LuminescentPlatinum,
 }
 
 impl MetadataSource {
@@ -71,6 +72,7 @@ impl MetadataSource {
             Self::LegendsArceus => OriginGame::LegendsArceus,
             Self::ScarletViolet => OriginGame::Scarlet,
             Self::LegendsZa => OriginGame::LegendsZa,
+            Self::LuminescentPlatinum => OriginGame::BrilliantDiamond,
         }
     }
 
@@ -163,6 +165,9 @@ impl MetadataSource {
             Self::LegendsArceus => vec![OriginGame::LegendsArceus],
             Self::ScarletViolet => vec![OriginGame::Scarlet, OriginGame::Violet],
             Self::LegendsZa => vec![OriginGame::LegendsZa],
+            Self::LuminescentPlatinum => {
+                vec![OriginGame::BrilliantDiamond, OriginGame::ShiningPearl]
+            }
         }
     }
 
@@ -190,6 +195,7 @@ impl MetadataSource {
             Self::LegendsArceus => "Legends: Arceus",
             Self::ScarletViolet => "Scarlet/Violet",
             Self::LegendsZa => "Legends: Z-A",
+            Self::LuminescentPlatinum => "Luminescent Platinum",
         }
     }
 
