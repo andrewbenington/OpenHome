@@ -1,5 +1,5 @@
 import { R } from '@openhome-core/util/functional'
-import { Language, Lookup } from '@pkm-rs/pkg'
+import { Language, Lookup, NationalDex, OriginGame } from '@pkm-rs/pkg'
 import { fail } from 'assert'
 import fs from 'fs'
 import path from 'path'
@@ -66,5 +66,31 @@ describe('G3SAV - Gen 3 Save File Read Test', async () => {
     } else {
       fail('No Pokémon found in the second box, second slot.')
     }
+  })
+})
+
+describe('G3SAV - Correct Backup Loaded', async () => {
+  await initializeWasm()
+
+  function buildGen3Save(filename: string) {
+    const bytes = new Uint8Array(fs.readFileSync(saveTestFilePath(filename)))
+    return new G3SAV(emptyPathData, bytes)
+  }
+
+  test('other backup is uninitialized', () => {
+    const fireredSavedOnce = buildGen3Save('firered_only_saved_once.sav')
+    expect(fireredSavedOnce.origin).toBe(OriginGame.FireRed)
+
+    const firstPokemon = fireredSavedOnce.getMonAt(0, 0)
+    expect(firstPokemon?.nickname).toBe('Shoe')
+    expect(firstPokemon?.nationalDex).toBe(NationalDex.Pidgey)
+  })
+
+  test('other backup has more progression/save was restarted', () => {
+    const fireredMoreProgressInBackup = buildGen3Save('firered_more_progress_in_backup.sav')
+    expect(fireredMoreProgressInBackup.origin).toBe(OriginGame.FireRed)
+
+    const firstPokemon = fireredMoreProgressInBackup.getMonAt(0, 0)
+    expect(firstPokemon?.nationalDex).toBe(NationalDex.Charmander)
   })
 })
