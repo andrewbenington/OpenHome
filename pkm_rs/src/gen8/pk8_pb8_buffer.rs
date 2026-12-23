@@ -1,4 +1,5 @@
 use super::Gen8AbilityIndex;
+use super::bdsp::Pb8SpeciesAndForm;
 use super::swsh::Pk8SpeciesAndForm;
 use crate::bytes::{AsBytes, AsBytesMut};
 use crate::checksum::{Checksum, ChecksumU16Le, RefreshChecksum};
@@ -230,9 +231,14 @@ impl<S: AsRef<[u8]>> Pk8Pb8Buffer<S> {
         self.get_u16_le(Offset::FormNum)
     }
 
-    pub fn species_and_form(&self) -> Result<Pk8SpeciesAndForm> {
+    pub fn species_and_form_swsh(&self) -> Result<Pk8SpeciesAndForm> {
         let species_and_form = SpeciesForm::new(self.species_ndex(), self.form_num())?;
         Pk8SpeciesAndForm::try_new(species_and_form).ok_or(Error::species_form(species_and_form))
+    }
+
+    pub fn species_and_form_bdsp(&self) -> Result<Pb8SpeciesAndForm> {
+        let species_and_form = SpeciesForm::new(self.species_ndex(), self.form_num())?;
+        Pb8SpeciesAndForm::try_new(species_and_form).ok_or(Error::species_form(species_and_form))
     }
 
     pub fn held_item_index(&self) -> u16 {
@@ -339,7 +345,14 @@ impl<S: AsRef<[u8]>> Pk8Pb8Buffer<S> {
         self.get_array(Offset::RibbonsB)
     }
 
-    pub fn ribbons(&self) -> ModernRibbonSet<14, { super::MAX_RIBBON_SWSH_BDSP }> {
+    pub fn ribbons_swsh(&self) -> ModernRibbonSet<14, { super::swsh::MAX_RIBBON_SWSH }> {
+        let mut combined = [0u8; 14];
+        combined[..8].copy_from_slice(&self.ribbons_a_raw());
+        combined[8..14].copy_from_slice(&self.ribbons_b_raw());
+        ModernRibbonSet::from_bytes(combined)
+    }
+
+    pub fn ribbons_bdsp(&self) -> ModernRibbonSet<14, { super::bdsp::MAX_RIBBON_BDSP }> {
         let mut combined = [0u8; 14];
         combined[..8].copy_from_slice(&self.ribbons_a_raw());
         combined[8..14].copy_from_slice(&self.ribbons_b_raw());
@@ -784,7 +797,17 @@ impl<S: AsRef<[u8]> + AsMut<[u8]>> Pk8Pb8Buffer<S> {
         self.set_array(Offset::RibbonsB, v);
     }
 
-    pub fn set_ribbons(&mut self, v: ModernRibbonSet<14, { super::MAX_RIBBON_SWSH_BDSP }>) {
+    pub fn set_ribbons_swsh(&mut self, v: ModernRibbonSet<14, { super::swsh::MAX_RIBBON_SWSH }>) {
+        let bytes = v.to_bytes();
+        let mut a = [0u8; 8];
+        let mut b = [0u8; 6];
+        a.copy_from_slice(&bytes[..8]);
+        b.copy_from_slice(&bytes[8..14]);
+        self.set_ribbons_a_raw(&a);
+        self.set_ribbons_b_raw(&b);
+    }
+
+    pub fn set_ribbons_bdsp(&mut self, v: ModernRibbonSet<14, { super::bdsp::MAX_RIBBON_BDSP }>) {
         let bytes = v.to_bytes();
         let mut a = [0u8; 8];
         let mut b = [0u8; 6];

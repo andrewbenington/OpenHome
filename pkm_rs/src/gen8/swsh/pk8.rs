@@ -139,7 +139,7 @@ impl Pk8 {
             encryption_constant: buf.encryption_constant(),
             sanity: buf.sanity(),
             checksum: buf.checksum(),
-            species_and_form: buf.species_and_form()?,
+            species_and_form: buf.species_and_form_swsh()?,
             held_item_index: buf.held_item_index(),
             trainer_id: buf.trainer_id(),
             secret_id: buf.secret_id(),
@@ -157,7 +157,7 @@ impl Pk8 {
             evs: buf.evs(),
             contest: buf.contest(),
             pokerus: buf.pokerus(),
-            ribbons: buf.ribbons(),
+            ribbons: buf.ribbons_swsh(),
             contest_memory_count: buf.contest_memory_count(),
             battle_memory_count: buf.battle_memory_count(),
             sociability: buf.sociability(),
@@ -239,7 +239,7 @@ impl Pk8 {
         buf.set_evs(self.evs);
         buf.set_contest(self.contest);
         buf.set_pokerus(self.pokerus);
-        buf.set_ribbons(self.ribbons);
+        buf.set_ribbons_swsh(self.ribbons);
         buf.set_contest_memory_count(self.contest_memory_count);
         buf.set_battle_memory_count(self.battle_memory_count);
         buf.set_sociability(self.sociability);

@@ -1,6 +1,8 @@
 #[cfg(feature = "wasm")]
 mod pa9_convert;
 #[cfg(feature = "wasm")]
+mod pb8_convert;
+#[cfg(feature = "wasm")]
 mod ph4_convert;
 #[cfg(feature = "wasm")]
 mod pk3_convert;
