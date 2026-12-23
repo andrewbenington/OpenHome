@@ -1,4 +1,4 @@
-use super::Pk8SpeciesAndForm;
+use super::{MAX_RIBBON_SWSH, Pk8SpeciesAndForm};
 use crate::checksum::{Checksum, RefreshChecksum};
 use crate::gen8::Gen8AbilityIndex;
 use crate::gen8::pk8_pb8_buffer::{Pk8Pb8Buffer, Pk8Pb8BufferMut};
@@ -127,8 +127,6 @@ pub struct Pk8 {
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
     pub stats: Stats16Le,
 }
-
-const MAX_RIBBON_SWSH: usize = ModernRibbon::TowerMaster as usize;
 
 impl Pk8 {
     // ------------------------------------------------------------------

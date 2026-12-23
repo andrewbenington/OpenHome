@@ -118,7 +118,7 @@ pub struct Pk8Pb8Buffer<S: AsRef<[u8]>>(S);
 
 impl<'a> Pk8Pb8Buffer<&'a [u8]> {
     pub fn new(span: &'a [u8]) -> Self {
-        assert_eq!(span.len(), gen8::swsh::PKM_DATA_SIZE);
+        assert_eq!(span.len(), gen8::PK8_PB8_DATA_SIZE);
         Self(span)
     }
 }
@@ -129,7 +129,7 @@ impl<'a> Pk8Pb8Buffer<&'a [u8]> {
 
 impl<'a> Pk8Pb8Buffer<&'a mut [u8]> {
     pub fn new_mut(span: &'a mut [u8]) -> Self {
-        assert_eq!(span.len(), gen8::swsh::PKM_DATA_SIZE);
+        assert_eq!(span.len(), gen8::PK8_PB8_DATA_SIZE);
         Self(span)
     }
 }

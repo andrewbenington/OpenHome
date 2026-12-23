@@ -224,7 +224,7 @@ impl OhpkmConvert for Pa9 {
     fn bytes_to_stored(bytes: &[u8]) -> Result<StoredPkmBytes> {
         Box::new(bytes.as_array().ok_or(Error::buffer_size_with_source(
             "Pa9::OhpkmConvert::bytes_to_stored",
-            gen8::swsh::PKM_DATA_SIZE,
+            gen8::PK8_PB8_DATA_SIZE,
             bytes.len(),
         )))
         .copied()

@@ -229,7 +229,7 @@ impl OhpkmConvert for Pk8 {
             .as_array()
             .ok_or(Error::buffer_size_with_source(
                 "Pk8::OhpkmConvert::bytes_to_stored",
-                gen8::swsh::PKM_DATA_SIZE,
+                gen8::PK8_PB8_DATA_SIZE,
                 bytes.len(),
             ))
             .copied()

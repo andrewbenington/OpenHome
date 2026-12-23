@@ -1,4 +1,5 @@
 use pkm_rs_resources::metadata_source::MetadataSource;
+use pkm_rs_resources::ribbons::ModernRibbon;
 
 use super::pk8_pb8_buffer::Pk8Pb8Buffer;
 use crate::result::Error;
@@ -14,12 +15,12 @@ mod pk8;
 mod swsh_save;
 mod swsh_save_blocks;
 
-pub(crate) const PKM_DATA_SIZE: usize = 344;
-
 const MAX_BOX_COUNT: u8 = 32;
 const BOX_ROWS: u8 = 5;
 const BOX_COLS: u8 = 6;
 pub const BOX_SLOTS: u8 = BOX_ROWS * BOX_COLS;
+
+pub const MAX_RIBBON_SWSH: usize = ModernRibbon::SlumpMark as usize;
 
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Pk8SpeciesAndForm(pub(crate) SpeciesForm);
