@@ -5,8 +5,8 @@ import { $R, Option, partitionResults, R, range, Result } from '@openhome-core/u
 import { NowOrLater } from '@openhome-core/util/promise'
 import { Dialog } from '@openhome-ui/components/dialog/Dialog'
 import PromptDialog from '@openhome-ui/components/dialog/PromptDialog'
-import { ErrorIcon } from '@openhome-ui/components/Icons'
 import { useDisplayError } from '@openhome-ui/hooks/displayError'
+import { ErrorIcon } from '@openhome-ui/icons/Icons'
 import { Button, Callout, Flex } from '@radix-ui/themes'
 import {
   ReactNode,

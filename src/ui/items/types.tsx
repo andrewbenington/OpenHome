@@ -5,7 +5,7 @@ import {
   SortAlphaUpcon,
   SortAmountDownIcon,
   SortAmountUpIcon,
-} from '@openhome-ui/components/Icons'
+} from '@openhome-ui/icons/Icons'
 import {
   Availability,
   Item,
