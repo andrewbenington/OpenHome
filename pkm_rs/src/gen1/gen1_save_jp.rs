@@ -1,13 +1,12 @@
 use crate::gen1::gen1_boxes::{BoxReaderJp, BoxWriterJp};
 use crate::gen1::gen1_save::{
-    BOX_COUNT_HALVED, CHECKSUM_OFFSET_JP, CHECKSUM_RANGE_END_JP, CHECKSUM_RANGE_START_JP,
-    Gen1SaveBytes, SaveOffsets, crystal_jp_checksums_valid, gen1_checksum,
-    goldsilver_jp_checksums_valid,
+    Gen1SaveBytes, crystal_intl_checksums_valid, crystal_jp_checksums_valid, gen1_checksum,
+    goldsilver_intl_checksums_valid, goldsilver_jp_checksums_valid, resembles_jp_gen1_save,
 };
-use crate::gen1::gen1_string::Gen1StringIntl;
 use crate::gen1::pk1_list::Pk1BoxListJp;
 use crate::gen1::{
-    BOX_DATA_SIZE_JP, BoxIndexJp, BoxSlotJp, Pk1Complete, SAVE_SIZE_BYTES, STRING_LENGTH_INTL,
+    BOX_COUNT_JP, BOX_DATA_SIZE_JP, BoxIndexJp, BoxSlotJp, Gen1StringJp, Pk1Complete,
+    SAVE_SIZE_BYTES, STRING_LENGTH_JP,
 };
 use crate::result::{Error, Result};
 use crate::util;
@@ -19,18 +18,61 @@ use zerocopy::transmute_ref;
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
 
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+#[repr(u32)]
+enum SaveOffsets {
+    TrainerName = 0x2598,
+    //DexCaught = 0x25A3,
+    //DexSeen = 0x25B6,
+    // Items = 0x25C9,
+    // Money = 0x25F3,
+    //Rival = 0x25F6,
+    //Options = 0x2601,
+    //Badges = 0x2602,
+    TrainerId = 0x25fb,
+    PikaFriendship = 0x2712,
+    //PikaBeachScore = 0x2741,
+    //PrinterBrightness = 0x2744,
+    // PCItems = 0x27E6,
+    CurrentBoxIndex = 0x2842,
+    //HallOfFameCount = 0x284E,
+    //Coin = 0x2850,
+    //ObjectSpawnFlags = 0x2852,
+    //EventWork = 0x289C,
+    Starter = 0x29C3,
+    //EventFlag = 0x29F3,
+    //PlayTime = 0x2CED,
+    //Daycare = 0x2CF4,
+    //Party = 0x2F2C,
+    CurrentBoxWorkingCopy = 0x302d,
+    Checksum = 0x3594,
+}
+
+impl From<SaveOffsets> for usize {
+    fn from(value: SaveOffsets) -> Self {
+        value as usize
+    }
+}
+
+pub const CHECKSUM_OFFSET_JP: usize = SaveOffsets::Checksum as usize;
+pub const CHECKSUM_RANGE_START_JP: usize = 0x2598;
+pub const CHECKSUM_RANGE_END_JP: usize = 0x3594;
+
+const BOX_COUNT_HALVED: usize = BOX_COUNT_JP / 2;
+
 #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = Gen1SaveJpRust))]
 #[derive(Debug, Clone)]
 pub struct Gen1SaveJp {
     bytes: Gen1SaveBytes,
-    game: Option<OriginGame>,
+    pub(crate) game: Option<OriginGame>,
     language: Language,
 }
 
 impl Gen1SaveJp {
     pub fn from_bytes(bytes: &[u8], game: Option<OriginGame>, language: Language) -> Result<Self> {
         let bytes = Gen1SaveBytes::from_bytes(bytes)?;
-        let has_yellow_data = bytes.has_yellow_data();
+        let has_yellow_data =
+            bytes.has_yellow_data(SaveOffsets::Starter, SaveOffsets::PikaFriendship);
 
         // use game if specified, then yellow if yellow data present, otherwise no game
         Ok(Self {
@@ -53,7 +95,8 @@ impl Gen1SaveJp {
     }
 
     pub fn current_box_index_raw(&self) -> usize {
-        self.bytes.current_box_index_raw()
+        self.bytes
+            .current_box_index_raw(SaveOffsets::CurrentBoxIndex)
     }
 
     fn current_box_bytes(&self) -> &[u8; BOX_DATA_SIZE_JP] {
@@ -235,20 +278,20 @@ impl Gen1SaveJp {
         Ok(())
     }
 
-    fn trainer_name_raw(&self) -> &[u8; STRING_LENGTH_INTL] {
+    fn trainer_name_raw(&self) -> &[u8; STRING_LENGTH_JP] {
         transmute_ref!(array_ref![
             self.bytes,
             SaveOffsets::TrainerName as usize,
-            STRING_LENGTH_INTL
+            STRING_LENGTH_JP
         ])
     }
 
-    pub fn trainer_name(&self) -> Gen1StringIntl {
-        Gen1StringIntl::new(*self.trainer_name_raw())
+    pub fn trainer_name(&self) -> Gen1StringJp {
+        Gen1StringJp::new(*self.trainer_name_raw())
     }
 
     pub fn trainer_id(&self) -> u16 {
-        self.bytes.trainer_id()
+        self.bytes.trainer_id(SaveOffsets::TrainerId)
     }
 
     pub const fn trainer_gender(&self) -> BinaryGender {
@@ -256,15 +299,16 @@ impl Gen1SaveJp {
     }
 
     pub fn pikachu_friendship(&self) -> u8 {
-        self.bytes.pikachu_friendship()
+        self.bytes.pikachu_friendship(SaveOffsets::PikaFriendship)
     }
 
     pub fn starter(&self) -> Option<NationalDex> {
-        self.bytes.starter()
+        self.bytes.starter(SaveOffsets::Starter)
     }
 
     pub fn has_yellow_data(&self) -> bool {
-        self.bytes.has_yellow_data()
+        self.bytes
+            .has_yellow_data(SaveOffsets::Starter, SaveOffsets::PikaFriendship)
     }
 
     pub fn is_trainers_starter_pikachu(&self, mon: &Pk1Complete) -> bool {
@@ -274,24 +318,26 @@ impl Gen1SaveJp {
     }
 
     pub fn current_pc_box_idx(&self) -> Option<BoxIndexJp> {
-        self.bytes.current_pc_box_idx()
+        BoxIndexJp::check_bound(self.current_box_index_raw()).ok()
     }
 
     pub fn is_save(bytes: &[u8]) -> bool {
         bytes.len() == SAVE_SIZE_BYTES
-            && Self::from_bytes(bytes, None, Language::None).is_ok_and(|b| b.checksum_is_valid())
+            && resembles_jp_gen1_save(bytes)
             && !goldsilver_jp_checksums_valid(bytes)
             && !crystal_jp_checksums_valid(bytes)
+            && !goldsilver_intl_checksums_valid(bytes)
+            && !crystal_intl_checksums_valid(bytes)
     }
 
     pub fn display_tid(&self) -> String {
-        self.bytes.display_tid()
+        self.bytes.display_tid(SaveOffsets::TrainerId)
     }
 
     pub const fn includes_origin(origin: OriginGame) -> bool {
         matches!(
             origin,
-            OriginGame::Red | OriginGame::BlueGreen | OriginGame::Yellow
+            OriginGame::Red | OriginGame::BlueGreen | OriginGame::BlueJpn | OriginGame::Yellow
         )
     }
 
@@ -337,4 +383,10 @@ impl Gen1SaveJp {
         self.flush_current_box();
         self.refresh_checksum();
     }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn box_offset_is_expected() {}
 }

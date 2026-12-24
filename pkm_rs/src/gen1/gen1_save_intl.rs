@@ -1,23 +1,65 @@
 use super::{BoxIndexIntl, BoxSlotIntl};
 use crate::gen1::gen1_boxes::{BoxReaderIntl, BoxWriterIntl};
 use crate::gen1::gen1_save::{
-    BOX_COUNT_HALVED, CHECKSUM_OFFSET_INTL, CHECKSUM_RANGE_END_INTL, CHECKSUM_RANGE_START_INTL,
-    Gen1SaveBytes, SaveOffsets, crystal_intl_checksums_valid, crystal_jp_checksums_valid,
-    gen1_checksum, goldsilver_intl_checksums_valid, goldsilver_jp_checksums_valid,
-    resembles_jp_gen1_save,
+    Gen1SaveBytes, crystal_intl_checksums_valid, crystal_jp_checksums_valid, gen1_checksum,
+    goldsilver_intl_checksums_valid, goldsilver_jp_checksums_valid, resembles_jp_gen1_save,
 };
 use crate::gen1::gen1_string::Gen1StringIntl;
 use crate::gen1::pk1_list::Pk1BoxListIntl;
-use crate::gen1::{BOX_DATA_SIZE_INTL, Pk1Complete, SAVE_SIZE_BYTES, STRING_LENGTH_INTL};
+use crate::gen1::{
+    BOX_COUNT_INTL, BOX_DATA_SIZE_INTL, Pk1Complete, SAVE_SIZE_BYTES, STRING_LENGTH_INTL,
+};
 use crate::result::{Error, Result};
 use crate::util;
 
 use arrayref::{array_mut_ref, array_ref};
-use pkm_rs_types::{BinaryGender, Language, NationalDex, OriginGame};
+use pkm_rs_types::{BinaryGender, Language, NationalDex, OriginGame, read_u16_le};
 use zerocopy::transmute_ref;
 
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
+
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+#[repr(u32)]
+enum SaveOffsets {
+    TrainerName = 0x2598,
+    //DexCaught = 0x25A3,
+    //DexSeen = 0x25B6,
+    // Items = 0x25C9,
+    // Money = 0x25F3,
+    //Rival = 0x25F6,
+    //Options = 0x2601,
+    //Badges = 0x2602,
+    TrainerIdIntl = 0x2605,
+    PikaFriendship = 0x271C,
+    //PikaBeachScore = 0x2741,
+    //PrinterBrightness = 0x2744,
+    // PCItems = 0x27E6,
+    CurrentBoxIndex = 0x284C,
+    //HallOfFameCount = 0x284E,
+    //Coin = 0x2850,
+    //ObjectSpawnFlags = 0x2852,
+    //EventWork = 0x289C,
+    Starter = 0x29C3,
+    //EventFlag = 0x29F3,
+    //PlayTime = 0x2CED,
+    //Daycare = 0x2CF4,
+    //Party = 0x2F2C,
+    CurrentBoxWorkingCopy = 0x30C0,
+    Checksum = 0x3523,
+}
+
+impl From<SaveOffsets> for usize {
+    fn from(value: SaveOffsets) -> Self {
+        value as usize
+    }
+}
+
+const CHECKSUM_OFFSET: usize = SaveOffsets::Checksum as usize;
+const CHECKSUM_RANGE_START: usize = SaveOffsets::TrainerName as usize;
+const CHECKSUM_RANGE_END: usize = CHECKSUM_OFFSET;
+
+const BOX_COUNT_HALVED: usize = BOX_COUNT_INTL / 2;
 
 #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = Gen1SaveIntlRust))]
 #[derive(Debug, Clone)]
@@ -30,7 +72,8 @@ pub struct Gen1SaveIntl {
 impl Gen1SaveIntl {
     pub fn from_bytes(bytes: &[u8], game: Option<OriginGame>, language: Language) -> Result<Self> {
         let bytes = Gen1SaveBytes::from_bytes(bytes)?;
-        let has_yellow_data = bytes.has_yellow_data();
+        let has_yellow_data =
+            bytes.has_yellow_data(SaveOffsets::Starter, SaveOffsets::PikaFriendship);
 
         // use game if specified, then yellow if yellow data present, otherwise no game
         Ok(Self {
@@ -50,10 +93,6 @@ impl Gen1SaveIntl {
 
     pub const fn language(&self) -> Language {
         self.language
-    }
-
-    pub fn current_box_index_raw(&self) -> usize {
-        self.bytes.current_box_index_raw()
     }
 
     fn current_box_bytes(&self) -> &[u8; BOX_DATA_SIZE_INTL] {
@@ -257,34 +296,42 @@ impl Gen1SaveIntl {
         Gen1StringIntl::new(*self.trainer_name_raw())
     }
 
-    pub fn trainer_id(&self) -> u16 {
-        self.bytes.trainer_id()
-    }
-
     pub const fn trainer_gender(&self) -> BinaryGender {
         BinaryGender::Male
     }
 
+    pub fn current_box_index_raw(&self) -> usize {
+        (self.bytes[SaveOffsets::CurrentBoxIndex as usize] & 0x7F) as usize
+    }
+
+    pub fn trainer_id(&self) -> u16 {
+        read_u16_le!(self.bytes, SaveOffsets::TrainerIdIntl as usize)
+    }
+
     pub fn pikachu_friendship(&self) -> u8 {
-        self.bytes.pikachu_friendship()
+        self.bytes[SaveOffsets::PikaFriendship as usize]
     }
 
     pub fn starter(&self) -> Option<NationalDex> {
-        self.bytes.starter()
+        self.bytes.starter(SaveOffsets::Starter)
     }
 
     pub fn has_yellow_data(&self) -> bool {
-        self.bytes.has_yellow_data()
+        self.starter() == Some(NationalDex::Pikachu) || self.pikachu_friendship() > 0
+    }
+
+    pub fn current_pc_box_idx(&self) -> Option<BoxIndexIntl> {
+        BoxIndexIntl::check_bound(self.current_box_index_raw()).ok()
+    }
+
+    pub fn display_tid(&self) -> String {
+        util::five_digit_trainer_id_padded(self.trainer_id())
     }
 
     pub fn is_trainers_starter_pikachu(&self, mon: &Pk1Complete) -> bool {
         matches!(mon.national_dex, NationalDex::Pikachu | NationalDex::Raichu)
             && matches!(self.game(), Some(OriginGame::Yellow))
             && mon.trainer_id == self.trainer_id()
-    }
-
-    pub fn current_pc_box_idx(&self) -> Option<BoxIndexIntl> {
-        self.bytes.current_pc_box_idx()
     }
 
     pub fn is_save(bytes: &[u8]) -> bool {
@@ -294,10 +341,6 @@ impl Gen1SaveIntl {
             && !crystal_jp_checksums_valid(bytes)
             && !goldsilver_intl_checksums_valid(bytes)
             && !crystal_intl_checksums_valid(bytes)
-    }
-
-    pub fn display_tid(&self) -> String {
-        self.bytes.display_tid()
     }
 
     pub const fn includes_origin(origin: OriginGame) -> bool {
@@ -330,15 +373,15 @@ impl Gen1SaveIntl {
     }
 
     fn calculate_checksum(&self) -> u8 {
-        gen1_checksum(&self.bytes[CHECKSUM_RANGE_START_INTL..CHECKSUM_RANGE_END_INTL])
+        gen1_checksum(&self.bytes[CHECKSUM_RANGE_START..CHECKSUM_RANGE_END])
     }
 
     pub fn refresh_checksum(&mut self) {
-        self.bytes[CHECKSUM_OFFSET_INTL] = self.calculate_checksum();
+        self.bytes[CHECKSUM_OFFSET] = self.calculate_checksum();
     }
 
     pub fn stored_checksum(&self) -> u8 {
-        self.bytes[CHECKSUM_OFFSET_INTL]
+        self.bytes[CHECKSUM_OFFSET]
     }
 
     pub fn checksum_is_valid(&self) -> bool {
@@ -362,9 +405,7 @@ mod tests {
     use pkm_rs_types::Language;
 
     use super::*;
-    use crate::gen1::gen1_save::{
-        CHECKSUM_OFFSET_INTL, CHECKSUM_RANGE_END_INTL, CHECKSUM_RANGE_START_INTL, gen1_checksum,
-    };
+    use crate::gen1::gen1_save::gen1_checksum;
     use crate::tests;
     use crate::tests::TestResult;
 
@@ -627,8 +668,8 @@ mod tests {
         save.prepare_for_saving();
 
         assert_eq!(
-            save.bytes[CHECKSUM_OFFSET_INTL],
-            gen1_checksum(&save.bytes[CHECKSUM_RANGE_START_INTL..CHECKSUM_RANGE_END_INTL])
+            save.bytes[CHECKSUM_OFFSET],
+            gen1_checksum(&save.bytes[CHECKSUM_RANGE_START..CHECKSUM_RANGE_END])
         );
     }
 

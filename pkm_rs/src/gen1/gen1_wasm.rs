@@ -1,9 +1,11 @@
 use crate::convert_strategy::ConvertStrategy;
 use crate::gen1::gen1_save_intl::Gen1SaveIntl;
+use crate::gen1::gen1_save_jp::Gen1SaveJp;
 use crate::gen1::pk1_stored::Pk1File;
 use crate::gen1::{
-    BOX_COLS_INTL, BOX_COUNT_INTL_U8, BOX_ROWS_INTL, BOX_SLOTS_INTL_U8, BoxIndex, Gen1SaveContext,
-    Pk1Complete, STRING_LENGTH_INTL, STRING_LENGTH_JP,
+    BOX_COLS_INTL, BOX_COLS_JP, BOX_COUNT_INTL_U8, BOX_COUNT_JP_U8, BOX_ROWS_INTL, BOX_ROWS_JP,
+    BOX_SLOTS_INTL_U8, BOX_SLOTS_JP_U8, BoxIndex, Gen1SaveContext, Pk1Complete, STRING_LENGTH_INTL,
+    STRING_LENGTH_JP,
 };
 use crate::ohpkm::{OhpkmConvert, OhpkmV2};
 use crate::result::{Error, Result, StdResult};
@@ -296,6 +298,176 @@ impl Gen1SaveIntl {
     #[wasm_bindgen(getter = SLOTS_PER_BOX)]
     pub fn box_size() -> u8 {
         BOX_SLOTS_INTL_U8
+    }
+
+    #[wasm_bindgen(getter = currentPcBoxIdx)]
+    pub fn current_pc_box_idx_wasm(&self) -> usize {
+        self.current_box_index_raw()
+    }
+
+    #[wasm_bindgen(getter = isYellow)]
+    pub fn is_yellow_wasm(&self) -> bool {
+        self.has_yellow_data()
+    }
+
+    #[wasm_bindgen(js_name = includesOrigin)]
+    pub fn includes_origin_wasm(origin: OriginGame) -> bool {
+        Self::includes_origin(origin)
+    }
+
+    #[wasm_bindgen(js_name = fileIsSave)]
+    pub fn file_is_save_wasm(bytes: &[u8]) -> bool {
+        Self::is_save(bytes)
+    }
+
+    #[wasm_bindgen(js_name = getBoxMonCount)]
+    pub fn box_mon_count_wasm(&mut self, box_index: usize) -> std::result::Result<usize, JsError> {
+        match BoxIndex::check_bound(box_index) {
+            Ok(index) => Ok(self.box_mon_count(index)),
+            Err(BoundViolated) => Err(BoundViolated.into()),
+        }
+    }
+
+    #[wasm_bindgen(js_name = getPcMonCount)]
+    pub fn pc_mon_count_wasm(&mut self) -> u16 {
+        self.pc_mon_count() as u16
+    }
+
+    #[wasm_bindgen(js_name = convertOhpkm)]
+    pub fn convert_ohpkm_wasm(
+        &self,
+        ohpkm: crate::ohpkm::OhpkmV2,
+        strategy: Ts<crate::convert_strategy::ConvertStrategy>,
+    ) -> Result<Pk1Complete> {
+        self.convert_ohpkm(ohpkm, strategy.to_rust()?)
+    }
+
+    #[wasm_bindgen(getter = trainerName)]
+    pub fn trainer_name_wasm(&self) -> String {
+        self.trainer_name().to_string_lossy()
+    }
+
+    #[wasm_bindgen(getter = secretId)]
+    pub fn secret_id_wasm(&self) -> u16 {
+        0
+    }
+
+    #[wasm_bindgen(js_name = getBoxName)]
+    pub fn box_name_wasm(&mut self, box_index: usize) -> JsResult<String> {
+        Ok(self.get_box_name(BoxIndex::check_bound(box_index)?))
+    }
+
+    #[wasm_bindgen(getter = gameOfOrigin)]
+    pub fn origin_game_wasm(&self) -> OriginGame {
+        self.game().unwrap_or(OriginGame::Red)
+    }
+
+    #[wasm_bindgen(setter = gameOfOrigin)]
+    pub fn set_origin_game_wasm(&mut self, game: OriginGame) {
+        self.game = Some(game);
+    }
+
+    #[wasm_bindgen(getter = language)]
+    pub fn language_wasm(&self) -> Language {
+        self.language()
+    }
+
+    #[wasm_bindgen(js_name = prepareBytesForSaving)]
+    pub fn prepare_bytes_for_saving_wasm(&mut self) -> Box<[u8]> {
+        self.prepare_for_saving();
+        self.get_bytes_copied().into_boxed_slice()
+    }
+
+    #[wasm_bindgen(js_name = getDisplayData)]
+    pub fn display_data(&self) -> StdResult<js_sys::Object, JsValue> {
+        let obj = js_sys::Object::new();
+        add_string(&obj, "Current Box", self.current_box_index_raw())?;
+
+        Ok(obj)
+    }
+}
+
+#[wasm_bindgen(js_class = Gen1SaveJpRust)]
+#[allow(clippy::missing_const_for_fn)]
+impl Gen1SaveJp {
+    #[wasm_bindgen(js_name = getMonAt)]
+    pub fn get_mon_at_wasm(
+        &self,
+        box_index: usize,
+        box_slot: usize,
+    ) -> Result<Option<Pk1Complete>> {
+        self.get_mon_at(
+            box_index
+                .try_into()
+                .or(Err(Error::BoxIndex(box_index as u8)))?,
+            box_slot
+                .try_into()
+                .or(Err(Error::BoxSlot(box_index as u8)))?,
+        )
+    }
+
+    #[wasm_bindgen(js_name = setMonAt)]
+    pub fn set_mon_at_wasm(
+        &mut self,
+        box_index: u8,
+        box_slot: u8,
+        mon: Option<Pk1Complete>,
+    ) -> Result<()> {
+        match mon {
+            Some(mon) => {
+                self.try_replace_mon_at_checked(box_index, box_slot, mon)?;
+
+                Ok(())
+            }
+            None => self.remove_mon_at_checked(box_index, box_slot),
+        }
+    }
+
+    #[wasm_bindgen(js_name = fromBytes)]
+    pub fn from_bytes_wasm(bytes: Box<[u8]>) -> Result<Self> {
+        Self::from_bytes(&bytes, None, Language::None)
+    }
+
+    #[wasm_bindgen(js_name = isValidSave)]
+    pub fn is_valid_save_wasm(bytes: &[u8]) -> bool {
+        Self::is_save(bytes)
+    }
+
+    #[wasm_bindgen(getter = displayId)]
+    pub fn display_tid_wasm(&self) -> String {
+        self.display_tid()
+    }
+
+    //pub fn trainer_name_wasm(&self) -> String
+
+    #[wasm_bindgen(getter = trainerId)]
+    pub fn trainer_id_wasm(&self) -> u16 {
+        self.trainer_id()
+    }
+
+    #[wasm_bindgen(getter = trainerGender)]
+    pub fn trainer_gender_wasm(&self) -> u16 {
+        self.trainer_gender() as u16
+    }
+
+    #[wasm_bindgen(getter = MAX_BOX_COUNT)]
+    pub fn max_box_count_wasm() -> u8 {
+        BOX_COUNT_JP_U8
+    }
+
+    #[wasm_bindgen(getter = BOX_ROWS)]
+    pub fn box_rows_wasm() -> u8 {
+        BOX_ROWS_JP
+    }
+
+    #[wasm_bindgen(getter = BOX_COLS)]
+    pub fn box_cols_wasm() -> u8 {
+        BOX_COLS_JP
+    }
+
+    #[wasm_bindgen(getter = SLOTS_PER_BOX)]
+    pub fn box_size() -> u8 {
+        BOX_SLOTS_JP_U8
     }
 
     #[wasm_bindgen(getter = currentPcBoxIdx)]

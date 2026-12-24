@@ -6,7 +6,7 @@ pub const BOX_COUNT_INTL_U8: u8 = 12;
 pub const BOX_COUNT_INTL: usize = BOX_COUNT_INTL_U8 as usize;
 
 pub const BOX_COUNT_JP_U8: u8 = 8;
-pub const BOX_COUNT_JP: usize = BOX_COUNT_INTL_U8 as usize;
+pub const BOX_COUNT_JP: usize = BOX_COUNT_JP_U8 as usize;
 
 pub const BOX_ROWS_INTL: u8 = 4;
 pub const BOX_COLS_INTL: u8 = 5;

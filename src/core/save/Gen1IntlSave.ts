@@ -1,13 +1,10 @@
 import { PK1 } from '@openhome-core/pkm'
-import { Item } from '@openhome-core/resources/consts/Items'
-import {
-  GEN1_TRANSFER_RESTRICTIONS,
-  ORAS_TRANSFER_RESTRICTIONS,
-} from '@openhome-core/resources/consts/TransferRestrictions'
+import { GEN1_TRANSFER_RESTRICTIONS } from '@openhome-core/resources/consts/TransferRestrictions'
 import {
   ConvertStrategy,
   ExtraFormIndex,
   Gen1SaveIntlRust,
+  ItemGen1,
   OriginGame,
   Pk1CompleteWasm,
 } from '@pkm-rs/pkg'
@@ -58,11 +55,11 @@ export class Gen1IntlSave extends WasmOfficialSave<Pk1CompleteWasm, PK1, Gen1Sav
   }
 
   supportsMon(nationalDex: number, formNumber: number, extraFormIndex?: ExtraFormIndex): boolean {
-    return !isRestricted(ORAS_TRANSFER_RESTRICTIONS, nationalDex, formNumber, extraFormIndex)
+    return !isRestricted(GEN1_TRANSFER_RESTRICTIONS, nationalDex, formNumber, extraFormIndex)
   }
 
   supportsItem(itemIndex: number) {
-    return itemIndex <= Item.FairyMemory
+    return ItemGen1.fromModern(itemIndex) !== undefined
   }
 
   monFromWasm(wasmMon: Pk1CompleteWasm): PK1 {

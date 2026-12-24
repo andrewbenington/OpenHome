@@ -1,53 +1,15 @@
 use std::ops::{Deref, DerefMut};
 
-use super::BoxIndexIntl;
 use crate::checksum::checksum_u8;
 use crate::gen1::gen1_pokemon_index::Gen1SpeciesIdx;
-use crate::gen1::{BOX_COUNT_INTL, Pk1Complete, SAVE_SIZE_BYTES};
+use crate::gen1::gen1_save_jp::{
+    CHECKSUM_OFFSET_JP, CHECKSUM_RANGE_END_JP, CHECKSUM_RANGE_START_JP,
+};
+use crate::gen1::{Pk1Complete, SAVE_SIZE_BYTES};
 use crate::result::{Error, Result};
 use crate::util;
 
-use pkm_rs_types::{NationalDex, read_u16_le};
-
-#[derive(Debug, PartialEq, Eq, Clone, Copy)]
-#[repr(u32)]
-pub enum SaveOffsets {
-    TrainerName = 0x2598,
-    //DexCaught = 0x25A3,
-    //DexSeen = 0x25B6,
-    // Items = 0x25C9,
-    // Money = 0x25F3,
-    //Rival = 0x25F6,
-    //Options = 0x2601,
-    //Badges = 0x2602,
-    TID16 = 0x2605,
-    PikaFriendship = 0x271C,
-    //PikaBeachScore = 0x2741,
-    //PrinterBrightness = 0x2744,
-    // PCItems = 0x27E6,
-    CurrentBoxIndex = 0x284C,
-    //HallOfFameCount = 0x284E,
-    //Coin = 0x2850,
-    //ObjectSpawnFlags = 0x2852,
-    //EventWork = 0x289C,
-    Starter = 0x29C3,
-    //EventFlag = 0x29F3,
-    //PlayTime = 0x2CED,
-    //Daycare = 0x2CF4,
-    //Party = 0x2F2C,
-    CurrentBoxWorkingCopy = 0x30C0,
-    Checksum = 0x3523,
-}
-
-pub const BOX_COUNT_HALVED: usize = BOX_COUNT_INTL / 2;
-
-pub const CHECKSUM_OFFSET_INTL: usize = SaveOffsets::Checksum as usize;
-pub const CHECKSUM_RANGE_START_INTL: usize = SaveOffsets::TrainerName as usize;
-pub const CHECKSUM_RANGE_END_INTL: usize = CHECKSUM_OFFSET_INTL;
-
-pub const CHECKSUM_OFFSET_JP: usize = 0x3594;
-pub const CHECKSUM_RANGE_START_JP: usize = 0x2598;
-pub const CHECKSUM_RANGE_END_JP: usize = 0x3594;
+use pkm_rs_types::{NationalDex, read_u16_be, read_u16_le};
 
 #[derive(Debug, Clone)]
 pub struct Gen1SaveBytes {
@@ -74,34 +36,36 @@ impl Gen1SaveBytes {
         self.inner.clone()
     }
 
-    pub fn current_box_index_raw(&self) -> usize {
-        (self.inner[SaveOffsets::CurrentBoxIndex as usize] & 0x7F) as usize
+    pub fn current_box_index_raw(&self, offset: impl Into<usize>) -> usize {
+        (self.inner[offset.into()] & 0x7F) as usize
     }
 
-    pub fn trainer_id(&self) -> u16 {
-        read_u16_le!(self.inner, SaveOffsets::TID16 as usize)
+    pub fn trainer_id(&self, offset: impl Into<usize>) -> u16 {
+        let offset: usize = offset.into();
+        read_u16_be!(self.inner, offset)
     }
 
-    pub fn pikachu_friendship(&self) -> u8 {
-        self.inner[SaveOffsets::PikaFriendship as usize]
+    pub fn pikachu_friendship(&self, offset: impl Into<usize>) -> u8 {
+        self.inner[offset.into()]
     }
 
-    pub fn starter(&self) -> Option<NationalDex> {
-        let starter_raw = self.inner[SaveOffsets::Starter as usize];
+    pub fn starter(&self, offset: impl Into<usize>) -> Option<NationalDex> {
+        let starter_raw = self.inner[offset.into()];
         let species = Gen1SpeciesIdx::from_byte(starter_raw)?;
         Some(species.into_ndex())
     }
 
-    pub fn has_yellow_data(&self) -> bool {
-        self.starter() == Some(NationalDex::Pikachu) || self.pikachu_friendship() > 0
+    pub fn has_yellow_data(
+        &self,
+        starter_offset: impl Into<usize>,
+        friendship_offset: impl Into<usize>,
+    ) -> bool {
+        self.starter(starter_offset) == Some(NationalDex::Pikachu)
+            || self.pikachu_friendship(friendship_offset) > 0
     }
 
-    pub fn current_pc_box_idx(&self) -> Option<BoxIndexIntl> {
-        BoxIndexIntl::check_bound(self.current_box_index_raw()).ok()
-    }
-
-    pub fn display_tid(&self) -> String {
-        util::five_digit_trainer_id_padded(self.trainer_id())
+    pub fn display_tid(&self, offset: impl Into<usize>) -> String {
+        util::five_digit_trainer_id_padded(self.trainer_id(offset))
     }
 
     #[cfg(feature = "wasm")]
@@ -133,16 +97,12 @@ pub fn gen1_checksum(bytes: &[u8]) -> u8 {
     !checksum_u8(bytes)
 }
 
-const G1_JP_CHECKSUM_START: usize = 0x2598;
-const G1_JP_CHECKSUM_END: usize = 0x3594;
-pub const G1_JP_CHECKSUM_OFFSET: usize = 0x3594;
-
 pub fn gen1_jp_checksum(bytes: &[u8]) -> u8 {
-    gen1_checksum(&bytes[G1_JP_CHECKSUM_START..G1_JP_CHECKSUM_END])
+    gen1_checksum(&bytes[CHECKSUM_RANGE_START_JP..CHECKSUM_RANGE_END_JP])
 }
 
 pub fn gen1_jp_checksum_is_valid(bytes: &[u8]) -> bool {
-    gen1_jp_checksum(bytes) == bytes[G1_JP_CHECKSUM_OFFSET]
+    gen1_jp_checksum(bytes) == bytes[CHECKSUM_OFFSET_JP]
 }
 
 const G1_JP_PARTY_OFFSET: usize = 0x2ed5;
@@ -245,7 +205,7 @@ mod tests {
         let path = Path::new("gen1").join("jp-blue.sav");
         let bytes = tests::save_bytes_from_file(&path).expect("jp-blue.sav exists");
 
-        assert_eq!(gen1_jp_checksum(&bytes), bytes[G1_JP_CHECKSUM_OFFSET]);
+        assert_eq!(gen1_jp_checksum(&bytes), bytes[CHECKSUM_OFFSET_JP]);
         assert!(gen1_jp_checksum_is_valid(&bytes))
     }
 

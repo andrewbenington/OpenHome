@@ -4,16 +4,16 @@ import assert, { fail } from 'assert'
 import fs from 'fs'
 import path from 'path'
 import { beforeAll, expect, test } from 'vitest'
-import { G1SAVJP } from '../G1SAVJP'
 import { G2SAV } from '../G2SAV'
 import { G2SAVJP } from '../G2SAVJP'
 import { Gen1IntlSave } from '../Gen1IntlSave'
+import { Gen1JpSave } from '../Gen1JpSave'
 import { getGen1JapanChecksum, isGen1JapanChecksumValid } from '../util/gbJapanChecksums'
 import { buildUnknownSaveFile } from '../util/load'
 import { emptyPathData } from '../util/path'
 import { initializeWasm } from './init'
 
-let jpBlueSaveFile: G1SAVJP
+let jpBlueSaveFile: Gen1JpSave
 
 beforeAll(initializeWasm)
 
@@ -21,7 +21,7 @@ function saveTestFilePath(...pathElements: string[]): string {
   return path.join(__dirname, 'save-files', 'gen1', ...pathElements)
 }
 
-const ALL_GB_SAVE_TYPES = [Gen1IntlSave, G1SAVJP, G2SAV, G2SAVJP]
+const ALL_GB_SAVE_TYPES = [Gen1IntlSave, Gen1JpSave, G2SAV, G2SAVJP]
 
 beforeAll(() => {
   const result = buildUnknownSaveFile(
@@ -32,11 +32,11 @@ beforeAll(() => {
 
   assert(R.isOk(result))
 
-  jpBlueSaveFile = result.data as G1SAVJP
+  jpBlueSaveFile = result.data as Gen1JpSave
 })
 
 test('detected as Japanese Gen 1 save and nothing else', () => {
-  expect(jpBlueSaveFile).toBeInstanceOf(G1SAVJP)
+  expect(jpBlueSaveFile).toBeInstanceOf(Gen1JpSave)
 })
 
 test('Japanese Gen 1 save checksums match', () => {
@@ -63,7 +63,7 @@ test('origin game is detected from Japanese titles', () => {
     if (R.isErr(result)) {
       fail(result.error)
     }
-    return (result.data as G1SAVJP).origin
+    return (result.data as Gen1JpSave).origin
   }
 
   expect(originFor('ポケットモンスター 青.sav')).toEqual(OriginGame.BlueJpn)
@@ -81,13 +81,13 @@ test('all 8 stored boxes are read', () => {
 })
 
 test('pc box decoded correctly', () => {
-  expect(jpBlueSaveFile.boxes[0].boxSlots[0]?.nickname).toEqual('フシギダネ')
-  expect(jpBlueSaveFile.boxes[0].boxSlots[1]?.nickname).toEqual('ピカチュウ')
-  expect(jpBlueSaveFile.boxes[4].boxSlots[0]?.nickname).toEqual('ミュウ')
-  expect(jpBlueSaveFile.boxes[0].boxSlots[0]?.trainerName).toEqual('テスト')
-  expect(jpBlueSaveFile.boxes[0].boxSlots[0]?.nationalDex).toEqual(1)
+  expect(jpBlueSaveFile.getMonAt(0, 0)?.nickname).toEqual('フシギダネ')
+  expect(jpBlueSaveFile.getMonAt(0, 1)?.nickname).toEqual('ピカチュウ')
+  expect(jpBlueSaveFile.getMonAt(4, 0)?.nickname).toEqual('ミュウ')
+  expect(jpBlueSaveFile.getMonAt(0, 0)?.trainerName).toEqual('テスト')
+  expect(jpBlueSaveFile.getMonAt(0, 0)?.nationalDex).toEqual(1)
   // the shiny DV spread must survive parsing exactly
-  expect(jpBlueSaveFile.boxes[0].boxSlots[0]?.dvs).toEqual({
+  expect(jpBlueSaveFile.getMonAt(0, 0)?.dvs).toEqual({
     hp: 8,
     atk: 15,
     def: 10,
@@ -106,7 +106,7 @@ test('write round-trip preserves box contents and checksum', () => {
   if (R.isErr(result1)) {
     fail(result1.error)
   }
-  const modifiedSaveFile1 = result1.data as G1SAVJP
+  const modifiedSaveFile1 = result1.data as Gen1JpSave
 
   // rewrite every box from the parsed representation without changing anything
   for (let boxNumber = 0; boxNumber < 8; boxNumber++) {
@@ -125,9 +125,9 @@ test('write round-trip preserves box contents and checksum', () => {
   if (R.isErr(result2)) {
     fail(result2.error)
   }
-  const modifiedSaveFile2 = result2.data as G1SAVJP
+  const modifiedSaveFile2 = result2.data as Gen1JpSave
 
-  expect(modifiedSaveFile2).toBeInstanceOf(G1SAVJP)
+  expect(modifiedSaveFile2).toBeInstanceOf(Gen1JpSave)
   for (let boxNumber = 0; boxNumber < 8; boxNumber++) {
     for (let slot = 0; slot < 30; slot++) {
       const before = jpBlueSaveFile.boxes[boxNumber].boxSlots[slot]
@@ -151,7 +151,7 @@ test('removing mon shifts others in box', () => {
   if (R.isErr(result1)) {
     fail(result1.error)
   }
-  const modifiedSaveFile1 = result1.data as G1SAVJP
+  const modifiedSaveFile1 = result1.data as Gen1JpSave
   const secondNickname = modifiedSaveFile1.boxes[0].boxSlots[1]?.nickname
 
   modifiedSaveFile1.boxes[0].boxSlots[0] = undefined
@@ -167,7 +167,7 @@ test('removing mon shifts others in box', () => {
   if (R.isErr(result2)) {
     fail(result2.error)
   }
-  const modifiedSaveFile2 = result2.data as G1SAVJP
+  const modifiedSaveFile2 = result2.data as Gen1JpSave
 
   expect(modifiedSaveFile2.boxes[0].boxSlots[0]?.nickname).toEqual(secondNickname)
   expect(modifiedSaveFile2.boxes[0].boxSlots[29]).toEqual(undefined)
