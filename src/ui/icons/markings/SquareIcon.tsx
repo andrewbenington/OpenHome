@@ -18,7 +18,13 @@ export default function SquareIcon(props: IconBaseProps) {
       focusable={'false'}
       {...props}
     >
-      <rect x={'1'} y={'1'} width={'14'} height={'14'} fill={props.color ?? '#000000'} />
+      <rect
+        x={'1'}
+        y={'1'}
+        width={'14'}
+        height={'14'}
+        fill={props.color ?? 'var(--marking-icon-color)'}
+      />
     </svg>
   )
 }

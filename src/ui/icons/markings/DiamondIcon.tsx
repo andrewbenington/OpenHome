@@ -8,7 +8,7 @@ import { IconBaseProps } from 'react-icons'
 export default function DiamondIcon(props: IconBaseProps) {
   return (
     <svg
-      fill={props.color ?? '#000000'}
+      fill={props.color ?? 'var(--marking-icon-color)'}
       width={props.size}
       height={props.size}
       viewBox={'0 0 244 244'}
@@ -22,6 +22,7 @@ export default function DiamondIcon(props: IconBaseProps) {
         d={
           'M236,139.31348,139.31348,236a16.01779,16.01779,0,0,1-22.627,0L20,139.31348a16.01779,16.01779,0,0,1,0-22.627L116.68652,20a16.01779,16.01779,0,0,1,22.627,0L236,116.68652A16.01779,16.01779,0,0,1,236,139.31348Z'
         }
+        fill={props.color ?? '#000000'}
       />
     </svg>
   )

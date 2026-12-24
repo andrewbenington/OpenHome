@@ -9,7 +9,7 @@ import { IconBaseProps } from 'react-icons'
 export default function StarIcon(props: IconBaseProps) {
   return (
     <svg
-      fill={props.color ?? '#000000'}
+      fill={props.color ?? 'var(--marking-icon-color)'}
       width={props.size}
       height={props.size}
       viewBox={'0 0 244 244'}

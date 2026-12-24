@@ -15,7 +15,7 @@ type MarkingsProps<M extends Markings> = {
 const getMarkingColorByNumber = (value: MarkingValue) => {
   if (value === 'blue' || value === true) return 'blue'
   if (value === 'red') return 'red'
-  return 'gray'
+  return 'var(--marking-icon-color)'
 }
 
 const MarkingsDisplay = <M extends Markings>(props: MarkingsProps<M>) => {
@@ -71,8 +71,8 @@ function Marking(props: MarkingProps) {
   const { shape, markings, onClick: toggleMarking } = props
   return (
     <OhoButton
+      className="marking-button"
       iconOnly
-      className="marking-shape"
       onClick={() => toggleMarking?.(shape)}
       style={{
         cursor: toggleMarking ? 'pointer' : 'default',
@@ -80,7 +80,7 @@ function Marking(props: MarkingProps) {
       }}
       variant="solid"
     >
-      {<MarkingIcon {...props} />}
+      <div className="marking-shape">{<MarkingIcon {...props} />}</div>
     </OhoButton>
   )
 }
@@ -110,8 +110,8 @@ function MarkingIcon({ shape, markings, onClick: toggleMarking }: MarkingProps) 
     style: {
       cursor: toggleMarking ? 'pointer' : 'default',
       color: getMarkingColorByNumber(markings[shape]),
-      width: '1.2rem',
-      height: '1.1rem',
+      width: 'var(--icon-size)',
+      height: 'var(--icon-size)',
     },
     color: getMarkingColorByNumber(markings[shape]),
   })
