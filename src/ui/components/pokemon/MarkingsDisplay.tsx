@@ -5,11 +5,12 @@ import HeartIcon from '@openhome-ui/icons/markings/HeartIcon'
 import SquareIcon from '@openhome-ui/icons/markings/SquareIcon'
 import StarIcon from '@openhome-ui/icons/markings/StarIcon'
 import TriangleIcon from '@openhome-ui/icons/markings/TriangleIcon'
+import { MarkingsSixShapesColors } from '@pkm-rs/pkg'
 import OhoButton from '../OhoButton'
 
 type MarkingsProps<M extends Markings> = {
   readonly markings: M
-  onUpdate?: (newMarkings: M) => void
+  onUpdate?: (newMarkings: MarkingsSixShapesColors) => void
 }
 
 const getMarkingColorByNumber = (value: MarkingValue) => {
@@ -47,9 +48,9 @@ const MarkingsDisplay = <M extends Markings>(props: MarkingsProps<M>) => {
     <div className="markings-container">
       {markingShapes.map((shape) => (
         <Marking
-          key={shape}
+          key={`${shape}-${getMarkingIfExists(markings, shape)}`}
           shape={shape}
-          markings={modifiedMarkings as AnyMarkings}
+          markings={modifiedMarkings}
           onClick={cycleMarkingValue}
         />
       ))}
@@ -57,32 +58,38 @@ const MarkingsDisplay = <M extends Markings>(props: MarkingsProps<M>) => {
   )
 }
 
-type AnyMarkings = {
-  [K in MarkingShape]: MarkingValue
+function getMarkingIfExists(markings: Markings, shape: MarkingShape) {
+  if (shape === 'star' || shape === 'diamond') {
+    return 'star' in markings ? markings[shape] : undefined
+  } else {
+    return markings[shape]
+  }
 }
 
-type MarkingProps = {
+type MarkingProps<M extends Markings> = {
   shape: MarkingShape
-  markings: AnyMarkings
+  markings: M
   onClick?: (shape: MarkingShape) => void
 }
 
-function Marking(props: MarkingProps) {
+function Marking<M extends Markings>(props: MarkingProps<M>) {
   const { shape, markings, onClick: toggleMarking } = props
-  return (
+  const marking = getMarkingIfExists(markings, shape)
+
+  return marking !== undefined ? (
     <OhoButton
       className="marking-button"
       iconOnly
       onClick={() => toggleMarking?.(shape)}
       style={{
         cursor: toggleMarking ? 'pointer' : 'default',
-        color: getMarkingColorByNumber(markings[shape]),
+        color: getMarkingColorByNumber(marking),
       }}
       variant="solid"
     >
       <div className="marking-shape">{<MarkingIcon {...props} />}</div>
     </OhoButton>
-  )
+  ) : null
 }
 
 export default MarkingsDisplay
@@ -104,15 +111,22 @@ function shapeRenderer(shape: MarkingShape) {
   }
 }
 
-function MarkingIcon({ shape, markings, onClick: toggleMarking }: MarkingProps) {
+function MarkingIcon<M extends Markings>({
+  shape,
+  markings,
+  onClick: toggleMarking,
+}: MarkingProps<M>) {
   const renderIcon = shapeRenderer(shape)
-  return renderIcon({
-    style: {
-      cursor: toggleMarking ? 'pointer' : 'default',
-      color: getMarkingColorByNumber(markings[shape]),
-      width: 'var(--icon-size)',
-      height: 'var(--icon-size)',
-    },
-    color: getMarkingColorByNumber(markings[shape]),
-  })
+  const marking = getMarkingIfExists(markings, shape)
+  return marking !== undefined
+    ? renderIcon({
+        style: {
+          cursor: toggleMarking ? 'pointer' : 'default',
+          color: getMarkingColorByNumber(marking),
+          width: 'var(--icon-size)',
+          height: 'var(--icon-size)',
+        },
+        color: getMarkingColorByNumber(marking),
+      })
+    : null
 }
