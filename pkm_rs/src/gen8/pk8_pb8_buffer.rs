@@ -1,5 +1,4 @@
 use super::Gen8AbilityIndex;
-use super::bdsp::Pb8SpeciesAndForm;
 use super::swsh::Pk8SpeciesAndForm;
 use crate::bytes::{AsBytes, AsBytesMut};
 use crate::checksum::{Checksum, ChecksumU16Le, RefreshChecksum};
@@ -231,14 +230,13 @@ impl<S: AsRef<[u8]>> Pk8Pb8Buffer<S> {
         self.get_u16_le(Offset::FormNum)
     }
 
-    pub fn species_and_form_swsh(&self) -> Result<Pk8SpeciesAndForm> {
-        let species_and_form = SpeciesForm::new(self.species_ndex(), self.form_num())?;
-        Pk8SpeciesAndForm::try_new(species_and_form).ok_or(Error::species_form(species_and_form))
+    pub fn species_and_form(&self) -> Result<SpeciesForm> {
+        Ok(SpeciesForm::new(self.species_ndex(), self.form_num())?)
     }
 
-    pub fn species_and_form_bdsp(&self) -> Result<Pb8SpeciesAndForm> {
-        let species_and_form = SpeciesForm::new(self.species_ndex(), self.form_num())?;
-        Pb8SpeciesAndForm::try_new(species_and_form).ok_or(Error::species_form(species_and_form))
+    pub fn species_and_form_swsh(&self) -> Result<Pk8SpeciesAndForm> {
+        let species_and_form = self.species_and_form()?;
+        Pk8SpeciesAndForm::try_new(species_and_form).ok_or(Error::species_form(species_and_form))
     }
 
     pub fn held_item_index(&self) -> u16 {

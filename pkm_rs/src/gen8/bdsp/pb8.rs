@@ -1,6 +1,6 @@
 use crate::checksum::{Checksum, RefreshChecksum};
 use crate::gen8::Gen8AbilityIndex;
-use crate::gen8::bdsp::{MAX_RIBBON_BDSP, Pb8SpeciesAndForm};
+use crate::gen8::bdsp::MAX_RIBBON_BDSP;
 use crate::gen8::pk8_pb8_buffer::{Pk8Pb8Buffer, Pk8Pb8BufferMut};
 use crate::result::{Error, Result};
 #[cfg(feature = "wasm")]
@@ -49,7 +49,7 @@ pub struct Pb8 {
     pub sanity: u16,
     pub checksum: u16,
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
-    pub species_and_form: Pb8SpeciesAndForm,
+    pub species_and_form: SpeciesForm,
     pub held_item_index: u16,
     pub trainer_id: u16,
     pub secret_id: u16,
@@ -136,7 +136,7 @@ impl Pb8 {
             encryption_constant: buf.encryption_constant(),
             sanity: buf.sanity(),
             checksum: buf.checksum(),
-            species_and_form: buf.species_and_form_bdsp()?,
+            species_and_form: buf.species_and_form()?,
             held_item_index: buf.held_item_index(),
             trainer_id: buf.trainer_id(),
             secret_id: buf.secret_id(),
@@ -214,7 +214,7 @@ impl Pb8 {
     pub fn write_to_box_buffer(&self, buf: &mut Pk8Pb8BufferMut) {
         buf.set_encryption_constant(self.encryption_constant);
         buf.reset_sanity();
-        buf.set_species_and_form(self.species_and_form.0);
+        buf.set_species_and_form(self.species_and_form);
         buf.set_held_item_index(self.held_item_index);
         buf.set_trainer_id(self.trainer_id);
         buf.set_secret_id(self.secret_id);
@@ -318,7 +318,7 @@ impl Pb8 {
     pub fn calculate_stats(&self) -> Stats16Le {
         stats::calculate_all_modern_for_source(
             MetadataSource::BrilliantDiamondShiningPearl,
-            self.species_and_form.0,
+            self.species_and_form,
             &self.ivs,
             &self.evs,
             self.calculate_level() as u16,
@@ -368,11 +368,11 @@ impl PkmBytes for Pb8 {
 
 impl HasSpeciesAndForm for Pb8 {
     fn get_species_metadata(&self) -> &'static SpeciesMetadata {
-        self.species_and_form.0.get_species_metadata()
+        self.species_and_form.get_species_metadata()
     }
 
     fn get_form_metadata(&self) -> &'static FormMetadata {
-        self.species_and_form.0.get_form_metadata()
+        self.species_and_form.get_form_metadata()
     }
 
     fn calculate_level(&self) -> u8 {
