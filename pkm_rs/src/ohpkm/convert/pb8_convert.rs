@@ -12,7 +12,6 @@ use crate::gen8::bdsp::Pb8;
 use crate::ohpkm::OhpkmV2;
 use crate::ohpkm::data_sections::PluginData;
 use crate::ohpkm::data_sections::pkm_bytes::StoredPkmBytes;
-use crate::ohpkm::extra_form::ExtraFormIndex;
 use crate::result::{Error, Result};
 use crate::rom_hacks::luminescent_platinum::LUMI_EXTRA_FORM_MAP;
 use crate::rom_hacks::luminescent_platinum::Pb8Lumi;
@@ -199,30 +198,17 @@ impl OhpkmConvert for Pb8 {
 impl OhpkmConvert for Pb8Lumi {
     fn to_main_data(&self) -> ohpkm::data_sections::MainDataV2 {
         // handle Luminescent Platinum extra forms
-        let ndex_raw = self.0.species_and_form.get_ndex() as u16;
-        let form_raw = self.0.species_and_form.get_form_index();
-        let extra_form: Option<ExtraFormIndex>;
-        let species_form: SpeciesForm;
-        if LUMI_EXTRA_FORM_MAP.contains_left(&(ndex_raw, form_raw)) {
-            extra_form = LUMI_EXTRA_FORM_MAP
-                .get_by_left(&(ndex_raw, form_raw))
-                .unwrap()
-                .2;
-            species_form = SpeciesForm::new(
-                LUMI_EXTRA_FORM_MAP
-                    .get_by_left(&(ndex_raw, form_raw))
-                    .unwrap()
-                    .0,
-                LUMI_EXTRA_FORM_MAP
-                    .get_by_left(&(ndex_raw, form_raw))
-                    .unwrap()
-                    .1,
-            )
-            .expect("LUMI_EXTRA_FORM_MAP maps to a valid extra form");
-        } else {
-            extra_form = None;
-            species_form = self.0.species_and_form;
-        }
+        let (ndex, form_index) = self.0.species_and_form.split();
+
+        let (species_form, extra_form) =
+            match LUMI_EXTRA_FORM_MAP.get_by_left(&(ndex as u16, form_index)) {
+                Some(&(ndex, form_index, extra_form)) => (
+                    SpeciesForm::new(ndex, form_index)
+                        .expect("LUMI_EXTRA_FORM_MAP maps to a valid extra form"),
+                    extra_form,
+                ),
+                None => (self.0.species_and_form, None),
+            };
 
         ohpkm::data_sections::MainDataV2 {
             personality_value: self.0.personality_value,
