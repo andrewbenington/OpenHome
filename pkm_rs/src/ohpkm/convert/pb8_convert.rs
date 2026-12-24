@@ -3,13 +3,16 @@ use pkm_rs_resources::ribbons::OpenHomeRibbonSet;
 use pkm_rs_types::{AbilityNumber, Stats16Le};
 
 use super::OhpkmConvert;
+use crate::PluginIdentifier;
 use crate::convert_strategy::ConvertStrategy;
 use crate::convert_strategy::PkmConverter;
 use crate::format::PkmFormat;
 use crate::gen8::bdsp::Pb8;
 use crate::ohpkm::OhpkmV2;
+use crate::ohpkm::data_sections::PluginData;
 use crate::ohpkm::data_sections::pkm_bytes::StoredPkmBytes;
 use crate::result::{Error, Result};
+use crate::rom_hacks::luminescent_platinum::Pb8Lumi;
 use crate::traits::HasSpeciesAndForm;
 use crate::{gen8, ohpkm};
 
@@ -181,6 +184,35 @@ impl OhpkmConvert for Pb8 {
             .as_array()
             .ok_or(Error::buffer_size_with_source(
                 "Pb8::OhpkmConvert::bytes_to_stored",
+                gen8::PK8_PB8_DATA_SIZE,
+                bytes.len(),
+            ))
+            .copied()
+            .map(Box::new)
+            .map(StoredPkmBytes::Pb8)
+    }
+}
+
+impl OhpkmConvert for Pb8Lumi {
+    fn to_main_data(&self) -> ohpkm::data_sections::MainDataV2 {
+        self.into_pb8().to_main_data()
+    }
+
+    fn to_plugin_data(&self) -> Option<PluginData> {
+        Some(PluginData {
+            plugin_origin: PluginIdentifier::LuminescentPlatinum.to_string(),
+        })
+    }
+
+    fn from_ohpkm(ohpkm: &crate::ohpkm::OhpkmV2, strategy: ConvertStrategy) -> Result<Self> {
+        Pb8::from_ohpkm(ohpkm, strategy).map(Self::from_pb8)
+    }
+
+    fn bytes_to_stored(bytes: &[u8]) -> Result<StoredPkmBytes> {
+        bytes
+            .as_array()
+            .ok_or(Error::buffer_size_with_source(
+                "Pb8Lumi::OhpkmConvert::bytes_to_stored",
                 gen8::PK8_PB8_DATA_SIZE,
                 bytes.len(),
             ))

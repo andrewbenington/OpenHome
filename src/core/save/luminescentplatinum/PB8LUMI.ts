@@ -7,7 +7,11 @@ import {
   ConvertStrategy,
   ExtraFormIndex,
   luminescentSupportsExtraForm,
+  OhpkmWasm,
   OriginGames,
+  Pb8LumiWasm,
+  Pb8Wasm,
+  PkmFormat,
 } from '@pkm-rs/pkg'
 import { OHPKM } from '../../pkm/OHPKM'
 import { getLumiCustomForm as getLumiExtraFormIndex } from './conversion/LuminescentPlatinumFormMap'
@@ -25,65 +29,52 @@ import {
   fromLumiPokemonIndex,
   toLumiPokemonIndex,
 } from './conversion/LuminescentPlatinumSpeciesMap'
+import { WasmPkmInterface } from '@openhome-core/pkm/PKM'
 
-export default class PB8LUMI extends PB8 implements PluginPKMInterface {
-  // Core plugin metadata
-  // @ts-expect-error PB8 declares format as literal 'PB8'; plugin subclass intentionally widens to 'PB8LUMI'
-  public format = 'PB8LUMI' as const
-  public pluginOrigin?: PluginIdentifier
-  public pluginIdentifier: PluginIdentifier = 'luminescent_platinum'
-  public get selectColor() {
-    return OriginGames.pluginColor('luminescent_platinum')
+const LUMI_PLUGIN_ID = 'luminescent_platinum'
+
+export default class PB8LUMI extends PB8 implements PluginPKMInterface, WasmPkmInterface {
+  static getFormat(): PkmFormat {
+    return 'PB8LUMI'
   }
-
-  public lumiFormIndex: number
-
-  static boxSizeBytes = 344
+  public format: PkmFormat = 'PB8LUMI'
+  public pluginOrigin?: PluginIdentifier
+  public pluginIdentifier: PluginIdentifier = LUMI_PLUGIN_ID
+  public get selectColor() {
+    return OriginGames.pluginColor(LUMI_PLUGIN_ID)
+  }
 
   public extraFormIndex: Option<ExtraFormIndex>
 
-  constructor(arg: ArrayBuffer | OHPKM, options: PkmBuildOptions) {
+  constructor(arg: Pb8Wasm | OHPKM, options: PkmBuildOptions) {
     super(arg, options)
-    this.lumiFormIndex = this.formIndex
 
-    if (arg instanceof ArrayBuffer) {
-      this.pluginOrigin = 'luminescent_platinum'
-      this.heldItemIndex = fromLumiItemIndex(this.heldItemIndex) ?? 0
-
-      const extraFormIndex = getLumiExtraFormIndex(this.nationalDex, this.formIndex)
-      if (extraFormIndex) {
-        this.extraFormIndex = extraFormIndex.extraFormIndex
-        this.formIndex = extraFormIndex.fallbackForm
-      }
+    if (arg instanceof Pb8Wasm) {
+      this.pluginOrigin = LUMI_PLUGIN_ID
     } else {
-      if (arg.pluginOrigin === 'luminescent_platinum') {
-        this.pluginOrigin = 'luminescent_platinum'
-      }
-      if (arg.extraFormIndex && luminescentSupportsExtraForm(arg.extraFormIndex)) {
-        this.extraFormIndex = arg.extraFormIndex
+      if (arg.pluginOrigin === LUMI_PLUGIN_ID) {
+        this.pluginOrigin = LUMI_PLUGIN_ID
       }
     }
   }
 
   static fromBytes(buffer: ArrayBuffer, options: PkmFromBytesOptions = {}): PB8LUMI {
-    return new PB8LUMI(buffer, options)
+    const byteArray = new Uint8Array(buffer)
+    return PB8LUMI.fromWasm(
+      options.encrypted ? Pb8Wasm.fromEncryptedBytesLumi(byteArray) : Pb8Wasm.fromBytesLumi(byteArray)
+    )
   }
 
   static fromOhpkm(ohpkm: OHPKM, strategy: ConvertStrategy): Errorable<PB8LUMI> {
     return R.tryFrom(() => new PB8LUMI(ohpkm, { strategy }))
   }
 
-  static getFormat() {
-    return 'PB8LUMI' as const
+  static fromWasm(pb8: Pb8Wasm): PB8LUMI {
+    return new PB8LUMI(pb8, {})
   }
 
-  toBytes(): ArrayBuffer {
-    const buffer = super.toBytes()
-    const dataView = new DataView(buffer)
-    dataView.setUint16(0x24, this.lumiFormIndex, true)
-    dataView.setUint16(0xa, toLumiItemIndex(this.heldItemIndex), true)
-
-    return buffer
+  intoOhpkmWasm(): OhpkmWasm {
+    return Pb8LumiWasm.fromPb8Wasm(this.inner).toOhpkm()
   }
 
   itemToString(index: number): string {
@@ -108,13 +99,5 @@ export default class PB8LUMI extends PB8 implements PluginPKMInterface {
 
   monToGameIndex(nationalDexNumber: number): number {
     return toLumiPokemonIndex(nationalDexNumber)
-  }
-
-  indexIsFakemon(_speciesIndex: number): boolean {
-    return false
-  }
-
-  getPluginIdentifier(): PluginIdentifier {
-    return this.pluginIdentifier
   }
 }

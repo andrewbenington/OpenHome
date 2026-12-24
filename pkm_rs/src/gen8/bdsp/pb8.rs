@@ -121,7 +121,10 @@ impl Pb8 {
     // Deserialise from a Pk8Pb8Buffer (the single source of all byte offsets)
     // ------------------------------------------------------------------
 
-    pub fn from_buffer<S: AsRef<[u8]>>(buf: &Pk8Pb8Buffer<S>) -> Result<Self> {
+    pub fn from_buffer_and_metadata<S: AsRef<[u8]>>(
+        buf: &Pk8Pb8Buffer<S>,
+        metadata: MetadataSource,
+    ) -> Result<Self> {
         let home_tracker_raw = buf.home_tracker_raw();
         let mut mon = Pb8 {
             encryption_constant: buf.encryption_constant(),
@@ -196,7 +199,7 @@ impl Pb8 {
         };
 
         mon.stat_level = mon.calculate_level();
-        mon.stats = mon.calculate_stats();
+        mon.stats = mon.calculate_stats_with_source(metadata);
         mon.current_hp = mon.stats.hp;
 
         Ok(mon)
@@ -277,16 +280,44 @@ impl Pb8 {
         self.write_to_box_buffer(buf);
     }
 
+    pub fn from_bytes_lumi(bytes: &[u8]) -> Result<Self> {
+        Self::try_from_bytes_lumi(bytes)
+    }
+
     pub fn try_from_bytes(bytes: &[u8]) -> Result<Self> {
         let size = bytes.len();
         match size {
-            Self::BOX_SIZE => Self::from_buffer(&Pk8Pb8Buffer::new(bytes)),
+            Self::BOX_SIZE => Self::from_buffer_and_metadata(
+                &Pk8Pb8Buffer::new(bytes),
+                MetadataSource::BrilliantDiamondShiningPearl,
+            ),
+            _ => Err(Error::buffer_size(Self::BOX_SIZE, size)),
+        }
+    }
+
+    pub fn try_from_bytes_lumi(bytes: &[u8]) -> Result<Self> {
+        let size = bytes.len();
+        match size {
+            Self::BOX_SIZE => Self::from_buffer_and_metadata(
+                &Pk8Pb8Buffer::new(bytes),
+                MetadataSource::LuminescentPlatinum,
+            ),
             _ => Err(Error::buffer_size(Self::BOX_SIZE, size)),
         }
     }
 
     pub fn from_encrypted_bytes(mut bytes: Box<[u8]>) -> Result<Self> {
-        Self::from_buffer(Pk8Pb8Buffer::new_mut(&mut bytes).decrypted())
+        Self::from_buffer_and_metadata(
+            Pk8Pb8Buffer::new_mut(&mut bytes).decrypted(),
+            MetadataSource::BrilliantDiamondShiningPearl,
+        )
+    }
+
+    pub fn from_encrypted_bytes_lumi(mut bytes: Box<[u8]>) -> Result<Self> {
+        Self::from_buffer_and_metadata(
+            Pk8Pb8Buffer::new_mut(&mut bytes).decrypted(),
+            MetadataSource::LuminescentPlatinum,
+        )
     }
 
     pub fn to_box_bytes_encrypted(self) -> Box<[u8]> {
@@ -319,9 +350,31 @@ impl Pb8 {
         .unwrap_or_else(|| {
             panic!(
                 "pb8 has species/form present in BDSP: {:#?}",
-                self.species_and_form.0
+                self.species_and_form
             )
         })
+    }
+
+    pub fn calculate_stats_with_source(&self, metadata: MetadataSource) -> Stats16Le {
+        match metadata {
+            MetadataSource::BrilliantDiamondShiningPearl => self.calculate_stats(),
+            MetadataSource::LuminescentPlatinum => stats::calculate_all_modern_for_source(
+                metadata,
+                self.species_and_form,
+                &self.ivs,
+                &self.evs,
+                self.calculate_level() as u16,
+                self.mint_nature.get_metadata(),
+                Some(self.hyper_training),
+            )
+            .unwrap_or_else(|| {
+                panic!(
+                    "pb8lumi has species/form present in Luminescent Platinum: {:#?}",
+                    self.species_and_form
+                )
+            }),
+            _ => panic!("stats calculated for unsupported pb8 game"),
+        }
     }
 
     pub fn recalculate_stats(&mut self) {

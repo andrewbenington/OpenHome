@@ -22,8 +22,10 @@ use tsify::Tsify;
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
 
-const MIN_SAVE_SIZE_BYTES: usize = 0xE9828;
-const MAX_SAVE_SIZE_BYTES: usize = 0xEF0A4;
+const SAVE_SIZE_BYTES_V1_0: usize = 0xE9828;
+pub const SAVE_SIZE_BYTES_V1_1: usize = 0xEDC20;
+const SAVE_SIZE_BYTES_V1_2: usize = 0xEED8C;
+pub const SAVE_SIZE_BYTES_V1_3: usize = 0xEF0A4;
 
 #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = BdspSaveRust))]
 #[derive(Serialize, Debug, Clone)]
@@ -35,21 +37,21 @@ pub struct BdspSave {
 }
 
 impl BdspSave {
-    const CHECKSUM_OFFSET: usize = MIN_SAVE_SIZE_BYTES - 16;
+    const CHECKSUM_OFFSET: usize = SAVE_SIZE_BYTES_V1_0 - 16;
 
     pub fn from_bytes(bytes: Box<[u8]>) -> Result<Self> {
         let byte_length = bytes.len();
 
-        if byte_length < MIN_SAVE_SIZE_BYTES {
+        if byte_length < SAVE_SIZE_BYTES_V1_0 {
             return Err(Error::buffer_size_with_source(
                 "bdsp save file min",
-                MIN_SAVE_SIZE_BYTES,
+                SAVE_SIZE_BYTES_V1_0,
                 byte_length,
             ));
-        } else if byte_length > MAX_SAVE_SIZE_BYTES {
+        } else if byte_length > SAVE_SIZE_BYTES_V1_3 {
             return Err(Error::buffer_size_with_source(
                 "bdsp save file max",
-                MAX_SAVE_SIZE_BYTES,
+                SAVE_SIZE_BYTES_V1_3,
                 byte_length,
             ));
         }
@@ -229,7 +231,7 @@ impl BdspSave {
     }
 
     const fn is_save(bytes: &[u8]) -> bool {
-        if bytes.len() < MIN_SAVE_SIZE_BYTES && bytes.len() > MAX_SAVE_SIZE_BYTES {
+        if bytes.len() < SAVE_SIZE_BYTES_V1_0 && bytes.len() > SAVE_SIZE_BYTES_V1_3 {
             return false;
         }
 
@@ -477,9 +479,36 @@ impl BdspSave {
     }
 }
 
+#[derive(Clone, Copy, Debug, strum::Display)]
+#[cfg_attr(feature = "wasm", derive(Tsify, serde::Serialize, serde::Deserialize))]
+pub enum BdspVersion {
+    Vanilla(VanillaVersion),
+    LumiPlat(LumiPlatVersion),
+}
+
+impl BdspVersion {
+    fn detect(bytes: &[u8]) -> Result<Self> {
+        let len = bytes.len();
+        match (read_u16_le!(bytes, 0), len) {
+            (0x2c, SAVE_SIZE_BYTES_V1_1) => Ok(Self::LumiPlat(LumiPlatVersion::V1_1)),
+            (0x34, SAVE_SIZE_BYTES_V1_3) => Ok(Self::LumiPlat(LumiPlatVersion::V1_3)),
+            (0x0134, SAVE_SIZE_BYTES_V1_3) => Ok(Self::LumiPlat(LumiPlatVersion::V1_3rv1)),
+            _ => match (bytes[0], len) {
+                (0x25, SAVE_SIZE_BYTES_V1_0) => Ok(Self::Vanilla(VanillaVersion::V1)),
+                (0x2c, SAVE_SIZE_BYTES_V1_1) => Ok(Self::Vanilla(VanillaVersion::V1_1)),
+                (0x32, SAVE_SIZE_BYTES_V1_2) => Ok(Self::Vanilla(VanillaVersion::V1_2)),
+                (0x34, SAVE_SIZE_BYTES_V1_3) => Ok(Self::Vanilla(VanillaVersion::V1_3)),
+                _ => Err(Error::Other(
+                    "BDSP save has invalid version identifier".to_owned(),
+                )),
+            },
+        }
+    }
+}
+
 #[cfg_attr(feature = "wasm", derive(Tsify, serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, Copy, strum::Display)]
-pub enum BdspVersion {
+pub enum VanillaVersion {
     #[strum(to_string = "Version 1.0.0")]
     V1,
     #[strum(to_string = "Version 1.1.0")]
@@ -490,18 +519,15 @@ pub enum BdspVersion {
     V1_3,
 }
 
-impl BdspVersion {
-    fn detect(bytes: &[u8]) -> Result<Self> {
-        match bytes[0] {
-            0x25 => Ok(Self::V1),
-            0x2c => Ok(Self::V1_1),
-            0x32 => Ok(Self::V1_2),
-            0x34 => Ok(Self::V1_3),
-            _ => Err(Error::Other(
-                "BDSP save has invalid version identifier".to_owned(),
-            )),
-        }
-    }
+#[cfg_attr(feature = "wasm", derive(Tsify, serde::Serialize, serde::Deserialize))]
+#[derive(Debug, Clone, Copy, strum::Display)]
+pub enum LumiPlatVersion {
+    #[strum(to_string = "Version 1.1.0-Luminescent")]
+    V1_1,
+    #[strum(to_string = "Version 1.3.0-Luminescent")]
+    V1_3,
+    #[strum(to_string = "Version 1.3.0-Luminescent (Revision 1)")]
+    V1_3rv1,
 }
 
 // TODO: tests
