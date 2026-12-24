@@ -19,7 +19,9 @@ import {
   ModernRibbon,
   NatureIndex,
   OriginGame,
+  Pb8LumiWasm,
   Pb8Wasm,
+  PkmFormat,
   PokeDate,
   Pokerus,
   SpeciesLookup,
@@ -36,7 +38,7 @@ import { filterRibbons } from './util/ribbonLogic'
 import { convertPokeDate, convertPokeDateOptional } from './wasm/convert'
 
 export default class PB8 {
-  format = 'PB8' as const
+  format: PkmFormat = 'PB8' as const
   inner: Pb8Wasm
 
   constructor(arg: OHPKM | Pb8Wasm, options: PkmBuildOptions) {
@@ -52,7 +54,7 @@ export default class PB8 {
     }
   }
 
-  static getFormat() {
+  static getFormat(): PkmFormat {
     return 'PB8' as const
   }
 
