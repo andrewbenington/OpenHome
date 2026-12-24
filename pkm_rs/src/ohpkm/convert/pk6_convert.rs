@@ -171,11 +171,7 @@ impl OhpkmConvert for Pk6 {
             met_date: ohpkm.met_date(),
             egg_location_index: ohpkm.egg_location_index().unwrap_or(0),
             met_location_index: met_data.location_index,
-            ball: if ohpkm.ball() <= Ball::Beast {
-                ohpkm.ball()
-            } else {
-                Ball::Poke
-            },
+            ball: ohpkm.ball().poke_if_newer_than(Ball::Dream),
             met_level: ohpkm.met_level(),
             trainer_gender: ohpkm.trainer_gender(),
             gen4_encounter_type: ohpkm.gen4_encounter_type().unwrap_or_default(),

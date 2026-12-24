@@ -369,10 +369,6 @@ impl Pa9 {
 
         buffer.species_game_index() == 0
     }
-
-    pub fn ball_is_valid(ball: Ball) -> bool {
-        ball <= Ball::Beast || ball == Ball::Strange
-    }
 }
 
 impl PkmBytes for Pa9 {

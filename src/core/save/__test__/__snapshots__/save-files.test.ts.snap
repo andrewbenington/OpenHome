@@ -390,6 +390,30 @@ exports[`save data snapshots > firered > save-file-data-firered 1`] = `
 }
 `;
 
+exports[`save data snapshots > firered_more_progress_in_backup > save-file-data-firered_more_progress_in_backup 1`] = `
+{
+  "displayId": "25885",
+  "game": "FireRed",
+  "language": 0,
+  "plugin": undefined,
+  "secretId": 19057,
+  "trainerId": 25885,
+  "trainerName": "ASH",
+}
+`;
+
+exports[`save data snapshots > firered_only_saved_once > save-file-data-firered_only_saved_once 1`] = `
+{
+  "displayId": "38122",
+  "game": "FireRed",
+  "language": 0,
+  "plugin": undefined,
+  "secretId": 61775,
+  "trainerId": 38122,
+  "trainerName": "Tuxedo",
+}
+`;
+
 exports[`save data snapshots > heartgold > save-file-data-heartgold 1`] = `
 {
   "displayId": "41896",
