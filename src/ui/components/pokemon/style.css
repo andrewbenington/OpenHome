@@ -30,11 +30,17 @@
   background-color: #666;
   margin-top: var(--padding-radius-sm-lg);
   border-radius: var(--border-radius-sm);
+  gap: 0.15rem;
 }
 
 .marking-shape {
+  --size: 1.5rem;
   user-select: none;
   cursor: default;
+  border: 0;
+  width: var(--size);
+  height: var(--size);
+  background-color: #666;
 }
 
 .crown-icon {

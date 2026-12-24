@@ -1,10 +1,11 @@
-import {
-  markingDisplay,
-  Markings,
-  MarkingShape,
-  markingsHaveColor,
-  MarkingValue,
-} from '@openhome-core/util/types'
+import { Markings, MarkingShape, markingsHaveColor, MarkingValue } from '@openhome-core/util/types'
+import CircleIcon from '@openhome-ui/icons/markings/CircleIcon'
+import DiamondIcon from '@openhome-ui/icons/markings/DiamondIcon'
+import HeartIcon from '@openhome-ui/icons/markings/HeartIcon'
+import SquareIcon from '@openhome-ui/icons/markings/SquareIcon'
+import StarIcon from '@openhome-ui/icons/markings/StarIcon'
+import TriangleIcon from '@openhome-ui/icons/markings/TriangleIcon'
+import OhoButton from '../OhoButton'
 
 type MarkingsProps<M extends Markings> = {
   readonly markings: M
@@ -66,19 +67,52 @@ type MarkingProps = {
   onClick?: (shape: MarkingShape) => void
 }
 
-function Marking({ shape, markings, onClick: toggleMarking }: MarkingProps) {
+function Marking(props: MarkingProps) {
+  const { shape, markings, onClick: toggleMarking } = props
   return (
-    <span
+    <OhoButton
+      iconOnly
       className="marking-shape"
       onClick={() => toggleMarking?.(shape)}
       style={{
         cursor: toggleMarking ? 'pointer' : 'default',
         color: getMarkingColorByNumber(markings[shape]),
       }}
+      variant="solid"
     >
-      {markingDisplay(shape)}
-    </span>
+      {<MarkingIcon {...props} />}
+    </OhoButton>
   )
 }
 
 export default MarkingsDisplay
+
+function shapeRenderer(shape: MarkingShape) {
+  switch (shape) {
+    case 'circle':
+      return CircleIcon
+    case 'heart':
+      return HeartIcon
+    case 'square':
+      return SquareIcon
+    case 'diamond':
+      return DiamondIcon
+    case 'star':
+      return StarIcon
+    case 'triangle':
+      return TriangleIcon
+  }
+}
+
+function MarkingIcon({ shape, markings, onClick: toggleMarking }: MarkingProps) {
+  const renderIcon = shapeRenderer(shape)
+  return renderIcon({
+    style: {
+      cursor: toggleMarking ? 'pointer' : 'default',
+      color: getMarkingColorByNumber(markings[shape]),
+      width: '1.2rem',
+      height: '1.1rem',
+    },
+    color: getMarkingColorByNumber(markings[shape]),
+  })
+}
