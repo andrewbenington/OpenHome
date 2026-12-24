@@ -7,15 +7,16 @@ import { SAVClass } from '@openhome-core/save/types'
 import { getPluginIdentifier } from '@openhome-core/save/util'
 import { FullMetadataLookup, getDisplayID } from '@openhome-core/util'
 import { Option } from '@openhome-core/util/functional'
+import { Markings } from '@openhome-core/util/types'
 import AttributeRow from '@openhome-ui/components/AttributeRow'
 import Badge from '@openhome-ui/components/badge/Badge'
-import { ErrorIcon } from '@openhome-ui/components/Icons'
 import OhoFlex from '@openhome-ui/components/OhoFlex'
 import GenderIcon from '@openhome-ui/components/pokemon/GenderIcon'
-import Markings from '@openhome-ui/components/pokemon/Markings'
+import MarkingsDisplay from '@openhome-ui/components/pokemon/MarkingsDisplay'
 import TypeIcon from '@openhome-ui/components/pokemon/TypeIcon'
 import PokemonIcon from '@openhome-ui/components/PokemonIcon'
 import { Tabs } from '@openhome-ui/components/Tabs'
+import { ErrorIcon } from '@openhome-ui/icons/Icons'
 import { getPublicImageURL } from '@openhome-ui/images/images'
 import { BallsImageList, getItemIconPath } from '@openhome-ui/images/items'
 import { AppInfoContext } from '@openhome-ui/state/appInfo'
@@ -37,7 +38,7 @@ import {
   OriginGames,
 } from '@pkm-rs/pkg'
 import { Button, Flex, Badge as RadixBadge, Separator, Spinner, Tooltip } from '@radix-ui/themes'
-import { useContext, useMemo, useState } from 'react'
+import { useContext, useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { TagIcon } from '../../components/TagIcon'
 import useMonSprite from '../useMonSprite'
 import './SummaryTab.css'
@@ -69,6 +70,8 @@ export default function SummaryTab(props: SummaryDisplayProps) {
   }, [mon, monMetadata])
 
   const errorMessage = spriteError ?? spriteResult.errorMessage
+
+  const uniqueMonKey = `${mon instanceof OHPKM ? mon.openhomeId : (mon.encryptionConstant ?? mon.personalityValue ?? JSON.stringify(mon.dvs))}-${mon.nickname}`
 
   return (
     <Flex className="pokemon-modal-content" minHeight="100%" width="100%" direction="column">
@@ -182,7 +185,7 @@ export default function SummaryTab(props: SummaryDisplayProps) {
             ))}
           </Flex>
         )}
-        <MetDataDisplay mon={mon} />
+        <MetDataDisplay mon={mon} key={uniqueMonKey} />
       </div>
     </Flex>
   )
@@ -309,6 +312,17 @@ const MetDataDisplay = (props: { mon: PKMInterface }) => {
   const { mon } = props
   const [, , getEnabledSaveTypes] = useContext(AppInfoContext)
   const { updateMonMarkings } = useOhpkmStore()
+  const [markings, setMarkings] = useState<Markings | undefined>(mon.markings)
+
+  const ohpkmStore = useOhpkmStore()
+  const subscribeOhpkmUpdates = useEffectEvent(ohpkmStore.subscribeOhpkmUpdates)
+
+  useEffect(() => {
+    if (!(mon instanceof OHPKM)) return
+    subscribeOhpkmUpdates(mon.openhomeId, (data) => {
+      if (data?.markings) setMarkings(data?.markings)
+    })
+  })
 
   const eggMessage = useMemo(() => {
     if (!mon.eggLocationIndex || !mon.eggDate || !mon.gameOfOrigin) {
@@ -351,7 +365,7 @@ const MetDataDisplay = (props: { mon: PKMInterface }) => {
           <p>{getCharacteristic(mon)}</p>
         </div>
       </div>
-      <Flex direction="column">
+      <Flex direction="column" justify="center" align="center">
         <div className="game-container">
           {mon.gameOfOrigin && (
             <img
@@ -369,13 +383,13 @@ const MetDataDisplay = (props: { mon: PKMInterface }) => {
             <img className="origin-mark" draggable={false} alt="origin mark" src={markImage} />
           )}
         </div>
-        {mon instanceof OHPKM ? (
-          <Markings
-            markings={mon.markings}
+        {mon instanceof OHPKM && markings ? (
+          <MarkingsDisplay
+            markings={markings}
             onUpdate={(newMarkings) => updateMonMarkings(mon.openhomeId, newMarkings)}
           />
         ) : 'markings' in mon && mon.markings ? (
-          <Markings markings={mon.markings} />
+          <MarkingsDisplay markings={mon.markings} />
         ) : (
           <div />
         )}
