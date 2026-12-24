@@ -7,6 +7,8 @@ use pkm_rs_types::randomize::Randomize;
 mod bdsp_save;
 mod bdsp_save_blocks;
 mod pb8;
+#[cfg(feature = "wasm")]
+mod wasm;
 
 const MAX_BOX_COUNT: u8 = 40;
 const BOX_ROWS: u8 = 5;
