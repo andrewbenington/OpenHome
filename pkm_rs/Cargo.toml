@@ -38,6 +38,7 @@ zerocopy = { version = "0.8.66", features = ["derive"] }
 uuid = { version = "1.29.3", features = ["serde"], optional = true }
 bitfield-struct = "0.13.0"
 md5 = "0.8.1"
+bimap = "0.6.3"
 
 [lib]
 name = "pkm_rs"

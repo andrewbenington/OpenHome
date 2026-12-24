@@ -12,7 +12,7 @@ use wasm_bindgen::prelude::*;
 
 #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = "Pb8LumiWasm"))]
 #[derive(Debug, Default, Serialize, Clone, Copy)]
-pub struct Pb8Lumi(pub(super) Pb8);
+pub struct Pb8Lumi(pub Pb8);
 
 impl Pb8Lumi {
     pub const fn into_pb8(self) -> Pb8 {

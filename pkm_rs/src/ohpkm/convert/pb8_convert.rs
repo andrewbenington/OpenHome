@@ -1,5 +1,6 @@
 use pkm_rs_resources::metadata_source::MetadataSource;
 use pkm_rs_resources::ribbons::OpenHomeRibbonSet;
+use pkm_rs_resources::species::SpeciesForm;
 use pkm_rs_types::{AbilityNumber, Stats16Le};
 
 use super::OhpkmConvert;
@@ -11,7 +12,9 @@ use crate::gen8::bdsp::Pb8;
 use crate::ohpkm::OhpkmV2;
 use crate::ohpkm::data_sections::PluginData;
 use crate::ohpkm::data_sections::pkm_bytes::StoredPkmBytes;
+use crate::ohpkm::extra_form::ExtraFormIndex;
 use crate::result::{Error, Result};
+use crate::rom_hacks::luminescent_platinum::LUMI_EXTRA_FORM_MAP;
 use crate::rom_hacks::luminescent_platinum::Pb8Lumi;
 use crate::traits::HasSpeciesAndForm;
 use crate::{gen8, ohpkm};
@@ -195,7 +198,100 @@ impl OhpkmConvert for Pb8 {
 
 impl OhpkmConvert for Pb8Lumi {
     fn to_main_data(&self) -> ohpkm::data_sections::MainDataV2 {
-        self.into_pb8().to_main_data()
+        // handle Luminescent Platinum extra forms
+        let ndex_raw = self.0.species_and_form.get_ndex() as u16;
+        let form_raw = self.0.species_and_form.get_form_index();
+        let extra_form: Option<ExtraFormIndex>;
+        let species_form: SpeciesForm;
+        if LUMI_EXTRA_FORM_MAP.contains_left(&(ndex_raw, form_raw)) {
+            extra_form = LUMI_EXTRA_FORM_MAP
+                .get_by_left(&(ndex_raw, form_raw))
+                .unwrap()
+                .2;
+            species_form = SpeciesForm::new(
+                LUMI_EXTRA_FORM_MAP
+                    .get_by_left(&(ndex_raw, form_raw))
+                    .unwrap()
+                    .0,
+                LUMI_EXTRA_FORM_MAP
+                    .get_by_left(&(ndex_raw, form_raw))
+                    .unwrap()
+                    .1,
+            )
+            .expect("LUMI_EXTRA_FORM_MAP maps to a valid extra form");
+        } else {
+            extra_form = None;
+            species_form = self.0.species_and_form;
+        }
+
+        ohpkm::data_sections::MainDataV2 {
+            personality_value: self.0.personality_value,
+            encryption_constant: self.0.encryption_constant,
+            species_form,
+            held_item_index: self.0.held_item_index,
+            trainer_id: self.0.trainer_id,
+            secret_id: self.0.secret_id,
+            exp: self.0.exp,
+            ability_index: self
+                .0
+                .ability_index
+                .change_bound()
+                .expect("Pb8 max ability <= overall max ability"),
+            ability_num: self.0.ability_num,
+            markings: self.0.markings,
+            nature: self.0.nature,
+            mint_nature: if self.0.mint_nature != self.0.nature {
+                Some(self.0.mint_nature)
+            } else {
+                None
+            },
+            is_fateful_encounter: self.0.is_fateful_encounter,
+            gender: self.0.gender,
+            evs: self.0.evs,
+            contest: self.0.contest,
+            pokerus: self.0.pokerus,
+            contest_memory_count: self.0.contest_memory_count,
+            battle_memory_count: self.0.battle_memory_count,
+            sociability: self.0.sociability,
+            height_scalar: self.0.height_scalar,
+            weight_scalar: self.0.weight_scalar,
+            ribbons: OpenHomeRibbonSet::from_modern(self.0.ribbons),
+            moves: self.0.moves.to_pp_adjusted(
+                MetadataSource::LuminescentPlatinum,
+                ohpkm::MOVE_METADATA_SOURCE,
+            ),
+            nickname: self.0.nickname,
+            relearn_moves: self.0.relearn_moves,
+            ivs: self.0.ivs,
+            is_egg: self.0.is_egg,
+            is_nicknamed: self.0.is_nicknamed,
+            handler_name: self.0.handler_name,
+            is_current_handler: self.0.is_current_handler,
+            handler_friendship: self.0.handler_friendship,
+            handler_memory: self.0.handler_memory,
+            handler_gender: self.0.handler_gender,
+            handler_language: self.0.handler_language,
+            enjoyment: self.0.enjoyment,
+            game_of_origin: self.0.game_of_origin,
+            game_of_origin_battle: self.0.game_of_origin_battle,
+            language: self.0.language,
+            form_argument: self.0.form_argument,
+            affixed_ribbon: self.0.affixed_ribbon,
+            extra_form,
+            trainer_name: self.0.trainer_name,
+            trainer_friendship: self.0.trainer_friendship,
+            trainer_memory: self.0.trainer_memory,
+            egg_date: self.0.egg_date,
+            met_date: self.0.met_date,
+            ball: self.0.ball,
+            egg_location_index: Some(self.0.egg_location_index),
+            met_location_index: self.0.met_location_index,
+            met_level: self.0.met_level,
+            hyper_training: self.0.hyper_training,
+            trainer_gender: self.0.trainer_gender,
+            home_tracker: self.0.home_tracker,
+            ..Default::default()
+        }
     }
 
     fn to_plugin_data(&self) -> Option<PluginData> {
@@ -218,6 +314,6 @@ impl OhpkmConvert for Pb8Lumi {
             ))
             .copied()
             .map(Box::new)
-            .map(StoredPkmBytes::Pb8)
+            .map(StoredPkmBytes::Pb8Lumi)
     }
 }
