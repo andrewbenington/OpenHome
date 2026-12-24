@@ -43,7 +43,7 @@ impl Gen1SaveContext for Gen1SaveFileDataWasm {
     }
 }
 
-#[wasm_bindgen(js_class = Pk1IntlWasm)]
+#[wasm_bindgen(js_class = Pk1CompleteWasm)]
 #[allow(clippy::missing_const_for_fn)]
 impl Pk1Complete {
     #[wasm_bindgen(js_name = fromOhpkmBytes)]

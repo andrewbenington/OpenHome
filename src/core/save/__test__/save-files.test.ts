@@ -11,7 +11,7 @@ import { BWSAV } from '../BWSAV'
 import { DPSAV } from '../DPSAV'
 import { G2SAV } from '../G2SAV'
 import { G3SAV } from '../G3SAV'
-import { Gen1Save } from '../Gen1Save'
+import { Gen1IntlSave } from '../Gen1IntlSave'
 import { Gen6Save } from '../Gen6Save'
 import { Gen7AlolaSave } from '../Gen7AlolaSave'
 import { LegendsArceusSave } from '../Gen89/LegendsArceus'
@@ -46,7 +46,7 @@ const saveTypesByFilename = {
 }
 
 const allSaveTypes = [
-  Gen1Save,
+  Gen1IntlSave,
   G2SAV,
   G3SAV,
   G3RRSAV,

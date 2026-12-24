@@ -9,7 +9,7 @@ import {
   ExtraFormIndex,
   Gen1SaveIntlRust,
   OriginGame,
-  Pk1IntlWasm,
+  Pk1CompleteWasm,
 } from '@pkm-rs/pkg'
 import { OHPKM } from '../pkm/OHPKM'
 import { Result } from '../util/functional'
@@ -18,7 +18,7 @@ import { LookupType } from './types'
 import { PathData } from './util/path'
 import { isRestricted } from './util/TransferRestrictions'
 
-export class Gen1Save extends WasmOfficialSave<Pk1IntlWasm, PK1, Gen1SaveIntlRust> {
+export class Gen1IntlSave extends WasmOfficialSave<Pk1CompleteWasm, PK1, Gen1SaveIntlRust> {
   WASM_SAVE_CLASS = Gen1SaveIntlRust
 
   static pkmType = PK1
@@ -65,7 +65,7 @@ export class Gen1Save extends WasmOfficialSave<Pk1IntlWasm, PK1, Gen1SaveIntlRus
     return itemIndex <= Item.FairyMemory
   }
 
-  monFromWasm(wasmMon: Pk1IntlWasm): PK1 {
+  monFromWasm(wasmMon: Pk1CompleteWasm): PK1 {
     return PK1.fromWasm(wasmMon)
   }
 }

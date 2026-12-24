@@ -29,7 +29,7 @@ use wasm_bindgen::prelude::*;
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
 #[derive(Debug, Clone, Copy, Serialize)]
-#[cfg_attr(feature = "wasm", wasm_bindgen(js_name = Pk1IntlWasm))]
+#[cfg_attr(feature = "wasm", wasm_bindgen(js_name = Pk1CompleteWasm))]
 #[cfg_attr(feature = "randomize", derive(Randomize))]
 /// Structure holding either Japanese or international PK1 data, including data derived from the save file
 pub struct Pk1Complete {

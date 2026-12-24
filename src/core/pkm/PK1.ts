@@ -8,7 +8,7 @@ import {
   MetadataSummaryLookup,
   OhpkmWasm,
   OriginGame,
-  Pk1IntlWasm,
+  Pk1CompleteWasm,
   SpeciesLookup,
 } from '@pkm-rs/pkg'
 import { FourMoves, ToBytesOptions } from '../util/types'
@@ -19,15 +19,15 @@ export default class PK1INTL implements PKMInterface {
     return 'PK1' as const
   }
   format = 'PK1' as const
-  inner: Pk1IntlWasm
+  inner: Pk1CompleteWasm
 
-  constructor(arg: Pk1IntlWasm | OHPKM, options: PkmBuildOptions) {
-    if (arg instanceof Pk1IntlWasm) {
+  constructor(arg: Pk1CompleteWasm | OHPKM, options: PkmBuildOptions) {
+    if (arg instanceof Pk1CompleteWasm) {
       this.inner = arg
     } else {
       const ohpkmBytes = new Uint8Array(arg.toBytes())
 
-      this.inner = Pk1IntlWasm.fromOhpkmBytes(
+      this.inner = Pk1CompleteWasm.fromOhpkmBytes(
         ohpkmBytes,
         options.strategy || ConvertStrategies.getDefault()
       )
@@ -36,14 +36,14 @@ export default class PK1INTL implements PKMInterface {
 
   static fromBytes(buffer: ArrayBuffer, _options: PkmFromBytesOptions = {}): PK1INTL {
     const bytes = new Uint8Array(buffer)
-    return PK1INTL.fromWasm(Pk1IntlWasm.fromPk1FileBytes(bytes, undefined))
+    return PK1INTL.fromWasm(Pk1CompleteWasm.fromPk1FileBytes(bytes, undefined))
   }
 
   static fromOhpkm(ohpkm: OHPKM, strategy: ConvertStrategy): Errorable<PK1INTL> {
     return R.tryFrom(() => new PK1INTL(ohpkm, { strategy }))
   }
 
-  static fromWasm(pk1intl: Pk1IntlWasm): PK1INTL {
+  static fromWasm(pk1intl: Pk1CompleteWasm): PK1INTL {
     return new PK1INTL(pk1intl, {})
   }
 
