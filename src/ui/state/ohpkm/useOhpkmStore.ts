@@ -517,6 +517,7 @@ export function useOhpkmStore() {
     setMonNickname,
     setMonMove,
     subscribeAllUpdates: ohpkmCache.subscribeAll,
+    subscribeOhpkmUpdates: ohpkmCache.subscribe,
 
     searchStore,
     updateAndConvertForSave,

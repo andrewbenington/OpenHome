@@ -1,3 +1,4 @@
+use pkm_rs_resources::ball::Ball;
 use pkm_rs_resources::metadata_source::MetadataSource;
 use pkm_rs_resources::ribbons::Gen3Ribbon;
 use pkm_rs_resources::{items::ItemGen3, lookup};
@@ -170,7 +171,7 @@ impl OhpkmConvert for Pk3 {
             trainer_name: Gen3TrainerString::from_stringlike(&ohpkm.trainer_name(), str_encoding),
             trainer_friendship: ohpkm.trainer_friendship(),
             met_location_index: met_data.location_index as u8,
-            ball: ohpkm.ball(),
+            ball: ohpkm.ball().poke_if_newer_than(Ball::Premier),
             met_level: ohpkm.met_level(),
             trainer_gender: ohpkm.trainer_gender(),
             game_of_origin: met_data.origin,

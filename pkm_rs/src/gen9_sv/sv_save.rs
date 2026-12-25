@@ -355,7 +355,7 @@ impl ScarletVioletSave {
             .collect()
     }
 
-    #[wasm_bindgen(js_name = "updateItemData")]
+    #[wasm_bindgen(js_name = updateItemData)]
     pub fn update_item_inventory_wasm(&mut self, v: Ts<ItemDataTs>) -> JsResult<()> {
         self.blocks.items.update_item_from_ts(v.to_rust()?);
 

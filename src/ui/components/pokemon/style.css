@@ -25,16 +25,47 @@
 .markings-container {
   display: flex;
   flex-direction: row;
-  justify-content: center;
   padding: var(--padding-radius-xs-sm);
   background-color: #666;
   margin-top: var(--padding-radius-sm-lg);
   border-radius: var(--border-radius-sm);
+  gap: 0.05rem;
+}
+
+.marking-button {
+  --size: 1.75rem;
+  user-select: none;
+  cursor: default;
+  background-color: #666;
+  min-width: fit-content;
+  height: var(--size);
 }
 
 .marking-shape {
+  --size: 2rem;
+  --icon-size: 1.5rem;
   user-select: none;
   cursor: default;
+  min-width: var(--icon-size);
+  height: var(--icon-size);
+
+  --marking-icon-color: gray;
+}
+
+.marking-shape:hover {
+  --size: 1.7rem;
+  --icon-size: 1.6rem;
+  min-width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.marking-shape:active > svg {
+  --size: 1.7rem;
+  --icon-size: 1.6rem;
+  min-width: var(--icon-size);
+  height: var(--icon-size);
+
+  --marking-icon-color: #999;
 }
 
 .crown-icon {

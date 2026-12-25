@@ -4,7 +4,7 @@
 use pkm_rs_resources::items::ItemIndex;
 use static_assertions::const_assert;
 
-use crate::{items::merge_dedup::is_strictly_ascending, merge_dedup};
+use crate::{gen7_alola::GEN7_KEY_ITEMS, items::merge_dedup::is_strictly_ascending, merge_dedup};
 
 pub const MEDICINE: &[u16] = &[
     17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
@@ -110,17 +110,6 @@ pub const ORAS_KEY_ITEMS_OBTAINABLE: &[u16] = &[
 
 pub const ORAS_KEY_ITEMS_UNOBTAINABLE: &[u16] = &[716, 717, 723, 745, 746, 747, 748, 749, 750, 766];
 
-pub const SM_KEY_ITEMS: &[u16] = &[
-    216, 465, 466, 628, 629, 631, 632, 638, 705, 706, 765, 773, 797, 841, 842, 843, 845, 847, 850,
-    857, 858, 860,
-];
-
-pub const USUM_KEY_ITEMS: &[u16] = &[
-    216, 440, 465, 466, 628, 629, 631, 632, 638, 705, 706, 765, 773, 797, 841, 842, 843, 845, 847,
-    850, 857, 858, 860, 933, 934, 935, 936, 937, 938, 939, 940, 941, 942, 943, 944, 945, 946, 947,
-    948,
-];
-
 pub const LGPE_TREASURES: &[u16] = &[885, 886, 887, 888, 889, 890, 891, 892, 893, 894, 895, 896];
 
 pub const LGPE_KEY_ITEMS_NO_TREASURES: &[u16] = &[
@@ -168,8 +157,7 @@ pub const KEY_ITEMS: &[u16] = &merge_dedup!(
     B2W2_KEY_ITEMS,
     XY_KEY_ITEMS,
     ORAS_KEY_ITEMS_OBTAINABLE,
-    SM_KEY_ITEMS,
-    USUM_KEY_ITEMS,
+    GEN7_KEY_ITEMS,
     LGPE_KEY_ITEMS_NO_TREASURES,
     SWSH_KEY_ITEMS,
     BDSP_KEY_ITEMS,

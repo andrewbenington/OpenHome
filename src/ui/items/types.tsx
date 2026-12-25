@@ -5,7 +5,7 @@ import {
   SortAlphaUpcon,
   SortAmountDownIcon,
   SortAmountUpIcon,
-} from '@openhome-ui/components/Icons'
+} from '@openhome-ui/icons/Icons'
 import {
   Availability,
   Item,
@@ -22,6 +22,7 @@ export interface ItemTransferSource {
   sourceType: SourceType
   addItems: (index: number, count: number) => void
   removeItems: (index: number, count: number) => void
+  setItemCount: (index: number, count: number) => void
   getPouchName?: (pouchIndex?: number) => string
 }
 
@@ -45,7 +46,7 @@ export interface KeyItemTransferSource {
 export const OpenHomeItemTransfer: ItemTransferDatabase = {
   categoryIndexes: () => Array.from(OpenhomeItemStorage.categoryIndexes()),
   categoryName: OpenhomeItemStorage.categoryName,
-  maxAllowed: (index) => (OpenhomeItemStorage.categoryForItem(index) === 'KeyItems' ? 1 : 99999),
+  maxAllowed: (index) => (OpenhomeItemStorage.isRegisterable(index) ? 1 : 99999),
   availability: (index) => {
     const item = Item.fromIndex(index)
     return !item?.name || item.name === '???' ? 'Unsupported' : 'Obtainable'

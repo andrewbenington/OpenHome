@@ -93,3 +93,28 @@ impl<'a> Writer<'a> {
         self.bytes[0..self.current_offset].to_vec()
     }
 }
+
+#[derive(Debug, Clone, Copy)]
+pub struct ByteSpan {
+    pub offset: u32,
+    pub size: u32,
+}
+
+impl ByteSpan {
+    pub const fn new(offset: u32, size: u32) -> Self {
+        Self { offset, size }
+    }
+
+    pub const fn offset(&self) -> usize {
+        self.offset as usize
+    }
+
+    pub const fn size(&self) -> usize {
+        self.size as usize
+    }
+
+    pub const fn range(&self) -> std::ops::Range<usize> {
+        let offset = self.offset();
+        offset..offset + self.size()
+    }
+}

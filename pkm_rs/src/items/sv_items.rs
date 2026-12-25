@@ -1,7 +1,3 @@
-//! Item storage for Pokémon Scarlet / Violet.
-//!
-//! Port of PKHeX's `PKHeX.Core/Items/ItemStorage9SV.cs`.
-
 use crate::items::availability::Availability;
 use crate::items::category::OpenhomeItemCategory;
 use crate::items::merge_dedup::is_strictly_ascending;
