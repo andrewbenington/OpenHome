@@ -1,16 +1,10 @@
-use std::mem::offset_of;
-
 use pkm_rs_types::{Language, OriginGame};
-use static_assertions::const_assert_eq;
 
-use crate::gen1::pk1_list::{Pk1BoxListIntl, Pk1BoxListJp, StoredPkmBoxList};
+use crate::gen1::pk1_list::{Pk1BoxListIntl, Pk1BoxListJp};
 use crate::gen1::pk1_stored::{SingleStoredPkmIntl, SingleStoredPkmJp};
-use crate::gen1::{
-    BOX_SLOTS_INTL, BoxSlotIntl, BoxSlotJp, Gen1SaveContext, Pk1Complete, STRING_LENGTH_INTL,
-};
+use crate::gen1::{BoxSlotIntl, BoxSlotJp, Gen1SaveContext, Pk1Complete};
 use crate::result::Result;
 
-type Gen1BoxIntlRaw = StoredPkmBoxList<BOX_SLOTS_INTL, STRING_LENGTH_INTL>;
 type PikachuFriendship = u8;
 
 #[derive(Debug)]
@@ -48,11 +42,11 @@ impl<'a> BoxReaderIntl<'a> {
     }
 
     pub(crate) fn try_load_pk1_at(&self, box_slot: BoxSlotIntl) -> Result<Option<Pk1Complete>> {
-        let slot_data = self.raw.get_pk1_at(box_slot.to_usize());
-        if slot_data.is_empty_slot() {
+        if self.slot_is_empty(box_slot) {
             Ok(None)
         } else {
-            self.pk1_from_stored(&self.raw.get_pk1_at(box_slot.to_usize()))
+            let slot_data = self.raw.get_pk1_at(box_slot.to_usize());
+            self.pk1_from_stored(&slot_data)
         }
     }
 }
@@ -145,17 +139,6 @@ impl<'a> Gen1SaveContext for BoxWriterIntl<'a> {
     }
 }
 
-const BOX_PKM_DATA_OFFSET: usize = 0x16;
-const BOX_TRAINER_NAME_OFFSET: usize = 0x2aa;
-const BOX_NICKNAME_OFFSET: usize = 0x386;
-
-const_assert_eq!(offset_of!(Gen1BoxIntlRaw, box_data), BOX_PKM_DATA_OFFSET);
-const_assert_eq!(
-    offset_of!(Gen1BoxIntlRaw, trainer_names),
-    BOX_TRAINER_NAME_OFFSET
-);
-const_assert_eq!(offset_of!(Gen1BoxIntlRaw, nicknames), BOX_NICKNAME_OFFSET);
-
 #[derive(Debug)]
 pub struct BoxReaderJp<'a> {
     raw: &'a Pk1BoxListJp,
@@ -188,11 +171,11 @@ impl<'a> BoxReaderJp<'a> {
     }
 
     pub(crate) fn try_load_pk1_at(&self, box_slot: BoxSlotJp) -> Result<Option<Pk1Complete>> {
-        let slot_data = self.raw.get_pk1_at(box_slot.to_usize());
-        if slot_data.is_empty_slot() {
+        if self.slot_is_empty(box_slot) {
             Ok(None)
         } else {
-            self.pk1_from_stored(&self.raw.get_pk1_at(box_slot.to_usize()))
+            let slot_data = self.raw.get_pk1_at(box_slot.to_usize());
+            self.pk1_from_stored(&slot_data)
         }
     }
 }

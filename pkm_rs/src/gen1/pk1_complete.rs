@@ -19,7 +19,7 @@ use pkm_rs_resources::stats::calculate_stats_gen1;
 use pkm_rs_resources::{items::ItemGen1, moves::MoveSlots, species::SpeciesMetadata};
 use pkm_rs_types::{Dvs, Gender, Language, NationalDex, OriginGame, PkmType, StatsPreSplit};
 use serde::Serialize;
-use zerocopy::{IntoBytes, transmute, transmute_ref};
+use zerocopy::{transmute, transmute_ref};
 
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
@@ -314,36 +314,6 @@ impl Pk1Complete {
         let bytes_ref: &[u8; PK1_BOXDATA_SIZE] = transmute_ref!(&box_data);
 
         Ok(Box::new(*bytes_ref))
-    }
-
-    pub fn write_to_file_bytes_intl(&self, bytes: &mut [u8]) -> Result<()> {
-        let box_data = Pk1BoxRaw::try_from(self)?;
-        let (nickname, trainer_name) = match self.regional_data {
-            Pk1RegionalData::Japan {
-                nickname,
-                trainer_name,
-            } => (
-                Gen1StringIntl::from_string(nickname),
-                Gen1StringIntl::from_string(trainer_name),
-            ),
-            Pk1RegionalData::Intl {
-                nickname,
-                trainer_name,
-                ..
-            } => (nickname, trainer_name),
-        };
-
-        Pk1File::from_box_data(box_data, trainer_name.raw(), nickname.raw())
-            .write_to(bytes)
-            .map_err(|_| {
-                Error::buffer_size_with_source(
-                    "Pk1Intl::write_to_file_bytes",
-                    PK1_FILE_SIZE_INTL,
-                    bytes.len(),
-                )
-            })?;
-
-        Ok(())
     }
 
     pub fn to_file_bytes(&self) -> Result<Vec<u8>> {

@@ -182,7 +182,7 @@ impl PkmBytes for Pk1SingleListIntl {
             Ok(Self::from_bytes_possible_header(possible_header_array))
         } else {
             Err(Error::buffer_size_with_source(
-                "Pk1FileIntl",
+                "Pk1SingleListIntl",
                 PK1_FILE_SIZE_INTL,
                 bytes.len(),
             ))
@@ -236,7 +236,7 @@ impl Pk1SingleListJp {
 }
 
 impl PkmBytes for Pk1SingleListJp {
-    const BOX_SIZE: usize = PK1_FILE_SIZE_INTL;
+    const BOX_SIZE: usize = PK1_FILE_SIZE_JP;
 
     fn from_bytes(bytes: &[u8]) -> Result<Self> {
         if let Some(no_header_array) = bytes.as_array::<PK1_FILE_SIZE_NO_HEADER_JP>() {
@@ -245,8 +245,8 @@ impl PkmBytes for Pk1SingleListJp {
             Ok(Self::from_bytes_possible_header(possible_header_array))
         } else {
             Err(Error::buffer_size_with_source(
-                "Pk1FileIntl",
-                PK1_FILE_SIZE_INTL,
+                "Pk1SingleListJp",
+                PK1_FILE_SIZE_JP,
                 bytes.len(),
             ))
         }
@@ -256,3 +256,5 @@ impl PkmBytes for Pk1SingleListJp {
         let _ = self.write_to(bytes); // TODO: make this trait method fallible?
     }
 }
+
+const_assert_eq!(size_of::<Pk1SingleListJp>(), PK1_FILE_SIZE_JP);
