@@ -1,4 +1,4 @@
-use pkm_rs_resources::moves::{MoveDataOffsets, MoveMetadata, MoveSlot, MoveSlotWithPp, MoveSlots, PpUpStorage, POLISHED_CRYSTAL_TO_GLOBAL_MOVE_BIMAPPING};
+use pkm_rs_resources::moves::{MoveDataOffsets, MoveIndex, MoveMetadata, MoveSlot, MoveSlotWithPp, MoveSlots, PpUpStorage, POLISHED_CRYSTAL_TO_GLOBAL_MOVE_BIMAPPING};
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
 use serde::Serialize;
@@ -26,22 +26,22 @@ impl MovesWithOnlyPPUp {
         let move_slot_4 = self.at(3u8);
         MoveSlots::new([
                 MoveSlotWithPp {
-                    move_index: convert_polished_to_national_move_index(move_slot_1.polished_move_index),
+                    move_index: convert_polished_slot_to_national_move(move_slot_1),
                     pp: Self::convert_to_ohpkm_pp(move_slot_1),
                     pp_ups: move_slot_1.pp_ups,
                 },
                 MoveSlotWithPp {
-                    move_index: move_slot_2.polished_move_index,
+                    move_index: convert_polished_slot_to_national_move(move_slot_2),
                     pp: Self::convert_to_ohpkm_pp(move_slot_2),
                     pp_ups: move_slot_2.pp_ups,
                 },
                 MoveSlotWithPp {
-                    move_index: move_slot_3.polished_move_index,
+                    move_index: convert_polished_slot_to_national_move(move_slot_3),
                     pp: Self::convert_to_ohpkm_pp(move_slot_3),
                     pp_ups: move_slot_3.pp_ups,
                 },
                 MoveSlotWithPp {
-                    move_index: move_slot_4.polished_move_index,
+                    move_index: convert_polished_slot_to_national_move(move_slot_4),
                     pp: Self::convert_to_ohpkm_pp(move_slot_4),
                     pp_ups: move_slot_4.pp_ups,
                 },
@@ -57,9 +57,14 @@ impl MovesWithOnlyPPUp {
 
 
 
-        let move_metadata = convert_polished_to_national_move_data(
+        let move_metadata = convert_polished_to_national_move(
             move_index.unwrap());
-        move_metadata.pp
+
+        if (move_metadata == None) {
+            return 0;
+        }
+
+        move_metadata.unwrap().pp
     }
 
     pub const fn new(jobs: [PolishedCrystalMoveSlot; 4]) -> Self {
@@ -75,8 +80,37 @@ pub struct PolishedCrystalMoveSlot {
     pub pp_ups: u8,
 }
 
-fn convert_polished_to_national_move_data(polished_move: PolishedCrystalMove) -> MoveMetadata {
-    **POLISHED_CRYSTAL_TO_GLOBAL_MOVE_BIMAPPING.get_by_left(&polished_move).unwrap()
+fn convert_polished_to_national_move(polished_move: PolishedCrystalMove) -> Option<MoveMetadata> {
+
+    let bi_mapping = POLISHED_CRYSTAL_TO_GLOBAL_MOVE_BIMAPPING;
+    if (!POLISHED_CRYSTAL_TO_GLOBAL_MOVE_BIMAPPING.contains_left(&polished_move)) {
+        return None;
+    }
+
+    let option = bi_mapping.get_by_left(&polished_move);
+    if (option == None) {
+        return None;
+    }
+
+    Some(**(option.unwrap()))
+}
+
+fn convert_polished_slot_to_national_move(polished_move_slot: PolishedCrystalMoveSlot) -> MoveSlot {
+    let move_index = polished_move_slot.polished_move_index;
+
+    if move_index.is_empty() ||
+    PolishedCrystalMove::from(move_index.index().unwrap().to_raw()) == PolishedCrystalMove::None {
+        return MoveSlot::empty();
+    }
+
+    let crystal_move = PolishedCrystalMove::from(move_index.to_raw().unwrap());
+    let move_metadata = convert_polished_to_national_move(crystal_move);
+
+    if (move_metadata == None) {
+        return MoveSlot::empty();
+    }
+
+    MoveSlot::from_u16(move_metadata.unwrap().id)
 }
 
 impl PolishedCrystalMoveSlot {

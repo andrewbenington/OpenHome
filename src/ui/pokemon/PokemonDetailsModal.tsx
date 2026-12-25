@@ -89,7 +89,7 @@ export default function PokemonDetailsModal(props: PokemonDetailsModalProps) {
   const mon = props.mon && isResult(props.mon) ? $R(props.mon).dropError() : props.mon
   const error = props.mon && isResult(props.mon) ? $R(props.mon).err() : undefined
 
-  console.log(mon?.abilityNum)
+  console.log(mon?.nickname)
 
   if (!mon && !error) return null
 

@@ -1,3 +1,3 @@
-pub mod moves_with_only_pp_up;
+pub mod polished_crystal_move_slot;
 
 
