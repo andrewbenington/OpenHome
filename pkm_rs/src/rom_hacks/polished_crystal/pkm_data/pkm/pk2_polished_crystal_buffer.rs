@@ -6,7 +6,7 @@ use crate::bytes::{AsBytes, AsBytesMut};
 use crate::checksum::{Checksum, ChecksumU16Le, RefreshChecksum};
 use crate::result::Result;
 use crate::rom_hacks::polished_crystal::items::polished_item_index::PolishedItemIndex;
-use crate::rom_hacks::polished_crystal::pkm_data::moves::moves_with_only_pp_up::{
+use crate::rom_hacks::polished_crystal::pkm_data::moves::polished_crystal_move_slot::{
   MovesWithOnlyPPUp, PolishedCrystalMoveSlot,
 };
 use crate::rom_hacks::polished_crystal::trainer_data::PolishedCrystalPlayerName;

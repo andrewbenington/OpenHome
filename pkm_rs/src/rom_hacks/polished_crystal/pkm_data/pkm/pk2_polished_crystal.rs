@@ -32,7 +32,7 @@ use crate::rom_hacks::polished_crystal::items::polished_item_index::convert_poli
 use pkm_rs_resources::polished_crystal::polished_pkm_form::PolishedPkmForm;
 use pkm_rs_resources::polished_crystal::form::polished_pkm_species_and_form::convert_to_polished_form_index;
 use pkm_rs_resources::polished_crystal::form::polished_pkm_species_and_form::PolishedPkmSpeciesAndForm;
-use crate::rom_hacks::polished_crystal::pkm_data::moves::moves_with_only_pp_up::MovesWithOnlyPPUp;
+use crate::rom_hacks::polished_crystal::pkm_data::moves::polished_crystal_move_slot::MovesWithOnlyPPUp;
 #[cfg(feature = "wasm")]
 use crate::rom_hacks::polished_crystal::pkm_data::pkm::pk2_polished_crystal_buffer::{
     PK2PolishedCrystalBuffer, PK2PolishedCrystalBufferMut,

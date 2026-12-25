@@ -43,8 +43,8 @@ impl<const N: usize> PolishedCrystalString<N> {
     PolishedCrystalString { raw_le: bytes }
   }
 
-  pub fn to_sized_utf16_string(&self) -> SizedUtf16String<N> {
-    SizedUtf16String::new(self.raw_le)
+  pub fn to_sized_utf16_string<const M: usize>(&self) -> SizedUtf16String<M> {
+    SizedUtf16String::from(String::from(self))
   }
 
   pub const fn bytes(&self) -> [u8; N] {

@@ -42,6 +42,7 @@ import { useContext, useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { TagIcon } from '../../components/TagIcon'
 import useMonSprite from '../useMonSprite'
 import './SummaryTab.css'
+import PK2PolishedCrystal from "@openhome-core/pkm/PK2PolishedCrystal.ts";
 
 type SummaryDisplayProps = {
   mon: PkmInterface
@@ -227,6 +228,9 @@ function SummaryAttributeRows(props: SummaryAttributeRowsProps) {
       </>;
     }
     else if (displayFormat == "PK2PolishedCrystal") {
+
+      var pk2PolishedCrystalMon = mon as PK2PolishedCrystal;
+
       return <>
         {monMetadata &&
           'abilityByNum' in monMetadata && (
@@ -237,7 +241,7 @@ function SummaryAttributeRows(props: SummaryAttributeRowsProps) {
                   {id: '2', display: `2. ${monMetadata?.abilityByNumGen2PolishedCrystal(2).name}`},
                   {id: '4', display: `HA. ${monMetadata?.abilityByNumGen2PolishedCrystal(4).name}`},
                 ]}
-                active={String(mon.abilityNum)}
+                active={String(pk2PolishedCrystalMon.inner.ability_number)}
               />
             </AttributeRow>
           )}

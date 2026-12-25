@@ -11,7 +11,7 @@ use pkm_rs_resources::polished_crystal::form::polished_form_index::{NationalForm
 use pkm_rs_resources::polished_crystal::polished_pkm_form::PolishedPkmForm;
 use pkm_rs_resources::polished_crystal::form::polished_pkm_species_and_form::convert_to_polished_form_index;
 use pkm_rs_resources::polished_crystal::form::polished_species_to_form_mapping::POLISHED_SPECIES_TO_FORM_MAPPING;
-use crate::rom_hacks::polished_crystal::pkm_data::moves::moves_with_only_pp_up::MovesWithOnlyPPUp;
+use crate::rom_hacks::polished_crystal::pkm_data::moves::polished_crystal_move_slot::MovesWithOnlyPPUp;
 use crate::rom_hacks::polished_crystal::pkm_data::pkm::pk2_polished_crystal_buffer::generate_shininess_ability_nature_byte;
 use pkm_rs_resources::polished_crystal::polished_pkm_species::PolishedPkmSpecies;
 use pkm_rs_resources::polished_crystal::polished_to_global_dex_bimapping::POLISHED_TO_GLOBAL_DEX_BIMAPPING;
@@ -56,7 +56,7 @@ impl OhpkmConvert for PK2PolishedCrystal {
       evs: self.evs,
       pokerus: self.pokerus,
       moves: self.moves.to_ohpkm_form(),
-      nickname: self.nickname.to_sized_utf16_string().resize::<26>(),
+      nickname: self.nickname.to_sized_utf16_string::<26>(),
       is_egg: self.is_egg,
       handler_friendship: self.handler_friendship,
       game_of_origin: self.game_of_origin,

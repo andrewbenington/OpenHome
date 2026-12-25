@@ -540,6 +540,7 @@ mod tests {
   use pkm_rs_types::BinaryGender::Male;
   use pkm_rs_types::{AbilityNumber, NationalDex};
   use pkm_rs_resources::polished_crystal::polished_to_global_dex_bimapping::POLISHED_TO_GLOBAL_DEX_BIMAPPING;
+  use pkm_rs_types::strings::SizedUtf16String;
   use crate::tests::{save_bytes_from_file, TestResult};
   // todo!() A UI test case that verifies we can open up a save file, move a single mon within the
   // file, and then close and save it.
@@ -615,7 +616,21 @@ mod tests {
     let heracross = mon_at(&save, 0, 0)?.unwrap();
     let converted_mon = OhpkmV2::convert_without_backup(&heracross);
 
+
     assert_eq!(converted_mon.ability_num(), AbilityNumber::from(4));
+    assert_eq!(String::from(&converted_mon.nickname().resize::<26>()).trim(),
+               String::from(&heracross.nickname).trim_matches('\0'));
+    assert_eq!(converted_mon.nature(), heracross.nature);
+
+    Ok(())
+  }
+
+  #[test]
+  fn convert_between_polished_and_national_string_types() -> TestResult<()> {
+    let polished_string = PolishedCrystalString::<10>::from("Heracross");
+    let utf16_string = polished_string.to_sized_utf16_string::<20>();
+    let raw_string = String::from(&utf16_string);
+    assert_eq!(String::from("Heracross"), raw_string);
 
     Ok(())
   }
