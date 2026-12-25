@@ -1,15 +1,15 @@
 use crate::format::PkmFormat;
-use crate::gen1::Pk1SingleListIntl;
+use crate::gen1::{
+    PK1_FILE_SIZE_INTL, PK1_FILE_SIZE_JP, PK1_FILE_SIZE_NO_HEADER_INTL, PK1_FILE_SIZE_NO_HEADER_JP,
+    Pk1SingleListIntl, Pk1SingleListJp,
+};
 use crate::ohpkm::ohpkm_v2::OhpkmSectionTag;
 use crate::result::{Error, Result};
 use crate::sectioned_data::DataSection;
 
 use arrayref::array_ref;
+use num_enum::TryFromPrimitive;
 use strum_macros::Display;
-
-const PK1_FILE_SIZE: usize = 69;
-const PK1_HEADER_SIZE: usize = 3;
-const PK1_FILE_SIZE_NO_HEADER: usize = PK1_FILE_SIZE - PK1_HEADER_SIZE;
 
 const PK2_PARTY_SIZE: usize = 73;
 const PK3_PARTY_SIZE: usize = 100;
@@ -33,10 +33,11 @@ const PB8LUMI_SIZE: usize = 344;
 use wasm_bindgen::prelude::*;
 
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
-#[derive(Clone, Copy, PartialEq, Eq, Hash, Display)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Display, TryFromPrimitive)]
 #[repr(u16)]
 pub enum Tag {
-    Pk1 = 1,
+    Pk1Intl = 1,
+    Pk1Jp = 15,
     Pk2 = 2,
     Pk3 = 3,
     Pk4 = 4,
@@ -63,43 +64,10 @@ impl Tag {
     }
 }
 
-impl TryFrom<u16> for Tag {
-    type Error = Error;
-
-    fn try_from(value: u16) -> Result<Self> {
-        match value {
-            1 => Ok(Self::Pk1),
-            2 => Ok(Self::Pk2),
-            3 => Ok(Self::Pk3),
-            4 => Ok(Self::Pk4),
-            5 => Ok(Self::Pk5),
-            6 => Ok(Self::Pk6),
-            7 => Ok(Self::Pk7),
-            8 => Ok(Self::Pb7),
-            9 => Ok(Self::Pk8),
-            10 => Ok(Self::Pa8),
-            11 => Ok(Self::Pb8),
-            12 => Ok(Self::Pk9),
-            13 => Ok(Self::Pa9),
-            14 => Ok(Self::Ph4),
-
-            0xfffe => Ok(Self::Pk3Rr),
-            0xfffd => Ok(Self::Pk3Ub),
-            0xfffc => Ok(Self::Pb8Lumi),
-            0xfffb => Ok(Self::Pk9Compass),
-
-            other => Err(Error::TagError {
-                tag_type: "OriginalBackup",
-                value: other,
-            }),
-        }
-    }
-}
-
 impl From<PkmFormat> for Option<Tag> {
     fn from(value: PkmFormat) -> Self {
         match value {
-            PkmFormat::PK1 => Some(Tag::Pk1),
+            PkmFormat::PK1 => Some(Tag::Pk1Intl),
             PkmFormat::PK2 => Some(Tag::Pk2),
             PkmFormat::PK3 => Some(Tag::Pk3),
             PkmFormat::ColoPkm | PkmFormat::XdPkm => None,
@@ -125,7 +93,8 @@ impl From<PkmFormat> for Option<Tag> {
 impl Tag {
     pub const fn max_data_size(&self) -> usize {
         match self {
-            Self::Pk1 => PK1_FILE_SIZE,
+            Self::Pk1Intl => PK1_FILE_SIZE_INTL,
+            Self::Pk1Jp => PK1_FILE_SIZE_JP,
             Self::Pk2 => PK2_PARTY_SIZE,
             Self::Pk3 => PK3_PARTY_SIZE,
             Self::Pk4 => PK4_PARTY_SIZE,
@@ -150,7 +119,8 @@ impl Tag {
 
 #[derive(Clone, PartialEq, Eq, Hash, Display, Debug)]
 pub enum StoredPkmBytes {
-    Pk1(Box<[u8; PK1_FILE_SIZE]>),
+    Pk1Intl(Box<[u8; PK1_FILE_SIZE_INTL]>),
+    Pk1Jp(Box<[u8; PK1_FILE_SIZE_JP]>),
     Pk2(Box<[u8; PK2_PARTY_SIZE]>),
     Pk3(Box<[u8; PK3_PARTY_SIZE]>),
     Pk4(Box<[u8; PK4_PARTY_SIZE]>),
@@ -176,7 +146,8 @@ const LENGTH_CHECKED_MESSAGE: &str = "data length checked above";
 impl StoredPkmBytes {
     pub fn data_as_bytes(&self) -> &[u8] {
         let bytes: &[u8] = match self {
-            Self::Pk1(bytes) => bytes.as_ref(),
+            Self::Pk1Intl(bytes) => bytes.as_ref(),
+            Self::Pk1Jp(bytes) => bytes.as_ref(),
             Self::Pk2(bytes) => bytes.as_ref(),
             Self::Pk3(bytes) => bytes.as_ref(),
             Self::Pk4(bytes) => bytes.as_ref(),
@@ -201,7 +172,8 @@ impl StoredPkmBytes {
 
     pub const fn tag(&self) -> Tag {
         match self {
-            Self::Pk1(_) => Tag::Pk1,
+            Self::Pk1Intl(_) => Tag::Pk1Intl,
+            Self::Pk1Jp(_) => Tag::Pk1Jp,
             Self::Pk2(_) => Tag::Pk2,
             Self::Pk3(_) => Tag::Pk3,
             Self::Pk4(_) => Tag::Pk4,
@@ -233,7 +205,8 @@ impl StoredPkmBytes {
         }
 
         match tag {
-            Tag::Pk1 => Ok(Self::Pk1(Box::new(copy_to_sized_array_pk1(data)?))),
+            Tag::Pk1Intl => Ok(Self::Pk1Intl(Box::new(copy_to_sized_array_pk1_intl(data)?))),
+            Tag::Pk1Jp => Ok(Self::Pk1Jp(Box::new(copy_to_sized_array_pk1_jp(data)?))),
             Tag::Pk2 => Ok(Self::Pk2(Box::new(copy_to_sized_array(data)))),
             Tag::Pk3 => Ok(Self::Pk3(Box::new(copy_to_sized_array(data)))),
             Tag::Pk4 => Ok(Self::Pk4(Box::new(copy_to_sized_array(data)))),
@@ -283,17 +256,33 @@ impl StoredPkmBytes {
     }
 }
 
-// the stored pk1 bytes used to omit the first 3 bytes (header), so this ensures the header is generated for older files
-pub fn copy_to_sized_array_pk1(slice: &[u8]) -> Result<[u8; PK1_FILE_SIZE]> {
+// OpenHome used to omit the first 3 bytes (header) when storing as a file, so this ensures the header is generated for older files
+pub fn copy_to_sized_array_pk1_intl(slice: &[u8]) -> Result<[u8; PK1_FILE_SIZE_INTL]> {
     match slice.len() {
-        PK1_FILE_SIZE => Ok(*array_ref![slice, 0, PK1_FILE_SIZE]),
-        PK1_FILE_SIZE_NO_HEADER => {
-            let array = array_ref![slice, 0, PK1_FILE_SIZE_NO_HEADER];
+        PK1_FILE_SIZE_INTL => Ok(*array_ref![slice, 0, PK1_FILE_SIZE_INTL]),
+        PK1_FILE_SIZE_NO_HEADER_INTL => {
+            let array = array_ref![slice, 0, PK1_FILE_SIZE_NO_HEADER_INTL];
             Ok(Pk1SingleListIntl::from_bytes_no_header(array).into_bytes())
         }
         other_len => Err(Error::buffer_size_with_source(
-            "PK1 original bytes",
-            PK1_FILE_SIZE,
+            "PK1 Intl original bytes",
+            PK1_FILE_SIZE_INTL,
+            other_len,
+        )),
+    }
+}
+
+// OpenHome used to omit the first 3 bytes (header) when storing as a file, so this ensures the header is generated for older files
+pub fn copy_to_sized_array_pk1_jp(slice: &[u8]) -> Result<[u8; PK1_FILE_SIZE_JP]> {
+    match slice.len() {
+        PK1_FILE_SIZE_JP => Ok(*array_ref![slice, 0, PK1_FILE_SIZE_JP]),
+        PK1_FILE_SIZE_NO_HEADER_JP => {
+            let array = array_ref![slice, 0, PK1_FILE_SIZE_NO_HEADER_JP];
+            Ok(Pk1SingleListJp::from_bytes_no_header(array).into_bytes())
+        }
+        other_len => Err(Error::buffer_size_with_source(
+            "PK1 Jp original bytes",
+            PK1_FILE_SIZE_JP,
             other_len,
         )),
     }

@@ -9,7 +9,8 @@ use crate::gen1::gen1_string::Gen1StringRaw;
 use crate::gen1::pk1_buffer::{Pk1BoxRaw, Pk1PartyRaw};
 use crate::gen1::pk1_list::{LIST_HEADER_END, StoredPkmBoxList, StoredPkmPartyList};
 use crate::gen1::{
-    PK1_FILE_SIZE_INTL, PK1_FILE_SIZE_JP, PK1_HEADER_SIZE, STRING_LENGTH_INTL, STRING_LENGTH_JP,
+    PK1_FILE_SIZE_INTL, PK1_FILE_SIZE_JP, PK1_FILE_SIZE_NO_HEADER_INTL, PK1_FILE_SIZE_NO_HEADER_JP,
+    PK1_HEADER_SIZE, STRING_LENGTH_INTL, STRING_LENGTH_JP,
 };
 use crate::result::{Error, Result};
 use crate::traits::PkmBytes;
@@ -65,9 +66,6 @@ impl<const STR_LEN: usize> SingleStoredPkm<STR_LEN> {
     }
 }
 
-const PK1_FILE_SIZE_NO_HEADER_INTL: usize = PK1_FILE_SIZE_INTL - PK1_HEADER_SIZE;
-const PK1_FILE_SIZE_NO_HEADER_JP: usize = PK1_FILE_SIZE_JP - PK1_HEADER_SIZE;
-
 /// Pk1File is an alias for a single-length pk1 list with party data. This is how PKHeX saves .pk1 files, and is equivalent
 /// to how the game would store party data if the maximum party size was only 1
 pub type Pk1File<const STR_LEN: usize> = StoredPkmPartyList<1, STR_LEN>;
@@ -102,7 +100,13 @@ impl<const STR_LEN: usize> Pk1File<STR_LEN> {
     }
 
     pub fn ref_from_bytes(buf: &[u8]) -> Result<&Self> {
-        FromBytes::ref_from_bytes(buf).or(Err(Error::buffer_size(PK1_FILE_SIZE_INTL, buf.len())))
+        FromBytes::ref_from_bytes(buf).or(Err(Error::buffer_size(
+            match STR_LEN {
+                STRING_LENGTH_JP => PK1_FILE_SIZE_JP,
+                _ => PK1_FILE_SIZE_INTL,
+            },
+            buf.len(),
+        )))
     }
 
     pub const fn box_data(&self) -> Pk1BoxRaw {

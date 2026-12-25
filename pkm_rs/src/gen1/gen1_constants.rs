@@ -2,6 +2,9 @@ pub(crate) const PK1_BOXDATA_SIZE: usize = 33;
 pub(crate) const PK1_FILE_SIZE_INTL: usize = 69;
 pub(crate) const PK1_FILE_SIZE_JP: usize = 59;
 
+pub(crate) const PK1_FILE_SIZE_NO_HEADER_INTL: usize = PK1_FILE_SIZE_INTL - PK1_HEADER_SIZE;
+pub(crate) const PK1_FILE_SIZE_NO_HEADER_JP: usize = PK1_FILE_SIZE_JP - PK1_HEADER_SIZE;
+
 pub const BOX_COUNT_INTL_U8: u8 = 12;
 pub const BOX_COUNT_INTL: usize = BOX_COUNT_INTL_U8 as usize;
 

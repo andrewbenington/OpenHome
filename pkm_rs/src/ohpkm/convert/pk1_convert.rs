@@ -11,12 +11,17 @@ use crate::convert_strategy::{
     ConvertStrategy, PidGenerationParameters, PidInitialization, PidModificationStrategy,
     PkmConverter, generate_pk3_compatible_pid,
 };
-use crate::gen1::{Gen1StringIntl, Gen1StringJp};
+use crate::gen1::{
+    Gen1StringIntl, Gen1StringJp, PK1_FILE_SIZE_INTL, PK1_FILE_SIZE_JP,
+    PK1_FILE_SIZE_NO_HEADER_INTL, PK1_FILE_SIZE_NO_HEADER_JP,
+};
 use crate::gen1::{Pk1Complete, Pk1RegionalData};
 use crate::ohpkm;
 use crate::ohpkm::OhpkmV2;
 use crate::ohpkm::data_sections::GameboyData;
-use crate::ohpkm::data_sections::pkm_bytes::{StoredPkmBytes, copy_to_sized_array_pk1};
+use crate::ohpkm::data_sections::pkm_bytes::{
+    StoredPkmBytes, copy_to_sized_array_pk1_intl, copy_to_sized_array_pk1_jp,
+};
 use crate::result::{Error, Result};
 use crate::traits::IsShiny;
 use crate::{format::PkmFormat, traits::HasSpeciesAndForm};
@@ -143,8 +148,13 @@ impl OhpkmConvert for Pk1Complete {
             ohpkm.personality_value() as u16
         };
 
-        let original_pk1_data = if let Some(StoredPkmBytes::Pk1(original_bytes)) =
+        let original_pk1_data = if let Some(StoredPkmBytes::Pk1Intl(original_bytes)) =
             ohpkm.original_data_bytes()
+            && let Ok(original_pk1) =
+                Pk1Complete::from_stored_bytes_and_save_nonempty(original_bytes.as_ref(), ohpkm)
+        {
+            Some(original_pk1)
+        } else if let Some(StoredPkmBytes::Pk1Jp(original_bytes)) = ohpkm.original_data_bytes()
             && let Ok(original_pk1) =
                 Pk1Complete::from_stored_bytes_and_save_nonempty(original_bytes.as_ref(), ohpkm)
         {
@@ -206,9 +216,19 @@ impl OhpkmConvert for Pk1Complete {
     }
 
     fn bytes_to_stored(bytes: &[u8]) -> Result<StoredPkmBytes> {
-        let sized_array = copy_to_sized_array_pk1(bytes)?;
-
-        Ok(StoredPkmBytes::Pk1(Box::new(sized_array)))
+        match bytes.len() {
+            PK1_FILE_SIZE_INTL | PK1_FILE_SIZE_NO_HEADER_INTL => Ok(StoredPkmBytes::Pk1Intl(
+                Box::new(copy_to_sized_array_pk1_intl(bytes)?),
+            )),
+            PK1_FILE_SIZE_JP | PK1_FILE_SIZE_NO_HEADER_JP => Ok(StoredPkmBytes::Pk1Jp(Box::new(
+                copy_to_sized_array_pk1_jp(bytes)?,
+            ))),
+            invalid_len => Err(Error::buffer_size_with_source(
+                "pk1 stored bytes",
+                PK1_FILE_SIZE_INTL,
+                invalid_len,
+            )),
+        }
     }
 }
 

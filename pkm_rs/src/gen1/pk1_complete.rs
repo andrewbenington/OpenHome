@@ -6,7 +6,7 @@ use crate::gen1::gen1_string::{Gen1StringIntl, Gen1StringJp};
 use crate::gen1::gen1_zerocopy::{BigEndianU24, MovePpData, MoveSlotZcpy, TypeGen1};
 use crate::gen1::pk1_buffer::Pk1BoxRaw;
 use crate::gen1::pk1_stored::{Pk1File, SingleStoredPkmIntl, SingleStoredPkmJp};
-use crate::gen1::{PK1_BOXDATA_SIZE, PK1_FILE_SIZE_INTL};
+use crate::gen1::{PK1_BOXDATA_SIZE, PK1_FILE_SIZE_INTL, PK1_FILE_SIZE_JP};
 use crate::ohpkm::OhpkmV2;
 use crate::result::{Error, Result, StdResult};
 use crate::traits::HasSpeciesAndForm;
@@ -219,10 +219,19 @@ impl Pk1Complete {
     }
 
     pub fn from_stored_bytes_unknown_save(buf: &[u8]) -> Result<Option<Self>> {
-        let pk1_file_data = Pk1File::ref_from_bytes(buf)
-            .or(Err(Error::buffer_size(PK1_FILE_SIZE_INTL, buf.len())))?;
-
-        Self::from_stored_unknown_save_intl(&pk1_file_data.drop_party_data())
+        match buf.len() {
+            PK1_FILE_SIZE_JP => {
+                Self::from_stored_unknown_save_jp(&Pk1File::ref_from_bytes(buf)?.drop_party_data())
+            }
+            PK1_FILE_SIZE_INTL => Self::from_stored_unknown_save_intl(
+                &Pk1File::ref_from_bytes(buf)?.drop_party_data(),
+            ),
+            invalid_length => Err(Error::buffer_size_with_source(
+                "Pk1Complete::from_stored_bytes_unknown_save",
+                PK1_FILE_SIZE_INTL,
+                invalid_length,
+            )),
+        }
     }
 
     pub fn from_stored_bytes_unknown_save_nonempty(buf: &[u8]) -> Result<Self> {
@@ -234,10 +243,12 @@ impl Pk1Complete {
         buf: &[u8],
         save: &impl Gen1SaveContext,
     ) -> Result<Option<Self>> {
-        let pk1_file_data = Pk1File::ref_from_bytes(buf)
-            .or(Err(Error::buffer_size(PK1_FILE_SIZE_INTL, buf.len())))?;
-
-        Self::from_stored_intl(&pk1_file_data.drop_party_data(), save)
+        match save.language() {
+            Language::Japanese => {
+                Self::from_stored_jp(&Pk1File::ref_from_bytes(buf)?.drop_party_data(), save)
+            }
+            _ => Self::from_stored_intl(&Pk1File::ref_from_bytes(buf)?.drop_party_data(), save),
+        }
     }
 
     pub fn from_stored_bytes_and_save_nonempty(
@@ -335,18 +346,48 @@ impl Pk1Complete {
         Ok(())
     }
 
-    pub fn to_file_bytes_intl(&self) -> Result<Box<[u8; PK1_FILE_SIZE_INTL]>> {
+    pub fn to_file_bytes(&self) -> Result<Vec<u8>> {
+        match self.regional_data {
+            Pk1RegionalData::Japan {
+                nickname,
+                trainer_name,
+            } => self
+                .to_file_bytes_jp(nickname, trainer_name)
+                .map(|arr| arr.to_vec()),
+            Pk1RegionalData::Intl {
+                nickname,
+                trainer_name,
+                ..
+            } => self
+                .to_file_bytes_intl(nickname, trainer_name)
+                .map(|arr| arr.to_vec()),
+        }
+    }
+
+    pub fn to_file_bytes_intl(
+        &self,
+        nickname: Gen1StringIntl,
+        trainer_name: Gen1StringIntl,
+    ) -> Result<Box<[u8; PK1_FILE_SIZE_INTL]>> {
         let box_data = Pk1BoxRaw::try_from(self)?;
-        let Pk1RegionalData::Intl {
-            nickname,
-            trainer_name,
-            ..
-        } = self.regional_data
-        else {
-            panic!("JAPANESE")
-        };
 
         let bytes: [u8; PK1_FILE_SIZE_INTL] = transmute!(Pk1File::from_box_data(
+            box_data,
+            trainer_name.raw(),
+            nickname.raw()
+        ));
+
+        Ok(Box::new(bytes))
+    }
+
+    pub fn to_file_bytes_jp(
+        &self,
+        nickname: Gen1StringJp,
+        trainer_name: Gen1StringJp,
+    ) -> Result<Box<[u8; PK1_FILE_SIZE_JP]>> {
+        let box_data = Pk1BoxRaw::try_from(self)?;
+
+        let bytes: [u8; PK1_FILE_SIZE_JP] = transmute!(Pk1File::from_box_data(
             box_data,
             trainer_name.raw(),
             nickname.raw()

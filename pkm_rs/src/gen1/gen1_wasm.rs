@@ -67,7 +67,7 @@ impl Pk1Complete {
 
     #[wasm_bindgen(js_name = toPk1FileBytes)]
     pub fn to_pk1_file_bytes_wasm(&self) -> Result<Vec<u8>> {
-        self.to_file_bytes_intl().map(|b| b.to_vec())
+        self.to_file_bytes()
     }
 
     #[wasm_bindgen(getter)]
@@ -182,7 +182,7 @@ impl Pk1Complete {
 
     #[wasm_bindgen(js_name = toOhpkm)]
     pub fn to_ohpkm_wasm(&self) -> Result<OhpkmV2> {
-        OhpkmV2::convert_with_backup(self, self.to_file_bytes_intl()?.as_ref())
+        OhpkmV2::convert_with_backup(self, &self.to_file_bytes()?)
     }
 
     #[wasm_bindgen(js_name = isEmptySlot)]

@@ -365,7 +365,7 @@ export class OHPKM extends OhpkmWasm implements PKMInterface {
       this.scale = other.scale ?? other.heightScalar ?? 127
 
       if (other.originalBytes && other.format !== 'OHPKM') {
-        const tag = monFormatToOriginalDataTag(other.format)
+        const tag = monFormatToOriginalDataTag({ format: other.format, language: other.language })
         if (tag) {
           try {
             this.trySetOriginalData(tag, new Uint8Array(other.originalBytes))
@@ -1106,10 +1106,15 @@ export class OHPKM extends OhpkmWasm implements PKMInterface {
   }
 }
 
-function monFormatToOriginalDataTag(format: PkmFormat): Option<Tag> {
+export type OriginalDataTagParams = {
+  format: PkmFormat
+  language: Language
+}
+
+function monFormatToOriginalDataTag({ format, language }: OriginalDataTagParams): Option<Tag> {
   switch (format) {
     case 'PK1':
-      return Tag.Pk1
+      return language === Language.Japanese ? Tag.Pk1Jp : Tag.Pk1Intl
     case 'PK2':
       return Tag.Pk2
     case 'PK3':
@@ -1154,7 +1159,8 @@ function monFormatToOriginalDataTag(format: PkmFormat): Option<Tag> {
 
 export function originalDataTagToMonFormat(tag: Tag): PkmFormat {
   switch (tag) {
-    case Tag.Pk1:
+    case Tag.Pk1Intl:
+    case Tag.Pk1Jp:
       return 'PK1'
     case Tag.Pk2:
       return 'PK2'
