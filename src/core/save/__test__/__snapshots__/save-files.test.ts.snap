@@ -414,6 +414,18 @@ exports[`save data snapshots > firered_only_saved_once > save-file-data-firered_
 }
 `;
 
+exports[`save data snapshots > gold > save-file-data-gold 1`] = `
+{
+  "displayId": "04539",
+  "game": "Gold",
+  "language": 0,
+  "plugin": undefined,
+  "secretId": undefined,
+  "trainerId": 4539,
+  "trainerName": "RoC",
+}
+`;
+
 exports[`save data snapshots > heartgold > save-file-data-heartgold 1`] = `
 {
   "displayId": "41896",

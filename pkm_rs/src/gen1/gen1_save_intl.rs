@@ -13,7 +13,7 @@ use crate::result::{Error, Result};
 use crate::util;
 
 use arrayref::{array_mut_ref, array_ref};
-use pkm_rs_types::{BinaryGender, Language, NationalDex, OriginGame, read_u16_le};
+use pkm_rs_types::{BinaryGender, Language, NationalDex, OriginGame, read_u16_be};
 use zerocopy::transmute_ref;
 
 #[cfg(feature = "wasm")]
@@ -305,7 +305,7 @@ impl Gen1SaveIntl {
     }
 
     pub fn trainer_id(&self) -> u16 {
-        read_u16_le!(self.bytes, SaveOffsets::TrainerIdIntl as usize)
+        read_u16_be!(self.bytes, SaveOffsets::TrainerIdIntl as usize)
     }
 
     pub fn pikachu_friendship(&self) -> u8 {

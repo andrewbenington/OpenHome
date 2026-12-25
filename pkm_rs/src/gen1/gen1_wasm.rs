@@ -347,11 +347,6 @@ impl Gen1SaveIntl {
         self.trainer_name().to_string_lossy()
     }
 
-    #[wasm_bindgen(getter = secretId)]
-    pub fn secret_id_wasm(&self) -> u16 {
-        0
-    }
-
     #[wasm_bindgen(js_name = getBoxName)]
     pub fn box_name_wasm(&mut self, box_index: usize) -> JsResult<String> {
         Ok(self.get_box_name(BoxIndex::check_bound(box_index)?))
@@ -515,11 +510,6 @@ impl Gen1SaveJp {
     #[wasm_bindgen(getter = trainerName)]
     pub fn trainer_name_wasm(&self) -> String {
         self.trainer_name().to_string_lossy()
-    }
-
-    #[wasm_bindgen(getter = secretId)]
-    pub fn secret_id_wasm(&self) -> u16 {
-        0
     }
 
     #[wasm_bindgen(js_name = getBoxName)]
