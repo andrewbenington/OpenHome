@@ -1,6 +1,6 @@
 import { getBaseEvolution } from '@openhome-core/pkm/util'
 import { NationalDex } from '@openhome-core/resources/consts/NationalDex'
-import { ArrowLeftIcon, ArrowLeftRightIcon, ArrowRightIcon } from '@openhome-ui/components/Icons'
+import { ArrowLeftIcon, ArrowLeftRightIcon, ArrowRightIcon } from '@openhome-ui/icons/Icons'
 import { Pokedex } from '@openhome-ui/util/pokedex'
 import { MetadataSummaryLookup, SpeciesForm } from '@pkm-rs/pkg'
 import { Flex } from '@radix-ui/themes'

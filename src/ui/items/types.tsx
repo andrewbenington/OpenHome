@@ -5,7 +5,7 @@ import {
   SortAlphaUpcon,
   SortAmountDownIcon,
   SortAmountUpIcon,
-} from '@openhome-ui/components/Icons'
+} from '@openhome-ui/icons/Icons'
 import {
   Availability,
   Item,
@@ -22,6 +22,7 @@ export interface ItemTransferSource {
   sourceType: SourceType
   addItems: (index: number, count: number) => void
   removeItems: (index: number, count: number) => void
+  setItemCount: (index: number, count: number) => void
   getPouchName?: (pouchIndex?: number) => string
 }
 

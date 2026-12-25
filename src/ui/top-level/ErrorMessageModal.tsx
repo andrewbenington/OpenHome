@@ -1,7 +1,7 @@
 import { Dialog } from '@openhome-ui/components/dialog/Dialog'
-import { ErrorIcon } from '@openhome-ui/components/Icons'
 import { InfoGrid } from '@openhome-ui/components/InfoGrid'
 import OhoFlex from '@openhome-ui/components/OhoFlex'
+import { ErrorIcon } from '@openhome-ui/icons/Icons'
 import { ErrorContext } from '@openhome-ui/state/error'
 import { Callout } from '@radix-ui/themes'
 import { useContext } from 'react'
