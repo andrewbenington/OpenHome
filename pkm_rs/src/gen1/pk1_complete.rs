@@ -49,6 +49,7 @@ pub struct Pk1Complete {
     pub exp: u32,
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
     pub evs: StatsPreSplit,
+    #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
     pub dvs: Dvs,
 
     // data from save file

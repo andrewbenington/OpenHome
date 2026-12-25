@@ -41,7 +41,7 @@ impl<const STR_LEN: usize> SingleStoredPkm<STR_LEN> {
         Self {
             count: 0,
             species_indexes: [Pk1StoredSpeciesRaw::from_optional_index(None)],
-            _header_end: 0,
+            _header_end: LIST_HEADER_END,
             box_data: [Pk1BoxRaw::default()],
             trainer_names: [Gen1StringRaw::from_bytes(&[0u8; STR_LEN])],
             nicknames: [Gen1StringRaw::from_bytes(&[0u8; STR_LEN])],
@@ -60,7 +60,7 @@ impl<const STR_LEN: usize> SingleStoredPkm<STR_LEN> {
         self.nicknames[0]
     }
 
-    pub const fn is_empty_slot(&self) -> bool {
+    pub fn is_empty_slot(&self) -> bool {
         self.box_data().species_raw.is_empty()
     }
 }
@@ -121,7 +121,7 @@ impl<const STR_LEN: usize> Pk1File<STR_LEN> {
         self.nicknames[0]
     }
 
-    pub const fn is_empty_slot(&self) -> bool {
+    pub fn is_empty_slot(&self) -> bool {
         self.box_data().species_raw.is_empty()
     }
 

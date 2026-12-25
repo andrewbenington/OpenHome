@@ -1,4 +1,4 @@
-import { R } from '@openhome-core/util/functional'
+import { R, range } from '@openhome-core/util/functional'
 import { OriginGame } from '@pkm-rs/pkg'
 import assert, { fail } from 'assert'
 import fs from 'fs'
@@ -73,9 +73,7 @@ test('origin game is detected from Japanese titles', () => {
 })
 
 test('all 8 stored boxes are read', () => {
-  const boxCounts = jpBlueSaveFile.boxes.map(
-    (box) => box.boxSlots.filter((slot) => slot !== undefined).length
-  )
+  const boxCounts = range(0, 8).map((index) => jpBlueSaveFile.getBoxMonCount(index))
 
   expect(boxCounts).toEqual([2, 0, 0, 0, 1, 0, 0, 0])
 })
@@ -130,8 +128,8 @@ test('write round-trip preserves box contents and checksum', () => {
   expect(modifiedSaveFile2).toBeInstanceOf(Gen1JpSave)
   for (let boxNumber = 0; boxNumber < 8; boxNumber++) {
     for (let slot = 0; slot < 30; slot++) {
-      const before = jpBlueSaveFile.boxes[boxNumber].boxSlots[slot]
-      const after = modifiedSaveFile2.boxes[boxNumber].boxSlots[slot]
+      const before = jpBlueSaveFile.getMonAt(boxNumber, slot)
+      const after = modifiedSaveFile2.getMonAt(boxNumber, slot)
 
       expect(after?.nickname).toEqual(before?.nickname)
       expect(after?.trainerName).toEqual(before?.trainerName)
@@ -152,9 +150,9 @@ test('removing mon shifts others in box', () => {
     fail(result1.error)
   }
   const modifiedSaveFile1 = result1.data as Gen1JpSave
-  const secondNickname = modifiedSaveFile1.boxes[0].boxSlots[1]?.nickname
+  const secondNickname = modifiedSaveFile1.getMonAt(0, 1)?.nickname
 
-  modifiedSaveFile1.boxes[0].boxSlots[0] = undefined
+  modifiedSaveFile1.setMonAt(0, 0, undefined)
   modifiedSaveFile1.updatedBoxSlots.push({ box: 0, boxSlot: 0 })
   modifiedSaveFile1.prepareForSaving()
 
@@ -169,6 +167,6 @@ test('removing mon shifts others in box', () => {
   }
   const modifiedSaveFile2 = result2.data as Gen1JpSave
 
-  expect(modifiedSaveFile2.boxes[0].boxSlots[0]?.nickname).toEqual(secondNickname)
-  expect(modifiedSaveFile2.boxes[0].boxSlots[29]).toEqual(undefined)
+  expect(modifiedSaveFile2.getMonAt(0, 0)?.nickname).toEqual(secondNickname)
+  expect(modifiedSaveFile2.getMonAt(0, 29)).toEqual(undefined)
 })

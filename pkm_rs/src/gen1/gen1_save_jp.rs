@@ -12,7 +12,7 @@ use crate::result::{Error, Result};
 use crate::util;
 
 use arrayref::{array_mut_ref, array_ref};
-use pkm_rs_types::{BinaryGender, Language, NationalDex, OriginGame};
+use pkm_rs_types::{BinaryGender, NationalDex, OriginGame};
 use zerocopy::transmute_ref;
 
 #[cfg(feature = "wasm")]
@@ -65,11 +65,10 @@ const BOX_COUNT_HALVED: usize = BOX_COUNT_JP / 2;
 pub struct Gen1SaveJp {
     bytes: Gen1SaveBytes,
     pub(crate) game: Option<OriginGame>,
-    language: Language,
 }
 
 impl Gen1SaveJp {
-    pub fn from_bytes(bytes: &[u8], game: Option<OriginGame>, language: Language) -> Result<Self> {
+    pub fn from_bytes(bytes: &[u8], game: Option<OriginGame>) -> Result<Self> {
         let bytes = Gen1SaveBytes::from_bytes(bytes)?;
         let has_yellow_data =
             bytes.has_yellow_data(SaveOffsets::Starter, SaveOffsets::PikaFriendship);
@@ -78,7 +77,6 @@ impl Gen1SaveJp {
         Ok(Self {
             bytes,
             game: game.or(has_yellow_data.then_some(OriginGame::Yellow)),
-            language,
         })
     }
 
@@ -88,10 +86,6 @@ impl Gen1SaveJp {
 
     pub const fn game(&self) -> Option<OriginGame> {
         self.game
-    }
-
-    pub const fn language(&self) -> Language {
-        self.language
     }
 
     pub fn current_box_index_raw(&self) -> usize {
@@ -387,6 +381,28 @@ impl Gen1SaveJp {
 
 #[cfg(test)]
 mod tests {
+    use std::path::Path;
+
+    use super::*;
+    use crate::gen1::gen1_save::{gen1_jp_checksum, gen1_jp_checksum_is_valid};
+    use crate::tests::{self, TestResult};
+
     #[test]
-    fn box_offset_is_expected() {}
+    fn all_pkm_well_formed() -> TestResult<()> {
+        let path = Path::new("gen1").join("blue-jpn.SaveRAM");
+        let bytes = tests::save_bytes_from_file(&path).expect("blue-jpn.SaveRAM exists");
+        let save = Gen1SaveJp::from_bytes(&bytes, Some(OriginGame::BlueJpn))
+            .expect("blue-jpn.SaveRAM is well formed");
+
+        assert_eq!(gen1_jp_checksum(&bytes), bytes[CHECKSUM_OFFSET_JP]);
+        assert!(gen1_jp_checksum_is_valid(&bytes));
+
+        for box_index in BoxIndexJp::all() {
+            for box_slot in BoxSlotJp::all() {
+                save.get_mon_at(box_index, box_slot)?;
+            }
+        }
+
+        Ok(())
+    }
 }

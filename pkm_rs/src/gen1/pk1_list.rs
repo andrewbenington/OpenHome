@@ -39,7 +39,7 @@ pub type Pk1BoxListJp = StoredPkmBoxList<BOX_SLOTS_JP, STRING_LENGTH_JP>;
 pub struct BoxFull;
 
 impl<const SLOTS: usize, const STR_LEN: usize> StoredPkmBoxList<SLOTS, STR_LEN> {
-    pub(crate) const fn slot_is_empty(&self, box_slot: usize) -> bool {
+    pub(crate) fn slot_is_empty(&self, box_slot: usize) -> bool {
         self.box_data[box_slot].is_empty_slot()
     }
 
@@ -57,14 +57,24 @@ impl<const SLOTS: usize, const STR_LEN: usize> StoredPkmBoxList<SLOTS, STR_LEN> 
         true
     }
 
+    #[allow(
+        clippy::needless_range_loop,
+        reason = "box_data is unaligned, so an iterator of references is not allowed"
+    )]
     pub fn refresh_header(&mut self) {
         let box_data = self.box_data;
-        self.count = box_data.iter().filter(|slot| !slot.is_empty_slot()).count() as u8;
+        let mut count = 0;
 
-        for i in 0..SLOTS {
-            self.species_indexes[i] = box_data[i].species_raw.into();
+        for mon in box_data.iter().filter(|slot| !slot.is_empty_slot()) {
+            self.species_indexes[count] = mon.species_raw.into();
+            count += 1;
         }
 
+        for i in count..SLOTS {
+            self.species_indexes[i] = Pk1StoredSpeciesRaw::terminator()
+        }
+
+        self.count = count as u8;
         self._header_end = LIST_HEADER_END;
     }
 

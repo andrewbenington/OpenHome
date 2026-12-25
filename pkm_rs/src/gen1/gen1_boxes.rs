@@ -39,7 +39,7 @@ impl<'a> BoxReaderIntl<'a> {
         }
     }
 
-    pub(crate) const fn slot_is_empty(&self, box_slot: BoxSlotIntl) -> bool {
+    pub(crate) fn slot_is_empty(&self, box_slot: BoxSlotIntl) -> bool {
         self.raw.slot_is_empty(box_slot.to_usize())
     }
 
@@ -179,7 +179,7 @@ impl<'a> BoxReaderJp<'a> {
         }
     }
 
-    pub(crate) const fn slot_is_empty(&self, box_slot: BoxSlotJp) -> bool {
+    pub(crate) fn slot_is_empty(&self, box_slot: BoxSlotJp) -> bool {
         self.raw.slot_is_empty(box_slot.to_usize())
     }
 

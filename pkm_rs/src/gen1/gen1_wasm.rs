@@ -115,7 +115,7 @@ impl Pk1Complete {
         self.evs.try_into_ts()
     }
 
-    #[wasm_bindgen(getter = ivs)]
+    #[wasm_bindgen(getter = dvs)]
     pub fn dvs_wasm(&self) -> TsResult<StatsPreSplit> {
         StatsPreSplit::from(self.dvs).try_into_ts()
     }
@@ -425,7 +425,7 @@ impl Gen1SaveJp {
 
     #[wasm_bindgen(js_name = fromBytes)]
     pub fn from_bytes_wasm(bytes: Box<[u8]>) -> Result<Self> {
-        Self::from_bytes(&bytes, None, Language::None)
+        Self::from_bytes(&bytes, None)
     }
 
     #[wasm_bindgen(js_name = isValidSave)]
@@ -539,7 +539,7 @@ impl Gen1SaveJp {
 
     #[wasm_bindgen(getter = language)]
     pub fn language_wasm(&self) -> Language {
-        self.language()
+        Language::Japanese
     }
 
     #[wasm_bindgen(js_name = prepareBytesForSaving)]

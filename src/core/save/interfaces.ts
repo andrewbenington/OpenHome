@@ -541,6 +541,7 @@ export abstract class WasmOfficialSave<
   getBoxMonCount(boxIndex: number): number {
     return this.inner.getBoxMonCount(boxIndex)
   }
+
   getPcMonCount(): number {
     return this.inner.getPcMonCount()
   }

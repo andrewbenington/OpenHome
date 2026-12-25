@@ -2,11 +2,11 @@ import { BW2SAV } from '@openhome-core/save/BW2SAV'
 import { BWSAV } from '@openhome-core/save/BWSAV'
 import { CompassSave } from '@openhome-core/save/compass/CompassSave'
 import { DPSAV } from '@openhome-core/save/DPSAV'
-import { G1SAVJP } from '@openhome-core/save/G1SAVJP'
 import { G2SAV } from '@openhome-core/save/G2SAV'
 import { G2SAVJP } from '@openhome-core/save/G2SAVJP'
 import { G3SAV } from '@openhome-core/save/G3SAV'
 import { Gen1IntlSave } from '@openhome-core/save/Gen1IntlSave'
+import { Gen1JpSave } from '@openhome-core/save/Gen1JpSave'
 import { Gen6Save } from '@openhome-core/save/Gen6Save'
 import { Gen7AlolaSave } from '@openhome-core/save/Gen7AlolaSave'
 import { BdspSave } from '@openhome-core/save/Gen89/BdspSave'
@@ -31,7 +31,7 @@ const ScarletViolet = ScarletVioletSave
 
 export const OFFICIAL_SAVE_TYPES: SAVClass<OfficialSAV>[] = [
   Gen1IntlSave,
-  G1SAVJP,
+  Gen1JpSave,
   G2SAV,
   G2SAVJP,
   G3SAV,

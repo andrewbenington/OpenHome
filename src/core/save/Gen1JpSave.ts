@@ -82,4 +82,8 @@ export class Gen1JpSave extends WasmOfficialSave<Pk1CompleteWasm, PK1, Gen1SaveJ
   monFromWasm(wasmMon: Pk1CompleteWasm): PK1 {
     return PK1.fromWasm(wasmMon)
   }
+
+  boxCount(boxIndex: number): number {
+    return this.inner.getBoxMonCount(boxIndex)
+  }
 }

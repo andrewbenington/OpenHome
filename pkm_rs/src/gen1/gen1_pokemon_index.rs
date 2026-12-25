@@ -418,8 +418,9 @@ impl Gen1BoxSlotSpecies {
         Gen1SpeciesIdx::from_ndex(v).map(Self::new)
     }
 
-    pub const fn is_empty(&self) -> bool {
-        self.0.is_none()
+    pub fn is_empty(&self) -> bool {
+        self.0
+            .is_none_or(|idx| idx.get() == SPECIES_LIST_TERMINATOR)
     }
 }
 
@@ -448,14 +449,14 @@ impl Randomize for Gen1BoxSlotSpecies {
 
 #[derive(Debug, Clone, Copy, Default, FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned)]
 #[repr(C, packed)]
-pub struct Pk1StoredSpeciesRaw(u8);
+pub struct Pk1StoredSpeciesRaw(pub(crate) u8);
 
-const EMPTY_BOX_INDEX: u8 = 0xff;
+const SPECIES_LIST_TERMINATOR: u8 = 0xff;
 
 impl Pk1StoredSpeciesRaw {
     pub const fn parse(self) -> Option<Gen1SpeciesIdx> {
         match self.0 {
-            EMPTY_BOX_INDEX => None,
+            SPECIES_LIST_TERMINATOR => None,
             other_byte => Gen1SpeciesIdx::from_byte(other_byte),
         }
     }
@@ -467,8 +468,16 @@ impl Pk1StoredSpeciesRaw {
     pub const fn from_optional_index(optional: Option<Gen1SpeciesIdx>) -> Self {
         match optional {
             Some(idx) => Self::from_index(idx),
-            None => Self(EMPTY_BOX_INDEX),
+            None => Self(SPECIES_LIST_TERMINATOR),
         }
+    }
+
+    pub const fn terminator() -> Self {
+        Self(SPECIES_LIST_TERMINATOR)
+    }
+
+    pub const fn empty() -> Self {
+        Self(0)
     }
 }
 
