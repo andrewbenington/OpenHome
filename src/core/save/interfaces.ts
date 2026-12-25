@@ -415,7 +415,7 @@ export function saveToStringIdentifier(save: SAV): SaveIdentifier {
 export interface WasmSaveInner<P> {
   gameOfOrigin: OriginGame
   language?: Language
-  secretId: number
+  secretId?: number
   trainerGender: number
   trainerId: number
   trainerName: string
@@ -470,7 +470,7 @@ export abstract class WasmOfficialSave<
   }
 
   get sid() {
-    return this.inner.secretId
+    return this.inner.secretId ?? 0
   }
 
   get displayID() {
