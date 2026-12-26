@@ -46,7 +46,7 @@ pub enum PkmFormat {
     PK3UB,
     PB8LUMI,
     PK9Compass,
-    // Pk2PolCrystal,
+    PK2PolishedCrystal,
     // Pk3EmeraldExpn,
     // PkxCobblemon
 }
@@ -79,6 +79,7 @@ impl PkmFormat {
             Self::PK3RR | Self::PK3UB => OriginGame::FireRed,
             Self::PB8LUMI => OriginGame::BrilliantDiamond,
             Self::PK9Compass => OriginGame::Scarlet,
+            &PkmFormat::PK2PolishedCrystal => OriginGame::Crystal,
         }
     }
 
@@ -101,6 +102,7 @@ impl PkmFormat {
             Self::PH4 => origin == OriginGame::Home,
 
             Self::PK3RR | Self::PK3UB | Self::PB8LUMI | Self::PK9Compass => false,
+            PkmFormat::PK2PolishedCrystal => false
         }
     }
 
@@ -119,6 +121,7 @@ impl PkmFormat {
             Self::PK3RR | Self::PK3UB => Generation::G3,
             Self::PB8LUMI => Generation::G8,
             Self::PK9Compass => Generation::G9,
+            PkmFormat::PK2PolishedCrystal => Generation::G2
         }
     }
 
@@ -144,6 +147,7 @@ impl PkmFormat {
             | Self::PK5
             | Self::PK6
             | Self::PB7 => false,
+            &PkmFormat::PK2PolishedCrystal => true,
         }
     }
 }
@@ -175,6 +179,7 @@ impl PkmFormat {
 
             Self::PK3RR | Self::PK3UB => LinkTradeIndex::PkmGen3 as u16,
             Self::PB8LUMI | Self::PK9Compass => LinkTradeIndex::Pkm3dsSwitch as u16,
+            PkmFormat::PK2PolishedCrystal => location::CANT_TELL_GEN2,
         }
     }
 
@@ -201,6 +206,7 @@ impl PkmFormat {
             Self::PK3UB => origin.generation() == Generation::G3,
             Self::PB8LUMI => origin <= OriginGame::ShiningPearl,
             Self::PK9Compass => origin <= OriginGame::Violet,
+            PkmFormat::PK2PolishedCrystal => false
         }
     }
 
@@ -308,6 +314,7 @@ impl PkmFormat {
             Self::PK3UB => FireRed,
             Self::PB8LUMI => ShiningPearl,
             Self::PK9Compass => Scarlet,
+            PkmFormat::PK2PolishedCrystal => Crystal
         }
     }
 
@@ -904,6 +911,7 @@ impl PkmFormat {
                 Location::FatefulEncounter => Some(255),
                 _ => None,
             },
+            PkmFormat::PK2PolishedCrystal => None
         }
     }
 
@@ -965,7 +973,8 @@ impl PkmFormat {
                 );
 
                 MetData::new(legalized_origin, location_index)
-            }
+            },
+            PkmFormat::PK2PolishedCrystal => MetData::new(source_origin, super::location::CANT_TELL_GEN2)
         }
     }
 
@@ -989,6 +998,7 @@ impl PkmFormat {
             Self::PK3RR | Self::PK3UB => MetadataSource::FireRedLeafGreen,
             Self::PB8LUMI => MetadataSource::BrilliantDiamondShiningPearl,
             Self::PK9Compass => MetadataSource::ScarletViolet,
+            PkmFormat::PK2PolishedCrystal => MetadataSource::Crystal,
         }
     }
 }

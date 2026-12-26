@@ -1,4 +1,4 @@
-use num_enum::TryFromPrimitive;
+use num_enum::{IntoPrimitive, TryFromPrimitive};
 use pkm_rs_derive::EnumMax;
 use serde::Deserialize;
 use std::{fmt::Display, mem};
@@ -91,6 +91,7 @@ impl PartialEq<NationalDex> for u16 {
     EnumMax,
     Deserialize,
     enum_iterator::Sequence,
+    IntoPrimitive
 )]
 #[repr(u16)]
 pub enum NationalDex {

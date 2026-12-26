@@ -94,6 +94,7 @@ pub enum OriginGame {
     Invalid55,
     FireRedSwitch,
     LeafGreenSwitch,
+
 }
 
 impl OriginGame {
@@ -710,12 +711,13 @@ pub fn plugin_color(plugin_identifier: &str) -> &'static str {
         "radical_red" => "#660000",
         "luminescent_platinum" => "#25C2A0",
         "compass" => "#FDF351",
+        "polished_crystal" => "#0088FF",
         _ => "#666666",
     }
 }
 
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
-#[derive(Debug, Serialize, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Serialize, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Generation {
     None,
     G1,
