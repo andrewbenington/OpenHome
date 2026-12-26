@@ -1,4 +1,3 @@
-use crate::format::PkmFormat;
 use crate::gen1::{
     PK1_FILE_SIZE_INTL, PK1_FILE_SIZE_JP, PK1_FILE_SIZE_NO_HEADER_INTL, PK1_FILE_SIZE_NO_HEADER_JP,
     Pk1SingleListIntl, Pk1SingleListJp,
@@ -68,34 +67,6 @@ pub enum Tag {
 impl Tag {
     pub const fn to_le_bytes(self) -> [u8; 2] {
         (self as u16).to_le_bytes()
-    }
-}
-
-impl From<PkmFormat> for Option<Tag> {
-    fn from(value: PkmFormat) -> Self {
-        match value {
-            PkmFormat::PK1 => Some(Tag::Pk1Intl),
-            PkmFormat::PK2 => Some(Tag::Pk2),
-            PkmFormat::PK3 => Some(Tag::Pk3),
-            PkmFormat::ColoPkm => Some(Tag::Pk3Colo),
-            PkmFormat::XdPkm => Some(Tag::Pk3Xd),
-            PkmFormat::PK4 => Some(Tag::Pk4),
-            PkmFormat::PK5 => Some(Tag::Pk5),
-            PkmFormat::PK6 => Some(Tag::Pk6),
-            PkmFormat::PK7 => Some(Tag::Pk7),
-            PkmFormat::PB7 => Some(Tag::Pb7),
-            PkmFormat::PH4 => Some(Tag::Ph4),
-            PkmFormat::PK8 => Some(Tag::Pk8),
-            PkmFormat::PA8 => Some(Tag::Pa8),
-            PkmFormat::PB8 => Some(Tag::Pb8),
-            PkmFormat::PK9 => Some(Tag::Pk9),
-            PkmFormat::PA9 => Some(Tag::Pa9),
-
-            PkmFormat::PK3RR => Some(Tag::Pk3Rr),
-            PkmFormat::PK3UB => Some(Tag::Pk3Ub),
-            PkmFormat::PB8LUMI => Some(Tag::Pb8Lumi),
-            PkmFormat::PK9Compass => Some(Tag::Pk9Compass),
-        }
     }
 }
 
