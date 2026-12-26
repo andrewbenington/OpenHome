@@ -42,7 +42,7 @@ impl LearnedMoves {
         self
     }
 
-    pub const fn count(&self) -> usize {
+    pub fn count(&self) -> usize {
         self.0.len()
     }
 
