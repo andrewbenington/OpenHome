@@ -470,7 +470,7 @@ export abstract class WasmOfficialSave<
   }
 
   get sid() {
-    return this.inner.secretId ?? 0
+    return this.inner.secretId
   }
 
   get displayID() {
