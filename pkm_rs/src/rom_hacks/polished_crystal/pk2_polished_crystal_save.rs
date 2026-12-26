@@ -36,6 +36,8 @@ const POLISHED_CRYSTAL_BOX_METADATA_OFFSET: usize = 13176;
 
 const MON_FORM_INFO_OFFSET_BYTE_INDEX: usize = 21;
 
+const POLISHED_CRYSTAL_LATEST_VERSION : u16 = 11u16;
+
 const POLISHED_CRYSTAL_NUM_BOXES: u8 = 20;
 
 const BOX_NAME_LENGTH: usize = 9;
@@ -361,7 +363,7 @@ impl Gen2PolishedCrystalSave {
             POLISHED_CRYSTAL_SAVE_VERSION_INFO_OFFSET,
             POLISHED_CRYSTAL_SAVE_VERSION_INFO_SIZE
         ];
-    u16::from_be_bytes(bytes1) == 10u16
+    u16::from_be_bytes(bytes1) == POLISHED_CRYSTAL_LATEST_VERSION
   }
 
   const fn includes_origin(origin: OriginGame) -> bool {

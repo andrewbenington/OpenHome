@@ -444,8 +444,6 @@ impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
 
   fn get_u24_le(&self, offset: PolishedCrystalMonDataOffset) -> u32 {
     let offset_as_usize = offset.1 as usize;
-    println!("{}, {}, {}", self.bytes()[offset_as_usize], self.bytes()[offset_as_usize + 1],
-             self.bytes()[offset_as_usize + 2]);
     read_u24_be!(self.bytes(), offset_as_usize)
   }
 }
