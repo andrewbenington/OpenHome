@@ -4,6 +4,7 @@ import { Option } from '@openhome-core/util/functional'
 import { Block, BlockType, ExtraFormIndex, Language, OriginGame } from '@pkm-rs/pkg'
 import { BlockDataFor, SwishCrypto } from '../encryption/SwishCrypto/SwishCrypto'
 import { Box, BoxAndSlot, OfficialSAV } from '../interfaces'
+import { SaveFileParameters } from '../types'
 import { PathData } from '../util/path'
 import { BoxNamesBlock } from './BoxNamesBlock'
 
@@ -38,10 +39,10 @@ export abstract class Gen8Gen9Save<P extends PK8 | PB8 | PA8 | PK9 | PA9> extend
 
   updatedBoxSlots: BoxAndSlot[] = []
 
-  constructor(path: PathData, bytes: Uint8Array) {
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
     super()
     this.bytes = bytes
-    this.filePath = path
+    this.filePath = params.path
     this.scBlocks = SwishCrypto.decrypt(bytes)
 
     const currentPCBlock = this.getBlockDataMust('CurrentBox', {

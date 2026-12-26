@@ -58,7 +58,7 @@ interface BaseSAV<P extends PKMInterface = PKMInterface> {
   boxRows: number
   boxColumns: number
 
-  filePath: PathData
+  filePath?: PathData
   fileCreated?: Date
 
   name: string
@@ -127,11 +127,13 @@ export abstract class OfficialSAV<P extends PKMInterface = PKMInterface> impleme
   getItemDatabase?: () => ItemTransferDatabase
 
   prepareWriter(): Result<SaveWriter> {
+    if (!this.filePath) {
+    }
     try {
       this.prepareForSaving()
       return R.Ok({
         bytes: new Uint8Array(this.bytes),
-        filepath: this.filePath.raw,
+        filepath: this.filePath?.raw,
       })
     } catch (e) {
       return R.Err(String(e))

@@ -20,6 +20,7 @@ import {
   SvVersion,
 } from '@pkm-rs/pkg'
 import { ScarletVioletItemDatabase } from '../Gen89/ScarletVioletSave'
+import { SaveFileParameters } from '../types'
 import PK9Compass from './PK9Compass'
 
 const COMPASS_LEVELCAP_BLOCK = 0xcc806ed6
@@ -48,9 +49,9 @@ export class CompassSave extends WasmPluginSave<Pk9Wasm, PK9Compass, ScarletViol
   isPlugin = true as const
   pluginIdentifier = 'compass' as const
 
-  constructor(path: PathData, bytes: Uint8Array) {
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
     super(ScarletVioletSaveRust.fromBytes(bytes))
-    this.filePath = path
+    this.filePath = params.path
   }
 
   convertOhpkm(ohpkm: OHPKM, strategy: ConvertStrategy): Result<PK9Compass> {

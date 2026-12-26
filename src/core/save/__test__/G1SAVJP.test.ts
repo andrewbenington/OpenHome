@@ -10,7 +10,7 @@ import { Gen1IntlSave } from '../Gen1IntlSave'
 import { Gen1JpSave } from '../Gen1JpSave'
 import { getGen1JapanChecksum, isGen1JapanChecksumValid } from '../util/gbJapanChecksums'
 import { buildUnknownSaveFile } from '../util/load'
-import { emptyPathData } from '../util/path'
+import { EMPTY_PATH_DATA, EMPTY_SAVE_PARAMS } from '../util/path'
 import { initializeWasm } from './init'
 
 let jpBlueSaveFile: Gen1JpSave
@@ -25,9 +25,9 @@ const ALL_GB_SAVE_TYPES = [Gen1IntlSave, Gen1JpSave, G2SAV, G2SAVJP]
 
 beforeAll(() => {
   const result = buildUnknownSaveFile(
-    emptyPathData,
     new Uint8Array(fs.readFileSync(saveTestFilePath('jp-blue.sav'))),
-    ALL_GB_SAVE_TYPES
+    ALL_GB_SAVE_TYPES,
+    EMPTY_SAVE_PARAMS
   )
 
   assert(R.isOk(result))
@@ -55,9 +55,9 @@ test('trainer data decoded correctly', () => {
 test('origin game is detected from Japanese titles', () => {
   const originFor = (fileName: string) => {
     const result = buildUnknownSaveFile(
-      { ...emptyPathData, name: fileName },
       new Uint8Array(fs.readFileSync(saveTestFilePath('jp-blue.sav'))),
-      ALL_GB_SAVE_TYPES
+      ALL_GB_SAVE_TYPES,
+      { path: { ...EMPTY_PATH_DATA, name: fileName } }
     )
 
     if (R.isErr(result)) {
@@ -96,9 +96,9 @@ test('pc box decoded correctly', () => {
 
 test('write round-trip preserves box contents and checksum', () => {
   const result1 = buildUnknownSaveFile(
-    emptyPathData,
     new Uint8Array(jpBlueSaveFile.bytes),
-    ALL_GB_SAVE_TYPES
+    ALL_GB_SAVE_TYPES,
+    EMPTY_SAVE_PARAMS
   )
 
   if (R.isErr(result1)) {
@@ -115,9 +115,9 @@ test('write round-trip preserves box contents and checksum', () => {
   expect(isGen1JapanChecksumValid(modifiedSaveFile1.bytes)).toEqual(true)
 
   const result2 = buildUnknownSaveFile(
-    emptyPathData,
     new Uint8Array(modifiedSaveFile1.bytes),
-    ALL_GB_SAVE_TYPES
+    ALL_GB_SAVE_TYPES,
+    EMPTY_SAVE_PARAMS
   )
 
   if (R.isErr(result2)) {
@@ -141,9 +141,9 @@ test('write round-trip preserves box contents and checksum', () => {
 
 test('removing mon shifts others in box', () => {
   const result1 = buildUnknownSaveFile(
-    emptyPathData,
     new Uint8Array(jpBlueSaveFile.bytes),
-    ALL_GB_SAVE_TYPES
+    ALL_GB_SAVE_TYPES,
+    EMPTY_SAVE_PARAMS
   )
 
   if (R.isErr(result1)) {
@@ -157,9 +157,9 @@ test('removing mon shifts others in box', () => {
   modifiedSaveFile1.prepareForSaving()
 
   const result2 = buildUnknownSaveFile(
-    emptyPathData,
     new Uint8Array(modifiedSaveFile1.bytes),
-    ALL_GB_SAVE_TYPES
+    ALL_GB_SAVE_TYPES,
+    EMPTY_SAVE_PARAMS
   )
 
   if (R.isErr(result2)) {

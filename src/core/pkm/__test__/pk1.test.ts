@@ -1,5 +1,5 @@
 import { Gen1JpSave } from '@openhome-core/save/Gen1JpSave'
-import { emptyPathData } from '@openhome-core/save/util/path'
+import { EMPTY_SAVE_PARAMS } from '@openhome-core/save/util/path'
 import { R } from '@openhome-core/util/functional'
 import { getDefaultConvertStrategy, Language } from '@pkm-rs/pkg'
 import fs from 'fs'
@@ -72,7 +72,7 @@ describe('Gen 1 Japanese encoding preserves リ', () => {
   })
 
   test('Conversion to/from OHPKM (save file)', () => {
-    const save = new Gen1JpSave(emptyPathData, saveTestFileBytes('gen1', 'blue-jpn.SaveRAM'))
+    const save = new Gen1JpSave(saveTestFileBytes('gen1', 'blue-jpn.SaveRAM'), EMPTY_SAVE_PARAMS)
     const firstMachop = save.getMonAt(0, 0)
 
     expect(firstMachop?.nickname).toBe('ワンリキー')

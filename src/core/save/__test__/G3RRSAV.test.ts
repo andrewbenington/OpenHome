@@ -32,7 +32,7 @@ describe('G3RRSAV - Radical Red Save File Read Test', () => {
       sep: '/',
     }
 
-    radicalRedSave = new G3RRSAV(parsedPath, saveBytes)
+    radicalRedSave = new G3RRSAV(saveBytes, { path: parsedPath })
   })
 
   test('should load initial save data correctly', () => {
@@ -122,7 +122,7 @@ describe('G3RRSAV - Radical Red Save File Write Test', () => {
 
     saveBytes = new Uint8Array(readFileSync(savePath))
 
-    radicalRedSave = new G3RRSAV(savePathData, saveBytes)
+    radicalRedSave = new G3RRSAV(saveBytes, { path: savePathData })
     const firstMon = radicalRedSave.boxes[0].boxSlots[0]
 
     if (firstMon) {
@@ -143,7 +143,7 @@ describe('G3RRSAV - Radical Red Save File Write Test', () => {
     const BOX = 3
     const SLOT = 4
     // Modify the nickname, held item, or other properties of the first Pokémon in the first box
-    const modifiedSave = new G3RRSAV(savePathData, saveBytes)
+    const modifiedSave = new G3RRSAV(saveBytes, { path: savePathData })
     const mon = modifiedSave.getMonAt(BOX, SLOT)
 
     expect(mon).toBeDefined()
@@ -153,7 +153,9 @@ describe('G3RRSAV - Radical Red Save File Write Test', () => {
     modifiedSave.setMonAt(BOX, SLOT, mon)
     modifiedSave.prepareForSaving()
 
-    const rebuiltSave = new G3RRSAV(savePathData, R.assert(modifiedSave.prepareWriter()).bytes)
+    const rebuiltSave = new G3RRSAV(R.assert(modifiedSave.prepareWriter()).bytes, {
+      path: savePathData,
+    })
     expect(rebuiltSave.getMonAt(BOX, SLOT)?.nickname).toBe('ModTest')
   })
 })

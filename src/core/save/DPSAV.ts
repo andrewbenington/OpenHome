@@ -6,8 +6,8 @@ import { bytesToUint16LittleEndian } from '@openhome-core/util/byteLogic'
 import { readGen4StringFromBytes } from '@openhome-core/util/stringConversion'
 import { BinaryGender, ExtraFormIndex, Language, OriginGame } from '@pkm-rs/pkg'
 import { G4SAV } from './G4SAV'
+import { SaveFileParameters } from './types'
 import { hasDesmumeFooter } from './util'
-import { PathData } from './util/path'
 
 export class DPSAV extends G4SAV {
   static pkmType = PK4
@@ -45,8 +45,8 @@ export class DPSAV extends G4SAV {
 
   boxSize: number = DPSAV.BOX_SIZE
 
-  constructor(path: PathData, bytes: Uint8Array) {
-    super(path, bytes)
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
+    super(bytes, params)
     // current storage block could be either the first or second one,
     // depending on save count
     const firstBlockSaveCount = this.getCurrentSaveCount(

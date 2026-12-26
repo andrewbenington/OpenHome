@@ -16,7 +16,7 @@ import {
 } from '@pkm-rs/pkg'
 import { OHPKM } from '../pkm/OHPKM'
 import { Box, BoxAndSlot, OfficialSAV } from './interfaces'
-import { LookupType } from './types'
+import { LookupType, SaveFileParameters } from './types'
 import {
   areGen2JapanCrystalChecksumsValid,
   areGen2JapanGoldSilverChecksumsValid,
@@ -93,12 +93,12 @@ export class G1SAVJP extends OfficialSAV<PK1> {
 
   updatedBoxSlots: BoxAndSlot[] = []
 
-  constructor(path: PathData, bytes: Uint8Array) {
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
     super()
     this.bytes = bytes
     const dataView = new DataView(this.bytes.buffer)
 
-    this.filePath = path
+    this.filePath = params.path
     this.tid = bytesToUint16BigEndian(this.bytes, TID_OFFSET)
     this.displayID = this.tid.toString().padStart(5, '0')
     this.name = readGameBoyStringFromBytes(dataView, TRAINER_NAME_OFFSET, NAME_SIZE, 'Jpn')
@@ -116,7 +116,7 @@ export class G1SAVJP extends OfficialSAV<PK1> {
       boxByteOffset(this.currentPCBox)
     )
 
-    const fileName = path.name.toLowerCase()
+    const fileName = params.path.name.toLowerCase()
     const titled = (titles: string[]) => titles.some((title) => fileName.includes(title))
 
     if (this.bytes[PIKA_FRIENDSHIP_OFFSET] > 0 || titled(YELLOW_TITLES)) {

@@ -11,7 +11,7 @@ import {
 import { OHPKM } from '../pkm/OHPKM'
 import { Result } from '../util/functional'
 import { BoxAndSlot, WasmOfficialSave } from './interfaces'
-import { LookupType } from './types'
+import { LookupType, SaveFileParameters } from './types'
 import { PathData } from './util/path'
 import { isRestricted } from './util/TransferRestrictions'
 
@@ -36,12 +36,12 @@ export class Gen1JpSave extends WasmOfficialSave<Pk1CompleteWasm, PK1, Gen1SaveJ
 
   updatedBoxSlots: BoxAndSlot[] = []
 
-  constructor(path: PathData, bytes: Uint8Array) {
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
     super(Gen1SaveJpRust.fromBytes(bytes))
-    this.filePath = path
+    this.filePath = params.path
 
     const titled = (titles: string[]) =>
-      titles.some((title) => path.name.toLocaleLowerCase().includes(title))
+      titles.some((title) => params.path.name.toLocaleLowerCase().includes(title))
 
     // defaults to Red if it doesn't detect Yellow
     if (this.inner.gameOfOrigin === OriginGame.Red) {

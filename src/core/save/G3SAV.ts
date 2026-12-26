@@ -21,8 +21,8 @@ import { OHPKM } from '../pkm/OHPKM'
 import { $R, Errorable, Option, R, range, Result } from '../util/functional'
 import { filterUndefined } from '../util/sort'
 import { Box, BoxAndSlot, OfficialSAV } from './interfaces'
-import { LookupType } from './types'
-import { emptyPathData, PathData } from './util/path'
+import { LookupType, SaveFileParameters } from './types'
+import { EMPTY_SAVE_PARAMS, PathData } from './util/path'
 
 const SAVE_SIZE_BYTES = 0x20000
 const EMERALD_SECURITY_OFFSET = 0xac
@@ -280,10 +280,10 @@ export class G3SAV extends OfficialSAV<PK3> {
 
   updatedBoxSlots: BoxAndSlot[] = []
 
-  constructor(path: PathData, bytes: Uint8Array) {
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
     super()
     this.bytes = bytes
-    this.filePath = path
+    this.filePath = params.path
     const saveOne = G3SaveBackup.buildIfInitialized(bytes.slice(0, 0xe000))
     const saveTwo = G3SaveBackup.buildIfInitialized(bytes.slice(0xe000, 0x1c000))
 
@@ -408,7 +408,7 @@ export class G3SAV extends OfficialSAV<PK3> {
       return false
     }
     try {
-      const save = new G3SAV(emptyPathData, bytes)
+      const save = new G3SAV(bytes, EMPTY_SAVE_PARAMS)
 
       if (save.primarySave.gameCode === 0) {
         return true

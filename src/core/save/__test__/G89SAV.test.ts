@@ -11,7 +11,7 @@ import { SwishCrypto } from '../encryption/SwishCrypto/SwishCrypto'
 import { LegendsArceusSave } from '../Gen89/LegendsArceus'
 import { ScarletVioletSave } from '../Gen89/ScarletVioletSave'
 import { SwordShieldSave } from '../Gen89/SwordShieldSave'
-import { emptyPathData, PathData } from '../util/path'
+import { EMPTY_SAVE_PARAMS, PathData } from '../util/path'
 import { initializeWasm } from './init'
 
 beforeAll(initializeWasm)
@@ -53,13 +53,13 @@ describe('gen 8 save files', () => {
 
     swordSaveBytes = new Uint8Array(readFileSync(savePath))
 
-    swordSave = new SwordShieldSave(emptyPathData, swordSaveBytes)
+    swordSave = new SwordShieldSave(swordSaveBytes, EMPTY_SAVE_PARAMS)
 
     savePath = saveTestFilePath('gen8-la', 'legendsarceus')
 
     arceusSaveBytes = new Uint8Array(readFileSync(savePath))
 
-    arceusSave = new LegendsArceusSave(arceusPath, arceusSaveBytes)
+    arceusSave = new LegendsArceusSave(arceusSaveBytes, { path: arceusPath })
 
     const monPath = pkmTestFilePath('pk4', 'magmortar.pkm')
     const monBytes = new Uint8Array(readFileSync(monPath))
@@ -105,7 +105,7 @@ describe('gen 8 save files', () => {
     const reencrypted = SwishCrypto.encrypt(swordSave.scBlocks, swordSave.bytes.length)
 
     expect(SwishCrypto.getIsHashValid(reencrypted)).toBe(true)
-    const decrypted = new SwordShieldSave(emptyPathData, reencrypted)
+    const decrypted = new SwordShieldSave(reencrypted, EMPTY_SAVE_PARAMS)
 
     expect(decrypted.name).toBe(swordSave.name)
 
@@ -130,7 +130,7 @@ describe('gen 8 save files', () => {
     expect(swordSave.getMonAt(1, 3)?.nickname).toBe('NEW NAME')
 
     swordSave.prepareForSaving()
-    const modified = new SwordShieldSave(emptyPathData, swordSave.bytes)
+    const modified = new SwordShieldSave(swordSave.bytes, EMPTY_SAVE_PARAMS)
     const modifiedFlapple = modified.getMonAt(1, 3)
 
     expect(modifiedFlapple?.nickname).toBe('NEW NAME')
@@ -149,7 +149,7 @@ describe('gen 8 save files', () => {
     swordSave.updatedBoxSlots.push({ box: 1, boxSlot: 3 })
 
     swordSave.prepareForSaving()
-    const modified = new SwordShieldSave(emptyPathData, swordSave.bytes)
+    const modified = new SwordShieldSave(swordSave.bytes, EMPTY_SAVE_PARAMS)
     const modifiedFlapple = modified.getMonAt(1, 3)
 
     expect(modifiedFlapple?.nickname).toBe('NEW NAME')
@@ -162,7 +162,7 @@ describe('gen 8 save files', () => {
   })
 
   test('scarlet/violet save builds', () => {
-    new ScarletVioletSave(violetPath, violetSaveBytes)
+    new ScarletVioletSave(violetSaveBytes, { path: violetPath })
   })
 
   test("scarlet/violet empty bytes don't crash", () => {
@@ -189,7 +189,7 @@ describe('gen 8 save files', () => {
     arceusSave.updatedBoxSlots.push({ box: 2, boxSlot: 8 })
 
     arceusSave.prepareForSaving()
-    const modified = new LegendsArceusSave(arceusPath, arceusSave.bytes)
+    const modified = new LegendsArceusSave(arceusSave.bytes, { path: arceusPath })
     const modifiedDecidueye = modified.getMonAt(13, 1)
 
     expect(modifiedDecidueye?.nickname).toBe('NEW NAME')

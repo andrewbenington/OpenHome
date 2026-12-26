@@ -9,7 +9,7 @@ import path from 'path'
 import { beforeAll, expect, test } from 'vitest'
 import { Gen1IntlSave } from '../Gen1IntlSave'
 import { buildUnknownSaveFile } from '../util/load'
-import { emptyPathData } from '../util/path'
+import { EMPTY_SAVE_PARAMS } from '../util/path'
 import { initializeWasm } from './init'
 
 let blueSaveFile: Gen1IntlSave
@@ -27,9 +27,9 @@ function saveTestFilePath(...pathElements: string[]): string {
 
 beforeAll(() => {
   const result = buildUnknownSaveFile(
-    emptyPathData,
     new Uint8Array(fs.readFileSync(saveTestFilePath('blue.sav'))),
-    [Gen1IntlSave]
+    [Gen1IntlSave],
+    EMPTY_SAVE_PARAMS
   )
 
   assert(R.isOk(result))
@@ -50,9 +50,11 @@ test('pc box decoded correctly', () => {
 })
 
 test('removing mon shifts others in box', () => {
-  const result1 = buildUnknownSaveFile(emptyPathData, new Uint8Array(blueSaveFile.bytes), [
-    Gen1IntlSave,
-  ])
+  const result1 = buildUnknownSaveFile(
+    new Uint8Array(blueSaveFile.bytes),
+    [Gen1IntlSave],
+    EMPTY_SAVE_PARAMS
+  )
 
   if (R.isErr(result1)) {
     fail(result1.error)
@@ -64,9 +66,11 @@ test('removing mon shifts others in box', () => {
   modifiedSaveFile1.updatedBoxSlots.push({ box: 7, boxSlot: 0 })
   modifiedSaveFile1.prepareForSaving()
 
-  const result2 = buildUnknownSaveFile(emptyPathData, new Uint8Array(modifiedSaveFile1.bytes), [
-    Gen1IntlSave,
-  ])
+  const result2 = buildUnknownSaveFile(
+    new Uint8Array(modifiedSaveFile1.bytes),
+    [Gen1IntlSave],
+    EMPTY_SAVE_PARAMS
+  )
 
   if (R.isErr(result2)) {
     fail(result2.error)
@@ -80,9 +84,11 @@ test('removing mon shifts others in box', () => {
 })
 
 test('inserting mon works', () => {
-  const result1 = buildUnknownSaveFile(emptyPathData, new Uint8Array(blueSaveFile.bytes), [
-    Gen1IntlSave,
-  ])
+  const result1 = buildUnknownSaveFile(
+    new Uint8Array(blueSaveFile.bytes),
+    [Gen1IntlSave],
+    EMPTY_SAVE_PARAMS
+  )
 
   if (R.isErr(result1)) {
     fail(result1.error)
@@ -96,9 +102,11 @@ test('inserting mon works', () => {
   modifiedSaveFile1.updatedBoxSlots.push({ box: 7, boxSlot: 0 })
   modifiedSaveFile1.prepareForSaving()
 
-  const result2 = buildUnknownSaveFile(emptyPathData, new Uint8Array(modifiedSaveFile1.bytes), [
-    Gen1IntlSave,
-  ])
+  const result2 = buildUnknownSaveFile(
+    new Uint8Array(modifiedSaveFile1.bytes),
+    [Gen1IntlSave],
+    EMPTY_SAVE_PARAMS
+  )
 
   if (R.isErr(result2)) {
     fail(result2.error)
@@ -112,9 +120,11 @@ test('inserting mon works', () => {
 })
 
 test('inserting mon with game capitalization gives correct nickname', () => {
-  const result1 = buildUnknownSaveFile(emptyPathData, new Uint8Array(blueSaveFile.bytes), [
-    Gen1IntlSave,
-  ])
+  const result1 = buildUnknownSaveFile(
+    new Uint8Array(blueSaveFile.bytes),
+    [Gen1IntlSave],
+    EMPTY_SAVE_PARAMS
+  )
 
   if (R.isErr(result1)) {
     fail(result1.error)
@@ -129,9 +139,11 @@ test('inserting mon with game capitalization gives correct nickname', () => {
   modifiedSaveFile1.updatedBoxSlots.push({ box: 7, boxSlot: 0 })
   modifiedSaveFile1.prepareForSaving()
 
-  const result2 = buildUnknownSaveFile(emptyPathData, new Uint8Array(modifiedSaveFile1.bytes), [
-    Gen1IntlSave,
-  ])
+  const result2 = buildUnknownSaveFile(
+    new Uint8Array(modifiedSaveFile1.bytes),
+    [Gen1IntlSave],
+    EMPTY_SAVE_PARAMS
+  )
 
   if (R.isErr(result2)) {
     fail(result2.error)

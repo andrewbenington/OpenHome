@@ -31,7 +31,7 @@ describe('gen 6 save files', () => {
       sep: '/',
     }
 
-    omegaRubySave = new Gen6Save(parsedPath, saveBytes)
+    omegaRubySave = new Gen6Save(saveBytes, { path: parsedPath })
   })
 
   test('should have expected trainer name', () => {
@@ -69,7 +69,7 @@ describe('y save file', () => {
       sep: '/',
     }
 
-    pokemonY = new Gen6Save(parsedPath, saveBytes)
+    pokemonY = new Gen6Save(saveBytes, { path: parsedPath })
   })
 
   test('should have expected trainer name', () => {

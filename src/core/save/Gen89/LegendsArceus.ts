@@ -15,7 +15,7 @@ import {
 } from '@pkm-rs/pkg'
 import { OHPKM } from '../../pkm/OHPKM'
 import { BlockDataFor, blockIsType, SwishCrypto } from '../encryption/SwishCrypto/SwishCrypto'
-import { PathData } from '../util/path'
+import { SaveFileParameters } from '../types'
 import { BoxNamesBlock } from './BoxNamesBlock'
 import { G89BlockName, Gen8Gen9Save } from './Gen8Gen9Save'
 
@@ -35,8 +35,8 @@ export class LegendsArceusSave extends Gen8Gen9Save<PA8> {
   myStatusBlock: MyStatusBlock
   origin = OriginGame.LegendsArceus
 
-  constructor(path: PathData, bytes: Uint8Array) {
-    super(path, bytes)
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
+    super(bytes, params)
 
     this.boxes.forEach((box, i) => {
       if (!box.name) {

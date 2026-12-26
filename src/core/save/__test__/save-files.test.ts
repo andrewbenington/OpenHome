@@ -23,7 +23,7 @@ import { G3RRSAV } from '../radicalred/G3RRSAV'
 import { G3UBSAV } from '../unbound/G3UBSAV'
 import { walkFiles } from '../util/__test__/monSupport.test'
 import { buildUnknownSaveFile } from '../util/load'
-import { emptyPathData, PathData } from '../util/path'
+import { EMPTY_SAVE_PARAMS, PathData } from '../util/path'
 import { initializeWasm } from './init'
 
 beforeAll(initializeWasm)
@@ -68,9 +68,9 @@ describe('Save file detection - single possibility', () => {
   for (const [fileName, gameName] of Object.entries(saveTypesByFilename)) {
     test(`${fileName} should be Pokémon ${gameName}`, () => {
       const result = buildUnknownSaveFile(
-        emptyPathData,
         new Uint8Array(fs.readFileSync(path.join(__dirname, 'save-files', fileName))),
-        allSaveTypes
+        allSaveTypes,
+        EMPTY_SAVE_PARAMS
       )
 
       if (R.isErr(result)) {
@@ -102,9 +102,12 @@ describe('Handler trainers', () => {
       sep: '/',
     }
 
-    ultraSunSave = new Gen7AlolaSave(parsedPath, saveBytes)
+    ultraSunSave = new Gen7AlolaSave(saveBytes, { path: parsedPath })
 
-    emeraldSave = new G3SAV(emptyPathData, readFileSync(saveTestFilePath('gen3', 'emerald.sav')))
+    emeraldSave = new G3SAV(
+      readFileSync(saveTestFilePath('gen3', 'emerald.sav')),
+      EMPTY_SAVE_PARAMS
+    )
 
     if (emeraldSave === undefined) {
       fail(`Failed to build save file: got undefined`)
@@ -157,10 +160,9 @@ describe('save data snapshots', async (test) => {
     if (pathData.name.startsWith('.')) continue
 
     const bytes = new Uint8Array(await fs.promises.readFile(filePath))
-    const result = buildUnknownSaveFile(pathData, bytes, [
-      ...OFFICIAL_SAVE_TYPES,
-      ...EXTRA_SAVE_TYPES,
-    ])
+    const result = buildUnknownSaveFile(bytes, [...OFFICIAL_SAVE_TYPES, ...EXTRA_SAVE_TYPES], {
+      path: pathData,
+    })
 
     test(pathData.name, () => {
       if (R.isErr(result)) {

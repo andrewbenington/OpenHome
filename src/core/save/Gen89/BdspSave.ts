@@ -13,6 +13,7 @@ import {
   LUMI_1_3_VERSION_IDENTIFIER,
   LUMI_1_3RV1_VERSION_IDENTIFIER,
 } from '../luminescentplatinum/G8LUMISAV'
+import { SaveFileParameters } from '../types'
 import { PathData } from '../util/path'
 
 const SAVE_SIZE_BYTES_MIN = 900000
@@ -65,10 +66,10 @@ export class BdspSave extends OfficialSAV<PB8> {
 
   updatedBoxSlots: BoxAndSlot[] = []
 
-  constructor(path: PathData, bytes: Uint8Array) {
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
     super()
     this.bytes = bytes
-    this.filePath = path
+    this.filePath = params.path
 
     this.myStatusBlock = new MyStatusBlock(bytes)
     this.configBlock = new ConfigBlock(bytes)

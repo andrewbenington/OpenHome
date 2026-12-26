@@ -11,7 +11,7 @@ import {
 import { OHPKM } from '../pkm/OHPKM'
 import { Result } from '../util/functional'
 import { BoxAndSlot, WasmOfficialSave } from './interfaces'
-import { LookupType } from './types'
+import { LookupType, SaveFileParameters } from './types'
 import { PathData } from './util/path'
 import { isRestricted } from './util/TransferRestrictions'
 
@@ -32,10 +32,10 @@ export class Gen1IntlSave extends WasmOfficialSave<Pk1CompleteWasm, PK1, Gen1Sav
 
   updatedBoxSlots: BoxAndSlot[] = []
 
-  constructor(path: PathData, bytes: Uint8Array) {
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
     super(Gen1SaveIntlRust.fromBytes(bytes))
-    this.filePath = path
-    if (path.name.toLowerCase().includes('blue')) {
+    this.filePath = params.path
+    if (params.path.name.toLowerCase().includes('blue')) {
       this.inner.gameOfOrigin = OriginGame.BlueGreen
     }
   }

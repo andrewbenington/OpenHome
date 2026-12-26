@@ -9,7 +9,7 @@ import { G4SAV } from '../G4SAV'
 import { HGSSSAV } from '../HGSSSAV'
 import { PtSAV } from '../PtSAV'
 import { buildUnknownSaveFile } from '../util/load'
-import { emptyPathData } from '../util/path'
+import { EMPTY_SAVE_PARAMS } from '../util/path'
 import { initializeWasm } from './init'
 
 function saveTestFilePath(...pathElements: string[]): string {
@@ -20,16 +20,16 @@ describe('Platinum save file read/write', async () => {
   await initializeWasm()
   const saveFilePath = saveTestFilePath('platinum.sav')
   const platinumSaveBytes = new Uint8Array(fs.readFileSync(saveFilePath))
-  const saveFile = new PtSAV(emptyPathData, platinumSaveBytes)
+  const saveFile = new PtSAV(platinumSaveBytes, EMPTY_SAVE_PARAMS)
 
   const TEST_BOX = 17
   const UNOWN_QUESTION_SLOT = 27
 
   test('save detected and built', () => {
     const result = buildUnknownSaveFile(
-      emptyPathData,
       new Uint8Array(fs.readFileSync(saveFilePath)),
-      [PtSAV]
+      [PtSAV],
+      EMPTY_SAVE_PARAMS
     )
 
     if (!R.isOk(result)) {
@@ -85,7 +85,7 @@ describe('Platinum save file read/write', async () => {
     )
 
     const saveWriter = R.assert(saveFile.prepareWriter())
-    const rebuiltSave = new PtSAV(emptyPathData, saveWriter.bytes)
+    const rebuiltSave = new PtSAV(saveWriter.bytes, EMPTY_SAVE_PARAMS)
 
     expect(
       rebuiltSave.slotIsEmpty(TEST_BOX, UNOWN_QUESTION_SLOT),
@@ -106,16 +106,16 @@ describe('Pearl save file read/write', async () => {
   await initializeWasm()
   const saveFilePath = saveTestFilePath('pearl.sav')
   const saveBytes = new Uint8Array(fs.readFileSync(saveFilePath))
-  const saveFile = new DPSAV(emptyPathData, saveBytes)
+  const saveFile = new DPSAV(saveBytes, EMPTY_SAVE_PARAMS)
 
   const TEST_BOX = 17
   const UNOWN_QUESTION_SLOT = 27
 
   test('save detected and built', () => {
     const result = buildUnknownSaveFile(
-      emptyPathData,
       new Uint8Array(fs.readFileSync(saveFilePath)),
-      [DPSAV]
+      [DPSAV],
+      EMPTY_SAVE_PARAMS
     )
 
     if (!R.isOk(result)) {
@@ -171,7 +171,7 @@ describe('Pearl save file read/write', async () => {
     )
 
     const saveWriter = R.assert(saveFile.prepareWriter())
-    const rebuiltSave = new DPSAV(emptyPathData, saveWriter.bytes)
+    const rebuiltSave = new DPSAV(saveWriter.bytes, EMPTY_SAVE_PARAMS)
 
     expect(
       rebuiltSave.slotIsEmpty(TEST_BOX, UNOWN_QUESTION_SLOT),
@@ -192,17 +192,16 @@ describe('HeartGold save file read/write', async () => {
   await initializeWasm()
   const saveFilePath = saveTestFilePath('heartgold.sav')
   const saveBytes = new Uint8Array(fs.readFileSync(saveFilePath))
-  const saveFile = new HGSSSAV(emptyPathData, saveBytes)
+  const saveFile = new HGSSSAV(saveBytes, EMPTY_SAVE_PARAMS)
 
   const TEST_BOX = 17
   const UNOWN_QUESTION_SLOT = 27
 
   test('save detected and built', () => {
     const result = buildUnknownSaveFile(
-      emptyPathData,
       new Uint8Array(fs.readFileSync(saveFilePath)),
-
-      [HGSSSAV]
+      [HGSSSAV],
+      EMPTY_SAVE_PARAMS
     )
 
     if (!R.isOk(result)) {
@@ -258,7 +257,7 @@ describe('HeartGold save file read/write', async () => {
     )
 
     const saveWriter = R.assert(saveFile.prepareWriter())
-    const rebuiltSave = new HGSSSAV(emptyPathData, saveWriter.bytes)
+    const rebuiltSave = new HGSSSAV(saveWriter.bytes, EMPTY_SAVE_PARAMS)
 
     expect(
       rebuiltSave.slotIsEmpty(TEST_BOX, UNOWN_QUESTION_SLOT),

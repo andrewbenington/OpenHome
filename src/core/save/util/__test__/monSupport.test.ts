@@ -42,10 +42,9 @@ describe('official saves', async (test) => {
     if (pathData.name.startsWith('.')) continue
 
     const bytes = new Uint8Array(await fs.readFile(filePath))
-    const result = buildUnknownSaveFile(pathData, bytes, [
-      ...OFFICIAL_SAVE_TYPES,
-      ...EXTRA_SAVE_TYPES,
-    ])
+    const result = buildUnknownSaveFile(bytes, [...OFFICIAL_SAVE_TYPES, ...EXTRA_SAVE_TYPES], {
+      path: pathData,
+    })
 
     if (R.isErr(result)) {
       expect.fail(result.error)

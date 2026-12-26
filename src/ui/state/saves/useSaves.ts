@@ -319,7 +319,7 @@ export function useSaves(): SavesAndBanksManager {
       return R.Ok(undefined)
     }
 
-    const result = buildSaveFile(filePath, fileBytes, saveType)
+    const result = buildSaveFile(fileBytes, saveType, { path: filePath })
 
     if (R.isErr(result)) {
       return R.Err({
