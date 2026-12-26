@@ -1,6 +1,6 @@
 [package]
 name = "pkm_rs_derive"
-version = "1.19.2"
+version = "1.20.0-test.1+gen1-rust-port"
 authors = ["Andrew Benington"]
 edition = "2024"
 description = "Macros for the pkm_rs crate"
