@@ -11,7 +11,7 @@ import { ConvertStrategy, ExtraFormIndex, Language, OriginGame } from '@pkm-rs/p
 import { OHPKM } from '../pkm/OHPKM'
 import { Errorable, Option } from '../util/functional'
 import { Box, BoxAndSlot, OfficialSAV } from './interfaces'
-import { LookupType } from './types'
+import { LookupType, SaveFileParameters } from './types'
 import { PathData } from './util/path'
 
 const PKM_BOX_SIZE = 136
@@ -61,10 +61,10 @@ export abstract class G4SAV extends OfficialSAV<PK4> {
 
   footerSize: number = 0x14
 
-  constructor(path: PathData, bytes: Uint8Array) {
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
     super()
     this.bytes = bytes
-    this.filePath = path
+    this.filePath = params.path
     this.boxes = Array(G4SAV.BOX_COUNT)
     if (bytesToUint32LittleEndian(bytes, 0) === 0xffffffff) {
       this.tooEarlyToOpen = true

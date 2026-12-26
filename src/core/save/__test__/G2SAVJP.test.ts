@@ -3,13 +3,13 @@ import assert, { fail } from 'assert'
 import fs from 'fs'
 import path from 'path'
 import { beforeAll, expect, test } from 'vitest'
-import { G1SAV } from '../G1SAV'
 import { G1SAVJP } from '../G1SAVJP'
 import { G2SAV } from '../G2SAV'
 import { G2SAVJP } from '../G2SAVJP'
+import { Gen1IntlSave } from '../Gen1IntlSave'
 import { areGen2JapanCrystalChecksumsValid } from '../util/gbJapanChecksums'
 import { buildUnknownSaveFile } from '../util/load'
-import { emptyPathData } from '../util/path'
+import { EMPTY_SAVE_PARAMS } from '../util/path'
 import { initializeWasm } from './init'
 
 let jpCrystalSaveFile: G2SAVJP
@@ -20,13 +20,13 @@ function saveTestFilePath(...pathElements: string[]): string {
   return path.join(__dirname, 'save-files', 'gen2', ...pathElements)
 }
 
-const ALL_GB_SAVE_TYPES = [G1SAV, G1SAVJP, G2SAV, G2SAVJP]
+const ALL_GB_SAVE_TYPES = [Gen1IntlSave, G1SAVJP, G2SAV, G2SAVJP]
 
 beforeAll(() => {
   const result = buildUnknownSaveFile(
-    emptyPathData,
     new Uint8Array(fs.readFileSync(saveTestFilePath('jp-crystal.sav'))),
-    ALL_GB_SAVE_TYPES
+    ALL_GB_SAVE_TYPES,
+    EMPTY_SAVE_PARAMS
   )
 
   assert(R.isOk(result))
@@ -61,9 +61,9 @@ test('active box decoded from live copy correctly', () => {
 
 test('write round-trip preserves box contents and checksums', () => {
   const result1 = buildUnknownSaveFile(
-    emptyPathData,
     new Uint8Array(jpCrystalSaveFile.bytes),
-    ALL_GB_SAVE_TYPES
+    ALL_GB_SAVE_TYPES,
+    EMPTY_SAVE_PARAMS
   )
 
   if (R.isErr(result1)) {
@@ -79,9 +79,9 @@ test('write round-trip preserves box contents and checksums', () => {
   expect(areGen2JapanCrystalChecksumsValid(modifiedSaveFile1.bytes)).toEqual(true)
 
   const result2 = buildUnknownSaveFile(
-    emptyPathData,
     new Uint8Array(modifiedSaveFile1.bytes),
-    ALL_GB_SAVE_TYPES
+    ALL_GB_SAVE_TYPES,
+    EMPTY_SAVE_PARAMS
   )
 
   if (R.isErr(result2)) {
@@ -106,9 +106,9 @@ test('write round-trip preserves box contents and checksums', () => {
 
 test('taking a held item survives a write round-trip', () => {
   const result1 = buildUnknownSaveFile(
-    emptyPathData,
     new Uint8Array(jpCrystalSaveFile.bytes),
-    ALL_GB_SAVE_TYPES
+    ALL_GB_SAVE_TYPES,
+    EMPTY_SAVE_PARAMS
   )
 
   if (R.isErr(result1)) {
@@ -143,9 +143,9 @@ test('taking a held item survives a write round-trip', () => {
   modifiedSaveFile1.prepareForSaving()
 
   const result2 = buildUnknownSaveFile(
-    emptyPathData,
     new Uint8Array(modifiedSaveFile1.bytes),
-    ALL_GB_SAVE_TYPES
+    ALL_GB_SAVE_TYPES,
+    EMPTY_SAVE_PARAMS
   )
 
   if (R.isErr(result2)) {

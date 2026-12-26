@@ -5,6 +5,7 @@ import { ConvertStrategy, ExtraFormIndex, Gen6SaveRust, OriginGame, Pk6Wasm } fr
 import { OHPKM } from '../pkm/OHPKM'
 import { Result } from '../util/functional'
 import { BoxAndSlot, WasmOfficialSave } from './interfaces'
+import { SaveFileParameters } from './types'
 import { PathData } from './util/path'
 import { isRestricted } from './util/TransferRestrictions'
 
@@ -25,9 +26,9 @@ export class Gen6Save extends WasmOfficialSave<Pk6Wasm, PK6, Gen6SaveRust> {
 
   updatedBoxSlots: BoxAndSlot[] = []
 
-  constructor(path: PathData, bytes: Uint8Array) {
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
     super(Gen6SaveRust.fromBytes(bytes))
-    this.filePath = path
+    this.filePath = params.path
   }
 
   static fileIsSave(bytes: Uint8Array): boolean {

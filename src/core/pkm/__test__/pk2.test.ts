@@ -1,5 +1,5 @@
 import { G2SAV } from '@openhome-core/save/G2SAV'
-import { emptyPathData } from '@openhome-core/save/util/path'
+import { EMPTY_SAVE_PARAMS } from '@openhome-core/save/util/path'
 import { R } from '@openhome-core/util/functional'
 import { getDefaultConvertStrategy } from '@pkm-rs/pkg'
 import fs from 'fs'
@@ -24,7 +24,7 @@ function pkmTestFilePath(dir: string, filename: string): string {
 describe('gen 2 shininess preserved', () => {
   test('pk2 -> ohpkm', () => {
     const saveBytes = fs.readFileSync(saveTestFilePath('gen2', 'crystal-shinies.sav'))
-    const save = new G2SAV(emptyPathData, new Uint8Array(saveBytes))
+    const save = new G2SAV(new Uint8Array(saveBytes), EMPTY_SAVE_PARAMS)
 
     const mon = save.getMonAt(0, 0)
     assert(mon !== undefined)

@@ -2,10 +2,10 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Tauri Development Debug (MSVC)",
-      "type": "cppvsdbg",
+      "name": "Tauri Development Debug",
+      "type": "lldb",
       "request": "launch",
-      "program": "${workspaceRoot}/src-tauri/target/debug/OpenHome.exe",
+      "program": "${workspaceRoot}/src-tauri/target/debug/OpenHome",
       "cwd": "${workspaceRoot}",
       "preLaunchTask": "frontend:dev"
     }

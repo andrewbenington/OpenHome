@@ -1,0 +1,62 @@
+{
+  "pokemon_index": 21,
+  "held_item_index": null,
+  "trainer_id": 28226,
+  "exp": 236,
+  "evs": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+  },
+  "nickname": "MEW",
+  "nickname_trash": "8C84965000000000000000",
+  "moves": [
+    {
+      "move_index": "Pound",
+      "pp": 35,
+      "pp_ups": 0
+    },
+    {
+      "move_index": "\u003Cempty\u003E",
+      "pp": 0,
+      "pp_ups": 0
+    },
+    {
+      "move_index": "\u003Cempty\u003E",
+      "pp": 0,
+      "pp_ups": 0
+    },
+    {
+      "move_index": "\u003Cempty\u003E",
+      "pp": 0,
+      "pp_ups": 0
+    }
+  ],
+  "dvs": {
+    "hp": 8,
+    "atk": 13,
+    "def": 4,
+    "spa": 14,
+    "spd": 14,
+    "spe": 10
+  },
+  "trainer_name": "RoC",
+  "trainer_name_trash": "91AE825000000000000000",
+  "language": "English",
+  "status_condition": 0,
+  "type1": 24,
+  "type2": 24,
+  "level_stored": 7,
+  "current_hp": 32,
+  "stats": {
+    "hp": 32,
+    "atk": 20,
+    "def": 19,
+    "spa": 20,
+    "spd": 20,
+    "spe": 20
+  }
+}

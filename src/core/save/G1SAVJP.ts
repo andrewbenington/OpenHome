@@ -1,4 +1,5 @@
-import { PK1, toGen1PokemonIndex } from '@openhome-core/pkm'
+import { toGen1PokemonIndex } from '@openhome-core/pkm'
+import PK1 from '@openhome-core/pkm/PK1_JS'
 import { NationalDex } from '@openhome-core/resources/consts/NationalDex'
 import { GEN1_TRANSFER_RESTRICTIONS } from '@openhome-core/resources/consts/TransferRestrictions'
 import { readGameBoyStringFromBytes } from '@openhome-core/util'
@@ -15,7 +16,7 @@ import {
 } from '@pkm-rs/pkg'
 import { OHPKM } from '../pkm/OHPKM'
 import { Box, BoxAndSlot, OfficialSAV } from './interfaces'
-import { LookupType } from './types'
+import { LookupType, SaveFileParameters } from './types'
 import {
   areGen2JapanCrystalChecksumsValid,
   areGen2JapanGoldSilverChecksumsValid,
@@ -45,13 +46,13 @@ const BOX_NICKNAME_OFFSET = BOX_OT_OFFSET + BOX_CAPACITY * NAME_SIZE
 const BOX_SIZE = BOX_NICKNAME_OFFSET + BOX_CAPACITY * NAME_SIZE // 0x566
 
 // Japanese releases are titled ポケットモンスター 赤/緑/青/ピカチュウ
-const YELLOW_TITLES = ['yellow', 'ピカチュウ', 'pikachu']
-const BLUE_TITLES = ['blue', '青', 'ao']
-const GREEN_TITLES = ['green', '緑', 'midori']
+export const YELLOW_TITLES = ['yellow', 'ピカチュウ', 'pikachu']
+export const BLUE_TITLES = ['blue', '青', 'ao']
+export const GREEN_TITLES = ['green', '緑', 'midori']
 
 const TRAINER_NAME_OFFSET = 0x2598
 const TID_OFFSET = 0x25fb
-const PIKA_FRIENDSHIP_OFFSET = 0x2712
+export const PIKA_FRIENDSHIP_OFFSET = 0x2712
 const CURRENT_BOX_NUM_OFFSET = 0x2842
 const CURRENT_BOX_DATA_OFFSET = 0x302d
 
@@ -92,12 +93,12 @@ export class G1SAVJP extends OfficialSAV<PK1> {
 
   updatedBoxSlots: BoxAndSlot[] = []
 
-  constructor(path: PathData, bytes: Uint8Array) {
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
     super()
     this.bytes = bytes
     const dataView = new DataView(this.bytes.buffer)
 
-    this.filePath = path
+    this.filePath = params.path
     this.tid = bytesToUint16BigEndian(this.bytes, TID_OFFSET)
     this.displayID = this.tid.toString().padStart(5, '0')
     this.name = readGameBoyStringFromBytes(dataView, TRAINER_NAME_OFFSET, NAME_SIZE, 'Jpn')
@@ -115,7 +116,7 @@ export class G1SAVJP extends OfficialSAV<PK1> {
       boxByteOffset(this.currentPCBox)
     )
 
-    const fileName = path.name.toLowerCase()
+    const fileName = params.path.name.toLowerCase()
     const titled = (titles: string[]) => titles.some((title) => fileName.includes(title))
 
     if (this.bytes[PIKA_FRIENDSHIP_OFFSET] > 0 || titled(YELLOW_TITLES)) {
@@ -139,7 +140,8 @@ export class G1SAVJP extends OfficialSAV<PK1> {
               this.bytes.slice(
                 boxOffset + BOX_PKM_OFFSET + monIndex * BOX_PKM_SIZE,
                 boxOffset + BOX_PKM_OFFSET + (monIndex + 1) * BOX_PKM_SIZE
-              ).buffer
+              ).buffer,
+              { languageOverride: Language.Japanese }
             )
 
             mon.trainerName = readGameBoyStringFromBytes(

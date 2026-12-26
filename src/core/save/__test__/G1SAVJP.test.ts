@@ -1,19 +1,19 @@
-import { R } from '@openhome-core/util/functional'
+import { R, range } from '@openhome-core/util/functional'
 import { OriginGame } from '@pkm-rs/pkg'
 import assert, { fail } from 'assert'
 import fs from 'fs'
 import path from 'path'
 import { beforeAll, expect, test } from 'vitest'
-import { G1SAV } from '../G1SAV'
-import { G1SAVJP } from '../G1SAVJP'
 import { G2SAV } from '../G2SAV'
 import { G2SAVJP } from '../G2SAVJP'
-import { isGen1JapanChecksumValid } from '../util/gbJapanChecksums'
+import { Gen1IntlSave } from '../Gen1IntlSave'
+import { Gen1JpSave } from '../Gen1JpSave'
+import { getGen1JapanChecksum, isGen1JapanChecksumValid } from '../util/gbJapanChecksums'
 import { buildUnknownSaveFile } from '../util/load'
-import { emptyPathData } from '../util/path'
+import { EMPTY_PATH_DATA, EMPTY_SAVE_PARAMS } from '../util/path'
 import { initializeWasm } from './init'
 
-let jpBlueSaveFile: G1SAVJP
+let jpBlueSaveFile: Gen1JpSave
 
 beforeAll(initializeWasm)
 
@@ -21,22 +21,30 @@ function saveTestFilePath(...pathElements: string[]): string {
   return path.join(__dirname, 'save-files', 'gen1', ...pathElements)
 }
 
-const ALL_GB_SAVE_TYPES = [G1SAV, G1SAVJP, G2SAV, G2SAVJP]
+const ALL_GB_SAVE_TYPES = [Gen1IntlSave, Gen1JpSave, G2SAV, G2SAVJP]
 
 beforeAll(() => {
   const result = buildUnknownSaveFile(
-    emptyPathData,
     new Uint8Array(fs.readFileSync(saveTestFilePath('jp-blue.sav'))),
-    ALL_GB_SAVE_TYPES
+    ALL_GB_SAVE_TYPES,
+    EMPTY_SAVE_PARAMS
   )
 
   assert(R.isOk(result))
 
-  jpBlueSaveFile = result.data as G1SAVJP
+  jpBlueSaveFile = result.data as Gen1JpSave
 })
 
 test('detected as Japanese Gen 1 save and nothing else', () => {
-  expect(jpBlueSaveFile).toBeInstanceOf(G1SAVJP)
+  expect(jpBlueSaveFile).toBeInstanceOf(Gen1JpSave)
+})
+
+test('Japanese Gen 1 save checksums match', () => {
+  const jpBlueBytes1 = new Uint8Array(fs.readFileSync(saveTestFilePath('jp-blue.sav')))
+  expect(getGen1JapanChecksum(jpBlueBytes1)).toMatchSnapshot('jpBlueBytes1')
+
+  const jpBlueBytes2 = new Uint8Array(fs.readFileSync(saveTestFilePath('blue-jpn.SaveRAM')))
+  expect(getGen1JapanChecksum(jpBlueBytes2)).toMatchSnapshot('jpBlueBytes2')
 })
 
 test('trainer data decoded correctly', () => {
@@ -47,15 +55,15 @@ test('trainer data decoded correctly', () => {
 test('origin game is detected from Japanese titles', () => {
   const originFor = (fileName: string) => {
     const result = buildUnknownSaveFile(
-      { ...emptyPathData, name: fileName },
       new Uint8Array(fs.readFileSync(saveTestFilePath('jp-blue.sav'))),
-      ALL_GB_SAVE_TYPES
+      ALL_GB_SAVE_TYPES,
+      { path: { ...EMPTY_PATH_DATA, name: fileName } }
     )
 
     if (R.isErr(result)) {
       fail(result.error)
     }
-    return (result.data as G1SAVJP).origin
+    return (result.data as Gen1JpSave).origin
   }
 
   expect(originFor('ポケットモンスター 青.sav')).toEqual(OriginGame.BlueJpn)
@@ -65,21 +73,19 @@ test('origin game is detected from Japanese titles', () => {
 })
 
 test('all 8 stored boxes are read', () => {
-  const boxCounts = jpBlueSaveFile.boxes.map(
-    (box) => box.boxSlots.filter((slot) => slot !== undefined).length
-  )
+  const boxCounts = range(0, 8).map((index) => jpBlueSaveFile.getBoxMonCount(index))
 
   expect(boxCounts).toEqual([2, 0, 0, 0, 1, 0, 0, 0])
 })
 
 test('pc box decoded correctly', () => {
-  expect(jpBlueSaveFile.boxes[0].boxSlots[0]?.nickname).toEqual('フシギダネ')
-  expect(jpBlueSaveFile.boxes[0].boxSlots[1]?.nickname).toEqual('ピカチュウ')
-  expect(jpBlueSaveFile.boxes[4].boxSlots[0]?.nickname).toEqual('ミュウ')
-  expect(jpBlueSaveFile.boxes[0].boxSlots[0]?.trainerName).toEqual('テスト')
-  expect(jpBlueSaveFile.boxes[0].boxSlots[0]?.nationalDex).toEqual(1)
+  expect(jpBlueSaveFile.getMonAt(0, 0)?.nickname).toEqual('フシギダネ')
+  expect(jpBlueSaveFile.getMonAt(0, 1)?.nickname).toEqual('ピカチュウ')
+  expect(jpBlueSaveFile.getMonAt(4, 0)?.nickname).toEqual('ミュウ')
+  expect(jpBlueSaveFile.getMonAt(0, 0)?.trainerName).toEqual('テスト')
+  expect(jpBlueSaveFile.getMonAt(0, 0)?.nationalDex).toEqual(1)
   // the shiny DV spread must survive parsing exactly
-  expect(jpBlueSaveFile.boxes[0].boxSlots[0]?.dvs).toEqual({
+  expect(jpBlueSaveFile.getMonAt(0, 0)?.dvs).toEqual({
     hp: 8,
     atk: 15,
     def: 10,
@@ -90,15 +96,15 @@ test('pc box decoded correctly', () => {
 
 test('write round-trip preserves box contents and checksum', () => {
   const result1 = buildUnknownSaveFile(
-    emptyPathData,
     new Uint8Array(jpBlueSaveFile.bytes),
-    ALL_GB_SAVE_TYPES
+    ALL_GB_SAVE_TYPES,
+    EMPTY_SAVE_PARAMS
   )
 
   if (R.isErr(result1)) {
     fail(result1.error)
   }
-  const modifiedSaveFile1 = result1.data as G1SAVJP
+  const modifiedSaveFile1 = result1.data as Gen1JpSave
 
   // rewrite every box from the parsed representation without changing anything
   for (let boxNumber = 0; boxNumber < 8; boxNumber++) {
@@ -109,21 +115,21 @@ test('write round-trip preserves box contents and checksum', () => {
   expect(isGen1JapanChecksumValid(modifiedSaveFile1.bytes)).toEqual(true)
 
   const result2 = buildUnknownSaveFile(
-    emptyPathData,
     new Uint8Array(modifiedSaveFile1.bytes),
-    ALL_GB_SAVE_TYPES
+    ALL_GB_SAVE_TYPES,
+    EMPTY_SAVE_PARAMS
   )
 
   if (R.isErr(result2)) {
     fail(result2.error)
   }
-  const modifiedSaveFile2 = result2.data as G1SAVJP
+  const modifiedSaveFile2 = result2.data as Gen1JpSave
 
-  expect(modifiedSaveFile2).toBeInstanceOf(G1SAVJP)
+  expect(modifiedSaveFile2).toBeInstanceOf(Gen1JpSave)
   for (let boxNumber = 0; boxNumber < 8; boxNumber++) {
     for (let slot = 0; slot < 30; slot++) {
-      const before = jpBlueSaveFile.boxes[boxNumber].boxSlots[slot]
-      const after = modifiedSaveFile2.boxes[boxNumber].boxSlots[slot]
+      const before = jpBlueSaveFile.getMonAt(boxNumber, slot)
+      const after = modifiedSaveFile2.getMonAt(boxNumber, slot)
 
       expect(after?.nickname).toEqual(before?.nickname)
       expect(after?.trainerName).toEqual(before?.trainerName)
@@ -135,32 +141,32 @@ test('write round-trip preserves box contents and checksum', () => {
 
 test('removing mon shifts others in box', () => {
   const result1 = buildUnknownSaveFile(
-    emptyPathData,
     new Uint8Array(jpBlueSaveFile.bytes),
-    ALL_GB_SAVE_TYPES
+    ALL_GB_SAVE_TYPES,
+    EMPTY_SAVE_PARAMS
   )
 
   if (R.isErr(result1)) {
     fail(result1.error)
   }
-  const modifiedSaveFile1 = result1.data as G1SAVJP
-  const secondNickname = modifiedSaveFile1.boxes[0].boxSlots[1]?.nickname
+  const modifiedSaveFile1 = result1.data as Gen1JpSave
+  const secondNickname = modifiedSaveFile1.getMonAt(0, 1)?.nickname
 
-  modifiedSaveFile1.boxes[0].boxSlots[0] = undefined
+  modifiedSaveFile1.setMonAt(0, 0, undefined)
   modifiedSaveFile1.updatedBoxSlots.push({ box: 0, boxSlot: 0 })
   modifiedSaveFile1.prepareForSaving()
 
   const result2 = buildUnknownSaveFile(
-    emptyPathData,
     new Uint8Array(modifiedSaveFile1.bytes),
-    ALL_GB_SAVE_TYPES
+    ALL_GB_SAVE_TYPES,
+    EMPTY_SAVE_PARAMS
   )
 
   if (R.isErr(result2)) {
     fail(result2.error)
   }
-  const modifiedSaveFile2 = result2.data as G1SAVJP
+  const modifiedSaveFile2 = result2.data as Gen1JpSave
 
-  expect(modifiedSaveFile2.boxes[0].boxSlots[0]?.nickname).toEqual(secondNickname)
-  expect(modifiedSaveFile2.boxes[0].boxSlots[29]).toEqual(undefined)
+  expect(modifiedSaveFile2.getMonAt(0, 0)?.nickname).toEqual(secondNickname)
+  expect(modifiedSaveFile2.getMonAt(0, 29)).toEqual(undefined)
 })

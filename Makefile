@@ -1,4 +1,4 @@
-VERSION=1.19.2
+VERSION=1.20.0-test.1+gen1-rust-port
 
 .PHONY: help
 help: # Display this help.

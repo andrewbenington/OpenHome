@@ -70,7 +70,7 @@ fn directory_entries_nonhidden(dir: &Path) -> TestResult<Vec<DirEntry>> {
     }
 }
 
-pub fn to_from_bytes_all_in_dir<PKM: Pkm + Debug>(dir: &Path) -> TestResult<()> {
+pub fn to_from_bytes_all_in_dir<PKM: PkmBytes + Debug>(dir: &Path) -> TestResult<()> {
     for dir_entry in directory_entries_nonhidden(dir)? {
         find_inconsistencies_from_file::<PKM>(&dir_entry.path())?;
     }
@@ -78,7 +78,7 @@ pub fn to_from_bytes_all_in_dir<PKM: Pkm + Debug>(dir: &Path) -> TestResult<()> 
     Ok(())
 }
 
-pub fn from_to_ohpkm_all_in_dir<PKM: OhpkmConvert>() -> TestResult<()> {
+pub fn from_to_ohpkm_all_in_dir<PKM: OhpkmConvert + PkmBytes>() -> TestResult<()> {
     let ohpkm_dir = &Path::new("test-files").join("pkm-files").join("ohpkm");
 
     for dir_entry in directory_entries_nonhidden(ohpkm_dir)? {
@@ -182,7 +182,9 @@ pub fn all_pkm_in_dir<PKM: PkmBytes>(
     all_pkm_and_bytes_in_dir::<PKM>(dir).map(|d| d.map(|d| d.map(|entry| entry.mon)))
 }
 
-pub fn to_from_ohpkm_all_in_dir<PKM: OhpkmConvert + Debug>(dir: &Path) -> TestResult<()> {
+pub fn to_from_ohpkm_all_in_dir<PKM: OhpkmConvert + PkmBytes + Debug>(
+    dir: &Path,
+) -> TestResult<()> {
     let pkm_files = directory_entries_nonhidden(dir)?;
 
     for dir_entry in pkm_files {
@@ -293,7 +295,7 @@ fn u8_slice_to_hex_string(slice: &[u8]) -> String {
     format!("[{}]", hexes.join(", "))
 }
 
-fn find_inconsistencies_from_file<PKM: Pkm + Debug>(path: &Path) -> TestResult<()> {
+fn find_inconsistencies_from_file<PKM: PkmBytes + Debug>(path: &Path) -> TestResult<()> {
     let result = pkm_from_file::<PKM>(path);
     let (mon, file_bytes) = result.unwrap_or_else(|e| panic!("could not load {path:?}: {e}"));
 
@@ -337,7 +339,7 @@ pub fn find_inconsistencies_to_from_bytes<PKM: Pkm>(mon: PKM) -> TestResult<()> 
     }
 }
 
-fn find_inconsistencies_from_to_ohpkm<PKM: OhpkmConvert>(
+fn find_inconsistencies_from_to_ohpkm<PKM: OhpkmConvert + PkmBytes>(
     mon: OhpkmV2,
     path: Option<PathBuf>,
 ) -> TestResult<()> {
@@ -353,7 +355,7 @@ fn find_inconsistencies_from_to_ohpkm<PKM: OhpkmConvert>(
     assert_ranges_match(&actual, &expected, path)
 }
 
-fn find_inconsistencies_to_from_ohpkm<PKM: OhpkmConvert + Debug>(
+fn find_inconsistencies_to_from_ohpkm<PKM: OhpkmConvert + PkmBytes + Debug>(
     mon: PKM,
     path: Option<PathBuf>,
 ) -> TestResult<()> {
@@ -365,7 +367,7 @@ fn find_inconsistencies_to_from_ohpkm<PKM: OhpkmConvert + Debug>(
     assert_pkm_match(&actual, &mon, &actual_bytes, &expected_bytes, path)
 }
 
-pub fn compare_pkhex_json_all_in_dir<PKM: Pkm + PkhexJson>(dir: &Path) -> TestResult<()> {
+pub fn compare_pkhex_json_all_in_dir<PKM: PkmBytes + PkhexJson>(dir: &Path) -> TestResult<()> {
     use std::fs;
 
     let full_dir = Path::new("test-files").join("pkm-files").join(dir);
@@ -388,7 +390,7 @@ pub fn compare_pkhex_json_all_in_dir<PKM: Pkm + PkhexJson>(dir: &Path) -> TestRe
     Ok(())
 }
 
-pub fn compare_pkhex_json<PKM: Pkm + PkhexJson>(pkm_path: &Path) -> TestResult<()> {
+pub fn compare_pkhex_json<PKM: PkmBytes + PkhexJson>(pkm_path: &Path) -> TestResult<()> {
     let mon = pkm_from_file::<PKM>(pkm_path)?.0;
 
     let pkm_rs_value = mon.to_pkhex_json_value().map_err(|e| {
@@ -407,7 +409,11 @@ pub fn compare_pkhex_json<PKM: Pkm + PkhexJson>(pkm_path: &Path) -> TestResult<(
 
     let cfg = Config::new(CompareMode::Strict);
     assert_json_matches_no_panic(&pkm_rs_value, &pkhex_value, cfg).map_err(|e| {
-        let message = format!("{pkm_path:?} JSON mismatch (pkm_rs - PKHeX): {e}");
+        let error_message_labelled = e
+            .replace("from lhs", "from pkm_rs")
+            .replace("from rhs", "from PKHeX");
+
+        let message = format!("JSON mismatch:\n{error_message_labelled}");
 
         TestError::PkmRs(Error::other(&message), Some(pkm_path.to_path_buf()))
     })
@@ -424,7 +430,10 @@ pub fn serialize_flagset_pkhex_json<const N: usize, S: serde::Serializer>(
     v.get_flags().serialize(s)
 }
 
-pub fn compare_pkhex_encryption_all_in_dir<PKM: Pkm, F>(dir: &Path, encrypt: F) -> TestResult<()>
+pub fn compare_pkhex_encryption_all_in_dir<PKM: PkmBytes, F>(
+    dir: &Path,
+    encrypt: F,
+) -> TestResult<()>
 where
     F: Fn(PKM) -> Box<[u8]>,
 {
@@ -441,7 +450,7 @@ where
     Ok(())
 }
 
-pub fn compare_pkhex_encryption<PKM: Pkm, F>(pkm_path: &Path, encrypt: &F) -> TestResult<()>
+pub fn compare_pkhex_encryption<PKM: PkmBytes, F>(pkm_path: &Path, encrypt: &F) -> TestResult<()>
 where
     F: Fn(PKM) -> Box<[u8]>,
 {

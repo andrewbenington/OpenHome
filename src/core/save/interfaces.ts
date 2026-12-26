@@ -58,10 +58,9 @@ interface BaseSAV<P extends PKMInterface = PKMInterface> {
   boxRows: number
   boxColumns: number
 
-  filePath: PathData
+  filePath?: PathData
   fileCreated?: Date
 
-  money: number
   name: string
   tid: number
   sid?: number
@@ -107,7 +106,6 @@ export abstract class OfficialSAV<P extends PKMInterface = PKMInterface> impleme
   abstract readonly boxColumns: number
   abstract readonly filePath: PathData
   abstract readonly fileCreated?: Date | undefined
-  abstract readonly money: number
   abstract readonly name: string
   abstract readonly tid: number
   abstract readonly sid?: number | undefined
@@ -129,11 +127,13 @@ export abstract class OfficialSAV<P extends PKMInterface = PKMInterface> impleme
   getItemDatabase?: () => ItemTransferDatabase
 
   prepareWriter(): Result<SaveWriter> {
+    if (!this.filePath) {
+    }
     try {
       this.prepareForSaving()
       return R.Ok({
         bytes: new Uint8Array(this.bytes),
-        filepath: this.filePath.raw,
+        filepath: this.filePath?.raw,
       })
     } catch (e) {
       return R.Err(String(e))
@@ -235,7 +235,6 @@ export abstract class PluginSAV<P extends PKMInterface = PKMInterface> implement
   abstract boxColumns: number
   abstract filePath: PathData
   abstract fileCreated?: Date | undefined
-  abstract money: number
   abstract name: string
   abstract tid: number
   abstract sid?: number | undefined
@@ -418,7 +417,7 @@ export function saveToStringIdentifier(save: SAV): SaveIdentifier {
 export interface WasmSaveInner<P> {
   gameOfOrigin: OriginGame
   language?: Language
-  secretId: number
+  secretId?: number
   trainerGender: number
   trainerId: number
   trainerName: string
@@ -544,6 +543,7 @@ export abstract class WasmOfficialSave<
   getBoxMonCount(boxIndex: number): number {
     return this.inner.getBoxMonCount(boxIndex)
   }
+
   getPcMonCount(): number {
     return this.inner.getPcMonCount()
   }

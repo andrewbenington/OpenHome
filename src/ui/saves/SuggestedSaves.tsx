@@ -44,7 +44,7 @@ export default function SuggestedSaves(props: SaveFileSelectorProps) {
         .loadSaveFile(savePath)
         .then(
           R.flatMap((response) =>
-            buildUnknownSaveFile(savePath, response.fileBytes, getEnabledSaveTypes())
+            buildUnknownSaveFile(response.fileBytes, getEnabledSaveTypes(), { path: savePath })
           )
         ),
     [backend, getEnabledSaveTypes]

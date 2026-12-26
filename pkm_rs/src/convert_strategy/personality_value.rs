@@ -247,10 +247,10 @@ pub struct PidGenerationParameters {
 }
 
 pub fn generate_pk3_compatible_pid(
-    parameters: &PidGenerationParameters,
-    strategy: &PidModificationStrategy,
+    parameters: PidGenerationParameters,
+    strategy: PidModificationStrategy,
 ) -> u32 {
-    strategy.generate_pid_matching_fields(*parameters)
+    strategy.generate_pid_matching_fields(parameters)
 }
 
 #[cfg(feature = "wasm")]

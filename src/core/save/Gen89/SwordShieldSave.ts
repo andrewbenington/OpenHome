@@ -23,6 +23,7 @@ import {
 import { OHPKM } from '../../pkm/OHPKM'
 import { SwishCrypto } from '../encryption/SwishCrypto/SwishCrypto'
 import { BoxAndSlot, WasmOfficialSave } from '../interfaces'
+import { SaveFileParameters } from '../types'
 import { PathData } from '../util/path'
 
 export type SWSH_SAVE_REVISION = 'Base Game' | 'Isle Of Armor' | 'Crown Tundra'
@@ -48,10 +49,10 @@ export class SwordShieldSave extends WasmOfficialSave<Pk8Wasm, PK8, SwordShieldS
 
   scBlocks: Block[]
 
-  constructor(path: PathData, bytes: Uint8Array) {
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
     super(SwordShieldSaveRust.fromBytes(bytes))
     this.scBlocks = SwishCrypto.decrypt(bytes)
-    this.filePath = path
+    this.filePath = params.path
   }
 
   convertOhpkm(ohpkm: OHPKM, strategy: ConvertStrategy): Errorable<PK8> {

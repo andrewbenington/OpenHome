@@ -89,12 +89,12 @@ impl PastHandlerDataV2 {
     pub fn known_trainer_data_matches(
         &self,
         tid: u16,
-        sid: u16,
+        sid: Option<u16>,
         game: OriginGame,
         plugin: &Option<String>,
     ) -> bool {
         self.id.is_some_and(|t| t.get() == tid)
-            && self.secret_id.is_some_and(|s| s.get() == sid)
+            && self.secret_id.map(NonZeroU16::get) == sid
             && self.origin_game.is_some_and(|g| g == game)
             && self.origin_plugin == *plugin
     }

@@ -3,7 +3,7 @@ import path from 'path'
 import { describe, expect, test } from 'vitest'
 import { LegendsArceusSave } from '../Gen89/LegendsArceus'
 import { SwordShieldSave } from '../Gen89/SwordShieldSave'
-import { emptyPathData } from '../util/path'
+import { EMPTY_SAVE_PARAMS } from '../util/path'
 import { initializeWasm } from './init'
 
 export function saveTestFilePath(...pathElements: string[]): string {
@@ -19,9 +19,9 @@ describe('gen 8 save files', () => {
 
     const initialWasmMemoryKb = wasm.memory.buffer.byteLength / 1024
 
-    const save = new SwordShieldSave(emptyPathData, swordSaveBytes)
+    const save = new SwordShieldSave(swordSaveBytes, EMPTY_SAVE_PARAMS)
     save.free()
-    new SwordShieldSave(emptyPathData, swordSaveBytes)
+    new SwordShieldSave(swordSaveBytes, EMPTY_SAVE_PARAMS)
     const allocatedMemory = wasm.memory.buffer.byteLength / 1024 - initialWasmMemoryKb
 
     expect(allocatedMemory).toBeLessThan(9000)
@@ -33,11 +33,11 @@ describe('gen 8 save files', () => {
 
     const swordSaveBytes = new Uint8Array(readFileSync(savePath))
 
-    const save = new SwordShieldSave(emptyPathData, swordSaveBytes)
+    const save = new SwordShieldSave(swordSaveBytes, EMPTY_SAVE_PARAMS)
     const initialWasmMemoryKb = wasm.memory.buffer.byteLength / 1024
 
     save.free()
-    new SwordShieldSave(emptyPathData, swordSaveBytes)
+    new SwordShieldSave(swordSaveBytes, EMPTY_SAVE_PARAMS)
     const newlyAllocated = wasm.memory.buffer.byteLength / 1024 - initialWasmMemoryKb
 
     expect(newlyAllocated).toBe(0)
@@ -49,7 +49,7 @@ describe('gen 8 save files', () => {
 
     const swordSaveBytes = new Uint8Array(readFileSync(savePath))
 
-    const swordSave = new SwordShieldSave(emptyPathData, swordSaveBytes)
+    const swordSave = new SwordShieldSave(swordSaveBytes, EMPTY_SAVE_PARAMS)
     const initialWasmMemoryKb = wasm.memory.buffer.byteLength / 1024
 
     const mons = swordSave.getAllMons()
@@ -65,7 +65,7 @@ describe('gen 8 save files', () => {
 
     const swordSaveBytes = new Uint8Array(readFileSync(savePath))
 
-    const legendsArceusSave = new LegendsArceusSave(emptyPathData, swordSaveBytes)
+    const legendsArceusSave = new LegendsArceusSave(swordSaveBytes, EMPTY_SAVE_PARAMS)
     const initialWasmMemoryKb = wasm.memory.buffer.byteLength / 1024
 
     legendsArceusSave.getAllMons()

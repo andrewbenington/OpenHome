@@ -1,3 +1,5 @@
+import { SaveFileParameters } from '../types'
+
 export type PathData = {
   raw: string
   name: string
@@ -6,12 +8,15 @@ export type PathData = {
   sep: string
 }
 
-export const emptyPathData: PathData = {
+export const EMPTY_PATH_DATA: PathData = {
   raw: '',
   dir: '',
   name: '',
   sep: '/',
   ext: '',
+}
+export const EMPTY_SAVE_PARAMS: SaveFileParameters = {
+  path: EMPTY_PATH_DATA,
 }
 
 export function splitPath(path: PathData) {

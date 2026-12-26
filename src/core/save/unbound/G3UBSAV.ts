@@ -7,7 +7,7 @@ import { OHPKM } from '../../pkm/OHPKM'
 import { findFirstSectionOffset, G3CFRUSAV, SAVE_SIZES_BYTES } from '../cfru/G3CFRUSAV'
 import { GEN3_SIGNATURE_OFFSET } from '../G3SAV'
 import { SlotMetadata } from '../interfaces'
-import { PathData } from '../util/path'
+import { SaveFileParameters } from '../types'
 import PK3UB from './PK3UB'
 
 export const UB_TRANSFER_RESTRICTIONS: TransferRestrictions = {
@@ -50,8 +50,8 @@ export class G3UBSAV extends G3CFRUSAV<PK3UB> {
     return 'Unbound'
   }
 
-  constructor(path: PathData, bytes: Uint8Array) {
-    super(path, bytes, PK3UB)
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
+    super(bytes, params, PK3UB)
   }
 
   static pkmType = PK3UB

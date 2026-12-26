@@ -1,4 +1,4 @@
-use crate::{LANGUAGE_MAX, NationalDex};
+use crate::{LANGUAGE_MAX, NationalDex, PkmType};
 
 use std::fmt::Display;
 
@@ -28,6 +28,7 @@ pub enum Error {
         value: u8,
         is_override: bool,
     },
+    UnsupportedType(PkmType),
 }
 
 impl Display for Error {
@@ -58,6 +59,7 @@ impl Display for Error {
                 false => format!("Invalid original tera type value: {value}"),
                 true => format!("Invalid override tera type value: {value}"),
             },
+            Self::UnsupportedType(pkm_type) => format!("Unsupported type: {pkm_type}"),
         };
 
         f.write_str(&message)

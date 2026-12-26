@@ -8,7 +8,7 @@ import path from 'path'
 import { beforeAll, expect, test } from 'vitest'
 import { G2SAV } from '../G2SAV'
 import { buildUnknownSaveFile } from '../util/load'
-import { emptyPathData } from '../util/path'
+import { EMPTY_SAVE_PARAMS } from '../util/path'
 import { initializeWasm } from './init'
 
 beforeAll(initializeWasm)
@@ -27,10 +27,9 @@ let slowbroOH: OHPKM
 beforeAll(async () => {
   await initializeWasm()
   const result = buildUnknownSaveFile(
-    emptyPathData,
     new Uint8Array(fs.readFileSync(saveTestFilePath('crystal.sav'))),
-
-    [G2SAV]
+    [G2SAV],
+    EMPTY_SAVE_PARAMS
   )
 
   if (R.isErr(result)) {
@@ -51,9 +50,11 @@ test('pc box decoded correctly', () => {
 })
 
 test('removing mon shifts others in box', () => {
-  const result1 = buildUnknownSaveFile(emptyPathData, new Uint8Array(crystalSaveFile.bytes), [
-    G2SAV,
-  ])
+  const result1 = buildUnknownSaveFile(
+    new Uint8Array(crystalSaveFile.bytes),
+    [G2SAV],
+    EMPTY_SAVE_PARAMS
+  )
 
   if (R.isErr(result1)) {
     throw Error(result1.error)
@@ -65,9 +66,11 @@ test('removing mon shifts others in box', () => {
   modifiedSaveFile1.updatedBoxSlots.push({ box: 9, boxSlot: 0 })
   modifiedSaveFile1.prepareForSaving()
 
-  const result2 = buildUnknownSaveFile(emptyPathData, new Uint8Array(modifiedSaveFile1.bytes), [
-    G2SAV,
-  ])
+  const result2 = buildUnknownSaveFile(
+    new Uint8Array(modifiedSaveFile1.bytes),
+    [G2SAV],
+    EMPTY_SAVE_PARAMS
+  )
 
   if (R.isErr(result2)) {
     throw Error(result2.error)
@@ -81,9 +84,11 @@ test('removing mon shifts others in box', () => {
 })
 
 test('inserting mon works', () => {
-  const result1 = buildUnknownSaveFile(emptyPathData, new Uint8Array(crystalSaveFile.bytes), [
-    G2SAV,
-  ])
+  const result1 = buildUnknownSaveFile(
+    new Uint8Array(crystalSaveFile.bytes),
+    [G2SAV],
+    EMPTY_SAVE_PARAMS
+  )
 
   if (R.isErr(result1)) {
     throw Error(result1.error)
@@ -97,9 +102,11 @@ test('inserting mon works', () => {
   modifiedSaveFile1.updatedBoxSlots.push({ box: 13, boxSlot: 0 })
   modifiedSaveFile1.prepareForSaving()
 
-  const result2 = buildUnknownSaveFile(emptyPathData, new Uint8Array(modifiedSaveFile1.bytes), [
-    G2SAV,
-  ])
+  const result2 = buildUnknownSaveFile(
+    new Uint8Array(modifiedSaveFile1.bytes),
+    [G2SAV],
+    EMPTY_SAVE_PARAMS
+  )
 
   if (R.isErr(result2)) {
     throw Error(result2.error)
@@ -113,9 +120,11 @@ test('inserting mon works', () => {
 })
 
 test('inserting mon with game capitalization gives correct nickname', () => {
-  const result1 = buildUnknownSaveFile(emptyPathData, new Uint8Array(crystalSaveFile.bytes), [
-    G2SAV,
-  ])
+  const result1 = buildUnknownSaveFile(
+    new Uint8Array(crystalSaveFile.bytes),
+    [G2SAV],
+    EMPTY_SAVE_PARAMS
+  )
 
   if (R.isErr(result1)) {
     throw Error(result1.error)
@@ -131,9 +140,11 @@ test('inserting mon with game capitalization gives correct nickname', () => {
   modifiedSaveFile1.updatedBoxSlots.push({ box: 13, boxSlot: 0 })
   modifiedSaveFile1.prepareForSaving()
 
-  const result2 = buildUnknownSaveFile(emptyPathData, new Uint8Array(modifiedSaveFile1.bytes), [
-    G2SAV,
-  ])
+  const result2 = buildUnknownSaveFile(
+    new Uint8Array(modifiedSaveFile1.bytes),
+    [G2SAV],
+    EMPTY_SAVE_PARAMS
+  )
 
   if (R.isErr(result2)) {
     throw Error(result2.error)
