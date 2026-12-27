@@ -541,8 +541,9 @@ mod tests {
   use crate::traits::{HasSpeciesAndForm, IsShiny};
   use pkm_rs_types::polished_crystal_ivs::{PolishedCrystalIv, PolishedCrystalIvs};
   use pkm_rs_types::BinaryGender::Male;
-  use pkm_rs_types::{AbilityNumber, NationalDex};
+  use pkm_rs_types::{AbilityNumber, Gender, NationalDex};
   use pkm_rs_resources::polished_crystal::polished_to_global_dex_bimapping::POLISHED_TO_GLOBAL_DEX_BIMAPPING;
+  use pkm_rs_types::Gender::Female;
   use pkm_rs_types::strings::SizedUtf16String;
   use crate::tests::{save_bytes_from_file, TestResult};
   // todo!() A UI test case that verifies we can open up a save file, move a single mon within the
@@ -578,6 +579,9 @@ mod tests {
     assert_eq!(heracross.exp, 2160u32);
     assert_eq!(heracross.calculate_level(), 12);
     assert_eq!(heracross.ability_number, AbilityNumber::from(4));
+    assert_eq!(heracross.gender, Gender::Male);
+
+    assert_eq!(mon_at(&save, 11, 1)?.unwrap().gender, Female);
 
     Ok(())
   }

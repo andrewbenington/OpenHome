@@ -27,6 +27,7 @@ use pkm_rs_types::{read_u16_le, read_u24_be, read_u32_le, BoundedU8, Dvs, Stats}
 use pkm_rs_types::{AbilityNumber, Gender, HyperTraining, PokeDate, Pokerus, Stats8};
 use valued_enums::rust_enum;
 use Gender::{Genderless, Male};
+use pkm_rs_types::strings::gameboy_byte_to_char_bi_mapping::parse_gb_string;
 use crate::rom_hacks::polished_crystal::pkm_data::ball::polished_ball::PolishedBall;
 
 const CHECKSUM_OFFSET: usize = 6;
@@ -230,8 +231,7 @@ impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
   }
 
   pub(crate) fn pc_mon_ot_nickname(&self) -> PolishedCrystalPlayerName {
-    let padded_nickname = concat_arrays!([0u8; 0], self.ot_nickname_raw());
-    PolishedCrystalPlayerName::from_bytes(padded_nickname)
+    PolishedCrystalPlayerName::from(parse_gb_string::<7>(&self.ot_nickname_raw()))
   }
 
   pub(crate) fn pc_mon_level_current(&self) -> u8 {
@@ -332,7 +332,7 @@ impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
     } else if form_metadata.gender_ratio == GenderRatio::AllFemale {
       Female
     } else {
-      if self.get_u8(PolishedCrystalMonDataOffset::GenderEggForm) >> 7 == 1 {
+      if (self.get_u8(PolishedCrystalMonDataOffset::GenderEggForm) >> 7) == 1 {
         Female
       } else {
         Male

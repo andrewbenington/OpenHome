@@ -267,6 +267,17 @@ function SummaryAttributeRows(props: SummaryAttributeRowsProps) {
     }
   }
 
+  function getGenderIcon(displayFormat: "PK1" | "PK2" | "PK3" | "COLOPKM" | "XDPKM" | "PK4" | "PK5" | "PK6" | "PK7" | "PB7" | "PK8" | "PA8" | "PB8" | "PK9" | "PA9" | "PH4" | "PK3RR" | "PK3UB" | "PB8LUMI" | "PK9Compass" | "PK2PolishedCrystal" | "OHPKM" | undefined) {
+
+    // The trainer gender isn't tracked in Polished Crystal.
+    if (displayFormat == 'PK2PolishedCrystal') {
+      return <></>;
+    }
+
+
+    return <GenderIcon gender={mon.trainerGender}/>;
+  }
+
   return (
     <Flex direction="column" gap="2px" flexGrow="1">
       <AttributeRow label="Species">
@@ -304,7 +315,7 @@ function SummaryAttributeRows(props: SummaryAttributeRowsProps) {
       <AttributeRow label="OT">
         <Flex gap="1">
           {mon.trainerName}
-          <GenderIcon gender={mon.trainerGender}/>
+          {getGenderIcon(displayFormat)}
         </Flex>
       </AttributeRow>
       <AttributeRow label="Trainer ID" value={getDisplayID(mon as PKM)}/>

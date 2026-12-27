@@ -33,7 +33,22 @@ export default class PK2PolishedCrystal {
 
   inner: PK2PolishedCrystalWasm
 
-  trainerName : string = ""
+
+  get gender() {
+    return this.inner.gender
+  }
+  set gender(value: number) {
+    this.inner.gender = value
+  }
+
+  get trainerName() {
+    return this.inner.ot_nickname;
+  }
+
+  set trainerName(value : string) {
+    this.inner.ot_nickname = value;
+  }
+
 
   constructor(arg: OHPKM | PK2PolishedCrystalWasm, options: PkmBuildOptions) {
     if (arg instanceof PK2PolishedCrystalWasm) {

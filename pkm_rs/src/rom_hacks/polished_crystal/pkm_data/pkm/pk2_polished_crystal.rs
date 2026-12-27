@@ -116,7 +116,6 @@ pub struct PK2PolishedCrystal {
 
     pub nickname: PolishedCrystalMonNicknameString,
 
-    #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
     pub ot_nickname: PolishedCrystalPlayerName,
 
     // Placeholder, non-used fields
@@ -190,7 +189,9 @@ impl PK2PolishedCrystal {
             // These are all filler values that the Gen 2 games don't keep track of at all.
             trainer_friendship: 0,
             game_of_origin: Default::default(),
-            language: Default::default(),
+
+            // Polished Crystal only comes in English for the time being.
+            language: Language::English,
             status_condition: 0,
             personality_value: 0,
             secret_id: 0,
@@ -238,6 +239,7 @@ impl PK2PolishedCrystal {
         buf.set_move_slots(&self.moves);
         buf.set_ivs(&self.ivs);
         buf.set_handler_friendship(self.handler_friendship);
+
         buf.set_trainer_friendship(self.trainer_friendship);
         buf.set_met_date(self.met_date);
         buf.set_polished_ball(PolishedBall::from(self.ball));
