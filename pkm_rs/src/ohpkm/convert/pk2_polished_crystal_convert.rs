@@ -32,14 +32,11 @@ use pkm_rs_resources::polished_crystal::polished_abilities::PolishedAbility;
 use pkm_rs_resources::polished_crystal::polished_crystal_moves::PolishedCrystalMove;
 use pkm_rs_resources::polished_crystal::polished_pkm_form_to_abilities_mapping::POLISHED_PKM_FORM_TO_ABILITIES_MAPPING;
 use pkm_rs_resources::polished_crystal::polished_to_global_abilities_bimapping::POLISHED_TO_GLOBAL_ABILITIES_BIMAPPING;
+use crate::rom_hacks::polished_crystal::pkm_data::ball::polished_ball::PolishedBall;
 
 #[cfg(feature = "wasm")]
 impl OhpkmConvert for PK2PolishedCrystal {
   fn to_main_data(&self) -> ohpkm::data_sections::MainDataV2 {
-
-    println!("Filler");
-    println!("Filler");
-    println!("Filler");
 
     ohpkm::data_sections::MainDataV2 {
       personality_value: self.personality_value,
@@ -49,6 +46,8 @@ impl OhpkmConvert for PK2PolishedCrystal {
       trainer_id: self.trainer_id,
       secret_id: self.secret_id,
       exp: self.exp,
+
+      // TODO: Change this to use Polished Crystal's system
       ability_index: self.as_global_ability(),
       ability_num: self.ability_number,
       nature: self.nature,
@@ -85,7 +84,11 @@ impl OhpkmConvert for PK2PolishedCrystal {
     let met_data = converter.met_data(ohpkm);
 
     let moves = ohpkm.moves();
-    let target_ability = Self::convert_to_polished_crystal_ability(ohpkm, form_metadata);
+    let target_ability = convert_to_polished_crystal_ability(ohpkm, form_metadata);
+
+
+    let (converted_ability, converted_ability_number) = calculate_converted_ability_info(ohpkm, form_metadata);
+
     let mut mon = Self {
       encryption_constant: ohpkm.encryption_constant(),
       sanity: 0,
@@ -95,6 +98,8 @@ impl OhpkmConvert for PK2PolishedCrystal {
       trainer_id: ohpkm.trainer_id(),
       secret_id: ohpkm.secret_id(),
       exp: ohpkm.exp(),
+
+      // TODO Change this to use Polished Crystal's system
       ability: target_ability,
       ability_number: convert_to_polished_crystal_ability_number(get_polished_form(ohpkm), target_ability),
       markings: ohpkm.markings(),
@@ -113,11 +118,7 @@ impl OhpkmConvert for PK2PolishedCrystal {
       egg_location_index: ohpkm.egg_location_index().unwrap_or(0),
       location_index_caught: met_data.location_index,
       level_current: 0,
-      ball: if ohpkm.ball() <= Ball::Dream {
-        ohpkm.ball()
-      } else {
-        Ball::Poke
-      },
+      ball: ohpkm.ball(),
       level_caught: ohpkm.met_level(),
       hyper_training: ohpkm.hyper_training(),
       game_of_origin: met_data.origin,
@@ -181,12 +182,31 @@ impl OhpkmConvert for PK2PolishedCrystal {
   }
 }
 
+pub fn calculate_converted_ability_info(ohpkm: &OhpkmV2, form_metadata: &FormMetadata) -> (PolishedAbility, AbilityNumber) {
+
+  let target_ability = convert_to_polished_crystal_ability(ohpkm, form_metadata);
+
+
+  // todo!() Correct this
+
+  // Case 1: Ability is present in the same slot
+  // Case 2a: Ability is present in a different slot
+  // Case 2b: Ability is NOT present, so we just use the same ability number
+  (target_ability, ohpkm.ability_num())
+
+
+
+
+
+}
+
 fn convert_polished_to_national_item_index(polished_index: PolishedItemIndex) -> NationalItemIndex {
   let x: &ItemMetadataPastGen = ALL_ITEMS_POLISHED_CRYSTAL[polished_index.get() as usize];
   NationalItemIndex::from(x.modern_id.unwrap_or(0) as u16)
 }
 
-fn convert_to_polished_crystal_ability_number(polished_pkm_form: PolishedPkmForm, polished_ability: PolishedAbility) -> AbilityNumber {
+fn convert_to_polished_crystal_ability_number(polished_pkm_form: PolishedPkmForm,
+                                              polished_ability: PolishedAbility) -> AbilityNumber {
   let ability_list : [PolishedAbility; 3] = POLISHED_PKM_FORM_TO_ABILITIES_MAPPING[&polished_pkm_form];
   let ability_position = ability_list.iter().position(|ability| ability == &polished_ability).unwrap();
   AbilityNumber::from(ability_position as u8 * 2u8)
@@ -225,36 +245,25 @@ impl PK2PolishedCrystal {
     self.ability.to_global_ability_index()
   }
 
-  /**
-  * Convert the provided Pokémon's ability to an ability in Polished Crystal.
-  */
-  #[allow(unused_variables)]
-  fn convert_to_polished_crystal_ability(ohpkm: &OhpkmV2, form_metadata: &FormMetadata) -> PolishedAbility {
-    let ability_index : u16 = ohpkm.ability_index().to_u16();
-    let global_ability = GlobalAbility::from(ability_index);
-    let polished_ability = PolishedAbility::from(global_ability);
 
-    // Map to the corresponding ability if the ability doesn't exist in Polished Crystal.
-    if polished_ability == PolishedAbility::None {
-      let pkm_form: PolishedPkmForm = get_polished_form(ohpkm);
-      let ability_index: u8 = convert_to_polished_ability_index(ohpkm.ability_index());
-      POLISHED_PKM_FORM_TO_ABILITIES_MAPPING[&pkm_form][ability_index as usize]
-    } else {
-      polished_ability
-    }
+}
 
+/**
+* Convert the provided Pokémon's ability to an ability in Polished Crystal.
+*/
+#[allow(unused_variables)]
+pub fn convert_to_polished_crystal_ability(ohpkm: &OhpkmV2, form_metadata: &FormMetadata) -> PolishedAbility {
+  let ability_index : u16 = ohpkm.ability_index().to_u16();
+  let global_ability = GlobalAbility::from(ability_index);
+  let polished_ability = PolishedAbility::from(global_ability);
 
-    // ohpkm.ability_index().get_metadata()
-    //
-    // Ok(ohpkm.ability_index().change_bound().unwrap_or(
-    //     form_metadata
-    //       .ability_bounded(ohpkm.ability_num())
-    //       .unwrap_or(form_metadata.ability_bounded(AbilityNumber::First).ok_or(
-    //           Error::AbilityIndex(
-    //               form_metadata.get_ability(AbilityNumber::First).to_u16(),
-    //           ),
-    //       )?),
-    // ))
+  // Map to the corresponding ability if the ability doesn't exist in Polished Crystal.
+  if polished_ability == PolishedAbility::None {
+    let pkm_form: PolishedPkmForm = get_polished_form(ohpkm);
+    let ability_index: u8 = convert_to_polished_ability_index(ohpkm.ability_index());
+    POLISHED_PKM_FORM_TO_ABILITIES_MAPPING[&pkm_form][ability_index as usize]
+  } else {
+    polished_ability
   }
 }
 

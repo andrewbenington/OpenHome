@@ -531,6 +531,7 @@ mod tests {
   use std::path::Path;
   use wasm_bindgen::convert::IntoWasmAbi;
   use wasm_bindgen_test::wasm_bindgen_test;
+  use pkm_rs_resources::ball::Ball;
   use super::*;
   use crate::rom_hacks::polished_crystal::convert_to_polished_species_and_form;
   use pkm_rs_resources::polished_crystal::polished_pkm_form::PolishedPkmForm;
@@ -623,6 +624,7 @@ mod tests {
     assert_eq!(String::from(&converted_mon.nickname().resize::<26>()).trim(),
                String::from(&heracross.nickname).trim_matches('\0'));
     assert_eq!(converted_mon.nature(), heracross.nature);
+    assert_eq!(converted_mon.ball(), Ball::Poke);
 
     Ok(())
   }

@@ -6,7 +6,6 @@ use crate::traits::{HasSpeciesAndForm, PkmBytes};
 use pkm_rs_types::JsResult;
 
 use pkm_rs_derive::IsShinyPolishedCrystal;
-use pkm_rs_resources::ball::Ball;
 use pkm_rs_resources::natures::NatureIndex;
 use pkm_rs_resources::species::FormMetadata;
 use pkm_rs_resources::species::SpeciesForm as NationalSpeciesForm;
@@ -41,6 +40,7 @@ use pkm_rs_resources::polished_crystal::polished_pkm_species::PolishedPkmSpecies
 use crate::rom_hacks::polished_crystal::trainer_data::PolishedCrystalPlayerName;
 #[cfg(feature = "wasm")]
 use pkm_rs_resources::abilities::AbilityIndexWasm;
+use pkm_rs_resources::ball::Ball;
 use pkm_rs_resources::polished_crystal::polished_abilities::PolishedAbility;
 use pkm_rs_resources::polished_crystal::polished_crystal_moves::PolishedCrystalMove;
 use pkm_rs_resources::polished_crystal::polished_pkm_form_to_abilities_mapping::POLISHED_PKM_FORM_TO_ABILITIES_MAPPING;
@@ -48,6 +48,7 @@ use pkm_rs_types::polished_crystal_ivs::PolishedCrystalIvs;
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
 use pkm_rs_types::strings::polished_crystal_string::PolishedCrystalString;
+use crate::rom_hacks::polished_crystal::pkm_data::ball::polished_ball::PolishedBall;
 
 const MON_NICKNAME_LENGTH: usize = 10;
 pub type PolishedCrystalMonNicknameString = PolishedCrystalString<MON_NICKNAME_LENGTH>;
@@ -175,7 +176,7 @@ impl PK2PolishedCrystal {
             pokerus: buf.pc_mon_pokerus(),
             time_of_day_index_caught: buf.time_of_day_caught_raw(),
             level_caught: buf.level_caught(),
-            ball: buf.ball_caught(),
+            ball: Ball::from(buf.polished_ball_caught()),
             location_index_caught: buf.location_index_caught(),
             level_current: buf.pc_mon_level_current(),
             hyper_training: buf.pc_mon_hyper_training(),
@@ -239,7 +240,7 @@ impl PK2PolishedCrystal {
         buf.set_handler_friendship(self.handler_friendship);
         buf.set_trainer_friendship(self.trainer_friendship);
         buf.set_met_date(self.met_date);
-        buf.set_ball(self.ball);
+        buf.set_polished_ball(PolishedBall::from(self.ball));
         buf.set_hyper_training(self.hyper_training);
     }
 

@@ -14,7 +14,6 @@ use crate::rom_hacks::polished_crystal::{convert_to_polished_species_and_form, P
 use crate::util;
 use array_concat::concat_arrays;
 use intbits::Bits;
-use pkm_rs_resources::ball::Ball;
 use pkm_rs_resources::moves::{MoveDataOffsets, MoveSlot, PpUpStorage};
 use pkm_rs_resources::natures::NatureIndex;
 use pkm_rs_resources::polished_crystal::form::polished_form_index::PolishedFormIndex;
@@ -28,6 +27,7 @@ use pkm_rs_types::{read_u16_le, read_u24_be, read_u32_le, BoundedU8, Dvs, Stats}
 use pkm_rs_types::{AbilityNumber, Gender, HyperTraining, PokeDate, Pokerus, Stats8};
 use valued_enums::rust_enum;
 use Gender::{Genderless, Male};
+use crate::rom_hacks::polished_crystal::pkm_data::ball::polished_ball::PolishedBall;
 
 const CHECKSUM_OFFSET: usize = 6;
 const MOVE_DATA_OFFSETS: MoveDataOffsets = MoveDataOffsets {
@@ -404,12 +404,12 @@ impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
     self.get_u16_le(PolishedCrystalMonDataOffset::PcMonLocationCaught)
   }
 
-  fn ball_raw(&self) -> u8 {
+  fn polished_ball_raw(&self) -> u8 {
     self.get_u8(PolishedCrystalMonDataOffset::PcMonBallCaught)
   }
 
-  pub fn ball_caught(&self) -> Ball {
-    Ball::from(self.ball_raw())
+  pub fn polished_ball_caught(&self) -> PolishedBall {
+    PolishedBall::from(self.polished_ball_raw())
   }
 
   fn met_level_raw(&self) -> u8 {
@@ -576,12 +576,12 @@ impl<S: AsRef<[u8]> + AsMut<[u8]>> PK2PolishedCrystalBuffer<S> {
   }
 
 
-  fn set_ball_raw(&mut self, v: u8) {
+  fn set_polished_ball_raw(&mut self, v: u8) {
     self.set_u8(PolishedCrystalMonDataOffset::PcMonBallCaught, v);
   }
 
-  pub fn set_ball(&mut self, v: Ball) {
-    self.set_ball_raw(v as u8);
+  pub fn set_polished_ball(&mut self, v: PolishedBall) {
+    self.set_polished_ball_raw(v as u8);
   }
 
 
