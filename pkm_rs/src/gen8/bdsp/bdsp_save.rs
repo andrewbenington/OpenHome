@@ -482,33 +482,6 @@ impl BdspSave {
 #[derive(Clone, Copy, Debug, strum::Display)]
 #[cfg_attr(feature = "wasm", derive(Tsify, serde::Serialize, serde::Deserialize))]
 pub enum BdspVersion {
-    Vanilla(VanillaVersion),
-    LumiPlat(LumiPlatVersion),
-}
-
-impl BdspVersion {
-    fn detect(bytes: &[u8]) -> Result<Self> {
-        let len = bytes.len();
-        match (read_u16_le!(bytes, 0), len) {
-            (0x2c, SAVE_SIZE_BYTES_V1_1) => Ok(Self::LumiPlat(LumiPlatVersion::V1_1)),
-            (0x34, SAVE_SIZE_BYTES_V1_3) => Ok(Self::LumiPlat(LumiPlatVersion::V1_3)),
-            (0x0134, SAVE_SIZE_BYTES_V1_3) => Ok(Self::LumiPlat(LumiPlatVersion::V1_3rv1)),
-            _ => match (bytes[0], len) {
-                (0x25, SAVE_SIZE_BYTES_V1_0) => Ok(Self::Vanilla(VanillaVersion::V1)),
-                (0x2c, SAVE_SIZE_BYTES_V1_1) => Ok(Self::Vanilla(VanillaVersion::V1_1)),
-                (0x32, SAVE_SIZE_BYTES_V1_2) => Ok(Self::Vanilla(VanillaVersion::V1_2)),
-                (0x34, SAVE_SIZE_BYTES_V1_3) => Ok(Self::Vanilla(VanillaVersion::V1_3)),
-                _ => Err(Error::Other(
-                    "BDSP save has invalid version identifier".to_owned(),
-                )),
-            },
-        }
-    }
-}
-
-#[cfg_attr(feature = "wasm", derive(Tsify, serde::Serialize, serde::Deserialize))]
-#[derive(Debug, Clone, Copy, strum::Display)]
-pub enum VanillaVersion {
     #[strum(to_string = "Version 1.0.0")]
     V1,
     #[strum(to_string = "Version 1.1.0")]
@@ -519,15 +492,19 @@ pub enum VanillaVersion {
     V1_3,
 }
 
-#[cfg_attr(feature = "wasm", derive(Tsify, serde::Serialize, serde::Deserialize))]
-#[derive(Debug, Clone, Copy, strum::Display)]
-pub enum LumiPlatVersion {
-    #[strum(to_string = "Version 1.1.0-Luminescent")]
-    V1_1,
-    #[strum(to_string = "Version 1.3.0-Luminescent")]
-    V1_3,
-    #[strum(to_string = "Version 1.3.0-Luminescent (Revision 1)")]
-    V1_3rv1,
+impl BdspVersion {
+    fn detect(bytes: &[u8]) -> Result<Self> {
+        let len = bytes.len();
+        match (bytes[0], len) {
+            (0x25, SAVE_SIZE_BYTES_V1_0) => Ok(Self::V1),
+            (0x2c, SAVE_SIZE_BYTES_V1_1) => Ok(Self::V1_1),
+            (0x32, SAVE_SIZE_BYTES_V1_2) => Ok(Self::V1_2),
+            (0x34, SAVE_SIZE_BYTES_V1_3) => Ok(Self::V1_3),
+            _ => Err(Error::Other(
+                "BDSP save has invalid version identifier".to_owned(),
+            )),
+        }
+    }
 }
 
 // TODO: tests

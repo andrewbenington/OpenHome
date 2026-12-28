@@ -18,6 +18,7 @@ import {
   MetadataSummaryLookup,
   ModernRibbon,
   NatureIndex,
+  OhpkmWasm,
   OriginGame,
   Pb8LumiWasm,
   Pb8Wasm,
@@ -36,8 +37,9 @@ import { modernStatCalc } from './util'
 import * as encryption from './util/encryption'
 import { filterRibbons } from './util/ribbonLogic'
 import { convertPokeDate, convertPokeDateOptional } from './wasm/convert'
+import { WasmPkmInterface } from './PKM'
 
-export default class PB8 {
+export default class PB8 implements WasmPkmInterface {
   format: PkmFormat = 'PB8' as const
   inner: Pb8Wasm
 
@@ -75,6 +77,10 @@ export default class PB8 {
 
   static fromWasm(pk8: Pb8Wasm): PB8 {
     return new PB8(pk8, {})
+  }
+
+  intoOhpkmWasm(): OhpkmWasm {
+    return this.inner.toOhpkm()
   }
 
   public toBytes() {

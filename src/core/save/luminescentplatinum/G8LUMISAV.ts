@@ -35,8 +35,8 @@ export const LP_TRANSFER_RESTRICTIONS: TransferRestrictions = {
   supportsExtraForm: luminescentSupportsExtraForm,
 }
 
-export class G8LumiSAV extends WasmPluginSave<Pb8Wasm, PB8LUMI, BdspSaveRust> {
-  WASM_SAVE_CLASS = BdspSaveRust
+export class G8LumiSAV extends WasmPluginSave<Pb8LumiWasm, PB8LUMI, LumiPlatSaveRust> {
+  WASM_SAVE_CLASS = LumiPlatSaveRust
 
   static boxSizeBytes = PB8LUMI.getBoxSize() * 30
   static pkmType = PB8LUMI
@@ -60,7 +60,7 @@ export class G8LumiSAV extends WasmPluginSave<Pb8Wasm, PB8LUMI, BdspSaveRust> {
   updatedBoxSlots: BoxAndSlot[] = []
 
   constructor(path: PathData, bytes: Uint8Array) {
-    super(BdspSaveRust.fromBytes(bytes))
+    super(LumiPlatSaveRust.fromBytes(bytes))
     this.filePath = path
     // this.bytes = bytes
     // this.hashOffset = this.bytes.length - 16
@@ -115,7 +115,7 @@ export class G8LumiSAV extends WasmPluginSave<Pb8Wasm, PB8LUMI, BdspSaveRust> {
   }
 
   isEmptySlot(bytes: ArrayBuffer): boolean {
-    return Pb8Wasm.isEmptySlot(new Uint8Array(bytes))
+    return Pb8LumiWasm.isEmptySlot(new Uint8Array(bytes))
   }
 
   monFromWasm(wasmMon: Pb8Wasm): PB8LUMI {

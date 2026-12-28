@@ -1,12 +1,11 @@
 pub use bdsp_save::{BdspSave, SAVE_SIZE_BYTES_V1_1, SAVE_SIZE_BYTES_V1_3};
+pub use luminescent_platinum::pb8lumi::*;
 pub use pb8::*;
 use pkm_rs_resources::ribbons::ModernRibbon;
 
-#[cfg(feature = "randomize")]
-use pkm_rs_types::randomize::Randomize;
-
 mod bdsp_save;
 mod bdsp_save_blocks;
+pub mod luminescent_platinum;
 mod pb8;
 #[cfg(feature = "wasm")]
 mod wasm;
