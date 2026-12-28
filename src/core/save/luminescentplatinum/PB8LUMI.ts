@@ -6,6 +6,7 @@ import { Errorable, Option, R } from '@openhome-core/util/functional'
 import {
   AbilityIndex,
   BinaryGender,
+  ConvertStrategies,
   ConvertStrategy,
   ExtraFormIndex,
   Item,
@@ -48,29 +49,40 @@ import * as encryption from '@openhome-core/pkm/util/encryption'
 
 const LUMI_PLUGIN_ID = 'luminescent_platinum'
 
-export default class PB8LUMI extends PB8 implements PluginPKMInterface, WasmPkmInterface {
-  static getFormat(): PkmFormat {
-    return 'PB8LUMI'
-  }
+export default class PB8LUMI implements PluginPKMInterface, WasmPkmInterface {
   public format: PkmFormat = 'PB8LUMI'
+  inner: Pb8LumiWasm
   public pluginOrigin?: PluginIdentifier
   public pluginIdentifier: PluginIdentifier = LUMI_PLUGIN_ID
+  
   public get selectColor() {
     return OriginGames.pluginColor(LUMI_PLUGIN_ID)
   }
 
-  public extraFormIndex: Option<ExtraFormIndex>
-
   constructor(arg: Pb8LumiWasm | OHPKM, options: PkmBuildOptions) {
-    super(arg, options)
-
     if (arg instanceof Pb8LumiWasm) {
+      this.inner = arg
       this.pluginOrigin = LUMI_PLUGIN_ID
     } else {
+      const ohpkmBytes = new Uint8Array(arg.toBytes())
+
+      this.inner = Pb8LumiWasm.fromOhpkmBytes(
+        ohpkmBytes,
+        options.strategy || ConvertStrategies.getDefault()
+      )
+
       if (arg.pluginOrigin === LUMI_PLUGIN_ID) {
         this.pluginOrigin = LUMI_PLUGIN_ID
       }
     }
+  }
+
+  static getFormat(): PkmFormat {
+    return 'PB8LUMI' as const
+  }
+
+  static getBoxSize() {
+    return 344
   }
 
   static fromBytes(buffer: ArrayBuffer, options: PkmFromBytesOptions = {}): PB8LUMI {
@@ -90,6 +102,10 @@ export default class PB8LUMI extends PB8 implements PluginPKMInterface, WasmPkmI
 
   intoOhpkmWasm(): OhpkmWasm {
     return this.inner.toOhpkm()
+  }
+
+  public toBytes() {
+    return this.inner.toBytes().buffer as ArrayBuffer
   }
 
   get encryptionConstant() {
