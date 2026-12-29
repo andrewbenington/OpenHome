@@ -3,9 +3,8 @@ import { PKMInterface } from '@openhome-core/pkm/interfaces'
 import { OhpkmIdentifier } from '@openhome-core/pkm/Lookup'
 import { OHPKM } from '@openhome-core/pkm/OHPKM'
 import { getSaveRef, SAV, SaveIdentifier } from '@openhome-core/save/interfaces'
-import { SAVClass } from '@openhome-core/save/types'
+import { SAVClass, SaveFileParameters } from '@openhome-core/save/types'
 import { buildSaveFile, getPossibleSaveTypes } from '@openhome-core/save/util/load'
-import { PathData } from '@openhome-core/save/util/path'
 import { $R, Errorable, Option, R, Result } from '@openhome-core/util/functional'
 import {
   OPENHOME_BOX_SLOTS,
@@ -35,7 +34,7 @@ export type SavesAndBanksManager = Required<Omit<OpenSavesState, 'error' | 'home
   importMonsToLocation: (mons: PKMInterface[], startingAt: MonLocation) => Promise<OpenSavesState>
 
   addSave(save: SAV): Promise<Result<SAV, OpenSaveError>>
-  buildAndOpenSave: (filePath?: PathData) => Promise<Result<Option<SAV>, OpenSaveError>>
+  buildAndOpenSave: (params?: SaveFileParameters) => Promise<Result<Option<SAV>, OpenSaveError>>
   removeSave(save: SAV): void
   saveBoxNavigateLeft(save: SAV): void
   saveBoxNavigateRight(save: SAV): void
@@ -277,9 +276,9 @@ export function useSaves(): SavesAndBanksManager {
   }
 
   const buildAndOpenSave = async (
-    filePath?: PathData
+    params?: SaveFileParameters
   ): Promise<Result<Option<SAV>, OpenSaveError>> => {
-    if (!filePath) {
+    if (!params) {
       filePickerOpen.current = true
       const result = await backend.pickFile()
       filePickerOpen.current = false
@@ -288,14 +287,14 @@ export function useSaves(): SavesAndBanksManager {
         return R.Err({ type: 'SELECT_FILE', cause: result.error })
       }
       if (!result.data) return R.Ok(undefined)
-      filePath = result.data
+      params = { path: result.data }
     }
 
-    if (allOpenSaves.some((other) => other.filePath.raw === filePath.raw)) {
+    if (allOpenSaves.some((other) => other.filePath.raw === params.path.raw)) {
       return R.Err({ type: 'ALREADY_OPEN' })
     }
 
-    const bytesResult = await backend.loadSaveFile(filePath)
+    const bytesResult = await backend.loadSaveFile(params.path)
     if (R.isErr(bytesResult)) {
       return R.Err({ type: 'READ_FILE', cause: bytesResult.error })
     }
@@ -319,7 +318,7 @@ export function useSaves(): SavesAndBanksManager {
       return R.Ok(undefined)
     }
 
-    const result = buildSaveFile(fileBytes, saveType, { path: filePath })
+    const result = buildSaveFile(fileBytes, saveType, params)
 
     if (R.isErr(result)) {
       return R.Err({

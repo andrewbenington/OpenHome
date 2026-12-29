@@ -352,6 +352,7 @@ export function getSaveRef(save: SAV): SaveRef {
   return {
     filePath: save.filePath,
     game: save.origin,
+    language: save.language ?? null,
     trainerName: save.name ? save.name : null,
     trainerID: save.displayID,
     lastOpened: null,

@@ -1,3 +1,5 @@
+use std::str::FromStr;
+
 use serde::{Deserialize, Serialize};
 
 use strum_macros::Display;
@@ -23,6 +25,7 @@ pub const LANGUAGE_MAX: u8 = Language::SpanishLatinAmerica as u8;
     PartialEq,
     Eq,
     Display,
+    strum::EnumString,
     zerocopy::TryFromBytes,
     zerocopy::Unaligned,
     zerocopy::KnownLayout,
@@ -153,6 +156,11 @@ impl Languages {
     #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = "fromByteOrNoneGcn"))]
     pub fn from_u8_or_none_gcn(value: u8) -> Language {
         Language::try_from_gcn(value).unwrap_or(Language::None)
+    }
+
+    #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = "fromStringOrNone"))]
+    pub fn from_string_or_none(value: &str) -> Option<Language> {
+        Language::from_str(value).ok()
     }
 
     #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = "stringFromByte"))]

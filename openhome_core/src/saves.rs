@@ -1,3 +1,5 @@
+use pkm_rs_types::Language;
+
 use crate::data_controller::{DataController, DataDir};
 use crate::util;
 use crate::{Error, Result};
@@ -167,6 +169,7 @@ fn is_one_of(os_str: &OsStr, possibilities: impl IntoIterator<Item = &'static st
 pub struct SaveRef {
     pub file_path: util::PathData,
     pub game: u32,
+    pub language: Option<String>,
     pub trainer_name: String,
     #[serde(rename = "trainerID")]
     pub trainer_id: String,
@@ -188,6 +191,7 @@ pub enum StringOrU32 {
 pub struct StoredSaveRef {
     pub file_path: util::PathData,
     pub game: Option<StringOrU32>,
+    pub language: Option<Language>,
     pub trainer_name: Option<String>,
     #[serde(rename = "trainerID")]
     pub trainer_id: Option<String>,
@@ -218,6 +222,7 @@ pub fn get_recent_saves(
             SaveRef {
                 file_path: save.file_path,
                 game: game_u32,
+                language: save.language.map(|v| v.to_string()),
                 trainer_name: save.trainer_name.unwrap_or_default(),
                 trainer_id: save.trainer_id.unwrap_or_default(),
                 last_opened: save.last_opened,

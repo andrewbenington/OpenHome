@@ -1,4 +1,6 @@
 import useBackend from '@openhome-core/backend/useBackend'
+import { SAV } from '@openhome-core/save/interfaces'
+import { SaveFileParameters } from '@openhome-core/save/types'
 import { buildUnknownSaveFile } from '@openhome-core/save/util/load'
 import { PathData, splitPath } from '@openhome-core/save/util/path'
 import { R } from '@openhome-core/util/functional'
@@ -17,7 +19,7 @@ import { isLoaded, LoadingSaveSuggestion, SaveSuggestion } from './suggestions'
 import { SaveViewMode } from './util'
 
 interface SaveFileSelectorProps {
-  onOpen: (path: PathData) => Promise<void>
+  onOpen: (params: SaveFileParameters) => Promise<void>
   view: SaveViewMode
   cardSize: number
 }
@@ -96,24 +98,25 @@ export default function SuggestedSaves(props: SaveFileSelectorProps) {
       renderValue: (suggestion) => {
         if (!isLoaded(suggestion)) return <Spinner />
 
-        const save = suggestion.save
-        if (R.isErr(save)) {
+        const saveResult = suggestion.save
+        if (R.isErr(saveResult)) {
           return (
             <button
               className="save-grid-button save-grid-error-button"
-              onClick={() => displayError('Invalid Save', save.error)}
+              onClick={() => displayError('Invalid Save', saveResult.error)}
             >
               <ErrorIcon />
             </button>
           )
         }
+        const save = saveResult.data
 
         return (
           <OhoButton
             className="save-grid-button"
             onClickAsync={async (e) => {
               e.preventDefault()
-              await onOpen(suggestion.filePath)
+              await onOpen(saveParamsFromSave(save))
             }}
             disabled={openSavePaths.has(suggestion.filePath.raw)}
             title={openSavePaths.has(suggestion.filePath.raw) ? 'Save is already open' : undefined}
@@ -204,10 +207,24 @@ export default function SuggestedSaves(props: SaveFileSelectorProps) {
         <SaveSuggestionCard
           key={suggestion.filePath.raw}
           suggestion={suggestion}
-          onOpen={() => onOpen(suggestion.filePath)}
+          onOpen={async () => {
+            if (!isLoaded(suggestion)) return
+            const saveResult = suggestion.save
+            if (R.isOk(saveResult)) {
+              await onOpen(saveParamsFromSave(saveResult.data))
+            }
+          }}
           size={cardSize}
         />
       ))}
     </Flex>
   )
+}
+
+function saveParamsFromSave(save: SAV): SaveFileParameters {
+  return {
+    path: save.filePath,
+    language: save.language,
+    game: save.origin,
+  }
 }

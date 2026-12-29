@@ -1,5 +1,5 @@
 import { PathData } from '@openhome-core/save/util/path'
-import { BinaryGender, Gender, OriginGame, Stats16Le } from '@pkm-rs/pkg'
+import { BinaryGender, Gender, Language, OriginGame, Stats16Le } from '@pkm-rs/pkg'
 
 export type Type =
   | 'Fire'
@@ -27,6 +27,7 @@ export type MarkingValue = boolean | 'blue' | 'red' | 'unset'
 export interface SaveRef extends Partial<JSONObject> {
   filePath: PathData
   game: OriginGame | null
+  language: Language | null
   trainerName: string | null
   trainerID: string | null
   lastOpened: number | null
