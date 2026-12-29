@@ -8,6 +8,7 @@ import {
   Ball,
   BinaryGender,
   ContestStats,
+  ConvertStrategies,
   ConvertStrategy,
   Generation,
   Item,
@@ -182,7 +183,10 @@ export default class PK5 {
       if (OriginGames.generation(other.gameOfOrigin) === Generation.G5) {
         this.personalityValue = other.personalityValue
       } else {
-        this.personalityValue = generatePersonalityValuePreservingAttributes(other)
+        this.personalityValue = generatePersonalityValuePreservingAttributes(
+          other,
+          options.strategy ?? ConvertStrategies.getDefault()
+        )
       }
 
       this.nationalDex = other.nationalDex

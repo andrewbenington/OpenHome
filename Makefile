@@ -48,7 +48,10 @@ ui-test: target/release/OpenHomeUiTesting
 	@./scripts/run-ui-tests.sh
 
 .PHONY: test
-test: ensure-dependencies non-ui-test ui-test
+test: ensure-dependencies non-ui-test
+
+.PHONY: test-with-ui
+test-with-ui: test ui-test
 
 .PHONY: check-rs
 check-rs:

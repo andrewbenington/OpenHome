@@ -73,8 +73,8 @@ export default class PK7 {
     return new PK7(pk7, {})
   }
 
-  intoOhpkmWasm(): OhpkmWasm {
-    return this.inner.toOhpkm()
+  intoOhpkmWasm(convertStrategy: ConvertStrategy): OhpkmWasm {
+    return this.inner.toOhpkm(convertStrategy)
   }
 
   get sanity() {

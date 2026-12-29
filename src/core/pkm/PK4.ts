@@ -8,6 +8,7 @@ import {
   Ball,
   BinaryGender,
   ContestStats,
+  ConvertStrategies,
   ConvertStrategy,
   Gender,
   Item,
@@ -210,39 +211,21 @@ export default class PK4 {
       const other = arg
       const metData = converter.metData(other)
 
-      this.personalityValue = generatePersonalityValuePreservingAttributes(other) ?? 0
+      this.personalityValue = generatePersonalityValuePreservingAttributes(
+        other,
+        options.strategy ?? ConvertStrategies.getDefault()
+      )
       this.nationalDex = other.nationalDex
       this.heldItemIndex = other.heldItemIndex
       this.trainerID = other.trainerID
       this.secretID = other.secretID
       this.exp = other.exp
-      this.trainerFriendship = other.trainerFriendship ?? 0
+      this.trainerFriendship = other.trainerFriendship
       this.ability = other.ability
-      this.markings = types.markingsSixShapesNoColorFromOther(other.markings) ?? {
-        circle: false,
-        triangle: false,
-        square: false,
-        heart: false,
-        star: false,
-        diamond: false,
-      }
+      this.markings = types.markingsSixShapesNoColorFromOther(other.markings)
       this.language = other.language
-      this.evs = other.evs ?? {
-        hp: 0,
-        atk: 0,
-        def: 0,
-        spe: 0,
-        spa: 0,
-        spd: 0,
-      }
-      this.contest = other.contest ?? {
-        cool: 0,
-        beauty: 0,
-        cute: 0,
-        smart: 0,
-        tough: 0,
-        sheen: 0,
-      }
+      this.evs = other.evs
+      this.contest = other.contest
 
       const moveFilter = MoveFilter.fromPkmClass(PK4)
       this.moves = moveFilter.moves(other)
@@ -250,8 +233,8 @@ export default class PK4 {
       this.movePPUps = moveFilter.movePpUps(other)
 
       this.ivs = converter.ivs(other)
-      this.isEgg = other.isEgg ?? false
-      this.isNicknamed = other.isNicknamed ?? false
+      this.isEgg = other.isEgg
+      this.isNicknamed = other.isNicknamed
       this.gender =
         other.gender ?? this.metadata?.genderFromPid(this.personalityValue) ?? Gender.Genderless
       this.formIndex = other.formIndex
@@ -262,14 +245,10 @@ export default class PK4 {
         day: new Date().getDate(),
         year: new Date().getFullYear(),
       }
-      this.metDate = other.metDate ?? {
-        month: new Date().getMonth(),
-        day: new Date().getDate(),
-        year: new Date().getFullYear(),
-      }
+      this.metDate = other.metDate
       this.pokerusByte = other.pokerusByte ?? 0
 
-      if (other.ball && PK4.maxValidBall() >= other.ball) {
+      if (PK4.maxValidBall() >= other.ball) {
         this.ball = other.ball
         if (other.ball <= Ball.Cherish) {
           this.ballDPPt = other.ball
@@ -288,7 +267,7 @@ export default class PK4 {
       this.encounterType = other.encounterType ?? 0
       this.performance = other.performance ?? 0
       this.statusCondition = 0
-      this.currentHP = other.currentHP ?? 0
+      this.currentHP = other.currentHP
 
       if (other.eggLocationIndex) {
         this.eggLocationIndexDP = validDPLocation(other.eggLocationIndex)
@@ -309,11 +288,11 @@ export default class PK4 {
       this.gameOfOrigin = metData.gameOfOrigin
       this.metLevel = other.metLevel
 
-      this.ribbons = filterRibbons(other.ribbons ?? [], [Gen4Ribbons], '') ?? []
+      this.ribbons = filterRibbons(other.ribbons, [Gen4Ribbons], '')
       this.nickname = converter.nickname(other, 10)
       this.trainerName = other.trainerName.slice(0, 7)
       this.trainerGender = other.trainerGender
-      this.isFatefulEncounter = other.isFatefulEncounter ?? false
+      this.isFatefulEncounter = other.isFatefulEncounter
     }
     this.checksum = this.calculateChecksum() // MUST GO AFTER ALL FIELDS ARE INITIALIZED
   }

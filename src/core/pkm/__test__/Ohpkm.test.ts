@@ -9,7 +9,6 @@ import {
   ConvertStrategies,
   ConvertStrategy,
   ExtraFormIndex,
-  getDefaultConvertStrategy,
   HyperTraining,
   Language,
   OriginGame,
@@ -46,7 +45,7 @@ describe('gen 3 conversion to OHPKM V2 and back is lossless', async () => {
     const original = PK3.fromBytes(bytes.buffer)
     original.refreshChecksum()
 
-    const v2 = OHPKM.fromMonUnknownSave(original)
+    const v2 = OHPKM.fromMonUnknownSave(original, ConvertStrategies.getDefault())
     test(`ohpkm v2 genders match - ${file}`, () => {
       assert(original.gender === v2.gender)
     })
@@ -109,7 +108,7 @@ describe('gen 3 conversion to OHPKM V2 and back is lossless', async () => {
   test(`pid bit flipped to avoid making shiny`, () => {
     const bytes = new Uint8Array(fs.readFileSync(pkmTestFilePath('pk3', 'z006 - Salamence.pkm')))
     const original = PK3.fromBytes(bytes.buffer)
-    const v2 = OHPKM.fromMonUnknownSave(original)
+    const v2 = OHPKM.fromMonUnknownSave(original, ConvertStrategies.getDefault())
     const roundTrip = R.assert(PK3.fromOhpkm(v2, ConvertStrategies.getDefault()))
 
     expect(original.personalityValue, 'original PID').toEqual(3861304239)
@@ -126,7 +125,7 @@ describe('nickname is properly truncated in 10-character formats', async () => {
     const feraligatrOhpkm = OHPKM.fromBytes(feraligatrBytes.buffer)
     expect(feraligatrOhpkm.nickname).toEqual('Cap’n Crunch')
 
-    const feraligatrPk2 = R.assert(PK2.fromOhpkm(feraligatrOhpkm, getDefaultConvertStrategy()))
+    const feraligatrPk2 = R.assert(PK2.fromOhpkm(feraligatrOhpkm, ConvertStrategies.getDefault()))
     expect(feraligatrPk2.nickname).toEqual('Cap’n Crun')
   })
 
@@ -136,7 +135,7 @@ describe('nickname is properly truncated in 10-character formats', async () => {
     const feraligatrOhpkm = OHPKM.fromBytes(feraligatrBytes.buffer)
     expect(feraligatrOhpkm.nickname).toEqual('Cap’n Crunch')
 
-    const feraligatrPk3 = R.assert(PK3.fromOhpkm(feraligatrOhpkm, getDefaultConvertStrategy()))
+    const feraligatrPk3 = R.assert(PK3.fromOhpkm(feraligatrOhpkm, ConvertStrategies.getDefault()))
     // the apostrophe doesn't currently have a mapping in gen 3. if one is added and this test
     // starts failing, adjust the nickname below to match the expected gen 3 version of "Cap’n Crun"
     expect(feraligatrPk3.nickname).toEqual('Capn Crunc')
@@ -148,7 +147,7 @@ describe('nickname is properly truncated in 10-character formats', async () => {
     const feraligatrOhpkm = OHPKM.fromBytes(feraligatrBytes.buffer)
     expect(feraligatrOhpkm.nickname).toEqual('Cap’n Crunch')
 
-    const feraligatrPk4 = R.assert(PK4.fromOhpkm(feraligatrOhpkm, getDefaultConvertStrategy()))
+    const feraligatrPk4 = R.assert(PK4.fromOhpkm(feraligatrOhpkm, ConvertStrategies.getDefault()))
     expect(feraligatrPk4.nickname).toEqual('Cap’n Crun')
   })
 
@@ -158,7 +157,7 @@ describe('nickname is properly truncated in 10-character formats', async () => {
     const feraligatrOhpkm = OHPKM.fromBytes(feraligatrBytes.buffer)
     expect(feraligatrOhpkm.nickname).toEqual('Cap’n Crunch')
 
-    const feraligatrPk5 = R.assert(PK5.fromOhpkm(feraligatrOhpkm, getDefaultConvertStrategy()))
+    const feraligatrPk5 = R.assert(PK5.fromOhpkm(feraligatrOhpkm, ConvertStrategies.getDefault()))
     expect(feraligatrPk5.nickname).toEqual('Cap’n Crun')
   })
 })
@@ -170,7 +169,7 @@ describe('OT name is properly truncated in 7-character formats', async () => {
     const feraligatrOhpkm = OHPKM.fromBytes(feraligatrBytes.buffer)
     expect(feraligatrOhpkm.trainerName).toEqual('MechaCthulhu')
 
-    const feraligatrPk2 = R.assert(PK2.fromOhpkm(feraligatrOhpkm, getDefaultConvertStrategy()))
+    const feraligatrPk2 = R.assert(PK2.fromOhpkm(feraligatrOhpkm, ConvertStrategies.getDefault()))
     expect(feraligatrPk2.trainerName).toEqual('MechaCt')
   })
 
@@ -180,7 +179,7 @@ describe('OT name is properly truncated in 7-character formats', async () => {
     const feraligatrOhpkm = OHPKM.fromBytes(feraligatrBytes.buffer)
     expect(feraligatrOhpkm.trainerName).toEqual('MechaCthulhu')
 
-    const feraligatrPk3 = R.assert(PK3.fromOhpkm(feraligatrOhpkm, getDefaultConvertStrategy()))
+    const feraligatrPk3 = R.assert(PK3.fromOhpkm(feraligatrOhpkm, ConvertStrategies.getDefault()))
     expect(feraligatrPk3.trainerName).toEqual('MechaCt')
   })
 
@@ -190,7 +189,7 @@ describe('OT name is properly truncated in 7-character formats', async () => {
     const feraligatrOhpkm = OHPKM.fromBytes(feraligatrBytes.buffer)
     expect(feraligatrOhpkm.trainerName).toEqual('MechaCthulhu')
 
-    const feraligatrPk4 = R.assert(PK4.fromOhpkm(feraligatrOhpkm, getDefaultConvertStrategy()))
+    const feraligatrPk4 = R.assert(PK4.fromOhpkm(feraligatrOhpkm, ConvertStrategies.getDefault()))
     expect(feraligatrPk4.trainerName).toEqual('MechaCt')
   })
 
@@ -200,7 +199,7 @@ describe('OT name is properly truncated in 7-character formats', async () => {
     const feraligatrOhpkm = OHPKM.fromBytes(feraligatrBytes.buffer)
     expect(feraligatrOhpkm.trainerName).toEqual('MechaCthulhu')
 
-    const feraligatrPk5 = R.assert(PK5.fromOhpkm(feraligatrOhpkm, getDefaultConvertStrategy()))
+    const feraligatrPk5 = R.assert(PK5.fromOhpkm(feraligatrOhpkm, ConvertStrategies.getDefault()))
     expect(feraligatrPk5.trainerName).toEqual('MechaCt')
   })
 })
@@ -211,7 +210,7 @@ test(`no extra ribbons are added when serializing/deserializing pk4`, () => {
   const feraligatrOhpkm = OHPKM.fromBytes(feraligatrBytes.buffer)
   expect(feraligatrOhpkm.ribbons).toEqual(['Alola Champion', 'Battle Tree Great'])
 
-  const feraligatrPk4 = R.assert(PK4.fromOhpkm(feraligatrOhpkm, getDefaultConvertStrategy()))
+  const feraligatrPk4 = R.assert(PK4.fromOhpkm(feraligatrOhpkm, ConvertStrategies.getDefault()))
   expect(feraligatrPk4.ribbons).toEqual([])
 
   const feraligatrToFromBytes = PK4.fromBytes(feraligatrPk4.toBytes())
@@ -226,7 +225,7 @@ describe('evolution and form change update ohpkm', async () => {
     const dialgaPa8 = PA8.fromBytes(dialgaBytes.buffer)
     expect(dialgaPa8.nationalDex).toEqual(NationalDex.Dialga)
 
-    const dialgaOhpkm = OHPKM.fromMonUnknownSave(dialgaPa8)
+    const dialgaOhpkm = OHPKM.fromMonUnknownSave(dialgaPa8, ConvertStrategies.getDefault())
 
     expect(dialgaOhpkm.formIndex).toEqual(0)
 
@@ -243,7 +242,7 @@ describe('evolution and form change update ohpkm', async () => {
     expect(mrMimeGalarPk8.nationalDex).toEqual(NationalDex.MrMime)
     expect(mrMimeGalarPk8.formIndex).toEqual(1)
 
-    const mrMimeOhpkm = OHPKM.fromMonUnknownSave(mrMimeGalarPk8)
+    const mrMimeOhpkm = OHPKM.fromMonUnknownSave(mrMimeGalarPk8, ConvertStrategies.getDefault())
 
     expect(mrMimeOhpkm.nationalDex).toEqual(NationalDex.MrMime)
     expect(mrMimeOhpkm.formIndex).toEqual(1)
@@ -284,14 +283,14 @@ describe('plugin form persistence', () => {
     expect(original.nationalDex).toEqual(NationalDex.Gengar)
     expect(original.extraFormIndex).toEqual(ExtraFormIndex.GengarStitched)
 
-    const ohpkm = OHPKM.fromMonUnknownSave(original)
+    const ohpkm = OHPKM.fromMonUnknownSave(original, ConvertStrategies.getDefault())
     expect(ohpkm.pluginOrigin).toEqual('luminescent_platinum')
 
     const lumi = R.assert(PB8LUMI.fromOhpkm(ohpkm, ConvertStrategies.getDefault()))
     expect(lumi.pluginOrigin).toEqual('luminescent_platinum')
     expect(lumi.extraFormIndex).toEqual(ExtraFormIndex.GengarStitched)
 
-    const ohFromLumi = OHPKM.fromMonUnknownSave(lumi)
+    const ohFromLumi = OHPKM.fromMonUnknownSave(lumi, ConvertStrategies.getDefault())
     const roundBytes = ohFromLumi.toBytes()
     const ohAgain = OHPKM.fromBytes(roundBytes)
     expect(ohAgain.pluginOrigin).toEqual('luminescent_platinum')
@@ -373,11 +372,11 @@ describe('move filter', () => {
 describe('OHPKM conversion strategies', () => {
   test('hyper training conversion strategy', () => {
     const PERFECT_IVS_STRATEGY: ConvertStrategy = {
-      ...getDefaultConvertStrategy(),
+      ...ConvertStrategies.getDefault(),
       ivs__maxIfHyperTrained: true,
     }
     const IGNORE_HYPER_TRAINING_STRATEGY: ConvertStrategy = {
-      ...getDefaultConvertStrategy(),
+      ...ConvertStrategies.getDefault(),
       ivs__maxIfHyperTrained: false,
     }
     const ORIGINAL_IVS = { hp: 10, atk: 10, def: 10, spa: 10, spd: 10, spe: 10 }
@@ -420,11 +419,11 @@ describe('OHPKM conversion strategies', () => {
 
   test('nickname capitalization conversion strategy', () => {
     const GAME_DEFAULT_STRATEGY: ConvertStrategy = {
-      ...getDefaultConvertStrategy(),
+      ...ConvertStrategies.getDefault(),
       nickname__capitalization: 'GameDefault',
     }
     const MODERN_STRATEGY: ConvertStrategy = {
-      ...getDefaultConvertStrategy(),
+      ...ConvertStrategies.getDefault(),
       nickname__capitalization: 'Modern',
     }
 
@@ -443,11 +442,11 @@ describe('OHPKM conversion strategies', () => {
   })
 
   const LEGALITY_STRATEGY: ConvertStrategy = {
-    ...getDefaultConvertStrategy(),
+    ...ConvertStrategies.getDefault(),
     metData__originAndLocation: 'MaximizeLegality',
   }
   const LOCATION_MATCH_STRATEGY: ConvertStrategy = {
-    ...getDefaultConvertStrategy(),
+    ...ConvertStrategies.getDefault(),
     metData__originAndLocation: 'UseLocationNameMatch',
   }
 
@@ -646,7 +645,7 @@ describe('OHPKM sync updates SwSh data', () => {
     const slowbroBytes = new Uint8Array(fs.readFileSync(pkmTestFilePath('ohpkm', 'slowbro.ohpkm')))
     const slowbroOhpkm = OHPKM.fromBytes(slowbroBytes.buffer)
 
-    const slowbroPk8 = R.assert(PK8.fromOhpkm(slowbroOhpkm, getDefaultConvertStrategy()))
+    const slowbroPk8 = R.assert(PK8.fromOhpkm(slowbroOhpkm, ConvertStrategies.getDefault()))
     expect(slowbroPk8.dynamaxLevel).toBe(0)
 
     slowbroPk8.dynamaxLevel = 10
@@ -664,7 +663,7 @@ describe('OHPKM sync updates SwSh data', () => {
     const slowbroBytes = new Uint8Array(fs.readFileSync(pkmTestFilePath('ohpkm', 'slowbro.ohpkm')))
     const slowbroOhpkm = OHPKM.fromBytes(slowbroBytes.buffer)
 
-    const slowbroPk8 = R.assert(PK8.fromOhpkm(slowbroOhpkm, getDefaultConvertStrategy()))
+    const slowbroPk8 = R.assert(PK8.fromOhpkm(slowbroOhpkm, ConvertStrategies.getDefault()))
 
     const moveIndexes = [53, 67, 89, 94, 247, 285, 414, 528]
     moveIndexes.forEach((index) => {
@@ -690,7 +689,7 @@ describe('OHPKM sync updates SwSh data', () => {
 
     expect(flapplePk8.handlerFriendship).toBe(50)
 
-    const flappleOhpkm = OHPKM.fromMonInSave(flapplePk8, swordSave)
+    const flappleOhpkm = OHPKM.fromMonInSave(flapplePk8, swordSave, ConvertStrategies.getDefault())
 
     // constructing from mon in save should preserve friendship
     const initialhandlerData = flappleOhpkm.findKnownHandler(

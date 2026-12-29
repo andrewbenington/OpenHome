@@ -54,8 +54,8 @@ export default class PK9Compass extends PK9 implements PluginPKMInterface, WasmP
     return new PK9Compass(pk9, {})
   }
 
-  intoOhpkmWasm(): OhpkmWasm {
-    return CompassPk9Wasm.fromPk9Wasm(this.inner).toOhpkm()
+  intoOhpkmWasm(convertStrategy: ConvertStrategy): OhpkmWasm {
+    return CompassPk9Wasm.fromPk9Wasm(this.inner).toOhpkm(convertStrategy)
   }
 
   public getStats() {

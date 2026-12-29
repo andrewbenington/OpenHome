@@ -443,7 +443,7 @@ impl crate::tests::PkhexJson for Pa9 {
 mod tests {
     use super::Pa9;
     use crate::checksum::Checksum;
-    use crate::convert_strategy::ConvertStrategy;
+    use crate::convert_strategy::{ConvertStrategy, DEFAULT_CONVERT_STRAT};
     use crate::gen9_lza::pa9_buffer::Pa9Buffer;
     use crate::ohpkm::{OhpkmConvert, OhpkmV2};
     use crate::tests::{self, TestResult};
@@ -502,7 +502,7 @@ mod tests {
             tests::pkm_from_file::<Pa9>(&PathBuf::from("pa9").join("emboar-garbage-bytes.pa9"))?;
 
         let mon_recreated = Pa9::from_ohpkm(
-            &OhpkmV2::convert_with_backup(&mon, &bytes)?,
+            &OhpkmV2::convert_with_backup(&mon, &bytes, &DEFAULT_CONVERT_STRAT)?,
             ConvertStrategy::default(),
         )?;
 

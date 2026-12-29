@@ -578,8 +578,8 @@ impl Pk6 {
     }
 
     #[wasm_bindgen(js_name = toOhpkm)]
-    pub fn to_ohpkm(&self) -> Result<OhpkmV2> {
-        OhpkmV2::convert_with_backup(self, &self.to_party_bytes())
+    pub fn to_ohpkm_wasm(&self, convert_strategy: Ts<ConvertStrategy>) -> Result<OhpkmV2> {
+        self.to_ohpkm(&self.to_party_bytes(), &convert_strategy.to_rust()?)
     }
 
     #[wasm_bindgen(js_name = isEmptySlot)]
@@ -671,7 +671,7 @@ mod tests {
     use super::*;
     use std::path::PathBuf;
 
-    use crate::convert_strategy::ConvertStrategy;
+    use crate::convert_strategy::{ConvertStrategy, DEFAULT_CONVERT_STRAT};
     use crate::gen6::pk6_buffer::Pk6Buffer;
     use crate::ohpkm::{OhpkmConvert, OhpkmV2};
 
@@ -739,8 +739,8 @@ mod tests {
         assert_eq!(mon.nickname.bytes()[LEFTOVER_CHAR_POS], LEFTOVER_CHAR);
 
         let mon_recreated = Pk6::from_ohpkm(
-            &OhpkmV2::convert_with_backup(&mon, &bytes)?,
-            ConvertStrategy::default(),
+            &mon.to_ohpkm(&bytes, &DEFAULT_CONVERT_STRAT)?,
+            DEFAULT_CONVERT_STRAT,
         )?;
 
         // leftover 't' should be preserved after conversion to/from OHPKM

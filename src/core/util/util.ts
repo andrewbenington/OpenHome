@@ -4,6 +4,7 @@ import { PKM, PkmClass } from '@openhome-core/pkm/PKM'
 import { Moves } from '@openhome-core/resources'
 import { filterUndefined } from '@openhome-core/util/sort'
 import {
+  ConvertStrategy,
   ExtraFormMetadata,
   extraFormMetadata,
   FormMetadata,
@@ -41,8 +42,11 @@ export function getDisplayID(pokemon: PKM): string {
   return (fullTrainerID % BigInt(1000000)).toString().padStart(6, '0')
 }
 
-export function generatePersonalityValuePreservingAttributes(mon: PKMInterface): number {
-  return OHPKM.fromMonUnknownSave(mon).generatePk3CompatiblePid()
+export function generatePersonalityValuePreservingAttributes(
+  mon: PKMInterface,
+  convertStrategy: ConvertStrategy
+): number {
+  return OHPKM.fromMonUnknownSave(mon, convertStrategy).generatePk3CompatiblePid()
 }
 
 const getMoveMaxPP = (moveIndex: number, format: string, ppUps = 0) => {

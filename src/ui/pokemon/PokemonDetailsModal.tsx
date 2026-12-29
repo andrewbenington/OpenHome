@@ -344,7 +344,7 @@ function getDisplayMon(
   }
 
   if (isOhkmFormat(displayFormat)) {
-    return R.Ok(OHPKM.fromMonUnknownSave(mon))
+    return R.Ok(OHPKM.fromMonUnknownSave(mon, convertStrategy))
   } else if (!(mon instanceof OHPKM)) {
     return R.Err(
       'If mon is not an OHPKM, the display format must either be its current format or OHPKM'
@@ -370,7 +370,7 @@ function getDisplayOhpkm(
     return R.Err(`Invalid filetype: ${PkmClass}`)
   }
 
-  const ohpkm = mon instanceof OHPKM ? mon : OHPKM.fromMonUnknownSave(mon)
+  const ohpkm = mon instanceof OHPKM ? mon : OHPKM.fromMonUnknownSave(mon, convertStrategy)
 
   return $R(PkmClass.fromOhpkm(ohpkm, convertStrategy))
     .mapErr((error) => `Failed to convert OHPKM to ${PkmClass.getFormat()}: ${error}`)

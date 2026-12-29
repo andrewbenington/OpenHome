@@ -66,8 +66,8 @@ export default class PK6 {
     return new PK6(pk6, {})
   }
 
-  intoOhpkmWasm(): OhpkmWasm {
-    return this.inner.toOhpkm()
+  intoOhpkmWasm(convertStrategy: ConvertStrategy): OhpkmWasm {
+    return this.inner.toOhpkm(convertStrategy)
   }
 
   get sanity() {

@@ -173,26 +173,26 @@ impl ConvertStrategy {
             keep_unown_letter: self.preserve_pid_unown_form,
         }
     }
-}
 
-impl Default for ConvertStrategy {
-    fn default() -> Self {
+    pub const fn default_strat() -> Self {
         Self {
             nickname_capitalization: NicknameCapitalization::GameDefault,
             met_data_origin_location: MetDataStrategy::MaximizeLegality,
             max_iv_if_hyper_trained: true,
             preserve_pid_gender: true,
             preserve_pid_shiny: true,
-            preserve_pid_nature: Default::default(),
+            preserve_pid_nature: NatureStrategy::default_strat(),
             preserve_pid_unown_form: true,
         }
     }
 }
 
-#[cfg(feature = "wasm")]
-#[wasm_bindgen(js_name = "getDefaultConvertStrategy")]
-pub fn default_convert_strategy() -> TsResult<ConvertStrategy> {
-    ConvertStrategy::default().try_into_ts()
+pub const DEFAULT_CONVERT_STRAT: ConvertStrategy = ConvertStrategy::default_strat();
+
+impl Default for ConvertStrategy {
+    fn default() -> Self {
+        Self::default_strat()
+    }
 }
 
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
@@ -204,7 +204,7 @@ pub struct ConvertStrategies;
 impl ConvertStrategies {
     #[wasm_bindgen(js_name = "getDefault")]
     pub fn default_strategy() -> TsResult<ConvertStrategy> {
-        default_convert_strategy()
+        ConvertStrategy::default().try_into_ts()
     }
 
     #[wasm_bindgen(js_name = "getCategoryName")]

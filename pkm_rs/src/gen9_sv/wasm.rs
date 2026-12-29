@@ -195,8 +195,8 @@ impl Pk9 {
     }
 
     #[wasm_bindgen(js_name = toOhpkm)]
-    pub fn to_ohpkm(&self) -> Result<OhpkmV2> {
-        OhpkmV2::convert_with_backup(self, &self.to_party_bytes())
+    pub fn to_ohpkm(&self, convert_strategy: Ts<ConvertStrategy>) -> Result<OhpkmV2> {
+        OhpkmV2::convert_with_backup(self, &self.to_party_bytes(), &convert_strategy.to_rust()?)
     }
 
     #[wasm_bindgen(js_name = isEmptySlot)]
@@ -265,7 +265,7 @@ impl CompassPk9 {
     }
 
     #[wasm_bindgen(js_name = toOhpkm)]
-    pub fn to_ohpkm(&self) -> Result<OhpkmV2> {
-        OhpkmV2::convert_with_backup(self, &self.to_party_bytes())
+    pub fn to_ohpkm(&self, convert_strategy: Ts<ConvertStrategy>) -> Result<OhpkmV2> {
+        OhpkmV2::convert_with_backup(self, &self.to_party_bytes(), &convert_strategy.to_rust()?)
     }
 }

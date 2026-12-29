@@ -34,9 +34,10 @@ import {
   AbilityNumber,
   Ball,
   BinaryGender,
+  ConvertStrategies,
+  ConvertStrategy,
   Gender,
   generatePk3CompatiblePid,
-  getDefaultConvertStrategy,
   Item,
   Language,
   Lookup,
@@ -81,7 +82,7 @@ export class OHPKM extends OhpkmWasm implements PKMInterface {
   }
   format = 'OHPKM' as const
 
-  private constructor(arg: Uint8Array | AllPKMFields) {
+  private constructor(arg: Uint8Array | AllPKMFields, convertStrategy: ConvertStrategy) {
     if (arg instanceof Uint8Array) {
       super(arg)
     } else if (arg instanceof OHPKM) {
@@ -191,9 +192,7 @@ export class OHPKM extends OhpkmWasm implements PKMInterface {
               ? (other.dvs.atk << 12) | (other.dvs.def << 8) | (other.dvs.spc << 4) | other.dvs.spe // hp is derived from other dvs, and this needs to fit in a u32
               : other.exp & 0xffffffff
           ),
-          new PkmConverter(other.format, getDefaultConvertStrategy()).pidModificationStrategy(
-            'Odds8192'
-          )
+          new PkmConverter(other.format, convertStrategy).pidModificationStrategy('Odds8192')
         )
       } else {
         this.abilityNum = other.abilityNum ?? 0
@@ -388,18 +387,20 @@ export class OHPKM extends OhpkmWasm implements PKMInterface {
   // static constructors
 
   static fromBytes(buffer: ArrayBufferLike): OHPKM {
-    return new OHPKM(new Uint8Array(buffer))
+    return new OHPKM(new Uint8Array(buffer), ConvertStrategies.getDefault())
   }
 
-  static fromMonInSave(mon: PKMInterface, save: SAV): OHPKM {
-    const ohpkm = OHPKM.fromMonUnknownSave(mon)
+  static fromMonInSave(mon: PKMInterface, save: SAV, convertStrategy: ConvertStrategy): OHPKM {
+    const ohpkm = OHPKM.fromMonUnknownSave(mon, convertStrategy)
     ohpkm.syncWithGameData(mon, save)
 
     return ohpkm
   }
 
-  static fromMonUnknownSave(mon: PKMInterface): OHPKM {
-    const ohpkm = isWasmFormat(mon) ? OHPKM.fromWasmImpl(mon) : new OHPKM(mon)
+  static fromMonUnknownSave(mon: PKMInterface, convertStrategy: ConvertStrategy): OHPKM {
+    const ohpkm = isWasmFormat(mon)
+      ? OHPKM.fromWasmImpl(mon, convertStrategy)
+      : new OHPKM(mon, convertStrategy)
 
     return ohpkm
   }
@@ -409,8 +410,8 @@ export class OHPKM extends OhpkmWasm implements PKMInterface {
     return OHPKM.fromBytes(bytes.buffer)
   }
 
-  private static fromWasmImpl(mon: WasmPkmFormat): OHPKM {
-    return new OHPKM(mon.intoOhpkmWasm().toByteArray())
+  private static fromWasmImpl(mon: WasmPkmFormat, convertStrategy: ConvertStrategy): OHPKM {
+    return new OHPKM(mon.intoOhpkmWasm(convertStrategy).toByteArray(), convertStrategy)
   }
 
   // getters / setters
@@ -631,7 +632,7 @@ export class OHPKM extends OhpkmWasm implements PKMInterface {
   }
 
   public clone() {
-    return new OHPKM(this.toByteArray())
+    return new OHPKM(this.toByteArray(), ConvertStrategies.getDefault())
   }
 
   public updateTrainerData(
@@ -1101,7 +1102,7 @@ export class OHPKM extends OhpkmWasm implements PKMInterface {
   }
 
   generatePk3CompatiblePid(): number {
-    const converter = new PkmConverter('PK3', getDefaultConvertStrategy())
+    const converter = new PkmConverter('PK3', ConvertStrategies.getDefault())
     return converter.personalityValue(this, 'Odds8192')
   }
 }

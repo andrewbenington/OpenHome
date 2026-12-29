@@ -221,15 +221,18 @@ impl OhpkmConvert for Pk3 {
 
 #[cfg(test)]
 mod tests {
-    use crate::{gen3::Pk3, tests, traits::IsShiny};
+    use crate::{
+        convert_strategy::DEFAULT_CONVERT_STRAT, gen3::Pk3, ohpkm::OhpkmConvert, tests,
+        traits::IsShiny,
+    };
     use std::path::PathBuf;
 
     #[test]
     fn xor_gt_8_lt_16_doesnt_make_shiny() -> tests::TestResult<()> {
         let path = PathBuf::from("pk3").join("z006 - Salamence.pkm");
-        let pk3 = tests::pkm_from_file::<Pk3>(&path)?.0;
+        let (pk3, bytes) = tests::pkm_from_file::<Pk3>(&path)?;
 
-        let ohpkm = pk3.to_ohpkm()?;
+        let ohpkm = pk3.to_ohpkm(&bytes, &DEFAULT_CONVERT_STRAT)?;
 
         assert_eq!(pk3.is_shiny(), ohpkm.is_shiny());
 

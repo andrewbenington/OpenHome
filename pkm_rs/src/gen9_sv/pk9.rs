@@ -451,7 +451,7 @@ impl crate::tests::PkhexJson for Pk9 {
 mod tests {
     use super::Pk9;
     use crate::checksum::Checksum;
-    use crate::convert_strategy::ConvertStrategy;
+    use crate::convert_strategy::{ConvertStrategy, DEFAULT_CONVERT_STRAT};
     use crate::gen9_sv::pk9_buffer::Pk9Buffer;
     use crate::ohpkm::{OhpkmConvert, OhpkmV2};
     use crate::tests::{self, TestResult};
@@ -510,7 +510,7 @@ mod tests {
             tests::pkm_from_file::<Pk9>(&PathBuf::from("pk9").join("koraidon-garbage-bytes.pk9"))?;
 
         let mon_recreated = Pk9::from_ohpkm(
-            &OhpkmV2::convert_with_backup(&mon, &bytes)?,
+            &OhpkmV2::convert_with_backup(&mon, &bytes, &DEFAULT_CONVERT_STRAT)?,
             ConvertStrategy::default(),
         )?;
 
@@ -552,12 +552,11 @@ mod tests {
 
     #[test]
     fn ohpkm_preserves_moves() -> TestResult<()> {
-        let mon = tests::pkm_from_file::<Pk9>(
+        let (mon, bytes) = tests::pkm_from_file::<Pk9>(
             &PathBuf::from("pk9").join("0128-01 - Tauros - 3ACEA55CFD17.pk9"),
-        )?
-        .0;
+        )?;
 
-        let ohpkm = OhpkmV2::convert_without_backup(&mon);
+        let ohpkm = OhpkmV2::convert_with_backup(&mon, &bytes, &DEFAULT_CONVERT_STRAT)?;
 
         for (index, (pk9_move, ohpkm_move)) in mon.moves.into_iter().zip(ohpkm.moves()).enumerate()
         {

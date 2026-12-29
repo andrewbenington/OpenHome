@@ -122,7 +122,7 @@ describe('gen 8 save files', () => {
       throw new Error('Expected mon not found')
     }
 
-    const ohpkm = OHPKM.fromMonInSave(mon, swordSave)
+    const ohpkm = OHPKM.fromMonInSave(mon, swordSave, ConvertStrategies.getDefault())
 
     ohpkm.nickname = 'NEW NAME'
     swordSave.setMonAt(1, 3, convertToPk8(ohpkm))
@@ -142,7 +142,7 @@ describe('gen 8 save files', () => {
       throw new Error('Expected mon not found')
     }
 
-    const ohpkm = OHPKM.fromMonInSave(mon, swordSave)
+    const ohpkm = OHPKM.fromMonInSave(mon, swordSave, ConvertStrategies.getDefault())
 
     ohpkm.nickname = 'NEW NAME'
     swordSave.setMonAt(1, 3, convertToPk8(ohpkm))
@@ -179,7 +179,7 @@ describe('gen 8 save files', () => {
     }
     expect(mon.nickname).toBe('Decidueye')
 
-    const ohpkm = OHPKM.fromMonInSave(mon, arceusSave)
+    const ohpkm = OHPKM.fromMonInSave(mon, arceusSave, ConvertStrategies.getDefault())
 
     ohpkm.nickname = 'NEW NAME'
     arceusSave.setMonAt(13, 1, convertToPa8(ohpkm))
@@ -217,6 +217,9 @@ function convertToPa8(mon: PKMInterface) {
   return R.assert(
     mon instanceof OHPKM
       ? PA8.fromOhpkm(mon, ConvertStrategies.getDefault())
-      : PA8.fromOhpkm(OHPKM.fromMonUnknownSave(mon), ConvertStrategies.getDefault())
+      : PA8.fromOhpkm(
+          OHPKM.fromMonUnknownSave(mon, ConvertStrategies.getDefault()),
+          ConvertStrategies.getDefault()
+        )
   )
 }

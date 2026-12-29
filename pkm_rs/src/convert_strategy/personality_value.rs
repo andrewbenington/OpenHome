@@ -19,10 +19,9 @@ use tsify::Tsify;
 use wasm_bindgen::prelude::*;
 
 #[cfg_attr(feature = "wasm", derive(Tsify))]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Serialize, Deserialize, specta::Type)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
 pub enum NatureStrategy {
     KeepOriginalNature,
-    #[default]
     KeepMintNature,
 }
 
@@ -36,6 +35,16 @@ impl NatureStrategy {
 
     fn is_satisfied(&self, pid: u32, fields: &impl WithNature) -> bool {
         NatureIndex::new_from_modulo(pid) == self.relevant_nature(fields)
+    }
+
+    pub const fn default_strat() -> Self {
+        Self::KeepMintNature
+    }
+}
+
+impl Default for NatureStrategy {
+    fn default() -> Self {
+        Self::default_strat()
     }
 }
 

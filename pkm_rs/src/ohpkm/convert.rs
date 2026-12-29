@@ -14,6 +14,7 @@ mod pk8_convert;
 mod pk9_convert;
 
 use crate::convert_strategy::ConvertStrategy;
+use crate::ohpkm::OhpkmV2;
 use crate::ohpkm::data_sections::LearnedMoves;
 use crate::ohpkm::data_sections::LegendsArceusData;
 use crate::ohpkm::data_sections::LegendsZaData;
@@ -60,6 +61,10 @@ pub trait OhpkmConvert: Pkm {
     // when implementing future functions, also update OhpkmV2::convert_without_backup
 
     fn from_ohpkm(ohpkm: &super::OhpkmV2, strategy: ConvertStrategy) -> Result<Self>;
+
+    fn to_ohpkm(&self, bytes: &[u8], strategy: &ConvertStrategy) -> Result<OhpkmV2> {
+        OhpkmV2::convert_with_backup(self, bytes, strategy)
+    }
 
     fn bytes_to_stored(bytes: &[u8]) -> Result<StoredPkmBytes>;
 }
