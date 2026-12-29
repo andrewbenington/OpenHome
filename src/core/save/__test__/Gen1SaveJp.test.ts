@@ -1,5 +1,5 @@
 import { R, range } from '@openhome-core/util/functional'
-import { OriginGame } from '@pkm-rs/pkg'
+import { gen1ChecksumJapan, OriginGame } from '@pkm-rs/pkg'
 import assert, { fail } from 'assert'
 import fs from 'fs'
 import path from 'path'
@@ -8,7 +8,7 @@ import { G2SAV } from '../G2SAV'
 import { G2SAVJP } from '../G2SAVJP'
 import { Gen1IntlSave } from '../Gen1IntlSave'
 import { Gen1JpSave } from '../Gen1JpSave'
-import { getGen1JapanChecksum, isGen1JapanChecksumValid } from '../util/gbJapanChecksums'
+import { isGen1JapanChecksumValid } from '../util/gbJapanChecksums'
 import { buildUnknownSaveFile } from '../util/load'
 import { EMPTY_PATH_DATA, EMPTY_SAVE_PARAMS } from '../util/path'
 import { initializeWasm } from './init'
@@ -41,10 +41,10 @@ test('detected as Japanese Gen 1 save and nothing else', () => {
 
 test('Japanese Gen 1 save checksums match', () => {
   const jpBlueBytes1 = new Uint8Array(fs.readFileSync(saveTestFilePath('jp-blue.sav')))
-  expect(getGen1JapanChecksum(jpBlueBytes1)).toMatchSnapshot('jpBlueBytes1')
+  expect(gen1ChecksumJapan(jpBlueBytes1)).toMatchSnapshot('jpBlueBytes1')
 
   const jpBlueBytes2 = new Uint8Array(fs.readFileSync(saveTestFilePath('blue-jpn.SaveRAM')))
-  expect(getGen1JapanChecksum(jpBlueBytes2)).toMatchSnapshot('jpBlueBytes2')
+  expect(gen1ChecksumJapan(jpBlueBytes2)).toMatchSnapshot('jpBlueBytes2')
 })
 
 test('trainer data decoded correctly', () => {

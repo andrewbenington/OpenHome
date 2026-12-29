@@ -11,6 +11,9 @@ use crate::util;
 
 use pkm_rs_types::{NationalDex, read_u16_be, read_u16_le};
 
+#[cfg(feature = "wasm")]
+use wasm_bindgen::prelude::wasm_bindgen;
+
 #[derive(Debug, Clone)]
 pub struct Gen1SaveBytes {
     inner: Vec<u8>,
@@ -97,6 +100,7 @@ pub fn gen1_checksum(bytes: &[u8]) -> u8 {
     !checksum_u8(bytes)
 }
 
+#[cfg_attr(feature = "wasm", wasm_bindgen(js_name = "gen1ChecksumJapan"))]
 pub fn gen1_jp_checksum(bytes: &[u8]) -> u8 {
     gen1_checksum(&bytes[CHECKSUM_RANGE_START_JP..CHECKSUM_RANGE_END_JP])
 }
