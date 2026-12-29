@@ -33,7 +33,7 @@ export class Gen1IntlSave extends WasmOfficialSave<Pk1CompleteWasm, PK1, Gen1Sav
   updatedBoxSlots: BoxAndSlot[] = []
 
   constructor(bytes: Uint8Array, params: SaveFileParameters) {
-    super(Gen1SaveIntlRust.fromBytes(bytes))
+    super(Gen1SaveIntlRust.fromBytes(bytes, params.game, params.language))
     this.filePath = params.path
     if (params.path.name.toLowerCase().includes('blue')) {
       this.inner.gameOfOrigin = OriginGame.BlueGreen

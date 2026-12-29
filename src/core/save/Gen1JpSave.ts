@@ -37,7 +37,7 @@ export class Gen1JpSave extends WasmOfficialSave<Pk1CompleteWasm, PK1, Gen1SaveJ
   updatedBoxSlots: BoxAndSlot[] = []
 
   constructor(bytes: Uint8Array, params: SaveFileParameters) {
-    super(Gen1SaveJpRust.fromBytes(bytes))
+    super(Gen1SaveJpRust.fromBytes(bytes, params.game))
     this.filePath = params.path
 
     const titled = (titles: string[]) =>

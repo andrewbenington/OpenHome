@@ -20,7 +20,7 @@ import { LogFilter } from '@openhome-ui/pages/logs'
 import { defaultSettings, Settings } from '@openhome-ui/state/appInfo'
 import { OhpkmBatchLookupResults, OhpkmLookupResult } from '@openhome-ui/state/ohpkm'
 import { Pokedex, PokedexEntry } from '@openhome-ui/util/pokedex'
-import { BinaryGender, Language, Languages } from '@pkm-rs/pkg'
+import { BinaryGender } from '@pkm-rs/pkg'
 import { path } from '@tauri-apps/api'
 import { convertFileSrc } from '@tauri-apps/api/core'
 import { Event, listen, UnlistenFn } from '@tauri-apps/api/event'
@@ -68,10 +68,6 @@ function filterUndefinedValues(obj: Partial<Record<string, string>>) {
 const ZERO_UUID = '00000000-0000-0000-0000-000000000000'
 
 type OnDropEvent = Event<{ position: { x: number; y: number }; paths: string[] }>
-
-function parseLanguage(v: string | null): Language | null {
-  return v ? (Languages.fromStringOrNone(v) ?? null) : null
-}
 
 export const TauriBackend: BackendInterface = {
   /* past gen identifier lookups */
@@ -209,15 +205,7 @@ export const TauriBackend: BackendInterface = {
   getRecentSaves: () =>
     Commands.validateRecentSaves().then(
       R.map((entries) => {
-        const saves: Record<string, SaveRef> = Object.fromEntries(
-          entries.map(([key, saveRef]) => [
-            key,
-            {
-              ...saveRef,
-              language: parseLanguage(saveRef.language),
-            },
-          ])
-        )
+        const saves: Record<string, SaveRef> = Object.fromEntries(entries)
         return saves
       })
     ),

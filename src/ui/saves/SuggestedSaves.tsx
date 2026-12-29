@@ -40,7 +40,7 @@ export default function SuggestedSaves(props: SaveFileSelectorProps) {
     [displayError]
   )
 
-  const loadSaveData = useCallback(
+  const tryBuildSaveFile = useCallback(
     async (savePath: PathData) =>
       backend
         .loadSaveFile(savePath)
@@ -63,7 +63,7 @@ export default function SuggestedSaves(props: SaveFileSelectorProps) {
 
           if (allPaths.length > 0) {
             const saveSuggestions: LoadingSaveSuggestion[] = allPaths.map((filePath) => {
-              return { loadingSave: loadSaveData(filePath), filePath }
+              return { loadingSave: tryBuildSaveFile(filePath), filePath }
             })
 
             setSuggestions(saveSuggestions)
@@ -73,7 +73,7 @@ export default function SuggestedSaves(props: SaveFileSelectorProps) {
       ),
       (err) => handleError('Error getting suggested saves', err)
     )
-  }, [backend, error, handleError, loadSaveData, suggestions])
+  }, [backend, error, handleError, tryBuildSaveFile, suggestions])
 
   suggestions?.forEach((suggestion, i) => {
     if (!isLoaded(suggestion)) {

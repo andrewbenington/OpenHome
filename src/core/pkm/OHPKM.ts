@@ -1242,7 +1242,7 @@ function isPrevoOrCurrentSpeciesName(
 
 type UpdatableType = string | number | bigint | object | boolean
 
-type SyncUpdate = {
+export type SyncUpdate = {
   field?: string
   message?: string
   prevValue?: UpdatableType

@@ -1,5 +1,3 @@
-use pkm_rs_types::Language;
-
 use crate::data_controller::{DataController, DataDir};
 use crate::util;
 use crate::{Error, Result};
@@ -169,7 +167,7 @@ fn is_one_of(os_str: &OsStr, possibilities: impl IntoIterator<Item = &'static st
 pub struct SaveRef {
     pub file_path: util::PathData,
     pub game: u32,
-    pub language: Option<String>,
+    pub language: Option<u8>,
     pub trainer_name: String,
     #[serde(rename = "trainerID")]
     pub trainer_id: String,
@@ -191,7 +189,7 @@ pub enum StringOrU32 {
 pub struct StoredSaveRef {
     pub file_path: util::PathData,
     pub game: Option<StringOrU32>,
-    pub language: Option<Language>,
+    pub language: Option<u8>,
     pub trainer_name: Option<String>,
     #[serde(rename = "trainerID")]
     pub trainer_id: Option<String>,
@@ -206,7 +204,7 @@ pub fn get_recent_saves(
 ) -> core::result::Result<Vec<(RawSavePath, SaveRef)>, String> {
     let recent_saves: HashMap<String, StoredSaveRef> = data_controller
         .read_or_create_default_json_file(DataDir::Storage, RECENT_SAVES_FILENAME)
-        .map_err(|e| format!("Error getting settings: {}", e))?;
+        .map_err(|e| format!("Error getting recent saves: {}", e))?;
 
     let paths_and_saves = recent_saves.into_iter().map(|(raw, save)| {
         let path = Path::new(&raw);
@@ -222,7 +220,7 @@ pub fn get_recent_saves(
             SaveRef {
                 file_path: save.file_path,
                 game: game_u32,
-                language: save.language.map(|v| v.to_string()),
+                language: save.language,
                 trainer_name: save.trainer_name.unwrap_or_default(),
                 trainer_id: save.trainer_id.unwrap_or_default(),
                 last_opened: save.last_opened,

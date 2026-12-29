@@ -133,7 +133,7 @@ export class LegendsArceusSave extends Gen8Gen9Save<PA8> {
     return {
       'Save Version': this.getSaveRevision(),
       'Player Character': this.myStatusBlock.getGender() ? 'Akari' : 'Rei',
-      Language: Languages.stringFromByte(this.myStatusBlock.getLanguage()),
+      Language: Languages.displayFromByte(this.myStatusBlock.getLanguage()),
     }
   }
 
