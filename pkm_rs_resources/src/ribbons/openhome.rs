@@ -457,6 +457,13 @@ impl OpenHomeRibbonSet {
         self
     }
 
+    pub fn with_alpha_if(mut self, is_alpha: bool) -> Self {
+        if is_alpha {
+            self.add_ribbon(OpenHomeRibbon::Mod(ModernRibbon::AlphaMark));
+        }
+        self
+    }
+
     pub fn set_modern_ribbons(&mut self, ribbons: Vec<ModernRibbon>) {
         self.modern.set_ribbons(ribbons);
     }
