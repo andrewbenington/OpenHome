@@ -1,6 +1,7 @@
 import { PK7 } from '@openhome-core/pkm'
 import { OHPKM } from '@openhome-core/pkm/OHPKM'
 import { R } from '@openhome-core/util/functional'
+import { EXTRA_SAVE_TYPES, OFFICIAL_SAVE_TYPES } from '@openhome-ui/state/appInfo'
 import { ConvertStrategies } from '@pkm-rs/pkg'
 import { fail } from 'assert'
 import fs, { readFileSync } from 'fs'
@@ -20,6 +21,7 @@ import { HGSSSAV } from '../HGSSSAV'
 import { PtSAV } from '../PtSAV'
 import { G3RRSAV } from '../radicalred/G3RRSAV'
 import { G3UBSAV } from '../unbound/G3UBSAV'
+import { walkFiles } from '../util/__test__/monSupport.test'
 import { buildUnknownSaveFile } from '../util/load'
 import { emptyPathData, PathData } from '../util/path'
 import { initializeWasm } from './init'
@@ -147,4 +149,37 @@ describe('Handler trainers', () => {
   test('gen 5 empty slot bytes are expected', () => {
     expect(Array.from(BWSAV.emptySlotBytes())).toMatchSnapshot()
   })
+})
+
+describe('save data snapshots', async (test) => {
+  for await (const filePath of walkFiles(saveTestFilePath())) {
+    const pathData: PathData = { ...path.parse(filePath), raw: filePath, sep: '/' }
+    if (pathData.name.startsWith('.')) continue
+
+    const bytes = new Uint8Array(await fs.promises.readFile(filePath))
+    const result = buildUnknownSaveFile(pathData, bytes, [
+      ...OFFICIAL_SAVE_TYPES,
+      ...EXTRA_SAVE_TYPES,
+    ])
+
+    test(pathData.name, () => {
+      if (R.isErr(result)) {
+        expect.fail(result.error)
+      }
+
+      const save = result.data
+
+      const saveInfo = {
+        trainerId: save.tid,
+        secretId: save.sid,
+        displayId: save.displayID,
+        trainerName: save.name,
+        game: save.gameNameFull,
+        plugin: save.pluginIdentifier,
+        language: save.language,
+      }
+
+      expect(saveInfo).toMatchSnapshot(`save-file-data-${pathData.name}`)
+    })
+  }
 })

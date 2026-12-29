@@ -53,10 +53,11 @@ impl Item {
     pub const fn is_z_crystal(self) -> bool {
         let index = self.get();
 
-        (index >= (ItemIndex::NormaliumZ as u16) && index <= (ItemIndex::PikaniumZ as u16))
-            || (index >= (ItemIndex::DecidiumZ as u16)
-                && index <= (ItemIndex::PikashuniumZ2 as u16))
-            || (index >= (ItemIndex::SolganiumZ as u16) && index <= (ItemIndex::KommoniumZ2 as u16))
+        (index >= (ItemIndex::NormaliumZHeld as u16) && index <= (ItemIndex::PikaniumZHeld as u16))
+            || (index >= (ItemIndex::DecidiumZHeld as u16)
+                && index <= (ItemIndex::PikashuniumZHeld as u16))
+            || (index >= (ItemIndex::SolganiumZHeld as u16)
+                && index <= (ItemIndex::KommoniumZKey as u16))
     }
 
     pub const fn is_mail(self) -> bool {
@@ -422,17 +423,17 @@ pub enum ItemIndex {
 
     EonFlute = 775,
 
-    NormaliumZ = 776,
-    PikaniumZ = 794,
-    DecidiumZ = 798,
-    PikashuniumZ2 = 836,
+    NormaliumZHeld = 776,
+    PikaniumZHeld = 794,
+    DecidiumZHeld = 798,
+    PikashuniumZHeld = 836,
 
     FairyMemory = 920,
 
-    SolganiumZ = 921,
-    UltranecroziumZ1 = 923,
-    UltranecroziumZ2 = 929,
-    KommoniumZ2 = 932,
+    SolganiumZHeld = 921,
+    UltranecroziumZHeld = 923,
+    UltranecroziumZKey = 929,
+    KommoniumZKey = 932,
 
     RotoCatch = 959,
 

@@ -5,7 +5,7 @@ mod groups;
 #[cfg(feature = "wasm")]
 mod lza_items;
 #[cfg(feature = "wasm")]
-mod merge_dedup;
+pub mod merge_dedup;
 #[cfg(feature = "wasm")]
 mod oh_items;
 #[cfg(feature = "wasm")]
@@ -13,6 +13,10 @@ mod sv_items;
 #[cfg(feature = "wasm")]
 mod swsh_items;
 
+#[cfg(feature = "wasm")]
+pub use availability::Availability as ItemAvailability;
+#[cfg(feature = "wasm")]
+pub use category::OpenhomeItemCategory;
 #[cfg(feature = "wasm")]
 pub use lza_items::LzaItemStorage;
 #[cfg(feature = "wasm")]
@@ -41,4 +45,12 @@ impl ItemDataTs {
             is_favorite: false,
         }
     }
+}
+
+#[derive(Debug, Clone, Copy, thiserror::Error)]
+pub enum ItemUpdateError {
+    #[error("No pouch found for item")]
+    PouchNotFound,
+    #[error("The item is not yet in the pouch, and the pouch is full")]
+    PouchFull,
 }

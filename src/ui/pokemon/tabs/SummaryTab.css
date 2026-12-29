@@ -82,16 +82,16 @@
 
 .game-container {
   position: relative;
-  width: 100px;
-  height: 60px;
+  width: 10rem;
+  height: 5rem;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .game-image {
-  width: 100px;
-  height: 60px;
+  width: 10rem;
+  height: 5rem;
   object-fit: contain;
   position: absolute;
   left: 0;

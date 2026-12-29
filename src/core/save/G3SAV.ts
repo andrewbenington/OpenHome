@@ -34,6 +34,7 @@ export const GEN3_SIGNATURE = 0x08012025
 
 const BOX_SLOTS = 30
 const BOX_COUNT = 14
+const SECTOR_COUNT = 14
 const PK3_SIZE_BYTES = 80
 const PC_OFFSET = 4
 const BOX_NAME_OFFSET = 0x8344
@@ -53,7 +54,8 @@ export class G3Sector {
   saveIndex: number
 
   constructor(bytes: Uint8Array, index: number) {
-    this.data = bytes.slice(index * 0x1000, index * 0x1000 + 3968)
+    const offset = index * 0x1000
+    this.data = bytes.slice(offset, offset + 3968)
     this.sectionID = bytesToUint16LittleEndian(bytes, index * 0x1000 + 0xff4)
     this.checksum = bytesToUint16LittleEndian(bytes, index * 0x1000 + 0xff6)
     this.signature = bytesToUint32LittleEndian(bytes, index * 0x1000 + 0xff8)
@@ -62,7 +64,7 @@ export class G3Sector {
 
   writeToBuffer(bytes: Uint8Array, thisIndex: number, firstIndex: number) {
     this.refreshChecksum()
-    const index = (thisIndex + 14 - firstIndex) % 14
+    const index = (thisIndex + SECTOR_COUNT - firstIndex) % SECTOR_COUNT
 
     bytes.set(this.data, index * 0x1000)
     bytes.set(uint16ToBytesLittleEndian(this.sectionID), index * 0x1000 + 0xff4)
@@ -125,8 +127,12 @@ export class G3SaveBackup {
     this.bytes = bytes
     this.saveIndex = bytesToUint32LittleEndian(bytes, 0xffc)
     this.sectors = []
-    for (let i = 0; i < BOX_COUNT; i++) {
-      this.sectors.push(new G3Sector(bytes, i))
+    for (let i = 0; i < SECTOR_COUNT; i++) {
+      const sector = new G3Sector(bytes, i)
+      if (sector.sectionID >= SECTOR_COUNT) {
+        throw Error('INVALID SECTOR ID')
+      }
+      this.sectors.push(sector)
       this.firstSectorIndex = this.sectors[0].sectionID
     }
 
@@ -185,11 +191,12 @@ export class G3SaveBackup {
   }
 
   static buildIfInitialized(bytes: Uint8Array): Option<G3SaveBackup> {
-    if (new DataView(bytes.buffer).getUint32(0) === 0xffffffff) {
+    try {
+      return new G3SaveBackup(bytes)
+    } catch {
+      // handles saves with uninitialized backup (only saved once)
       return undefined
     }
-
-    return new G3SaveBackup(bytes)
   }
 
   get securityKey() {
@@ -429,6 +436,8 @@ export class G3SAV extends OfficialSAV<PK3> {
       ).getUint32(0xf20, true),
       // rivalName: gen3StringToUTF(this.primarySave.sectors[3].data, 0x0bcc, 8),
       gameCode: this.primarySave.gameCode,
+      'Primary Save Index': this.primarySave.saveIndex,
+      'Backup Save Index': this.backupSave?.saveIndex,
     }
   }
 

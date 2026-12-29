@@ -8,6 +8,11 @@ import { Item, LoadingItem, Separator, Submenu } from '@openhome-ui/components/c
 import { DebugDataDisplay } from '@openhome-ui/components/DebugDataDisplay'
 import DebugOnly from '@openhome-ui/components/DebugOnly'
 import PromptDialog from '@openhome-ui/components/dialog/PromptDialog'
+import MiniButton from '@openhome-ui/components/MiniButton'
+import SearchFields from '@openhome-ui/components/search/SearchFields'
+import PokemonSearchModal from '@openhome-ui/components/search/SearchModal'
+import ToggleButton from '@openhome-ui/components/ToggleButton'
+import { useDisplayError, useTitledErrorDisplay } from '@openhome-ui/hooks/displayError'
 import {
   AddIcon,
   DevIcon,
@@ -16,12 +21,7 @@ import {
   MoveIcon,
   RemoveIcon,
   SelectIcon,
-} from '@openhome-ui/components/Icons'
-import MiniButton from '@openhome-ui/components/MiniButton'
-import SearchFields from '@openhome-ui/components/search/SearchFields'
-import PokemonSearchModal from '@openhome-ui/components/search/SearchModal'
-import ToggleButton from '@openhome-ui/components/ToggleButton'
-import { useDisplayError, useTitledErrorDisplay } from '@openhome-ui/hooks/displayError'
+} from '@openhome-ui/icons/Icons'
 import PokemonDetailsModal from '@openhome-ui/pokemon/PokemonDetailsModal'
 import {
   useDragSourceSupportsMon,

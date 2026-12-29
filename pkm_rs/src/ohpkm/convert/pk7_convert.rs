@@ -167,11 +167,7 @@ impl OhpkmConvert for Pk7 {
             met_date: ohpkm.met_date(),
             egg_location_index: ohpkm.egg_location_index().unwrap_or(0),
             met_location_index: met_data.location_index,
-            ball: if ohpkm.ball() <= Ball::Beast {
-                ohpkm.ball()
-            } else {
-                Ball::Poke
-            },
+            ball: ohpkm.ball().poke_if_newer_than(Ball::Beast),
             met_level: ohpkm.met_level(),
             trainer_gender: ohpkm.trainer_gender(),
             hyper_training: ohpkm.hyper_training(),

@@ -2,7 +2,7 @@ import { Callout } from '@radix-ui/themes'
 import type { Responsive } from '@radix-ui/themes/props'
 import type { CSSProperties, ReactNode } from 'react'
 import type { IconType } from 'react-icons'
-import { ErrorIcon, InfoIcon, SuccessIcon } from './Icons'
+import { ErrorIcon, InfoIcon, SuccessIcon } from '../icons/Icons'
 
 type RibbonType = 'info' | 'success' | 'warning' | 'error'
 

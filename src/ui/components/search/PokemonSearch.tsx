@@ -1,6 +1,6 @@
 import { OhpkmRowData, useOhpkmColumns } from '@openhome-ui/ohpkmGrid'
 import { Callout } from '@radix-ui/themes'
-import { ErrorIcon } from '../Icons'
+import { ErrorIcon } from '../../icons/Icons'
 import SearchFieldsForm from './SearchFields'
 import SortableSearch from './SortableSearch'
 import { PokemonSearchController } from './usePokemonSearch'

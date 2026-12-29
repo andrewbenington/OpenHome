@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import { ClearIcon, DropdownArrowIcon } from '../Icons'
+import { ClearIcon, DropdownArrowIcon } from '../../icons/Icons'
 import { filterOptions } from './filter'
 import './style.css'
 import { useTypeahead } from './useTypeahead'

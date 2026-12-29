@@ -24,7 +24,7 @@ import {
   OpenHomeCtxMenu,
   Submenu,
 } from '@openhome-ui/components/context-menu'
-import { RemoveIcon } from '@openhome-ui/components/Icons'
+import { RemoveIcon } from '@openhome-ui/icons/Icons'
 import { MonLocation } from '@openhome-ui/state/saves'
 import { cssClass, CssRemSize } from '@openhome-ui/util/style'
 import { Button, Flex, Grid } from '@radix-ui/themes'

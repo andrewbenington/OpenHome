@@ -1,8 +1,8 @@
 import { Errorable } from '@openhome-core/util/functional'
 import { Callout } from '@radix-ui/themes'
 import { Context, ReactNode, useMemo } from 'react'
-import { ErrorIcon } from '../../components/Icons'
 import LoadingIndicator from '../../components/LoadingIndicator'
+import { ErrorIcon } from '../../icons/Icons'
 import { RustStateManager } from './useSyncedState'
 
 export type SyncedStateProviderProps<State, Action> = {

@@ -6,7 +6,7 @@ import { useMemo } from 'react'
 import { ItemTransferSource, OpenHomeItemTransfer } from './types'
 
 export function useOpenHomeItemTransfer(): ItemTransferSource {
-  const { itemCounts, addItem, removeItem } = useItemBag()
+  const { itemCounts, addItem, removeItem, setItemCount } = useItemBag()
   const itemData = useMemo(() => {
     const counts = new Map(
       Object.entries(itemCounts).map(([indexStr, count]) => [parseInt(indexStr), count] as const)
@@ -32,6 +32,7 @@ export function useOpenHomeItemTransfer(): ItemTransferSource {
     sourceType: 'OpenHome',
     addItems: addItem,
     removeItems: removeItem,
+    setItemCount,
   }
 }
 // type ItemTransferSave = SAV & Required<Pick<SAV, 'getItemInventory' | 'updateItemData'>>
@@ -66,11 +67,27 @@ export function useSaveItemTransfer(save: SAV): Option<ItemTransferSource> {
     }
   }
 
+  function setItemCount(index: number, newCount: number) {
+    const existing = getItemInventory().find((item) => item.index === index)
+    if (existing) {
+      updateItemData({ ...existing, count: newCount > 0 ? newCount : 0 })
+    } else if (newCount > 0) {
+      updateItemData({
+        index,
+        count: newCount,
+        isNew: true,
+        isObtained: true,
+        isFavorite: false,
+      })
+    }
+  }
+
   return {
     getItemData: getItemInventory,
     database: save.getItemDatabase(),
     sourceType: save.origin,
     addItems,
     removeItems,
+    setItemCount,
   }
 }

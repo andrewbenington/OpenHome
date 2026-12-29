@@ -1,4 +1,4 @@
-import { FavoriteIcon, RegisteredIcon } from '@openhome-ui/components/Icons'
+import { FavoriteIcon, RegisteredIcon } from '@openhome-ui/icons/Icons'
 import { cssClass } from '@openhome-ui/util/style'
 import { Item, OpenhomeItemCategory, OpenhomeItemStorage } from '@pkm-rs/pkg'
 import { Grid } from '@radix-ui/themes'

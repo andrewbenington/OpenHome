@@ -97,7 +97,11 @@ export function useItemBag() {
     dispatch({ type: 'remove_item', payload: { index, qty: quantity } })
   }
 
-  return { ...state, addItem, removeItem, refetchStoredBag, loading }
+  function setItemCount(index: number, quantity: number) {
+    dispatch({ type: 'set_item_count', payload: { index, qty: quantity } })
+  }
+
+  return { ...state, addItem, removeItem, setItemCount, refetchStoredBag, loading }
 }
 
 export type ItemBagController = ReturnType<typeof useItemBag>

@@ -2,7 +2,7 @@ import { Option } from '@openhome-core/util/functional'
 import { RadixColor } from '@openhome-ui/util/color'
 import { Button, Tooltip, type ButtonProps } from '@radix-ui/themes'
 import { MouseEvent, MouseEventHandler, useMemo, useState } from 'react'
-import { AddIcon, RemoveIcon } from './Icons'
+import { AddIcon, RemoveIcon } from '../icons/Icons'
 
 export type OhoButtonType =
   | 'destructive'

@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, ArrowRightIcon } from '@openhome-ui/components/Icons'
+import { ArrowLeftIcon, ArrowRightIcon } from '@openhome-ui/icons/Icons'
 import { classNames } from '@openhome-ui/util/style'
 import { Button, ButtonProps } from '@radix-ui/themes'
 import { useCallback, useEffect, useRef, useState } from 'react'

@@ -7,7 +7,7 @@ import { getDetailsOfficialSave, getDetailsPluginSave } from '@openhome-ui/saves
 import { OPENHOME_COLOR } from '@openhome-ui/util/color'
 import { Item, Pokerus } from '@pkm-rs/pkg'
 import { memo } from 'react'
-import { HyperTrainIcon } from '../Icons'
+import { HyperTrainIcon } from '../../icons/Icons'
 import { BaseBadge, BaseBadgeProps } from './BaseBadge'
 import { ImageBadge } from './ImageBadge'
 

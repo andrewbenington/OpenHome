@@ -1,5 +1,5 @@
-import { EditIcon } from '@openhome-ui/components/Icons'
 import ToggleButton from '@openhome-ui/components/ToggleButton'
+import { EditIcon } from '@openhome-ui/icons/Icons'
 import { Button, Card, DataList, DropdownMenu, Flex, Heading, TextField } from '@radix-ui/themes'
 import { useState } from 'react'
 import { bankNameOrDefault, useBanksAndBoxes } from '../state-zustand/banks-and-boxes/store'

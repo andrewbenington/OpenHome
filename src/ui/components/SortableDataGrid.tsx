@@ -32,8 +32,8 @@ import {
   type SortColumn,
 } from 'react-data-grid'
 import 'react-data-grid/lib/styles.css'
+import { DropdownArrowIcon, FilterIcon } from '../icons/Icons'
 import { Checkbox, Item, Label, OpenHomeCtxMenu, Separator, Submenu } from './context-menu'
-import { DropdownArrowIcon, FilterIcon } from './Icons'
 import './style.css'
 
 const dataGridProps = {
