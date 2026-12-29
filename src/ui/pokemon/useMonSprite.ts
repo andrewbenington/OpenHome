@@ -39,10 +39,7 @@ export type GetMonSpriteResult =
   | { type: 'default'; path: string }
   | ({ type: 'plugin' } & PluginSpriteResult)
 
-export function getMonSprite(
-  mon: MonSpriteData,
-  enabledPlugins: OpenHomePlugin[]
-): GetMonSpriteResult {
+function getMonSprite(mon: MonSpriteData, enabledPlugins: OpenHomePlugin[]): GetMonSpriteResult {
   if (isMegaStone(mon.heldItemIndex)) {
     const megaForStone = FullMetadataLookup(mon)?.megaEvolutions.find(
       (mega) => mega.requiredItemId === mon.heldItemIndex

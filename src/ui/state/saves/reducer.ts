@@ -40,10 +40,6 @@ export type MonLocation = SaveMonLocation | HomeMonLocation
 export const EMPTY_SLOT = Symbol('EmptySlot')
 export type EmptySlot = typeof EMPTY_SLOT
 
-export function isNotEmpty<T>(v: symbol | T): v is Exclude<T, symbol> {
-  return v !== EMPTY_SLOT
-}
-
 export type PendingSaveMonLocation = SaveMonLocation & {
   mon: OhpkmIdentifier | PKMInterface | EmptySlot
 }
@@ -65,11 +61,11 @@ export function locationsEq(first: MonLocation, second: MonLocation): boolean {
   return false
 }
 
-export function homeLocationsEq(first: HomeMonLocation, second: HomeMonLocation): boolean {
+function homeLocationsEq(first: HomeMonLocation, second: HomeMonLocation): boolean {
   return first.bank === second.bank && first.box === second.box && first.boxSlot === second.boxSlot
 }
 
-export function saveLocationsEq(first: SaveMonLocation, second: SaveMonLocation): boolean {
+function saveLocationsEq(first: SaveMonLocation, second: SaveMonLocation): boolean {
   return (
     first.saveIdentifier === second.saveIdentifier &&
     first.box === second.box &&

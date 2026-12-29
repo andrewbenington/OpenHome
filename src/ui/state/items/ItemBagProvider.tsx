@@ -64,7 +64,7 @@ function LoadedLocalStateProvider(props: LoadedBagProviderProps) {
 
 const initialBagState: ItemBagState = { itemCounts: {}, modified: false }
 
-export const LoadedLocalStateContext = createContext<LoadedLocalStateController>({
+const LoadedLocalStateContext = createContext<LoadedLocalStateController>({
   state: initialBagState,
   dispatch: () => {},
 })

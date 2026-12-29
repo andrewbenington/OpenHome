@@ -4,7 +4,6 @@ import {
   BlockData,
   blockDataType,
   BlockType,
-  BoolType,
   decryptBlocks,
   encryptBlocks,
   hashIsValid,
@@ -40,7 +39,7 @@ export function blockIsType<T extends BlockType>(
   return blockDataIsType(block.data, checkedType)
 }
 
-export function blockDataIsType<T extends BlockType>(
+function blockDataIsType<T extends BlockType>(
   blockData: BlockData,
   checkedType: T
 ): blockData is BlockDataFor<T> {
@@ -59,19 +58,6 @@ export function blockDataIsType<T extends BlockType>(
     )
   }
 }
-
-// Returns inner key of the NumericBlock union: { UInt8: number } -> "UInt8"
-type NumericTypeOf<V> = V extends unknown ? Extract<keyof V, NumericType> : never
-
-export type BlockTypeOf<D extends BlockData> = D extends { Bool: infer B extends BoolType }
-  ? { Scalar: { Bool: B } }
-  : D extends { Object: unknown }
-    ? 'Object'
-    : D extends { Array: unknown }
-      ? 'Array'
-      : D extends { Value: infer V extends NumericBlock }
-        ? { Scalar: { Numeric: NumericTypeOf<V> } }
-        : never
 
 type NumericBlockFor<N extends NumericType> = Extract<NumericBlock, Record<N, unknown>>
 
