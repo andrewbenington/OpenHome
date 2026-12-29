@@ -57,7 +57,7 @@ impl OhpkmConvert for Pa9 {
             sociability: Default::default(),
             height_scalar: self.height_scalar,
             weight_scalar: self.weight_scalar,
-            ribbons: OpenHomeRibbonSet::from_modern(self.ribbons),
+            ribbons: OpenHomeRibbonSet::from_modern(self.ribbons).with_alpha_if(self.is_alpha),
             moves: self
                 .moves
                 .to_pp_adjusted(MetadataSource::LegendsZa, ohpkm::MOVE_METADATA_SOURCE),
