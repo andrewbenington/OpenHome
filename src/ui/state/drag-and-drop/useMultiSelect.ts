@@ -125,7 +125,7 @@ export type LocationSelectState = 'unselected' | 'selected-nonanchor' | 'selecte
 
 export type MultiSelectController = ReturnType<typeof useMultiSelect>
 
-export function defaultMultiSelectState(): MultiSelectState {
+function defaultMultiSelectState(): MultiSelectState {
   return {
     multiSelectEnabled: false,
     selectedLocations: [],

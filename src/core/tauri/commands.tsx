@@ -5,7 +5,6 @@ import { invoke, InvokeArgs, InvokeOptions } from '@tauri-apps/api/core'
 import { commands as SpectaCommands } from './spectaCommands'
 
 type StringToBytes = Record<string, Uint8Array>
-export type StringToB64 = Record<string, string>
 
 function invokeAndCatch<C extends OhCommand>(
   cmd: C,
