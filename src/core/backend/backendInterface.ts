@@ -36,11 +36,6 @@ type UpdateFeatures = {
   feature_messages: string[]
 }
 
-export type ImageResponse = {
-  base64: string
-  extension: string
-}
-
 export type LogEntry = {
   timestamp: Dayjs
   level: string

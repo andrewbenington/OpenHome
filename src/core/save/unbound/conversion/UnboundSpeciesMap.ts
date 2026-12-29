@@ -7,7 +7,7 @@ import {
   toGen3CRFUPokemonIndex,
 } from '../../cfru/conversion/util'
 
-export const UnboundToNationalDexMap: Record<string, CfruSpeciesAndForm | null> = {
+const UnboundToNationalDexMap: Record<string, CfruSpeciesAndForm | null> = {
   '0': { nationalDex: 0, formIndex: 0 },
   '1': { nationalDex: 1, formIndex: 0 }, // Bulbasaur
   '2': { nationalDex: 2, formIndex: 0 }, // Ivysaur
@@ -1304,8 +1304,8 @@ export const UnboundToNationalDexMap: Record<string, CfruSpeciesAndForm | null> 
   '1293': null, // SPECIES_URSHIFU_RAPID_GIGA (not found)
 }
 
-export const NationalDexToUnboundMap = makeNationalDexToGameMap(UnboundToNationalDexMap)
-export const ExtraFormToUnboundMap = makeExtraFormToGameMap(UnboundToNationalDexMap)
+const NationalDexToUnboundMap = makeNationalDexToGameMap(UnboundToNationalDexMap)
+const ExtraFormToUnboundMap = makeExtraFormToGameMap(UnboundToNationalDexMap)
 
 export function toUnboundPokemonIndex(
   nationalDex: number,

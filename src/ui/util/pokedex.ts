@@ -19,7 +19,7 @@ export type PokedexLevel = SpectaGenerated.PokedexLevel
 export type Pokedex = SpectaGenerated.Pokedex
 export type PokedexUpdate = SpectaGenerated.PokedexUpdate
 
-export function isOriginGameStr(v: string): v is OriginGameStr {
+function isOriginGameStr(v: string): v is OriginGameStr {
   return OriginGames.isOriginGameString(v)
 }
 
