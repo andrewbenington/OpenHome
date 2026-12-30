@@ -574,6 +574,6 @@ export default class PB8 implements WasmPkmInterface {
   }
 
   static maxValidBall() {
-    return 27
+    return Ball.Origin // BDSP handles displaying a Strange Ball if a Hisui ball is present. Because of this, the official Home preserves the ball for these games
   }
 }

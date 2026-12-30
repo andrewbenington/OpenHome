@@ -57,7 +57,7 @@ impl OhpkmConvert for Pa9 {
             sociability: Default::default(),
             height_scalar: self.height_scalar,
             weight_scalar: self.weight_scalar,
-            ribbons: OpenHomeRibbonSet::from_modern(self.ribbons),
+            ribbons: OpenHomeRibbonSet::from_modern(self.ribbons).with_alpha_if(self.is_alpha),
             moves: self
                 .moves
                 .to_pp_adjusted(MetadataSource::LegendsZa, ohpkm::MOVE_METADATA_SOURCE),
@@ -196,7 +196,7 @@ impl OhpkmConvert for Pa9 {
             obedience_level: ohpkm.obedience_level(),
             egg_location_index: ohpkm.egg_location_index().unwrap_or(0),
             met_location_index: met_data.location_index,
-            ball: ohpkm.ball().strange_if_newer_than(Ball::Strange),
+            ball: ohpkm.ball().strange_if_newer_than(Ball::Origin), // Scarlet/Violet handles displaying a Strange Ball if a Hisui ball is present. Because of this, the official Home preserves the ball for these games
             met_level: ohpkm.met_level(),
             trainer_gender: ohpkm.trainer_gender(),
             tm_flags_base_game: ohpkm.tm_flags_lza_base().unwrap_or_default(),

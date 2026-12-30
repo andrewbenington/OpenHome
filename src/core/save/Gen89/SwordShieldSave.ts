@@ -25,8 +25,6 @@ import { SwishCrypto } from '../encryption/SwishCrypto/SwishCrypto'
 import { BoxAndSlot, WasmOfficialSave } from '../interfaces'
 import { PathData } from '../util/path'
 
-export type SWSH_SAVE_REVISION = 'Base Game' | 'Isle Of Armor' | 'Crown Tundra'
-
 export class SwordShieldSave extends WasmOfficialSave<Pk8Wasm, PK8, SwordShieldSaveRust> {
   WASM_SAVE_CLASS = SwordShieldSaveRust
 
