@@ -21,7 +21,6 @@ import {
   OriginGame,
   OriginGames,
   Pb8LumiWasm,
-  Pb8Wasm,
   PkmFormat,
   PokeDate,
   Pokerus,
@@ -90,7 +89,7 @@ export default class PB8LUMI implements PluginPKMInterface, WasmPkmInterface {
     return R.tryFrom(() => new PB8LUMI(ohpkm, { strategy }))
   }
 
-  static fromWasm(pb8: Pb8Wasm): PB8LUMI {
+  static fromWasm(pb8: Pb8LumiWasm): PB8LUMI {
     return new PB8LUMI(pb8, {})
   }
 
