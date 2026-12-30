@@ -1,20 +1,14 @@
-import { toBase64 } from '@openhome-core/util'
-import { Errorable, Option } from '@openhome-core/util/functional'
-import { utf16BytesToString } from '@openhome-core/util/stringConversion'
+import { Errorable } from '@openhome-core/util/functional'
 import {
   BdspSaveRust,
-  BinaryGender,
   ConvertStrategy,
   ExtraFormIndex,
-  Language,
   luminescentSupportsExtraForm,
   LumiPlatSaveRust,
   OriginGame,
   Pb8LumiWasm,
-  Pb8Wasm,
 } from '@pkm-rs/pkg'
 import { OHPKM } from '../../pkm/OHPKM'
-import { md5Digest } from '../encryption/Encryption'
 import { BoxAndSlot, SlotMetadata, WasmPluginSave } from '../interfaces'
 import {
   isRestricted,
@@ -118,7 +112,7 @@ export class G8LumiSAV extends WasmPluginSave<Pb8LumiWasm, PB8LUMI, LumiPlatSave
     return Pb8LumiWasm.isEmptySlot(new Uint8Array(bytes))
   }
 
-  monFromWasm(wasmMon: Pb8Wasm): PB8LUMI {
+  monFromWasm(wasmMon: Pb8LumiWasm): PB8LUMI {
     return PB8LUMI.fromWasm(wasmMon)
   }
 
@@ -131,7 +125,7 @@ export class G8LumiSAV extends WasmPluginSave<Pb8LumiWasm, PB8LUMI, LumiPlatSave
   }
 
   getDisplayData() {
-    return { ... this.inner.getDisplayData(), }
+    return { ...this.inner.getDisplayData() }
   }
 
   getSlotMetadata?: ((boxNum: number, boxSlot: number) => SlotMetadata) | undefined

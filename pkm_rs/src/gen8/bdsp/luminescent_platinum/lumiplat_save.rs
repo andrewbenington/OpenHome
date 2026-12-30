@@ -1,11 +1,11 @@
 use crate::checksum::RefreshChecksum;
 use crate::gen8::BoxName;
-use crate::gen8::bdsp::Pb8;
 use crate::gen8::bdsp::bdsp_save_blocks::BdspBlockType as BlockType;
 use crate::gen8::bdsp::bdsp_save_blocks::{Config, MyStatus, ZerocopyBlock};
 use crate::gen8::bdsp::{
     BOX_COLS, BOX_NAME_LENGTH, BOX_ROWS, BOX_SLOTS, BoxIndex, BoxSlot, MAX_BOX_COUNT,
 };
+use crate::gen8::bdsp::{Pb8Lumi};
 use crate::gen8::pk8_pb8_buffer::Pk8Pb8Buffer;
 use crate::log;
 use crate::result::{Error, Result, StdResult};
@@ -101,7 +101,9 @@ impl LumiPlatSave {
 
     pub fn box_mon_count(&self, box_index: BoxIndex) -> usize {
         BoxSlot::all()
-            .filter(|&box_slot| !Pb8::is_empty_slot(&self.get_mon_bytes_raw(box_index, box_slot)))
+            .filter(|&box_slot| {
+                !Pb8Lumi::is_empty_slot(&self.get_mon_bytes_raw(box_index, box_slot))
+            })
             .count()
     }
 
@@ -113,13 +115,13 @@ impl LumiPlatSave {
 
     const fn mon_byte_offset(&self, box_index: BoxIndex, box_slot: BoxSlot) -> usize {
         let box_offset = BlockType::BoxContents.offset()
-            + box_index.to_usize() * BOX_SLOTS as usize * (Pb8::BOX_SIZE);
-        box_offset + box_slot.to_usize() * Pb8::BOX_SIZE
+            + box_index.to_usize() * BOX_SLOTS as usize * (Pb8Lumi::BOX_SIZE);
+        box_offset + box_slot.to_usize() * Pb8Lumi::BOX_SIZE
     }
 
     fn copy_pokemon_bytes_to(&mut self, box_index: BoxIndex, box_slot: BoxSlot, data: &[u8]) {
         let byte_offset = self.mon_byte_offset(box_index, box_slot);
-        self.bytes[byte_offset..byte_offset + Pb8::BOX_SIZE].copy_from_slice(data);
+        self.bytes[byte_offset..byte_offset + Pb8Lumi::BOX_SIZE].copy_from_slice(data);
     }
 
     fn get_mon_bytes_decrypted(&self, box_index: BoxIndex, box_slot: BoxSlot) -> Box<[u8]> {
@@ -131,15 +133,15 @@ impl LumiPlatSave {
 
     fn get_mon_bytes_raw(&self, box_index: BoxIndex, box_slot: BoxSlot) -> Box<[u8]> {
         let byte_offset = self.mon_byte_offset(box_index, box_slot);
-        Box::from(&self.bytes[byte_offset..byte_offset + Pb8::BOX_SIZE])
+        Box::from(&self.bytes[byte_offset..byte_offset + Pb8Lumi::BOX_SIZE])
     }
 
-    fn get_mon_at(&self, box_index: BoxIndex, box_slot: BoxSlot) -> Result<Option<Pb8>> {
+    fn get_mon_at(&self, box_index: BoxIndex, box_slot: BoxSlot) -> Result<Option<Pb8Lumi>> {
         let decrypted_bytes = self.get_mon_bytes_decrypted(box_index, box_slot);
         let national_dex = Pk8Pb8Buffer::new(&decrypted_bytes).species_ndex();
 
         if national_dex > 0 {
-            Pb8::from_bytes(&decrypted_bytes)
+            Pb8Lumi::from_bytes(&decrypted_bytes)
                 .map(Some)
                 .inspect_err(|err| log!("malformed pkm at box {box_index}, slot {box_slot}: {err}"))
         } else {
@@ -151,7 +153,7 @@ impl LumiPlatSave {
         &mut self,
         box_index: BoxIndex,
         box_slot: BoxSlot,
-        mut mon: Option<Pb8>,
+        mut mon: Option<Pb8Lumi>,
     ) -> Result<()> {
         let mon_bytes = if let Some(mon) = &mut mon {
             // stored stats and checksum should always be up-to-date in the box data
@@ -174,7 +176,7 @@ impl LumiPlatSave {
         // ensure moving a Pokémon from a save slot in OpenHome such that
         // its previous slot is made empty does not result in a Bad Egg
         // being left in the slot
-        let mut bytes = Box::new([0u8; Pb8::BOX_SIZE]);
+        let mut bytes = Box::new([0u8; Pb8Lumi::BOX_SIZE]);
         let mut buffer = Pk8Pb8Buffer::new_mut(bytes.as_mut_slice());
 
         buffer.refresh_checksum();
@@ -200,9 +202,9 @@ impl LumiPlatSave {
         &self,
         ohpkm: crate::ohpkm::OhpkmV2,
         strategy: crate::convert_strategy::ConvertStrategy,
-    ) -> Result<Pb8> {
+    ) -> Result<Pb8Lumi> {
         use crate::ohpkm::OhpkmConvert;
-        Pb8::from_ohpkm(&ohpkm, strategy)
+        Pb8Lumi::from_ohpkm(&ohpkm, strategy)
     }
 
     fn box_name(&self, box_index: BoxIndex) -> BoxName {
@@ -299,7 +301,7 @@ fn add_string(
 #[allow(clippy::missing_const_for_fn)]
 impl LumiPlatSave {
     #[wasm_bindgen(js_name = getMonAt)]
-    pub fn get_mon_at_wasm(&self, box_index: u8, box_slot: u8) -> Result<Option<Pb8>> {
+    pub fn get_mon_at_wasm(&self, box_index: u8, box_slot: u8) -> Result<Option<Pb8Lumi>> {
         self.get_mon_at(
             box_index.try_into().or(Err(Error::BoxIndex(box_index)))?,
             box_slot.try_into().or(Err(Error::BoxSlot(box_index)))?,
@@ -307,7 +309,12 @@ impl LumiPlatSave {
     }
 
     #[wasm_bindgen(js_name = setMonAt)]
-    pub fn set_mon_at_wasm(&mut self, box_index: u8, box_slot: u8, mon: Option<Pb8>) -> Result<()> {
+    pub fn set_mon_at_wasm(
+        &mut self,
+        box_index: u8,
+        box_slot: u8,
+        mon: Option<Pb8Lumi>,
+    ) -> Result<()> {
         if let Ok(box_index) = box_index.try_into()
             && let Ok(box_slot) = box_slot.try_into()
         {
@@ -322,7 +329,7 @@ impl LumiPlatSave {
         &self,
         ohpkm: crate::ohpkm::OhpkmV2,
         strategy: Ts<crate::convert_strategy::ConvertStrategy>,
-    ) -> Result<Pb8> {
+    ) -> Result<Pb8Lumi> {
         self.convert_ohpkm(ohpkm, strategy.to_rust()?)
     }
 

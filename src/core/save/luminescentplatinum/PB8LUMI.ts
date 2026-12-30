@@ -1,17 +1,19 @@
-import { PB8 } from '@openhome-core/pkm'
 import { PluginPKMInterface } from '@openhome-core/pkm/interfaces'
+import { WasmPkmInterface } from '@openhome-core/pkm/PKM'
 import { PkmBuildOptions, PkmFromBytesOptions } from '@openhome-core/pkm/types'
+import * as encryption from '@openhome-core/pkm/util/encryption'
+import { convertPokeDate, convertPokeDateOptional } from '@openhome-core/pkm/wasm/convert'
+import { ModernRibbons } from '@openhome-core/resources/other'
 import { PluginIdentifier } from '@openhome-core/tauri/spectaCommands'
 import { Errorable, Option, R } from '@openhome-core/util/functional'
+import { FourMoves, PKMDate } from '@openhome-core/util/types'
 import {
   AbilityIndex,
   BinaryGender,
   ConvertStrategies,
   ConvertStrategy,
-  ExtraFormIndex,
   Item,
   Language,
-  luminescentSupportsExtraForm,
   MetadataSummaryLookup,
   ModernRibbon,
   NatureIndex,
@@ -26,12 +28,7 @@ import {
   SpeciesLookup,
 } from '@pkm-rs/pkg'
 import { OHPKM } from '../../pkm/OHPKM'
-import { getLumiCustomForm as getLumiExtraFormIndex } from './conversion/LuminescentPlatinumFormMap'
-import {
-  fromLumiItemIndex,
-  LUMI_ITEM_NAMES,
-  toLumiItemIndex,
-} from './conversion/LuminescentPlatinumItemMap'
+import { LUMI_ITEM_NAMES } from './conversion/LuminescentPlatinumItemMap'
 import {
   fromLumiMoveIndex,
   toLumiMoveIndex,
@@ -41,11 +38,6 @@ import {
   fromLumiPokemonIndex,
   toLumiPokemonIndex,
 } from './conversion/LuminescentPlatinumSpeciesMap'
-import { WasmPkmInterface } from '@openhome-core/pkm/PKM'
-import { FourMoves, PKMDate } from '@openhome-core/util/types'
-import { convertPokeDate, convertPokeDateOptional } from '@openhome-core/pkm/wasm/convert'
-import { ModernRibbons } from '@openhome-core/resources/other'
-import * as encryption from '@openhome-core/pkm/util/encryption'
 
 const LUMI_PLUGIN_ID = 'luminescent_platinum'
 
@@ -54,7 +46,7 @@ export default class PB8LUMI implements PluginPKMInterface, WasmPkmInterface {
   inner: Pb8LumiWasm
   public pluginOrigin?: PluginIdentifier
   public pluginIdentifier: PluginIdentifier = LUMI_PLUGIN_ID
-  
+
   public get selectColor() {
     return OriginGames.pluginColor(LUMI_PLUGIN_ID)
   }
@@ -88,7 +80,9 @@ export default class PB8LUMI implements PluginPKMInterface, WasmPkmInterface {
   static fromBytes(buffer: ArrayBuffer, options: PkmFromBytesOptions = {}): PB8LUMI {
     const byteArray = new Uint8Array(buffer)
     return PB8LUMI.fromWasm(
-      options.encrypted ? Pb8LumiWasm.fromEncryptedBytes(byteArray) : Pb8LumiWasm.fromBytes(byteArray)
+      options.encrypted
+        ? Pb8LumiWasm.fromEncryptedBytes(byteArray)
+        : Pb8LumiWasm.fromBytes(byteArray)
     )
   }
 
