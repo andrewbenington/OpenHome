@@ -40,7 +40,7 @@ pub struct BoxFull;
 
 impl<const SLOTS: usize, const STR_LEN: usize> StoredPkmBoxList<SLOTS, STR_LEN> {
     pub(crate) fn slot_is_empty(&self, box_slot: usize) -> bool {
-        self.box_data[box_slot].is_empty_slot()
+        self.count as usize <= box_slot || self.box_data[box_slot].is_empty_slot()
     }
 
     #[allow(

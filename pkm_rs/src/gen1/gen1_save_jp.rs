@@ -388,7 +388,7 @@ mod tests {
     use crate::tests::{self, TestResult};
 
     #[test]
-    fn all_pkm_well_formed() -> TestResult<()> {
+    fn all_pkm_well_formed_blue() -> TestResult<()> {
         let path = Path::new("gen1").join("blue-jpn.SaveRAM");
         let bytes = tests::save_bytes_from_file(&path).expect("blue-jpn.SaveRAM exists");
         let save = Gen1SaveJp::from_bytes(&bytes, Some(OriginGame::BlueJpn))
@@ -400,6 +400,31 @@ mod tests {
         for box_index in BoxIndexJp::all() {
             for box_slot in BoxSlotJp::all() {
                 save.get_mon_at(box_index, box_slot)?;
+            }
+        }
+
+        Ok(())
+    }
+
+    #[test]
+    fn all_pkm_well_formed_yellow() -> TestResult<()> {
+        let path = Path::new("gen1").join("yellow-jpn.sav");
+        let bytes = tests::save_bytes_from_file(&path).expect("yellow-jpn.sav exists");
+        let save = Gen1SaveJp::from_bytes(&bytes, Some(OriginGame::BlueJpn))
+            .expect("yellow-jpn.sav is well formed");
+
+        assert_eq!(gen1_jp_checksum(&bytes), bytes[CHECKSUM_OFFSET_JP]);
+        assert!(gen1_jp_checksum_is_valid(&bytes));
+
+        for box_index in BoxIndexJp::all() {
+            for box_slot in BoxSlotJp::all() {
+                save.get_mon_at(box_index, box_slot).map_err(|e| {
+                    Error::Other(format!(
+                        "malformed mon at box {}/ slot {}: {e}",
+                        box_index.get(),
+                        box_slot.get()
+                    ))
+                })?;
             }
         }
 
