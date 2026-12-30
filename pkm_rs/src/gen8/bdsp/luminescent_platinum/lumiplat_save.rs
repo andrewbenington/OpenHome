@@ -1,11 +1,11 @@
 use crate::checksum::RefreshChecksum;
 use crate::gen8::BoxName;
+use crate::gen8::bdsp::Pb8Lumi;
 use crate::gen8::bdsp::bdsp_save_blocks::BdspBlockType as BlockType;
 use crate::gen8::bdsp::bdsp_save_blocks::{Config, MyStatus, ZerocopyBlock};
 use crate::gen8::bdsp::{
     BOX_COLS, BOX_NAME_LENGTH, BOX_ROWS, BOX_SLOTS, BoxIndex, BoxSlot, MAX_BOX_COUNT,
 };
-use crate::gen8::bdsp::{Pb8Lumi};
 use crate::gen8::pk8_pb8_buffer::Pk8Pb8Buffer;
 use crate::log;
 use crate::result::{Error, Result, StdResult};
@@ -234,7 +234,7 @@ impl LumiPlatSave {
     }
 
     const fn is_save(bytes: &[u8]) -> bool {
-        if bytes.len() < SAVE_SIZE_BYTES_V1_1 && bytes.len() > SAVE_SIZE_BYTES_V1_3 {
+        if bytes.len() < SAVE_SIZE_BYTES_V1_1 || bytes.len() > SAVE_SIZE_BYTES_V1_3 {
             return false;
         }
 

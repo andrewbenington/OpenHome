@@ -231,7 +231,7 @@ impl BdspSave {
     }
 
     const fn is_save(bytes: &[u8]) -> bool {
-        if bytes.len() < SAVE_SIZE_BYTES_V1_0 && bytes.len() > SAVE_SIZE_BYTES_V1_3 {
+        if bytes.len() < SAVE_SIZE_BYTES_V1_0 || bytes.len() > SAVE_SIZE_BYTES_V1_3 {
             return false;
         }
 
