@@ -689,3 +689,15 @@ exports[`save data snapshots > y > save-file-data-y 1`] = `
   "trainerName": "RoC",
 }
 `;
+
+exports[`save data snapshots > yellow-jpn > save-file-data-yellow-jpn 1`] = `
+{
+  "displayId": "00812",
+  "game": "Yellow",
+  "language": 1,
+  "plugin": undefined,
+  "secretId": undefined,
+  "trainerId": 812,
+  "trainerName": "サトシ",
+}
+`;

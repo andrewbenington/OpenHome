@@ -45,7 +45,7 @@ impl<'a> BoxReaderIntl<'a> {
         if self.slot_is_empty(box_slot) {
             Ok(None)
         } else {
-            let slot_data = self.raw.get_pk1_at(box_slot.to_usize());
+            let slot_data = self.raw.get_mon_at(box_slot.to_usize());
             self.pk1_from_stored(&slot_data)
         }
     }
@@ -98,7 +98,7 @@ impl<'a> BoxWriterIntl<'a> {
     pub fn insert_pk1_at(&mut self, box_slot: BoxSlotIntl, mon: &Pk1Complete) -> Result<()> {
         Ok(self
             .raw
-            .insert_pk1_at(box_slot.to_usize(), &mon.to_stored_intl()?)?)
+            .insert_mon_at(box_slot.to_usize(), &mon.to_stored_intl()?)?)
     }
 
     pub fn replace_pk1_at(
@@ -108,7 +108,7 @@ impl<'a> BoxWriterIntl<'a> {
     ) -> Result<Option<Pk1Complete>> {
         let replaced = self
             .raw
-            .replace_pk1_at(box_slot.to_usize(), &mon.to_stored_intl()?);
+            .replace_mon_at(box_slot.to_usize(), &mon.to_stored_intl()?);
         self.pk1_from_stored(&replaced)
     }
 
@@ -174,7 +174,7 @@ impl<'a> BoxReaderJp<'a> {
         if self.slot_is_empty(box_slot) {
             Ok(None)
         } else {
-            let slot_data = self.raw.get_pk1_at(box_slot.to_usize());
+            let slot_data = self.raw.get_mon_at(box_slot.to_usize());
             self.pk1_from_stored(&slot_data)
         }
     }
@@ -224,7 +224,7 @@ impl<'a> BoxWriterJp<'a> {
     pub fn insert_pk1_at(&mut self, box_slot: BoxSlotJp, mon: &Pk1Complete) -> Result<()> {
         Ok(self
             .raw
-            .insert_pk1_at(box_slot.to_usize(), &mon.to_stored_jp()?)?)
+            .insert_mon_at(box_slot.to_usize(), &mon.to_stored_jp()?)?)
     }
 
     pub fn replace_pk1_at(
@@ -234,7 +234,7 @@ impl<'a> BoxWriterJp<'a> {
     ) -> Result<Option<Pk1Complete>> {
         let replaced = self
             .raw
-            .replace_pk1_at(box_slot.to_usize(), &mon.to_stored_jp()?);
+            .replace_mon_at(box_slot.to_usize(), &mon.to_stored_jp()?);
         self.pk1_from_stored(&replaced)
     }
 

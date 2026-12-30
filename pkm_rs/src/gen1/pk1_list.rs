@@ -39,29 +39,66 @@ pub type Pk1BoxListJp = StoredPkmBoxList<BOX_SLOTS_JP, STRING_LENGTH_JP>;
 pub struct BoxFull;
 
 impl<const SLOTS: usize, const STR_LEN: usize> StoredPkmBoxList<SLOTS, STR_LEN> {
-    pub(crate) fn slot_is_empty(&self, box_slot: usize) -> bool {
-        self.count as usize <= box_slot || self.box_data[box_slot].is_empty_slot()
+    /* PRIVATE API - functions do not guarantee integrity when called on their own */
+
+    fn set_pkm_at(&mut self, box_slot: usize, mon: &SingleStoredPkm<STR_LEN>) {
+        self.box_data[box_slot] = mon.box_data();
+        self.trainer_names[box_slot] = mon.trainer_name();
+        self.nicknames[box_slot] = mon.nickname();
+        self.refresh_header();
     }
 
-    #[allow(
-        clippy::needless_range_loop,
-        reason = "box_data is unaligned, so an iterator of references is not allowed"
-    )]
-    pub fn is_full(&self) -> bool {
-        for slot in 0..SLOTS {
-            if self.box_data[slot].is_empty_slot() {
-                return false;
+    fn condense_list(&mut self) {
+        let mut next_empty: usize = 0;
+
+        'outer: loop {
+            while !self.box_data[next_empty].is_empty_slot() {
+                next_empty += 1;
+                if next_empty >= SLOTS {
+                    break 'outer;
+                }
             }
+
+            let mut full_slot_search = next_empty + 1;
+            if full_slot_search >= SLOTS {
+                break 'outer;
+            };
+
+            while self.box_data[full_slot_search].is_empty_slot() {
+                full_slot_search += 1;
+                if full_slot_search >= SLOTS {
+                    break 'outer;
+                }
+            }
+
+            self.set_pkm_at(next_empty, &self.get_mon_at(full_slot_search));
+            self.clear_slot(full_slot_search);
         }
 
-        true
+        self.refresh_header();
+    }
+
+    fn clear_slot(&mut self, box_slot: usize) -> SingleStoredPkm<STR_LEN> {
+        let replaced = self.get_mon_at(box_slot);
+        self.set_pkm_at(box_slot, &SingleStoredPkm::empty());
+        replaced
+    }
+
+    /// Removes any leftover data in empty slots to ensure the condensing algorithm works properly
+    fn clear_out_empty_slots(&mut self) {
+        let empty = SingleStoredPkm::<STR_LEN>::empty();
+        for slot in (self.count as usize)..SLOTS {
+            self.box_data[slot] = empty.box_data();
+            self.trainer_names[slot] = empty.trainer_name();
+            self.nicknames[slot] = empty.nickname();
+        }
     }
 
     #[allow(
         clippy::needless_range_loop,
         reason = "box_data is unaligned, so an iterator of references is not allowed"
     )]
-    pub fn refresh_header(&mut self) {
+    fn refresh_header(&mut self) {
         let box_data = self.box_data;
         let mut count = 0;
 
@@ -88,79 +125,66 @@ impl<const SLOTS: usize, const STR_LEN: usize> StoredPkmBoxList<SLOTS, STR_LEN> 
             .collect()
     }
 
-    pub(crate) fn get_pk1_at(&self, box_slot: usize) -> SingleStoredPkm<STR_LEN> {
+    /*
+     * PUBLIC API
+     *
+     * The mutating functions here should never be called by the private functions; they are wrappers for the private
+     * functions that guarantee the list integrity is kept
+     */
+
+    #[allow(
+        clippy::needless_range_loop,
+        reason = "box_data is unaligned, so an iterator of references is not allowed"
+    )]
+    pub fn is_full(&self) -> bool {
+        for slot in 0..SLOTS {
+            if self.box_data[slot].is_empty_slot() {
+                return false;
+            }
+        }
+
+        true
+    }
+
+    pub fn get_mon_at(&self, box_slot: usize) -> SingleStoredPkm<STR_LEN> {
         let box_data: Pk1BoxRaw = self.box_data[box_slot];
         let trainer_name = self.trainer_names[box_slot];
         let nickname = self.nicknames[box_slot];
         SingleStoredPkm::from_box_data(box_data, trainer_name, nickname)
     }
 
-    fn set_pk1_at(&mut self, box_slot: usize, mon: &SingleStoredPkm<STR_LEN>) {
-        self.box_data[box_slot] = mon.box_data();
-        self.trainer_names[box_slot] = mon.trainer_name();
-        self.nicknames[box_slot] = mon.nickname();
-        self.refresh_header();
-    }
-
-    pub fn replace_pk1_at(
+    pub fn replace_mon_at(
         &mut self,
         box_slot: usize,
         mon: &SingleStoredPkm<STR_LEN>,
     ) -> SingleStoredPkm<STR_LEN> {
-        let replaced = self.get_pk1_at(box_slot);
-        self.set_pk1_at(box_slot, mon);
+        self.clear_out_empty_slots();
+
+        let replaced = self.get_mon_at(box_slot);
+        self.set_pkm_at(box_slot, mon);
         self.condense_list();
         replaced
     }
 
-    fn clear_slot(&mut self, box_slot: usize) -> SingleStoredPkm<STR_LEN> {
-        let replaced = self.get_pk1_at(box_slot);
-        self.set_pk1_at(box_slot, &SingleStoredPkm::empty());
-        replaced
+    #[cfg(feature = "wasm")]
+    pub fn slot_is_empty(&self, box_slot: usize) -> bool {
+        self.count as usize <= box_slot || self.box_data[box_slot].is_empty_slot()
     }
 
-    pub fn condense_list(&mut self) {
-        let mut next_empty: usize = 0;
-
-        'outer: loop {
-            while !self.slot_is_empty(next_empty) {
-                next_empty += 1;
-                if next_empty >= SLOTS {
-                    break 'outer;
-                }
-            }
-
-            let mut full_slot_search = next_empty + 1;
-            if full_slot_search >= SLOTS {
-                break 'outer;
-            };
-
-            while self.slot_is_empty(full_slot_search) {
-                full_slot_search += 1;
-                if full_slot_search >= SLOTS {
-                    break 'outer;
-                }
-            }
-
-            self.set_pk1_at(next_empty, &self.get_pk1_at(full_slot_search));
-            self.clear_slot(full_slot_search);
-        }
-
-        self.refresh_header();
-    }
-
-    pub fn insert_pk1_at(
+    pub fn insert_mon_at(
         &mut self,
         box_slot: usize,
         mon: &SingleStoredPkm<STR_LEN>,
     ) -> StdResult<(), BoxFull> {
+        self.clear_out_empty_slots();
+
         if self.is_full() {
             return Err(BoxFull);
         }
 
         self.condense_list();
 
-        let mut next = self.replace_pk1_at(box_slot, mon);
+        let mut next = self.replace_mon_at(box_slot, mon);
         let following_slot = box_slot + 1;
 
         if following_slot < SLOTS {
@@ -168,14 +192,18 @@ impl<const SLOTS: usize, const STR_LEN: usize> StoredPkmBoxList<SLOTS, STR_LEN> 
                 if next.is_empty_slot() {
                     return Ok(());
                 };
-                next = self.replace_pk1_at(slot, &next);
+                next = self.replace_mon_at(slot, &next);
             }
         }
+
+        self.refresh_header();
 
         Ok(())
     }
 
     pub fn remove_mon_at(&mut self, box_slot: usize) -> SingleStoredPkm<STR_LEN> {
+        self.clear_out_empty_slots();
+
         let removed = self.clear_slot(box_slot);
         self.condense_list();
         removed
@@ -270,7 +298,7 @@ mod tests {
     use pkm_rs_types::randomize::Randomize;
 
     #[test]
-    fn box_compresses() -> TestResult<()> {
+    fn species_list_after_box_compression_accurate() -> TestResult<()> {
         for seed in 0..=10 {
             let mut slots = StoredPkmBoxList::<BOX_SLOTS_INTL, STRING_LENGTH_INTL>::randomized(
                 &mut StdRng::seed_from_u64(seed),
@@ -295,5 +323,22 @@ mod tests {
         }
 
         Ok(())
+    }
+
+    #[test]
+    fn removing_mon_keeps_mons_after() {
+        let mut list = StoredPkmBoxList::<BOX_SLOTS_INTL, STRING_LENGTH_INTL>::randomized(
+            &mut StdRng::seed_from_u64(1),
+        );
+        list.condense_list();
+
+        let new_box_count = (list.count as usize).saturating_sub(1);
+
+        list.remove_mon_at(0);
+
+        // slots are filled if and only if they occur before new_box_count
+        for slot in 0..BOX_SLOTS_INTL {
+            assert_eq!(list.slot_is_empty(slot), slot >= new_box_count);
+        }
     }
 }
