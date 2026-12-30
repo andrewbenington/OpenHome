@@ -180,6 +180,7 @@ pub struct Config {
     pub volume_bgm: u8,
     pub volume_sfx: u8,
     pub volume_voice: u8,
+    _gap7: u8,
 }
 
 impl ZerocopyBlock for Config {
