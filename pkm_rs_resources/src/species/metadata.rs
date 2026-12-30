@@ -38500,7 +38500,7 @@ pub static ALL_SPECIES: [SpeciesMetadata; NationalDex::MAX] = [
                 is_mega: false,
                 mega_evolution_data: &[],
                 is_gmax: false,
-                is_battle_only: true,
+                is_battle_only: false,
                 is_cosmetic: false,
                 gender_ratio: GenderRatio::Genderless,
                 abilities: (unsafe { AbilityIndexBounded::new_unchecked(197) }, unsafe {
@@ -38530,7 +38530,7 @@ pub static ALL_SPECIES: [SpeciesMetadata; NationalDex::MAX] = [
                 is_mega: false,
                 mega_evolution_data: &[],
                 is_gmax: false,
-                is_battle_only: true,
+                is_battle_only: false,
                 is_cosmetic: false,
                 gender_ratio: GenderRatio::Genderless,
                 abilities: (unsafe { AbilityIndexBounded::new_unchecked(197) }, unsafe {
@@ -46712,7 +46712,7 @@ pub static ALL_SPECIES: [SpeciesMetadata; NationalDex::MAX] = [
                 is_mega: false,
                 mega_evolution_data: &[],
                 is_gmax: false,
-                is_battle_only: false,
+                is_battle_only: true,
                 is_cosmetic: false,
                 gender_ratio: GenderRatio::Equal,
                 abilities: (unsafe { AbilityIndexBounded::new_unchecked(278) }, unsafe {
@@ -49509,7 +49509,7 @@ pub static ALL_SPECIES: [SpeciesMetadata; NationalDex::MAX] = [
                 is_mega: false,
                 mega_evolution_data: &[],
                 is_gmax: false,
-                is_battle_only: false,
+                is_battle_only: true,
                 is_cosmetic: false,
                 gender_ratio: GenderRatio::Genderless,
                 abilities: (unsafe { AbilityIndexBounded::new_unchecked(309) }, unsafe {
