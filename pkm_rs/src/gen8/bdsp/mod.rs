@@ -1,5 +1,5 @@
 pub use bdsp_save::{BdspSave, SAVE_SIZE_BYTES_V1_1, SAVE_SIZE_BYTES_V1_3};
-pub use luminescent_platinum::pb8lumi::*;
+pub use luminescent_platinum::pb8_lumi::*;
 pub use pb8::*;
 use pkm_rs_resources::ribbons::ModernRibbon;
 
