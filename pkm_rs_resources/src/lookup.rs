@@ -6,6 +6,7 @@ use pkm_rs_types::{Language, NationalDex};
 use pkm_rs_types::OriginGame;
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
+use crate::pkhex_text::location_name;
 
 pub fn species_name(national_dex: NationalDex, language: Language) -> &'static str {
     pkhex_text::species_name(language, national_dex)
@@ -28,6 +29,7 @@ impl Lookup {
 
     #[wasm_bindgen(js_name = locationName)]
     pub fn location_name(game: OriginGame, language: Language, index: usize) -> Option<String> {
+
         pkhex_text::location_name(game, language, index).map(str::to_owned)
     }
 }

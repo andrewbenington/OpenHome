@@ -28,6 +28,7 @@ use pkm_rs_types::{AbilityNumber, Gender, HyperTraining, PokeDate, Pokerus, Stat
 use valued_enums::rust_enum;
 use Gender::{Genderless, Male};
 use pkm_rs_types::strings::gameboy_byte_to_char_bi_mapping::parse_gb_string;
+use crate::rom_hacks::polished_crystal::location::polished_location::PolishedLocation;
 use crate::rom_hacks::polished_crystal::pkm_data::ball::polished_ball::PolishedBall;
 
 const CHECKSUM_OFFSET: usize = 6;
@@ -400,8 +401,9 @@ impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
 
 
 
-  pub fn location_index_caught(&self) -> u16 {
-    self.get_u16_le(PolishedCrystalMonDataOffset::PcMonLocationCaught)
+  pub fn
+  polished_location_caught(&self) -> PolishedLocation {
+    PolishedLocation::from(self.get_u8(PolishedCrystalMonDataOffset::PcMonLocationCaught) as u16)
   }
 
   fn polished_ball_raw(&self) -> u8 {
@@ -420,8 +422,8 @@ impl<S: AsRef<[u8]>> PK2PolishedCrystalBuffer<S> {
     self.met_level_raw()
   }
 
-  pub fn time_of_day_caught_raw(&self) -> u8 {
-    self.get_u8(PolishedCrystalMonDataOffset::PcMonTimeOfDayCaught)
+  pub fn time_of_day_caught(&self) -> u8 {
+    (self.get_u8(PolishedCrystalMonDataOffset::PcMonTimeOfDayCaught) >> 5 ) & 0x3
   }
 
   fn hyper_training_raw(&self) -> u8 {
@@ -571,7 +573,7 @@ impl<S: AsRef<[u8]> + AsMut<[u8]>> PK2PolishedCrystalBuffer<S> {
     // We don't keep track of egg date in Polished Crystal, so we basically do nothing.
   }
 
-  pub fn set_met_date(&mut self, v: PokeDate) {
+  pub fn set_met_date(&mut self, v: Option<PokeDate>) {
     // We don't keep track of met date in Polished Crystal, so we basically do nothing.
   }
 

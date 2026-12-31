@@ -11,7 +11,7 @@ import {
   MetadataSummaryLookup,
   NatureIndex,
   OhpkmWasm,
-  OriginGame,
+  OriginGame, OriginGames,
   PK2PolishedCrystalWasm,
   PokeDate,
   Pokerus,
@@ -33,6 +33,7 @@ export default class PK2PolishedCrystal {
 
   inner: PK2PolishedCrystalWasm
 
+  POLISHED_CRYSTAL_PLUGIN_ID = 'polished_crystal' as const
 
   get gender() {
     return this.inner.gender
@@ -49,6 +50,17 @@ export default class PK2PolishedCrystal {
     this.inner.ot_nickname = value;
   }
 
+  public get selectColor() {
+    return OriginGames.pluginColor(this.POLISHED_CRYSTAL_PLUGIN_ID)
+  }
+
+  get metTimeOfDay() {
+    return this.inner.time_of_day_index_caught;
+  }
+
+  set metTimeOfDay(value : number) {
+    this.inner.time_of_day_index_caught = value;
+  }
 
   constructor(arg: OHPKM | PK2PolishedCrystalWasm, options: PkmBuildOptions) {
     if (arg instanceof PK2PolishedCrystalWasm) {
@@ -61,7 +73,10 @@ export default class PK2PolishedCrystal {
         options.strategy || ConvertStrategies.getDefault()
       )
     }
+
+
   }
+
 
   get encryptionConstant() {
     return this.inner.encryption_constant
@@ -160,13 +175,7 @@ export default class PK2PolishedCrystal {
     this.inner.exp = value
   }
 
-  get personalityValue() {
-    return this.inner.personality_value
-  }
 
-  set personalityValue(value: number) {
-    this.inner.personality_value = value
-  }
 
   get formIndex() {
     return this.inner.formIndex
@@ -188,25 +197,7 @@ export default class PK2PolishedCrystal {
 
 
 
-  get eggDate() {
-    return convertPokeDateOptional(this.inner.egg_date)
-  }
 
-  set eggDate(value: PKMDate | undefined) {
-    if (value) {
-      this.inner.egg_date = new PokeDate(value.year, value.month, value.day)
-    } else {
-      this.inner.egg_date = undefined
-    }
-  }
-
-  get metDate() {
-    return convertPokeDate(this.inner.met_date)
-  }
-
-  set metDate(value: PKMDate) {
-    this.inner.met_date = new PokeDate(value.year, value.month, value.day)
-  }
 
   get ivs() {
     return this.inner.ivs;
@@ -221,11 +212,11 @@ export default class PK2PolishedCrystal {
   }
 
   get metLocationIndex() {
-    return this.inner.met_location_index
+    return this.inner.location_index_caught
   }
 
   set metLocationIndex(value: number) {
-    this.inner.met_location_index = value
+    this.inner.location_index_caught = value
   }
 
   get ball() {

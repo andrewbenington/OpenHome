@@ -1,1 +1,3 @@
 mod polished_location_index_bimapping;
+pub mod polished_location;
+pub mod polished_global_location_bi_mapping;

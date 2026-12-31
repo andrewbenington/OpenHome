@@ -2,12 +2,12 @@ import { PKMInterface, PKMInterface as PkmInterface } from '@openhome-core/pkm/i
 import { getLocationString, getLocationStringOrOrigin } from '@openhome-core/pkm/MetLocation'
 import { OHPKM } from '@openhome-core/pkm/OHPKM'
 import { PKM } from '@openhome-core/pkm/PKM'
-import {getCharacteristic, getTypes, PkmOrOhpkmFormat} from '@openhome-core/pkm/util'
+import {AllPKMFields, getCharacteristic, getTypes, PkmOrOhpkmFormat} from '@openhome-core/pkm/util'
 import { SAVClass } from '@openhome-core/save/types'
 import { getPluginIdentifier } from '@openhome-core/save/util'
 import { FullMetadataLookup, getDisplayID } from '@openhome-core/util'
 import { Option } from '@openhome-core/util/functional'
-import { Markings } from '@openhome-core/util/types'
+import {Markings, Stats} from '@openhome-core/util/types'
 import AttributeRow from '@openhome-ui/components/AttributeRow'
 import Badge from '@openhome-ui/components/badge/Badge'
 import OhoFlex from '@openhome-ui/components/OhoFlex'
@@ -35,7 +35,7 @@ import {
   Language,
   Languages,
   OriginGame,
-  OriginGames,
+  OriginGames, SpeciesMetadata, StatsPreSplit,
 } from '@pkm-rs/pkg'
 import { Button, Flex, Badge as RadixBadge, Separator, Spinner, Tooltip } from '@radix-ui/themes'
 import { useContext, useEffect, useEffectEvent, useMemo, useState } from 'react'
@@ -229,7 +229,7 @@ function SummaryAttributeRows(props: SummaryAttributeRowsProps) {
     }
     else if (displayFormat == "PK2PolishedCrystal") {
 
-      var pk2PolishedCrystalMon = mon as PK2PolishedCrystal;
+      let pk2PolishedCrystalMon = (mon as unknown) as PK2PolishedCrystal;
 
       return <>
         {monMetadata &&
@@ -352,6 +352,7 @@ function ToggleTabs(props: ToggleTabsProps) {
 }
 
 const metTimesOfDay = ['in the morning', 'during the daytime', 'in the evening']
+const polishedCrystalMetTimesOfDay = ['in the evening', 'in the morning', 'during the daytime', 'in the evening', 'at night']
 const eeveelutions = [133, 134, 135, 136, 196, 197, 470, 471, 720]
 
 const MetDataDisplay = (props: { mon: PKMInterface }) => {
@@ -444,7 +445,42 @@ const MetDataDisplay = (props: { mon: PKMInterface }) => {
   )
 }
 
+function monIsXdStarter(mon: AllPKMFields & {
+  getStats(): (Stats | StatsPreSplit);
+  selectColor?: string;
+  speciesMetadata?: SpeciesMetadata
+}) {
+  return mon.gameOfOrigin === OriginGame.ColosseumXd &&
+    eeveelutions.includes(mon.nationalDex) &&
+    mon.metLocationIndex === 0;
+}
+
+function monIsPalPark(mon: AllPKMFields & {
+  getStats(): (Stats | StatsPreSplit);
+  selectColor?: string;
+  speciesMetadata?: SpeciesMetadata
+}) {
+  return mon.format === 'PK4' &&
+    !mon.encounterType &&
+    (OriginGames.isGba(mon.gameOfOrigin) || mon.gameOfOrigin === OriginGame.ColosseumXd) &&
+    mon.metLocationIndex === 0x37;
+}
+
+function monIsHayleyGift(mon: AllPKMFields & {
+  getStats(): (Stats | StatsPreSplit);
+  selectColor?: string;
+  speciesMetadata?: SpeciesMetadata
+}) {
+  return mon.gameOfOrigin === OriginGame.Diamond &&
+    mon.trainerName === 'Hayley' &&
+    mon.trainerID === 1000 &&
+    mon.trainerGender === BinaryGender.Female;
+}
+
+
 function buildMetMessage(mon: PKMInterface, enabledSaves: SAVClass[]) {
+
+
   if (
     (mon.gameOfOrigin !== OriginGame.ColosseumXd &&
       !OriginGames.isGameboy(mon.gameOfOrigin) &&
@@ -458,22 +494,11 @@ function buildMetMessage(mon: PKMInterface, enabledSaves: SAVClass[]) {
     return 'Obtained in a trade.' // todo: i18n
   }
 
-  let isXdStarter =
-    mon.gameOfOrigin === OriginGame.ColosseumXd &&
-    eeveelutions.includes(mon.nationalDex) &&
-    mon.metLocationIndex === 0
+  let isXdStarter = monIsXdStarter(mon)
   let isGcnMetAt254 = mon.gameOfOrigin === OriginGame.ColosseumXd && mon.metLocationIndex === 254
   let isColoStarter = isGcnMetAt254 && [196, 197].includes(mon.nationalDex)
-  let isPalPark =
-    mon.format === 'PK4' &&
-    !mon.encounterType &&
-    (OriginGames.isGba(mon.gameOfOrigin) || mon.gameOfOrigin === OriginGame.ColosseumXd) &&
-    mon.metLocationIndex === 0x37
-  let isHayleyGift =
-    mon.gameOfOrigin === OriginGame.Diamond &&
-    mon.trainerName === 'Hayley' &&
-    mon.trainerID === 1000 &&
-    mon.trainerGender === BinaryGender.Female // My Pokemon Ranch gift
+  let isPalPark = monIsPalPark(mon)
+  let isHayleyGift = monIsHayleyGift(mon) // My Pokemon Ranch gift
 
   let message = 'Met'
   if (isXdStarter) {
@@ -521,7 +546,7 @@ function buildMetMessage(mon: PKMInterface, enabledSaves: SAVClass[]) {
     message = 'Reunited in Pal Park' // todo: i18n
   }
 
-  if (mon.pluginOrigin) {
+  if (mon.pluginOrigin && mon.gameOfOrigin != OriginGame.PolishedCrystal) {
     const pluginSaveType = enabledSaves.find(
       (saveType) => mon.pluginOrigin === getPluginIdentifier(saveType)
     )
@@ -534,12 +559,22 @@ function buildMetMessage(mon: PKMInterface, enabledSaves: SAVClass[]) {
   }
 
   if (mon.metTimeOfDay) {
-    message += ` ${metTimesOfDay[mon.metTimeOfDay - 1]}`
+
+    if (mon.gameOfOrigin == OriginGame.PolishedCrystal) {
+
+      message += ` ${polishedCrystalMetTimesOfDay[mon.metTimeOfDay - 1]}`
+    }
+    else {
+
+      message += ` ${metTimesOfDay[mon.metTimeOfDay - 1]}`
+    }
+
   }
   if (mon.metDate) {
     if (mon.format === 'OHPKM' && (isColoStarter || isXdStarter)) {
       message += ' sometime before'
-    } else {
+    }
+    else {
       message += ' on'
     }
     message += ` ${mon.metDate.month}/${mon.metDate.day}/${mon.metDate.year}`

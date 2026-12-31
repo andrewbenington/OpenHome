@@ -25,7 +25,7 @@ use pkm_rs_resources::items::ItemMetadataPastGen;
 use pkm_rs_resources::moves::{get_move, MoveSlotWithPp, POLISHED_CRYSTAL_TO_GLOBAL_MOVE_BIMAPPING};
 use pkm_rs_resources::species::FormMetadata;
 use pkm_rs_types::polished_crystal_ivs::{PolishedCrystalIv, PolishedCrystalIvs};
-use pkm_rs_types::{AbilityNumber, BoundedU8, Ivs, Stats, Stats16Le};
+use pkm_rs_types::{AbilityNumber, BoundedU8, Ivs, PokeDate, Stats, Stats16Le};
 use strum::EnumProperty;
 use pkm_rs_resources::polished_crystal::global_abilities::GlobalAbility;
 use pkm_rs_resources::polished_crystal::polished_abilities::PolishedAbility;
@@ -62,7 +62,9 @@ impl OhpkmConvert for PK2PolishedCrystal {
       language: self.language,
       trainer_friendship: self.trainer_friendship,
       egg_date: self.egg_date,
-      met_date: self.met_date,
+
+      // This date is only provided as a placeholder.
+      met_date: PokeDate::today(),
       ball: self.ball,
       egg_location_index: if self.egg_location_index == 0 {
         None
@@ -114,7 +116,7 @@ impl OhpkmConvert for PK2PolishedCrystal {
       handler_friendship: ohpkm.handler_friendship(),
       trainer_friendship: ohpkm.trainer_friendship(),
       egg_date: ohpkm.egg_date(),
-      met_date: ohpkm.met_date(),
+      met_date: Some(ohpkm.met_date()),
       egg_location_index: ohpkm.egg_location_index().unwrap_or(0),
       location_index_caught: met_data.location_index,
       level_current: 0,
@@ -128,7 +130,7 @@ impl OhpkmConvert for PK2PolishedCrystal {
       stats: Stats16Le::default(),
       ivs: convert_to_polished_crystal_ivs(ohpkm.ivs()),
       dvs: ohpkm.dvs(),
-      time_of_day_index_caught: 0,
+      time_of_day_index_caught: 0, // todo!() Not correct
       shininess: ohpkm.is_shiny(),
       ot_nickname: Default::default(),
       trainer_gender: Default::default(),
@@ -137,8 +139,6 @@ impl OhpkmConvert for PK2PolishedCrystal {
       // Set to 0 as a placeholder before setting it for real.
       current_hp: 0,
 
-      // NOTE! This is the global location index, NOT the Polished Crystal index.
-      met_location_index: ohpkm.met_location_index(),
 
       shininess_ability_nature_byte: generate_shininess_ability_nature_byte(ohpkm.is_shiny(),
                                                                             ohpkm.ability_num(), ohpkm.nature()),

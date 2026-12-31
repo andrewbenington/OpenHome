@@ -44,6 +44,9 @@ pub enum MetadataSource {
     #[default]
     ScarletViolet,
     LegendsZa,
+
+    // Rom hacks
+    PolishedCrystal
 }
 
 impl MetadataSource {
@@ -71,6 +74,7 @@ impl MetadataSource {
             Self::LegendsArceus => OriginGame::LegendsArceus,
             Self::ScarletViolet => OriginGame::Scarlet,
             Self::LegendsZa => OriginGame::LegendsZa,
+            MetadataSource::PolishedCrystal => OriginGame::PolishedCrystal
         }
     }
 
@@ -129,6 +133,7 @@ impl MetadataSource {
             | OriginGame::Invalid53
             | OriginGame::Invalid54
             | OriginGame::Invalid55 => None,
+            OriginGame::PolishedCrystal => Some(Self::PolishedCrystal),
         }
     }
 
@@ -163,6 +168,7 @@ impl MetadataSource {
             Self::LegendsArceus => vec![OriginGame::LegendsArceus],
             Self::ScarletViolet => vec![OriginGame::Scarlet, OriginGame::Violet],
             Self::LegendsZa => vec![OriginGame::LegendsZa],
+            MetadataSource::PolishedCrystal => vec![OriginGame::PolishedCrystal]
         }
     }
 
@@ -190,6 +196,7 @@ impl MetadataSource {
             Self::LegendsArceus => "Legends: Arceus",
             Self::ScarletViolet => "Scarlet/Violet",
             Self::LegendsZa => "Legends: Z-A",
+            Self::PolishedCrystal => "Polished Crystal"
         }
     }
 

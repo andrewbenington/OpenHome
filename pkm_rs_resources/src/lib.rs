@@ -1,5 +1,5 @@
 mod pkhex_bin;
-mod pkhex_text;
+pub mod pkhex_text;
 mod result;
 #[cfg(test)]
 mod tests;

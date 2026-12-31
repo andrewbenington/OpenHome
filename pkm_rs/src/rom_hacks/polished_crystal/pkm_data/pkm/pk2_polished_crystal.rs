@@ -44,10 +44,12 @@ use pkm_rs_resources::ball::Ball;
 use pkm_rs_resources::polished_crystal::polished_abilities::PolishedAbility;
 use pkm_rs_resources::polished_crystal::polished_crystal_moves::PolishedCrystalMove;
 use pkm_rs_resources::polished_crystal::polished_pkm_form_to_abilities_mapping::POLISHED_PKM_FORM_TO_ABILITIES_MAPPING;
+use pkm_rs_types::OriginGame::PolishedCrystal;
 use pkm_rs_types::polished_crystal_ivs::PolishedCrystalIvs;
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
 use pkm_rs_types::strings::polished_crystal_string::PolishedCrystalString;
+use crate::location::Location;
 use crate::rom_hacks::polished_crystal::pkm_data::ball::polished_ball::PolishedBall;
 
 const MON_NICKNAME_LENGTH: usize = 10;
@@ -91,8 +93,10 @@ pub struct PK2PolishedCrystal {
     pub is_egg: bool,
     pub handler_friendship: u8,
     pub trainer_friendship: u8,
+
+    // egg_date and met_date are both blank because we don't keep track of them.
     pub egg_date: Option<PokeDate>,
-    pub met_date: PokeDate,
+    pub met_date: Option<PokeDate>,
     pub egg_location_index: u16,
     pub location_index_caught: u16,
     pub level_current: u8,
@@ -132,7 +136,6 @@ pub struct PK2PolishedCrystal {
 
     // Potentially unused
     pub met_level : u8,
-    pub met_location_index : u16,
 
     // For determining shininess:
     pub shininess_ability_nature_byte : u8
@@ -173,10 +176,10 @@ impl PK2PolishedCrystal {
             is_egg: buf.is_egg(),
             handler_friendship: buf.pc_mon_handler_friendship(),
             pokerus: buf.pc_mon_pokerus(),
-            time_of_day_index_caught: buf.time_of_day_caught_raw(),
+            time_of_day_index_caught: buf.time_of_day_caught(),
             level_caught: buf.level_caught(),
             ball: Ball::from(buf.polished_ball_caught()),
-            location_index_caught: buf.location_index_caught(),
+            location_index_caught: buf.polished_location_caught().into(),
             level_current: buf.pc_mon_level_current(),
             hyper_training: buf.pc_mon_hyper_training(),
             nickname: buf.pc_mon_nickname(),
@@ -188,7 +191,7 @@ impl PK2PolishedCrystal {
 
             // These are all filler values that the Gen 2 games don't keep track of at all.
             trainer_friendship: 0,
-            game_of_origin: Default::default(),
+            game_of_origin: PolishedCrystal,
 
             // Polished Crystal only comes in English for the time being.
             language: Language::English,
@@ -201,9 +204,9 @@ impl PK2PolishedCrystal {
             markings: Default::default(),
             egg_date: None,
             egg_location_index: 0,
-            met_date: PokeDate::today(),
+            met_date: None,
+
             trainer_gender: Default::default(),
-            met_location_index: buf.location_index_caught(),
 
             // Placeholder until calculated below.
             current_hp: 0,
@@ -241,7 +244,7 @@ impl PK2PolishedCrystal {
         buf.set_handler_friendship(self.handler_friendship);
 
         buf.set_trainer_friendship(self.trainer_friendship);
-        buf.set_met_date(self.met_date);
+        buf.set_met_date(None);
         buf.set_polished_ball(PolishedBall::from(self.ball));
         buf.set_hyper_training(self.hyper_training);
     }

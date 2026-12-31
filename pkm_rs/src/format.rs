@@ -79,7 +79,7 @@ impl PkmFormat {
             Self::PK3RR | Self::PK3UB => OriginGame::FireRed,
             Self::PB8LUMI => OriginGame::BrilliantDiamond,
             Self::PK9Compass => OriginGame::Scarlet,
-            &PkmFormat::PK2PolishedCrystal => OriginGame::Crystal,
+            &PkmFormat::PK2PolishedCrystal => OriginGame::PolishedCrystal,
         }
     }
 
@@ -102,7 +102,7 @@ impl PkmFormat {
             Self::PH4 => origin == OriginGame::Home,
 
             Self::PK3RR | Self::PK3UB | Self::PB8LUMI | Self::PK9Compass => false,
-            PkmFormat::PK2PolishedCrystal => false
+            Self::PK2PolishedCrystal => origin == OriginGame::PolishedCrystal
         }
     }
 
@@ -263,7 +263,7 @@ impl PkmFormat {
                 ShiningPearl => Pearl,
                 LegendsArceus => Platinum,
 
-                Gold | Crystal => HeartGold,
+                Gold | Crystal | PolishedCrystal => HeartGold,
                 Silver => SoulSilver,
 
                 _ => White2,
@@ -276,7 +276,7 @@ impl PkmFormat {
                 ShiningPearl => Pearl,
                 LegendsArceus => Platinum,
 
-                Gold | Crystal => HeartGold,
+                Gold | Crystal | PolishedCrystal => HeartGold,
                 Silver => SoulSilver,
 
                 LegendsZa => X,
@@ -314,7 +314,7 @@ impl PkmFormat {
             Self::PK3UB => FireRed,
             Self::PB8LUMI => ShiningPearl,
             Self::PK9Compass => Scarlet,
-            PkmFormat::PK2PolishedCrystal => Crystal
+            PkmFormat::PK2PolishedCrystal => PolishedCrystal
         }
     }
 
@@ -911,7 +911,7 @@ impl PkmFormat {
                 Location::FatefulEncounter => Some(255),
                 _ => None,
             },
-            PkmFormat::PK2PolishedCrystal => None
+            PkmFormat::PK2PolishedCrystal => location::gen2_polished_crystal::index_of(location)
         }
     }
 
@@ -998,7 +998,7 @@ impl PkmFormat {
             Self::PK3RR | Self::PK3UB => MetadataSource::FireRedLeafGreen,
             Self::PB8LUMI => MetadataSource::BrilliantDiamondShiningPearl,
             Self::PK9Compass => MetadataSource::ScarletViolet,
-            PkmFormat::PK2PolishedCrystal => MetadataSource::Crystal,
+            PkmFormat::PK2PolishedCrystal => MetadataSource::PolishedCrystal,
         }
     }
 }

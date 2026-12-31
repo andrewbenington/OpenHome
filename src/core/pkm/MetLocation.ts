@@ -29,7 +29,10 @@ export function getLocationStringOrOrigin(
     return 'in Pokémon GO' // todo: i18n
   } else if (format === 'OHPKM' || formatMatchesOrigin(format, game)) {
     return getLocationString(game, index, nationalDex, trainerID, trainerName, language, egg)
-  } else if (format === 'PK2' && !OriginGames.isGameboy(game)) {
+  } else if (format === 'PK2PolishedCrystal' && formatMatchesOrigin(format, game)) {
+    return getLocationString(game, index, nationalDex, trainerID, trainerName, language, egg)
+  }
+  else if (format === 'PK2' && !OriginGames.isGameboy(game)) {
     return GEN3_TRADE_STRING
   } else if (format === 'PK3' && !OriginGames.isGba(game)) {
     return GEN3_TRADE_STRING
@@ -157,7 +160,7 @@ export const getLocationString = (
   if (egg) {
     return `from ${location}`
   } else if (
-    (OriginGames.isBdsp(game) || (game >= OriginGame.Sword && index < 30000)) &&
+    (OriginGames.isBdsp(game) || (game >= OriginGame.Sword && game != OriginGame.PolishedCrystal && index < 30000)) &&
     language === Language.English
   ) {
     // handle english nominatives for relevant locations in all switch games
@@ -188,6 +191,7 @@ const ORIGIN_GAME_BY_FORMAT: { [key: string]: OriginGame } = {
   PA8: OriginGame.LegendsArceus,
   PK9: OriginGame.Violet,
   PA9: OriginGame.LegendsZa,
+  PK2PolishedCrystal : OriginGame.PolishedCrystal
 }
 
 export const getFormatLocationString = (

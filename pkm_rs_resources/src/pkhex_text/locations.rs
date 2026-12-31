@@ -15,7 +15,7 @@ mod gen9a;
 pub fn location_name(game: OriginGame, language: Language, index: usize) -> Option<&'static str> {
     match game.generation() {
         Generation::G1 => None,
-        Generation::G2 => gen2::location_name(language, index),
+        Generation::G2 => gen2::location_name(game, language, index),
         Generation::G3 => gen3::location_name(game, language, index),
         Generation::G4 => gen4::location_name(language, index),
         Generation::G5 => gen5::location_name(language, index),

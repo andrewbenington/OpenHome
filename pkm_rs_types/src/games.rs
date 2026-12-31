@@ -95,6 +95,9 @@ pub enum OriginGame {
     FireRedSwitch,
     LeafGreenSwitch,
 
+    // Rom hacks
+    PolishedCrystal
+
 }
 
 impl OriginGame {
@@ -167,6 +170,7 @@ impl OriginGame {
             Self::Invalid53 => "Invalid (53)",
             Self::Invalid54 => "Invalid (54)",
             Self::Invalid55 => "Invalid (55)",
+            OriginGame::PolishedCrystal => "Polished Crystal"
         }
     }
 
@@ -189,7 +193,7 @@ impl OriginGame {
         use OriginGame::*;
         match *self {
             Red | BlueGreen | BlueJpn | Yellow => Generation::G1,
-            Gold | Silver | Crystal => Generation::G2,
+            Gold | Silver | Crystal | PolishedCrystal => Generation::G2,
             Ruby | Sapphire | Emerald | FireRed | LeafGreen | ColosseumXd | FireRedSwitch
             | LeafGreenSwitch => Generation::G3,
             Diamond | Pearl | Platinum | HeartGold | SoulSilver | BattleRevolution => {
@@ -237,6 +241,9 @@ impl OriginGame {
 
             Go => Some(GameSetting::PokemonGo),
             BattleRevolution | Home => None,
+
+            PolishedCrystal => Some(GameSetting::Johto),
+
             _ => None,
         }
     }
@@ -258,7 +265,7 @@ impl OriginGame {
         use OriginGame::*;
         match *self {
             Red | BlueGreen | BlueJpn | Yellow => Some(OriginMark::GameBoy),
-            Gold | Silver | Crystal => Some(OriginMark::GameBoy),
+            Gold | Silver | Crystal | PolishedCrystal => Some(OriginMark::GameBoy),
 
             Ruby | Sapphire | Emerald | FireRed | LeafGreen | FireRedSwitch | LeafGreenSwitch => {
                 Some(OriginMark::GameBoyAdvance)
@@ -436,7 +443,7 @@ impl OriginGame {
     }
 
     pub fn is_gameboy(self) -> bool {
-        self >= Self::Red && self <= Self::Crystal
+        (self >= Self::Red && self <= Self::Crystal) || self == Self::PolishedCrystal
     }
 
     pub fn is_gba(self) -> bool {
@@ -546,6 +553,7 @@ impl From<u8> for OriginGame {
             55 => OriginGame::Invalid55,
             56 => OriginGame::FireRedSwitch,
             57 => OriginGame::LeafGreenSwitch,
+            58 => OriginGame::PolishedCrystal,
             _ => OriginGame::Invalid0,
         }
     }

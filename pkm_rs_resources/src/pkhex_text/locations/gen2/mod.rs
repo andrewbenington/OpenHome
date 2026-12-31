@@ -1,4 +1,4 @@
-use pkm_rs_types::Language;
+use pkm_rs_types::{Language, OriginGame};
 
 use crate::text_resource::TextResource;
 
@@ -6,6 +6,8 @@ static LOCATION_NAMES_GERMAN: TextResource =
     TextResource::new(include_str!("text_gsc_00000_de.txt"));
 static LOCATION_NAMES_ENGLISH: TextResource =
     TextResource::new(include_str!("text_gsc_00000_en.txt"));
+static LOCATION_NAMES_POLISHED_CRYSTAL_ENGLISH: TextResource =
+    TextResource::new(include_str!("text_polished_crystal_00000_en.txt"));
 static LOCATION_NAMES_SPANISH_EU: TextResource =
     TextResource::new(include_str!("text_gsc_00000_es.txt"));
 static LOCATION_NAMES_SPANISH_LA: TextResource =
@@ -23,7 +25,23 @@ static LOCATION_NAMES_CH_SIMPLIFIED: TextResource =
 static LOCATION_NAMES_CH_TRADITIONAL: TextResource =
     TextResource::new(include_str!("text_gsc_00000_zh-Hant.txt"));
 
-pub(super) fn location_name(language: Language, index: usize) -> Option<&'static str> {
+pub(super) fn location_name(origin_game : OriginGame, language: Language, index: usize) -> Option<&'static str> {
+
+    if origin_game == OriginGame::PolishedCrystal {
+        polished_crystal_location_name(language, index)
+    } else if [OriginGame::Gold, OriginGame::Crystal, OriginGame::Silver].contains(&origin_game) {
+        return gsc_location_name(language, index)
+    } else {
+        None
+    }
+}
+
+fn polished_crystal_location_name(language: Language, index: usize) -> Option<&'static str> {
+    let text_resource = &LOCATION_NAMES_POLISHED_CRYSTAL_ENGLISH;
+    text_resource.line(index)
+}
+
+fn gsc_location_name(language: Language, index: usize) -> Option<&'static str> {
     let text_resource = match language {
         Language::German => &LOCATION_NAMES_GERMAN,
         Language::English => &LOCATION_NAMES_ENGLISH,

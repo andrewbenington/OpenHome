@@ -367,7 +367,7 @@ impl Gen2PolishedCrystalSave {
   }
 
   const fn includes_origin(origin: OriginGame) -> bool {
-    matches!(origin, OriginGame::Crystal)
+    matches!(origin, OriginGame::PolishedCrystal)
   }
 
   fn get_box_slot_address(&self, _box_index: BoxIndex, _box_slot: BoxSlot) -> usize {
@@ -459,7 +459,7 @@ impl Gen2PolishedCrystalSave {
 
   #[wasm_bindgen(getter = gameOfOrigin)]
   pub fn game_of_origin_wasm(&self) -> OriginGame {
-    OriginGame::Crystal
+    OriginGame::PolishedCrystal
   }
 
   #[wasm_bindgen(getter = secretId)]
@@ -532,6 +532,7 @@ mod tests {
   use wasm_bindgen::convert::IntoWasmAbi;
   use wasm_bindgen_test::wasm_bindgen_test;
   use pkm_rs_resources::ball::Ball;
+  use pkm_rs_resources::lookup::Lookup;
   use super::*;
   use crate::rom_hacks::polished_crystal::convert_to_polished_species_and_form;
   use pkm_rs_resources::polished_crystal::polished_pkm_form::PolishedPkmForm;
@@ -541,18 +542,19 @@ mod tests {
   use crate::traits::{HasSpeciesAndForm, IsShiny};
   use pkm_rs_types::polished_crystal_ivs::{PolishedCrystalIv, PolishedCrystalIvs};
   use pkm_rs_types::BinaryGender::Male;
-  use pkm_rs_types::{AbilityNumber, Gender, NationalDex};
+  use pkm_rs_types::{AbilityNumber, Gender, Language, NationalDex};
   use pkm_rs_resources::polished_crystal::polished_to_global_dex_bimapping::POLISHED_TO_GLOBAL_DEX_BIMAPPING;
   use pkm_rs_types::Gender::Female;
   use pkm_rs_types::strings::SizedUtf16String;
+  use crate::rom_hacks::polished_crystal::location::polished_location::PolishedLocation;
   use crate::tests::{save_bytes_from_file, TestResult};
   // todo!() A UI test case that verifies we can open up a save file, move a single mon within the
   // file, and then close and save it.
 
 
-  pub fn mon_at(save: &Gen2PolishedCrystalSave, box_index_1: u8, box_slot_2: u8) -> Result<Option<PK2PolishedCrystal>> {
+  pub fn mon_at(save: &Gen2PolishedCrystalSave, box_index: u8, box_slot: u8) -> Result<Option<PK2PolishedCrystal>> {
     save.get_mon_at(
-      get_box_index(box_index_1)?, get_box_slot(box_slot_2)?)
+      get_box_index(box_index)?, get_box_slot(box_slot)?)
   }
 
   #[test]
@@ -582,6 +584,18 @@ mod tests {
     assert_eq!(heracross.gender, Gender::Male);
 
     assert_eq!(mon_at(&save, 11, 1)?.unwrap().gender, Female);
+
+    Ok(())
+  }
+
+  #[test]
+  fn can_access_caught_location()-> std::result::Result<(), Box<dyn std::error::Error>> {
+    let save = get_polished_crystal_save()?;
+    let location_caught = mon_at(&save, 0, 1)?.unwrap().location_index_caught;
+
+    assert_eq!(PolishedLocation::from(location_caught),  PolishedLocation::IlexForest);
+    assert_eq!(pkm_rs_resources::pkhex_text::location_name(OriginGame::PolishedCrystal,
+                       Language::English, location_caught as usize), Some("Ilex Forest"));
 
     Ok(())
   }
