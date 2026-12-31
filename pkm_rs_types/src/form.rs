@@ -50,6 +50,7 @@ pub const MELOETTA_PIROUETTE: u16 = 1;
 
 pub const GRENINJA_BATTLE_BOND: u16 = 1;
 pub const GRENINJA_ASH: u16 = 2;
+pub const GRENINJA_MEGA: u16 = 3;
 pub const VIVILLON_GARDEN: u16 = 4;
 pub const VIVILLON_MEADOW: u16 = 6;
 pub const VIVILLON_MARINE: u16 = 8;
@@ -61,8 +62,13 @@ pub const SLIGGOO_HISUI: u16 = 1;
 pub const GOODRA_HISUI: u16 = 1;
 pub const AVALUGG_HISUI: u16 = 1;
 pub const XERNEAS_ACTIVE: u16 = 1;
+pub const ZYGARDE_10_POWER_CONSTRUCT: u16 = 4;
+pub const ZYGARDE_50_POWER_CONSTRUCT: u16 = 4;
+pub const ZYGARDE_COMPLETE: u16 = 4;
+pub const ZYGARDE_MEGA: u16 = 5;
 
 pub const DECIDUEYE_HISUI: u16 = 1;
+pub const WISHIWASHI_SCHOOL: u16 = 1;
 pub const MIMIKYU_BUSTED: u16 = 1;
 pub const NECROZMA_DUSK_MANE: u16 = 1;
 pub const NECROZMA_DAWN_WINGS: u16 = 2;

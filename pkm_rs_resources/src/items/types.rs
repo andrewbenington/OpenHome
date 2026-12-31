@@ -460,6 +460,8 @@ pub enum ItemIndex {
     BriarsBook = 2557,
 
     Clefablite = 2559,
+    Greninjite = 2577,
+    Zygardite = 2584,
     Falinksite = 2587,
 
     RaichuniteX = 2635,

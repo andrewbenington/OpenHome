@@ -10,6 +10,7 @@ pub struct PokedexUpdateFieldsWasm {
     gender: Option<Gender>,
     held_item_index: Option<u16>,
     moves: Vec<MoveSlot>,
+    level: u8,
     origin: Option<Origin>,
     is_shiny: bool,
     is_alpha: bool,
@@ -91,5 +92,9 @@ impl PokedexUpdatableMon for PokedexUpdatableMonWasmValidated {
 
     fn get_shiny_leaves(&self) -> Option<ShinyLeaves> {
         self.1.shiny_leaves
+    }
+
+    fn get_level(&self) -> u8 {
+        self.1.level
     }
 }
