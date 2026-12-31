@@ -33,7 +33,7 @@ import {
 } from '@pkm-rs/pkg'
 import Prando from 'prando'
 import { AllPKMs, PKMWithModernEVs, PKMWithModernIVs, PKMWithNature } from './util/interfaces'
-import { FormSpecifiersForFormat, PkmFormSpecifiers } from './util/pkmInterface'
+import { FormSpecifiersForFormat } from './util/pkmInterface'
 
 export const getAbilityFromNumber = (
   nationalDex: number,
@@ -113,18 +113,6 @@ export const getBaseEvolution = (
   }
 
   return mon
-}
-
-export function baseEvolutionsMatch(mon1: PkmFormSpecifiers, mon2: PkmFormSpecifiers): boolean {
-  const baseEvo1 = getBaseEvolution(mon1.nationalDex, mon1.formIndex)
-  const baseEvo2 = getBaseEvolution(mon2.nationalDex, mon2.formIndex)
-
-  return (
-    baseEvo1 !== undefined &&
-    baseEvo2 !== undefined &&
-    baseEvo1.nationalDex === baseEvo2.nationalDex &&
-    baseEvo2.formIndex === baseEvo2.formIndex
-  )
 }
 
 export const getPrevos = (nationalDex: number, formIndex?: number) => {
@@ -419,7 +407,7 @@ export function isMegaStone(itemIndex?: number): boolean {
   )
 }
 
-export function isZaExclusiveMegaStone(itemIndex?: number): boolean {
+function isZaExclusiveMegaStone(itemIndex?: number): boolean {
   return (
     itemIndex !== undefined &&
     ((itemIndex >= Item.Clefablite && itemIndex <= Item.Falinksite) ||
@@ -432,15 +420,6 @@ export function isZCrystal(itemIndex: number) {
     (itemIndex >= Item.NormaliumZ && itemIndex <= Item.PikaniumZ) ||
     (itemIndex >= Item.DecidiumZ && itemIndex <= Item.PikashuniumZ_2) ||
     (itemIndex >= Item.SolganiumZ && itemIndex <= Item.KommoniumZ_2)
-  )
-}
-
-export function isSingletonHeldItem(itemIndex: number) {
-  return (
-    isZaExclusiveMegaStone(itemIndex) ||
-    isZCrystal(itemIndex) ||
-    itemIndex === Item.RedOrb ||
-    itemIndex === Item.BlueOrb
   )
 }
 

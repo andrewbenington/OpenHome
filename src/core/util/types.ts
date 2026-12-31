@@ -72,7 +72,6 @@ export function displayGender(gender: Gender | BinaryGender): string {
 import { PluginIdentifier } from '@openhome-core/tauri/spectaCommands'
 import {
   ContestStats,
-  Geolocation,
   HyperTraining,
   MarkingsFourShapes,
   MarkingsSixShapes,
@@ -531,24 +530,6 @@ export function readSwitchHandlerMemoryFromBytes(
   }
 }
 
-export function read3DSTrainerMemoryFromBytes(dataView: DataView, offset: number): TrainerMemory {
-  return {
-    intensity: dataView.getUint8(offset),
-    memory: dataView.getUint8(offset + 1),
-    textVariables: dataView.getUint16(offset + 2, true),
-    feeling: dataView.getUint8(offset + 4),
-  }
-}
-
-export function read3DSHandlerMemoryFromBytes(dataView: DataView, offset: number): TrainerMemory {
-  return {
-    intensity: dataView.getUint8(offset),
-    memory: dataView.getUint8(offset + 1),
-    feeling: dataView.getUint8(offset + 2),
-    textVariables: dataView.getUint16(offset + 4, true),
-  }
-}
-
 export function writeSwitchTrainerMemoryToBytes(
   dataView: DataView,
   offset: number,
@@ -569,40 +550,6 @@ export function writeSwitchHandlerMemoryToBytes(
   dataView.setUint8(offset + 1, value.memory)
   dataView.setUint8(offset + 2, value.feeling)
   dataView.setUint16(offset + 3, value.textVariables, true)
-}
-
-export function write3DSTrainerMemoryToBytes(
-  dataView: DataView,
-  offset: number,
-  value: TrainerMemory
-) {
-  dataView.setUint8(offset, value.intensity)
-  dataView.setUint8(offset + 1, value.memory)
-  dataView.setUint16(offset + 2, value.textVariables, true)
-  dataView.setUint8(offset + 4, value.feeling)
-}
-
-export function write3DSHandlerMemoryToBytes(
-  dataView: DataView,
-  offset: number,
-  value: TrainerMemory
-) {
-  dataView.setUint8(offset, value.intensity)
-  dataView.setUint8(offset + 1, value.memory)
-  dataView.setUint8(offset + 2, value.feeling)
-  dataView.setUint16(offset + 4, value.textVariables, true)
-}
-
-export function readGeolocationFromBytes(dataView: DataView, offset: number): Geolocation {
-  return {
-    region: dataView.getUint8(offset),
-    country: dataView.getUint8(offset + 1),
-  }
-}
-
-export function writeGeolocationToBytes(dataView: DataView, offset: number, value: Geolocation) {
-  dataView.setUint8(offset, value.region)
-  dataView.setUint8(offset + 1, value.country)
 }
 
 export type FourMoves = [number, number, number, number]

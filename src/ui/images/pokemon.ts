@@ -67,7 +67,6 @@ const Gen9Sprites = PngSource('gen9', { noShiny: true })
 const RadicalRedSprites = PngSource('rr', { notGendered: true })
 export const HomeSprites = WebpSource('home')
 export const HomeBoxSprites = WebpSource('box-home', { noShiny: true })
-export const ChampionsBoxSprites = WebpSource('box-champions')
 
 function getImageSource(format: PkmOrOhpkmFormat): PokemonImageSource {
   switch (format) {

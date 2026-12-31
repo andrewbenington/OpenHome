@@ -188,7 +188,7 @@ impl OhpkmConvert for Pk9 {
                 obedience_level: ohpkm.obedience_level(),
                 egg_location_index: ohpkm.egg_location_index().unwrap_or(0),
                 met_location_index: met_data.location_index,
-                ball: ohpkm.ball().strange_if_newer_than(Ball::Strange),
+                ball: ohpkm.ball().strange_if_newer_than(Ball::Origin), // Legends Z-A handles displaying a Strange Ball if a Hisui ball is present. Because of this, the official Home preserves the ball for these games
                 met_level: ohpkm.met_level(),
                 trainer_gender: ohpkm.trainer_gender(),
                 tm_flags_base_game: ohpkm

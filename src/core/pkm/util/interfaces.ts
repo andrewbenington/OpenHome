@@ -17,10 +17,6 @@ export interface PKMWithModernIVs {
   hyperTraining?: HyperTraining
 }
 
-export interface PKMWithDVs {
-  dvs: StatsPreSplit
-}
-
 export interface PKMWithModernEVs {
   evs: Stats
 }

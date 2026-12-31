@@ -1339,7 +1339,7 @@ function teraTypesEqual(tt1: Option<TeraType>, tt2: Option<TeraType>) {
   }
 }
 
-export function bitwiseOrUint8Array(array1: Uint8Array, array2: Uint8Array): Uint8Array {
+function bitwiseOrUint8Array(array1: Uint8Array, array2: Uint8Array): Uint8Array {
   for (let i = 0; i < array1.length; i++) {
     array1[i] |= array2[i]
   }
