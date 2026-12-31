@@ -12,6 +12,7 @@ import {
 import { OHPKM } from '../../pkm/OHPKM'
 import { md5Digest } from '../encryption/Encryption'
 import { Box, BoxAndSlot, PluginSAV, SlotMetadata } from '../interfaces'
+import { SaveFileParameters } from '../types'
 import {
   isRestricted,
   TransferLockedForms,
@@ -84,10 +85,10 @@ export class G8LumiSAV extends PluginSAV<PB8LUMI> {
   myStatusBlock: MyStatusBlock
   configBlock: ConfigBlock
 
-  constructor(path: PathData, bytes: Uint8Array) {
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
     super()
     this.bytes = bytes
-    this.filePath = path
+    this.filePath = params.path
     this.hashOffset = this.bytes.length - 16
 
     // Parse trainer information

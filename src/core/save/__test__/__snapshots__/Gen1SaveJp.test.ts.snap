@@ -1,0 +1,5 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Japanese Gen 1 save checksums match > jpBlueBytes1 1`] = `0`;
+
+exports[`Japanese Gen 1 save checksums match > jpBlueBytes2 1`] = `31`;

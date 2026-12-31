@@ -94,7 +94,7 @@ export default function SummaryTab(props: SummaryDisplayProps) {
               {formatTitleAndNickname(mon)}
             </div>
             <RadixBadge variant="solid" color="gray" ml="2" size="1">
-              {Languages.stringFromByte(mon.language)}
+              {Languages.abbreviationFromByte(mon.language)}
             </RadixBadge>
             <OhoFlex.Spacer />
             <div className="item-display">

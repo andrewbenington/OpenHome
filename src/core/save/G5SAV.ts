@@ -12,7 +12,7 @@ import { BinaryGender, ConvertStrategy, ExtraFormIndex, Language, OriginGame } f
 import { OHPKM } from '../pkm/OHPKM'
 import { gen45EmptySlotBytes } from './G4SAV'
 import { Box, BoxAndSlot, OfficialSAV } from './interfaces'
-import { LookupType } from './types'
+import { LookupType, SaveFileParameters } from './types'
 import { hasDesmumeFooter } from './util'
 import { PathData } from './util/path'
 
@@ -65,12 +65,12 @@ export abstract class G5SAV extends OfficialSAV<PK5> {
 
   checksumMirrorsChecksumOffset: number = 0x23f9a
 
-  constructor(path: PathData, bytes: Uint8Array) {
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
     super()
     this.bytes = bytes
     const dataView = new DataView(this.bytes.buffer)
 
-    this.filePath = path
+    this.filePath = params.path
     this.boxes = Array(G5SAV.BOX_COUNT)
 
     if (bytesToUint32LittleEndian(bytes, 0) === 0xffffffff) {

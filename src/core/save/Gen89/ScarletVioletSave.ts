@@ -20,6 +20,7 @@ import {
 } from '@pkm-rs/pkg'
 import { OHPKM } from '../../pkm/OHPKM'
 import { BoxAndSlot, WasmOfficialSave } from '../interfaces'
+import { SaveFileParameters } from '../types'
 import { PathData } from '../util/path'
 
 export class ScarletVioletSave extends WasmOfficialSave<Pk9Wasm, PK9, ScarletVioletSaveRust> {
@@ -41,9 +42,9 @@ export class ScarletVioletSave extends WasmOfficialSave<Pk9Wasm, PK9, ScarletVio
 
   updatedBoxSlots: BoxAndSlot[] = []
 
-  constructor(path: PathData, bytes: Uint8Array) {
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
     super(ScarletVioletSaveRust.fromBytes(bytes))
-    this.filePath = path
+    this.filePath = params.path
   }
 
   convertOhpkm(ohpkm: OHPKM, strategy: ConvertStrategy): Result<PK9> {

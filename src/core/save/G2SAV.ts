@@ -18,8 +18,8 @@ import {
 } from '@pkm-rs/pkg'
 import { OHPKM } from '../pkm/OHPKM'
 import { Box, BoxAndSlot, OfficialSAV } from './interfaces'
-import { LookupType } from './types'
-import { emptyPathData, PathData } from './util/path'
+import { LookupType, SaveFileParameters } from './types'
+import { EMPTY_SAVE_PARAMS, PathData } from './util/path'
 
 const CURRENT_BOX_OFFSET_GS_INTL = 0x2724
 const CURRENT_BOX_OFFSET_C_INTL = 0x2700
@@ -59,12 +59,12 @@ export class G2SAV extends OfficialSAV<PK2> {
 
   updatedBoxSlots: BoxAndSlot[] = []
 
-  constructor(path: PathData, bytes: Uint8Array) {
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
     super()
     this.bytes = bytes
     const dataView = new DataView(this.bytes.buffer)
 
-    this.filePath = path
+    this.filePath = params.path
     this.tid = dataView.getUint16(0x2009)
     this.displayID = this.tid.toString().padStart(5, '0')
     this.name = readGameBoyStringFromBytes(dataView, 0x200b, TRAINER_NAME_SIZE)
@@ -294,7 +294,7 @@ export class G2SAV extends OfficialSAV<PK2> {
       return false
     }
     try {
-      const g2Save = new G2SAV(emptyPathData, bytes)
+      const g2Save = new G2SAV(bytes, EMPTY_SAVE_PARAMS)
 
       return g2Save.areCrystalInternationalChecksumsValid() || g2Save.areGoldSilverChecksumsValid()
     } catch {

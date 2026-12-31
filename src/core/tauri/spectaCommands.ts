@@ -548,6 +548,7 @@ export type PossibleSaves = { citra: PathData[]; desmume: PathData[]; open_emu: 
 export type SaveRef = {
   filePath: PathData
   game: number
+  language: number | null
   trainerName: string
   trainerID: string
   lastOpened: number | null

@@ -528,7 +528,7 @@ impl Pk3 {
 
     #[wasm_bindgen(getter = languageString)]
     pub fn language_string(&self) -> String {
-        self.language.as_str().to_owned()
+        self.language.as_abbr().to_owned()
     }
 
     #[wasm_bindgen(js_name = toOhpkm)]

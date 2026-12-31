@@ -262,10 +262,10 @@ impl OhpkmV2 {
         );
     }
 
-    pub fn gen_345_id(&self, strategy: &PidModificationStrategy) -> String {
+    pub fn gen_345_id(&self, strategy: PidModificationStrategy) -> String {
         let base_mon = self.main_data.species_form.get_base_evolution();
         let gen3_compatible_pid =
-            crate::convert_strategy::generate_pk3_compatible_pid(&self.into(), strategy);
+            crate::convert_strategy::generate_pk3_compatible_pid(self.into(), strategy);
         format!(
             "{:04}-{:04x}{:04x}-{:08x}",
             base_mon.get_ndex(),
@@ -1482,7 +1482,7 @@ impl OhpkmV2 {
     ) -> Option<PastHandlerDataV2> {
         self.handler_data
             .iter()
-            .find(|h| h.known_trainer_data_matches(tid, sid, game, &plugin))
+            .find(|h| h.known_trainer_data_matches(tid, Some(sid), game, &plugin))
             .cloned()
     }
 
@@ -1493,7 +1493,12 @@ impl OhpkmV2 {
     ) -> DataUpdated {
         if let Some(origin_game) = handler.origin_game
             && let Some(matching_known_record) = self.handler_data.iter_mut().find(|h| {
-                h.known_trainer_data_matches(handler.id, handler.secret_id, origin_game, &plugin)
+                h.known_trainer_data_matches(
+                    handler.id,
+                    Some(handler.secret_id),
+                    origin_game,
+                    &plugin,
+                )
             })
         {
             matching_known_record.update_from(&handler, plugin);
@@ -3635,7 +3640,7 @@ impl OhpkmV2 {
     pub fn find_known_handler_js(
         &mut self,
         tid: u16,
-        sid: u16,
+        sid: Option<u16>,
         game: OriginGame,
         plugin: Option<String>,
     ) -> Option<PastHandlerDataV2> {

@@ -19,6 +19,7 @@ import {
 } from '@pkm-rs/pkg'
 import { OHPKM } from '../../pkm/OHPKM'
 import { BoxAndSlot, WasmOfficialSave } from '../interfaces'
+import { SaveFileParameters } from '../types'
 import { PathData } from '../util/path'
 
 const BOX_SLOT_GAP_BYTES = 0x40
@@ -42,9 +43,9 @@ export class LegendsZaSave extends WasmOfficialSave<Pa9Wasm, PA9, LegendsZaSaveR
 
   updatedBoxSlots: BoxAndSlot[] = []
 
-  constructor(path: PathData, bytes: Uint8Array) {
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
     super(LegendsZaSaveRust.fromBytes(bytes))
-    this.filePath = path
+    this.filePath = params.path
   }
 
   convertOhpkm(ohpkm: OHPKM, strategy: ConvertStrategy): Result<PA9> {

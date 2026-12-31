@@ -1,5 +1,6 @@
 #[cfg(feature = "wasm")]
 use crate::encryption::swish_crypto::SwishError;
+use crate::gen1::BoxFull;
 #[cfg(feature = "wasm")]
 use crate::items::ItemUpdateError;
 use crate::sectioned_data;
@@ -34,6 +35,8 @@ pub enum Error {
     BoxIndex(u8),
     #[error("Invalid box slot: {0}")]
     BoxSlot(u8),
+    #[error(transparent)]
+    BoxFull(#[from] BoxFull),
     #[error(
         "expected buffer size of {expected}, but received {received} (from: {requirement_source:?})"
     )]

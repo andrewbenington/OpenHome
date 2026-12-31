@@ -2,7 +2,7 @@ import { PA8, PK2, PK3, PK4, PK5, PK7, PK8, PK9 } from '@openhome-core/pkm'
 import { NationalDex } from '@openhome-core/resources/consts/NationalDex'
 import { SwordShieldSave } from '@openhome-core/save/Gen89/SwordShieldSave'
 import PB8LUMI from '@openhome-core/save/luminescentplatinum/PB8LUMI'
-import { emptyPathData } from '@openhome-core/save/util/path'
+import { EMPTY_SAVE_PARAMS } from '@openhome-core/save/util/path'
 import { R } from '@openhome-core/util/functional'
 import { Stats } from '@openhome-core/util/types'
 import {
@@ -681,7 +681,7 @@ describe('OHPKM sync updates SwSh data', () => {
   test('trainer friendship (existing handler)', () => {
     const savePath = saveTestFilePath('gen8-swsh', 'sword')
     const swordSaveBytes = new Uint8Array(readFileSync(savePath))
-    const swordSave = new SwordShieldSave(emptyPathData, swordSaveBytes)
+    const swordSave = new SwordShieldSave(swordSaveBytes, EMPTY_SAVE_PARAMS)
 
     const flapplePk8 = swordSave.getMonAt(1, 3)
     if (!flapplePk8) {
@@ -717,7 +717,7 @@ describe('OHPKM sync updates SwSh data', () => {
   test('trainer friendship (new handler)', () => {
     const savePath = saveTestFilePath('gen8-swsh', 'sword-friendship-update')
     const swordSaveBytes = new Uint8Array(readFileSync(savePath))
-    const swordSave = new SwordShieldSave(emptyPathData, swordSaveBytes)
+    const swordSave = new SwordShieldSave(swordSaveBytes, EMPTY_SAVE_PARAMS)
 
     const golduckPk8 = swordSave.getMonAt(0, 0)
     if (!golduckPk8) {

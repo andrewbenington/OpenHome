@@ -11,6 +11,7 @@ import { OHPKM } from '../pkm/OHPKM'
 import { Errorable, Option } from '../util/functional'
 import { CRC16_NoInvert } from './encryption/Encryption'
 import { Box, BoxAndSlot, OfficialSAV, SlotMetadata } from './interfaces'
+import { SaveFileParameters } from './types'
 import { PathData } from './util/path'
 
 const PC_OFFSET = 0x5c00
@@ -72,10 +73,10 @@ export class LGPESAV extends OfficialSAV<PB7> {
 
   pokeListHeader: PokeListHeader
 
-  constructor(path: PathData, bytes: Uint8Array) {
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
     super()
     this.bytes = bytes
-    this.filePath = path
+    this.filePath = params.path
     this.name = utf16BytesToString(this.bytes.buffer, this.trainerDataOffset + 0x38, 0x10)
 
     const fullTrainerID = bytesToUint32LittleEndian(this.bytes, this.trainerDataOffset)
