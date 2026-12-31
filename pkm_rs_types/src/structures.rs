@@ -712,6 +712,7 @@ impl BitSet for u8 {
 #[derive(Default, Debug, Clone, Copy, Hash, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ShinyLeaves(u8);
 
+#[cfg_attr(feature = "specta", derive(specta::Type))]
 #[derive(Debug, Clone, Copy, Serialize, Display)]
 pub enum ShinyLeavesUpdate {
     #[strum(to_string = "Leaf {0}")]

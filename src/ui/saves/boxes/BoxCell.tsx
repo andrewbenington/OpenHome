@@ -20,7 +20,7 @@ import useMultiSelect from '@openhome-ui/state/drag-and-drop/useMultiSelect'
 import { useOhpkmStore } from '@openhome-ui/state/ohpkm'
 import { MonLocation, useSaves } from '@openhome-ui/state/saves'
 import { FilterableMon, filterApplies } from '@openhome-ui/util/filter'
-import { PokedexUpdate, updatesFromMon } from '@openhome-ui/util/pokedex'
+import { PokedexUpdatableMon, toPokedexUpdatable } from '@openhome-ui/util/pokedex'
 import { DISPLAY_COLOR_PRESETS, TAG_PRESETS } from '@openhome-ui/util/tags'
 import { Lookup } from '@pkm-rs/pkg'
 import { Flex, TextField } from '@radix-ui/themes'
@@ -97,7 +97,7 @@ function BoxCell(props: BoxCellProps) {
   const onDropFromFiles = useCallback(
     async (files: FileList) => {
       const importedMons: PKMInterface[] = []
-      const pokedexUpdates: PokedexUpdate[] = []
+      const pokedexUpdateMons: PokedexUpdatableMon[] = []
 
       for (let i = 0; i < files.length; i++) {
         const file = files[i]
@@ -107,12 +107,12 @@ function BoxCell(props: BoxCellProps) {
         try {
           const mon = bytesToPKM(bytes, extension.toUpperCase())
           importedMons.push(mon)
-          pokedexUpdates.push(...updatesFromMon(mon))
+          pokedexUpdateMons.push(toPokedexUpdatable(mon))
         } catch (e) {
           displayError('Error Importing Pokémon', `${String(e)}`)
         }
 
-        await backend.registerInPokedex(pokedexUpdates)
+        await backend.registerInPokedex(pokedexUpdateMons)
       }
       onDrop(importedMons)
     },

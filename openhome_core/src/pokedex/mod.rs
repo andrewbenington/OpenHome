@@ -1,6 +1,5 @@
 use crate::Result;
 use crate::data_controller::{DataController, DataDir, JsonDataReader};
-use crate::pokedex::pokedex_updates::pokedex_updates_for_mon;
 
 use std::collections::HashSet;
 use std::str::FromStr;
@@ -16,10 +15,14 @@ use serde_json::json;
 use strum::Display;
 
 mod pokedex_updates;
-pub use pokedex_updates::{EntryUpdate, PokedexField};
+pub use pokedex_updates::{
+    EntryUpdate, PokedexField, PokedexUpdatableMon, pokedex_updates_for_mon,
+};
 mod pokedex_flags;
 pub use pokedex_flags::*;
 mod storage_format;
+#[cfg(feature = "desktop")]
+pub mod updates_wasm;
 
 const POKEDEX_FILENAME: &str = "pokedex.json";
 
@@ -299,8 +302,11 @@ impl Pokedex {
         new_updates
     }
 
-    pub fn update_from_ohpkm(&mut self, ohpkm: &OhpkmV2) -> Vec<EntryUpdate> {
-        self.apply_updates_get_new(&pokedex_updates_for_mon(ohpkm))
+    pub fn update_from_mon_data(
+        &mut self,
+        mon_data: &impl PokedexUpdatableMon,
+    ) -> Vec<EntryUpdate> {
+        self.apply_updates_get_new(&pokedex_updates_for_mon(mon_data))
     }
 
     #[cfg(test)]

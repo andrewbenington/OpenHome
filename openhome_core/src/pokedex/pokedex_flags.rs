@@ -34,8 +34,8 @@ fn is_true(v: bool) -> bool {
 impl PokedexFlag {
     pub fn matches(self, setter: &impl PokedexFlagSetter) -> bool {
         match self {
-            PokedexFlag::Male => setter.get_gender() == Gender::Male,
-            PokedexFlag::Female => setter.get_gender() == Gender::Female,
+            PokedexFlag::Male => setter.get_gender() == Some(Gender::Male),
+            PokedexFlag::Female => setter.get_gender() == Some(Gender::Female),
             PokedexFlag::NsPokemon => setter.get_is_ns_pokemon(),
             PokedexFlag::Totem => setter.get_is_totem_form(),
             PokedexFlag::Gigantamax => setter.get_can_gigantamax(),
@@ -50,7 +50,7 @@ impl PokedexFlag {
 }
 
 pub trait PokedexFlagSetter {
-    fn get_gender(&self) -> Gender;
+    fn get_gender(&self) -> Option<Gender>;
     fn get_is_ns_pokemon(&self) -> bool;
     fn get_is_totem_form(&self) -> bool;
     fn get_can_gigantamax(&self) -> bool;
@@ -59,8 +59,8 @@ pub trait PokedexFlagSetter {
 }
 
 impl PokedexFlagSetter for OhpkmV2 {
-    fn get_gender(&self) -> Gender {
-        self.gender()
+    fn get_gender(&self) -> Option<Gender> {
+        Some(self.gender())
     }
 
     fn get_is_ns_pokemon(&self) -> bool {

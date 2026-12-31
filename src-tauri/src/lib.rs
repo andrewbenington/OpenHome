@@ -177,7 +177,7 @@ pub fn run() {
                 synced_state.for_each_ohpkm_stored(|id, bytes| {
                     match OhpkmV2::from_bytes(bytes) {
                         Ok(ohpkm) => {
-                            pokedex_state_mut.update_from_ohpkm(&ohpkm);
+                            pokedex_state_mut.update_from_mon_data(&ohpkm);
                         }
                         Err(err) => tracing::error!("error building OHPKM with id {id}: {err}"),
                     }

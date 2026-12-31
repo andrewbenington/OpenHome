@@ -14,12 +14,13 @@ use pkm_rs_types::form::{
     MORPEKO_HANGRY, NECROZMA_DAWN_WINGS, NECROZMA_DUSK_MANE, NECROZMA_ULTRA, PALAFIN_HERO,
     RAYQUAZA_MEGA, TERAPAGOS_STELLAR, TERAPAGOS_TERASTAL, ZACIAN_CROWNED, ZAMAZENTA_CROWNED,
 };
-use pkm_rs_types::{NationalDex, OriginGame, ShinyLeaves, ShinyLeavesUpdate};
+use pkm_rs_types::{NationalDex, Origin, OriginGame, ShinyLeaves, ShinyLeavesUpdate};
 use serde::Serialize;
 use strum::Display;
 
 use crate::{PokedexFlag, PokedexFlagSetter, PokedexLevel};
 
+#[cfg_attr(feature = "desktop", derive(specta::Type))]
 #[derive(Debug, Clone, Copy, Serialize, Display)]
 pub enum PokedexField {
     #[strum(to_string = "Level increased to {0}")]
@@ -34,6 +35,7 @@ pub enum PokedexField {
     ShinyLeaves(ShinyLeavesUpdate),
 }
 
+#[cfg_attr(feature = "desktop", derive(specta::Type))]
 #[derive(Debug, Clone, Copy, Serialize)]
 pub struct EntryUpdate {
     national_dex: NationalDex,
@@ -73,18 +75,10 @@ impl EntryUpdate {
     }
 }
 
-type ExtraGameString = String;
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Origin {
-    Official(OriginGame),
-    Extra(ExtraGameString),
-}
-
 pub trait PokedexUpdatableMon: HasSpeciesForm + PokedexFlagSetter {
     fn get_held_item(&self) -> Option<HeldItem>;
     fn get_moves(&self) -> impl IntoIterator<Item = MoveSlot>;
-    fn get_origin(&self) -> Origin;
+    fn get_origin(&self) -> Option<Origin>;
     fn get_is_shiny(&self) -> bool;
     fn get_shiny_leaves(&self) -> Option<ShinyLeaves>;
 }
@@ -98,11 +92,11 @@ impl PokedexUpdatableMon for OhpkmV2 {
         self.moves().into_iter().map(|slot| slot.move_index)
     }
 
-    fn get_origin(&self) -> Origin {
-        match self.plugin_origin() {
+    fn get_origin(&self) -> Option<Origin> {
+        Some(match self.plugin_origin() {
             Some(extra_game_string) => Origin::Extra(extra_game_string),
             None => Origin::Official(self.game_of_origin()),
-        }
+        })
     }
 
     fn get_is_shiny(&self) -> bool {
@@ -205,8 +199,10 @@ pub fn pokedex_updates_for_mon(source_mon: &impl PokedexUpdatableMon) -> Vec<Ent
     // if no extra game id is present use the origin game, otherwise try and use the extra game id
     // if it is recognized. if unrecognized, do nothing.
     let game_field = match source_mon.get_origin() {
-        Origin::Official(origin_game) => Some(Field::OfficialGame(origin_game)),
-        Origin::Extra(id_str) if let Ok(extra_game_id) = PluginIdentifier::from_str(&id_str) => {
+        Some(Origin::Official(origin_game)) => Some(Field::OfficialGame(origin_game)),
+        Some(Origin::Extra(id_str))
+            if let Ok(extra_game_id) = PluginIdentifier::from_str(&id_str) =>
+        {
             Some(Field::ExtraGame(extra_game_id))
         }
         _ => None,
@@ -416,10 +412,10 @@ impl Conditions {
 const NECROZMA_UNLOCKS: &[FormUnlockConditions] = &[
     Form(NECROZMA_ULTRA)
         .unlocked_if(NECROZMA_DAWN_WINGS)
-        .holds_item(Item::UltranecroziumZ1),
+        .holds_item(Item::UltranecroziumZHeld),
     Form(NECROZMA_ULTRA)
         .unlocked_if(NECROZMA_DUSK_MANE)
-        .holds_item(Item::UltranecroziumZ2),
+        .holds_item(Item::UltranecroziumZHeld),
 ];
 
 const DRAGON_ASCENT: MoveIndex = MoveIndex::from_u16(620).expect("620 is a valid move");
@@ -433,7 +429,7 @@ pub const fn unlockable_entries(national_dex: NationalDex) -> Conditions {
         // two ultra necrozma unlock methods
         Dex::Necrozma => Conditions::Any(NECROZMA_UNLOCKS),
         //
-        // crowned hero duo forms
+        // hero duo crowned forms
         Dex::Zacian => Conditions::One(Form(ZACIAN_CROWNED).unlocks_with_item(Item::RustedSword)),
         Dex::Zamazenta => {
             Conditions::One(Form(ZAMAZENTA_CROWNED).unlocks_with_item(Item::RustedShield))
