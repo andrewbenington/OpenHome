@@ -275,7 +275,6 @@ impl PK2PolishedCrystal {
 
     pub fn calculate_checksum(&self) -> u16 {
 
-        // TODO implement
         let mut bytes = [0u8; Self::BOX_SIZE];
         self.write_box_bytes(&mut bytes);
         PK2PolishedCrystalBuffer::box_span(&bytes).calculate_checksum()
@@ -460,11 +459,16 @@ impl PK2PolishedCrystal {
     #[wasm_bindgen(getter)]
     pub fn move_pp(&mut self) -> Vec<u8> {
         let map = self.moves.iter_mut().map(|x| {
-            let index : u16 = x.polished_move_index.index().unwrap().to_raw();
+            let option_index = x.polished_move_index.index();
+            if (option_index == None) {
+                return 0;
+            }
+
+
+            let index : u16 = option_index.unwrap().to_raw();
             PolishedCrystalMove::from(index).get_int("polishedPP").unwrap() as u8
         });
-        let collected = map.collect::<Vec<u8>>();
-        collected
+        map.collect::<Vec<u8>>()
     }
 
     #[wasm_bindgen(getter)]

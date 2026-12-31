@@ -336,7 +336,7 @@ export default class PK2PolishedCrystal {
   }
 
   public calculateChecksum() {
-    return get16BitChecksumLittleEndian(this.toBytes(), 0x08, 0xe8)
+    return this.inner.calculateChecksum();
   }
 
   public toBytes() {

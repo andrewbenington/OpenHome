@@ -52,13 +52,15 @@ impl MovesWithOnlyPPUp {
         let polished_crystal_move_index = move_slot.get_local_game_move_index();
 
 
-        let move_index = PolishedCrystalMove::try_from(polished_crystal_move_index);
-
+        let move_index = PolishedCrystalMove::from(polished_crystal_move_index);
+        if (move_index == PolishedCrystalMove::None) {
+            return 0u8;
+        }
 
 
 
         let move_metadata = convert_polished_to_national_move(
-            move_index.unwrap());
+            move_index);
 
         if (move_metadata == None) {
             return 0;
