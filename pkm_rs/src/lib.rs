@@ -10,6 +10,7 @@ mod util;
 
 pub mod bytes;
 pub mod convert_strategy;
+pub mod extra_form;
 pub mod format;
 pub mod gen1;
 #[cfg(feature = "wasm")]

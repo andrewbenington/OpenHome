@@ -1,4 +1,4 @@
-use crate::ohpkm::extra_form::ExtraFormIndex;
+use crate::extra_form::ExtraFormIndex;
 
 use bimap::BiHashMap;
 use std::sync::LazyLock;

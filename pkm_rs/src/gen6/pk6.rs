@@ -3,9 +3,9 @@ use super::pk6_buffer::Pk6BufferMut;
 use super::{Pk6AbilityIndex, Pk6SpeciesForm};
 use crate::checksum::{Checksum, RefreshChecksum};
 use crate::convert_strategy::ConvertStrategy;
-use crate::gen6::MAX_RIBBON_GEN6;
 #[cfg(feature = "wasm")]
-use crate::ohpkm::extra_form::ExtraFormIndex;
+use crate::extra_form::ExtraFormIndex;
+use crate::gen6::MAX_RIBBON_GEN6;
 use crate::result::{Error, Result};
 #[cfg(feature = "wasm")]
 use crate::traits::IsShiny;
