@@ -25,6 +25,7 @@ import {
   shuffleBlocksGen67
 } from "@openhome-core/pkm/util/encryption.ts";
 import {PkmBuildOptions} from "@openhome-core/pkm/types.ts";
+import {PluginIdentifier} from "@openhome-core/tauri/spectaCommands.ts";
 
 
 // noinspection JSUnusedGlobalSymbols
@@ -35,11 +36,17 @@ export default class PK2PolishedCrystal {
 
   POLISHED_CRYSTAL_PLUGIN_ID = 'polished_crystal' as const
 
+  pluginIdentifier: PluginIdentifier = 'polished_crystal'
+
   get gender() {
     return this.inner.gender
   }
   set gender(value: number) {
     this.inner.gender = value
+  }
+
+  get pluginOrigin() {
+    return 'polished_crystal';
   }
 
   get trainerName() {
