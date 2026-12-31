@@ -19,7 +19,7 @@ export abstract class BdspSave extends WasmOfficialSave<Pb8Wasm, PB8, BdspSaveRu
 
   filePath: PathData
   fileCreated?: Date
-  
+
   money: number = 0 // TODO: BDSP money
 
   invalid = false
@@ -57,7 +57,7 @@ export abstract class BdspSave extends WasmOfficialSave<Pb8Wasm, PB8, BdspSaveRu
   }
 
   getDisplayData() {
-    return { ...this.inner.getDisplayData(), }
+    return { ...this.inner.getDisplayData() }
   }
 
   static fileIsSave(bytes: Uint8Array): boolean {

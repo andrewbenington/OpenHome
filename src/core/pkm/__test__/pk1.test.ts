@@ -1,5 +1,5 @@
-import { G1SAVJP } from '@openhome-core/save/G1SAVJP'
-import { emptyPathData } from '@openhome-core/save/util/path'
+import { Gen1JpSave } from '@openhome-core/save/Gen1JpSave'
+import { EMPTY_SAVE_PARAMS } from '@openhome-core/save/util/path'
 import { R } from '@openhome-core/util/functional'
 import { getDefaultConvertStrategy, Language } from '@pkm-rs/pkg'
 import fs from 'fs'
@@ -8,7 +8,7 @@ import { TextDecoder } from 'node:util' // (ESM style imports)
 import path from 'path'
 import { beforeAll, describe, expect, test } from 'vitest'
 import { OHPKM } from '../OHPKM'
-import PK1 from '../PK1'
+import PK1 from '../PK1_JS'
 import { initializeWasm } from './init'
 ;(global as any).TextDecoder = TextDecoder
 
@@ -72,13 +72,13 @@ describe('Gen 1 Japanese encoding preserves リ', () => {
   })
 
   test('Conversion to/from OHPKM (save file)', () => {
-    const save = new G1SAVJP(emptyPathData, saveTestFileBytes('gen1', 'blue-jpn.SaveRAM'))
+    const save = new Gen1JpSave(saveTestFileBytes('gen1', 'blue-jpn.SaveRAM'), EMPTY_SAVE_PARAMS)
     const firstMachop = save.getMonAt(0, 0)
 
     expect(firstMachop?.nickname).toBe('ワンリキー')
   })
 
   test('file is save', () => {
-    expect(G1SAVJP.fileIsSave(saveTestFileBytes('gen1', 'blue-jpn.SaveRAM')))
+    expect(Gen1JpSave.fileIsSave(saveTestFileBytes('gen1', 'blue-jpn.SaveRAM')))
   })
 })

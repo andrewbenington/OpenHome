@@ -5,6 +5,7 @@ import { SAV, SaveIdentifier, saveToStringIdentifier } from '@openhome-core/save
 import { SAVClass } from '@openhome-core/save/types'
 import { Option } from '@openhome-core/util/functional'
 import { createContext, Dispatch, Reducer } from 'react'
+import { SaveDetails, SaveDetailsPromptData } from './saveDetails'
 
 type OpenSave = {
   index: number
@@ -226,11 +227,12 @@ export const openSavesReducer: Reducer<OpenSavesState, OpenSavesAction> = (
   }
 }
 
-type SavesContextValue = {
+export type SavesContextValue = {
   openSavesState: OpenSavesState
   openSavesDispatch: Dispatch<OpenSavesAction>
   allOpenSaves: SAV[]
-  promptDisambiguation: (possibleSaveTypes: SAVClass<SAV>[]) => Promise<Option<SAVClass<SAV>>>
+  promptForSaveType: (possibleSaveTypes: SAVClass[]) => Promise<Option<SAVClass>>
+  promptForSaveDetails: (data: SaveDetailsPromptData) => Promise<Option<SaveDetails>>
 }
 
 const initialState: OpenSavesState = {
@@ -243,5 +245,6 @@ export const SavesContext = createContext<SavesContextValue>({
   openSavesState: initialState,
   openSavesDispatch: () => {},
   allOpenSaves: [],
-  promptDisambiguation: () => Promise.resolve(undefined),
+  promptForSaveType: () => Promise.resolve(undefined),
+  promptForSaveDetails: () => Promise.resolve(undefined),
 })

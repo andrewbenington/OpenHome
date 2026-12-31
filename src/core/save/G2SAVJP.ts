@@ -17,7 +17,7 @@ import {
 } from '@pkm-rs/pkg'
 import { OHPKM } from '../pkm/OHPKM'
 import { Box, BoxAndSlot, OfficialSAV } from './interfaces'
-import { LookupType } from './types'
+import { LookupType, SaveFileParameters } from './types'
 import {
   areGen2JapanCrystalChecksumsValid,
   areGen2JapanGoldSilverChecksumsValid,
@@ -92,12 +92,12 @@ export class G2SAVJP extends OfficialSAV<PK2> {
 
   updatedBoxSlots: BoxAndSlot[] = []
 
-  constructor(path: PathData, bytes: Uint8Array) {
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
     super()
     this.bytes = bytes
     const dataView = new DataView(this.bytes.buffer)
 
-    this.filePath = path
+    this.filePath = params.path
     this.tid = dataView.getUint16(TID_OFFSET)
     this.displayID = this.tid.toString().padStart(5, '0')
     this.name = readGameBoyStringFromBytes(dataView, TRAINER_NAME_OFFSET, NAME_SIZE, 'Jpn')

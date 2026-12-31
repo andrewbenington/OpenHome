@@ -1,11 +1,12 @@
 import useBackend from '@openhome-core/backend/useBackend'
 import { PKMInterface } from '@openhome-core/pkm/interfaces'
 import { OhpkmIdentifier } from '@openhome-core/pkm/Lookup'
-import { OHPKM } from '@openhome-core/pkm/OHPKM'
+import { OHPKM, SyncUpdate } from '@openhome-core/pkm/OHPKM'
+import { Gen1IntlSave } from '@openhome-core/save/Gen1IntlSave'
+import { Gen1JpSave } from '@openhome-core/save/Gen1JpSave'
 import { getSaveRef, SAV, SaveIdentifier } from '@openhome-core/save/interfaces'
-import { SAVClass } from '@openhome-core/save/types'
+import { SAVClass, SaveFileParameters } from '@openhome-core/save/types'
 import { buildSaveFile, getPossibleSaveTypes } from '@openhome-core/save/util/load'
-import { PathData } from '@openhome-core/save/util/path'
 import { $R, Errorable, Option, R, Result } from '@openhome-core/util/functional'
 import {
   OPENHOME_BOX_SLOTS,
@@ -17,7 +18,14 @@ import { useItemBag } from '@openhome-ui/state/items'
 import { OhpkmStoreData } from '@openhome-ui/state/ohpkm'
 import { IdentifierNotPresentError, useOhpkmStore } from '@openhome-ui/state/ohpkm/useOhpkmStore'
 import { pokedexUpdatesFromSave } from '@openhome-ui/util/pokedex'
-import { Item } from '@pkm-rs/pkg'
+import {
+  Generation,
+  Item,
+  Language,
+  OriginGame,
+  OriginGames,
+  OriginGameWithData,
+} from '@pkm-rs/pkg'
 import { useContext, useRef } from 'react'
 import {
   EmptySlot,
@@ -35,7 +43,7 @@ export type SavesAndBanksManager = Required<Omit<OpenSavesState, 'error' | 'home
   importMonsToLocation: (mons: PKMInterface[], startingAt: MonLocation) => Promise<OpenSavesState>
 
   addSave(save: SAV): Promise<Result<SAV, OpenSaveError>>
-  buildAndOpenSave: (filePath?: PathData) => Promise<Result<Option<SAV>, OpenSaveError>>
+  buildAndOpenSave: (params?: SaveFileParameters) => Promise<Result<Option<SAV>, OpenSaveError>>
   removeSave(save: SAV): void
   saveBoxNavigateLeft(save: SAV): void
   saveBoxNavigateRight(save: SAV): void
@@ -82,12 +90,38 @@ export type MoveMonError = {
   error: string
 }
 
+// should live somewhere else eventually
+export function languagesBySaveType(saveType: SAVClass): Language[] {
+  return saveType === Gen1IntlSave
+    ? [Language.English, Language.SpanishSpain, Language.French, Language.German, Language.Italian]
+    : []
+}
+
+// should live somewhere else eventually
+export function originGamesBySaveType(saveType: SAVClass): OriginGameWithData[] {
+  switch (saveType) {
+    case Gen1IntlSave:
+      return OriginGames.allMetadata().filter(
+        (data) => data.game !== OriginGame.BlueJpn && data.generation === Generation.G1
+      )
+    case Gen1JpSave:
+      return OriginGames.allMetadata().filter((data) => data.generation === Generation.G1)
+    default:
+      return []
+  }
+}
+
 export function useSaves(): SavesAndBanksManager {
   const ohpkmStore = useOhpkmStore()
   const backend = useBackend()
   const [, , getEnabledSaveTypes] = useContext(AppInfoContext)
-  const { openSavesState, openSavesDispatch, allOpenSaves, promptDisambiguation } =
-    useContext(SavesContext)
+  const {
+    openSavesState,
+    openSavesDispatch,
+    allOpenSaves,
+    promptForSaveType,
+    promptForSaveDetails,
+  } = useContext(SavesContext)
   const filePickerOpen = useRef(false)
   const banksAndBoxes = useBanksAndBoxes()
   const { defaultConvertStrategy } = useConvertStrategies()
@@ -217,6 +251,20 @@ export function useSaves(): SavesAndBanksManager {
     })
   }
 
+  function logSyncUpdates(updates: SyncUpdate[], nickname: string, ohpkmId: string) {
+    const payload = { ohpkm_id: ohpkmId, event: 'game_data_sync' }
+
+    if (updates.length > 0) {
+      void backend.log('DEBUG', `synced ${nickname} with game data`, { ...payload, updates })
+    }
+
+    for (const update of updates) {
+      const message = `${nickname}: ${update.message ?? `Updated ${update.field} from ${JSON.stringify(update.prevValue)} to ${JSON.stringify(update.newValue)}`}`
+
+      void backend.log('INFO', message, payload)
+    }
+  }
+
   const addSave = async (save: SAV): Promise<Result<SAV, OpenSaveError>> => {
     try {
       await backend.addRecentSave(getSaveRef(save))
@@ -240,26 +288,7 @@ export function useSaves(): SavesAndBanksManager {
       for (const [mon, existingOhpkm] of lookupResult.data) {
         if (existingOhpkm) {
           const updates = existingOhpkm.syncWithGameData(mon, save)
-
-          if (updates.length > 0) {
-            void backend.log('DEBUG', `synced ${mon.nickname} with game data`, {
-              ohpkm_id: existingOhpkm.openhomeId,
-              event: 'game_data_sync',
-              updates,
-            })
-          }
-
-          for (const update of updates) {
-            void backend.log(
-              'INFO',
-              `${mon.nickname}: ${update.message ?? `Updated ${update.field} from ${JSON.stringify(update.prevValue)} to ${JSON.stringify(update.newValue)}`}`,
-              {
-                ohpkm_id: existingOhpkm.openhomeId,
-                event: 'game_data_sync',
-                updates,
-              }
-            )
-          }
+          logSyncUpdates(updates, mon.nickname, existingOhpkm.openhomeId)
 
           toUpdate[existingOhpkm.openhomeId] = existingOhpkm
         }
@@ -277,9 +306,9 @@ export function useSaves(): SavesAndBanksManager {
   }
 
   const buildAndOpenSave = async (
-    filePath?: PathData
+    params?: SaveFileParameters
   ): Promise<Result<Option<SAV>, OpenSaveError>> => {
-    if (!filePath) {
+    if (!params) {
       filePickerOpen.current = true
       const result = await backend.pickFile()
       filePickerOpen.current = false
@@ -288,14 +317,14 @@ export function useSaves(): SavesAndBanksManager {
         return R.Err({ type: 'SELECT_FILE', cause: result.error })
       }
       if (!result.data) return R.Ok(undefined)
-      filePath = result.data
+      params = { path: result.data }
     }
 
-    if (allOpenSaves.some((other) => other.filePath.raw === filePath.raw)) {
+    if (allOpenSaves.some((other) => other.filePath.raw === params.path.raw)) {
       return R.Err({ type: 'ALREADY_OPEN' })
     }
 
-    const bytesResult = await backend.loadSaveFile(filePath)
+    const bytesResult = await backend.loadSaveFile(params.path)
     if (R.isErr(bytesResult)) {
       return R.Err({ type: 'READ_FILE', cause: bytesResult.error })
     }
@@ -312,14 +341,38 @@ export function useSaves(): SavesAndBanksManager {
         saveType = saveTypes[0]
         break
       default:
-        saveType = await promptDisambiguation(saveTypes)
+        saveType = await promptForSaveType(saveTypes)
     }
 
     if (!saveType) {
+      // user cancelled selection
       return R.Ok(undefined)
     }
 
-    const result = buildSaveFile(filePath, fileBytes, saveType)
+    // Some games don't store language and/or the specific game in the save file, so prompt the user if
+    // this information isn't known
+    if (
+      (saveType === Gen1IntlSave && (!params.game || !params.language)) ||
+      (saveType === Gen1JpSave && !params.game)
+    ) {
+      const details = await promptForSaveDetails({
+        saveType,
+        guessedGame: params.game,
+        possibleGames: originGamesBySaveType(saveType).map((v) => v.game),
+        guessedLanguage: params.language,
+        possibleLanguages: languagesBySaveType(saveType),
+      })
+
+      if (details) {
+        params.game = details.game
+        params.language = details.language
+      } else {
+        // user cancelled selection
+        return R.Ok(undefined)
+      }
+    }
+
+    const result = buildSaveFile(fileBytes, saveType, params)
 
     if (R.isErr(result)) {
       return R.Err({

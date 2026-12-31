@@ -93,6 +93,7 @@ public static partial class Util
   {
     return new { hp = pk.IV_HP, atk = pk.IV_ATK, def = pk.IV_DEF, spa = pk.IV_SPA, spd = pk.IV_SPD, spe = pk.IV_SPE };
   }
+  
 
   public static object IVs(GameDataCore pk)
   {

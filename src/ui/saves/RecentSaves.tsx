@@ -1,6 +1,7 @@
 import useBackend from '@openhome-core/backend/useBackend'
+import { SaveFileParameters } from '@openhome-core/save/types'
 import { getPluginIdentifier } from '@openhome-core/save/util'
-import { PathData, splitPath } from '@openhome-core/save/util/path'
+import { splitPath } from '@openhome-core/save/util/path'
 import { R } from '@openhome-core/util/functional'
 import {
   filterUndefined,
@@ -24,7 +25,7 @@ import SaveCard from './SaveCard'
 import { buildRecentSaveContextElements, formatTime, formatTimeSince, SaveViewMode } from './util'
 
 interface RecentSavesProps {
-  onOpen: (path: PathData) => Promise<void>
+  onOpen: (data: SaveFileParameters) => Promise<void>
   view: SaveViewMode
   cardSize: number
 }
@@ -92,19 +93,20 @@ export default function RecentSaves(props: RecentSavesProps) {
       key: 'open',
       name: '',
       width: '5rem',
-      renderCell: (params) =>
-        params.row.valid ? (
+      renderCell: (renderParams) => {
+        const saveRef = renderParams.row
+        return saveRef.valid ? (
           <OhoButton
             className="save-grid-button"
             onClickAsync={async (e) => {
               e.preventDefault()
-              setSavePathLoading(params.row.filePath.raw)
+              setSavePathLoading(saveRef.filePath.raw)
               await new Promise((r) => setTimeout(r, 0))
-              await onOpen(params.row.filePath)
+              await onOpen(saveParamsFromRef(saveRef))
             }}
             loading={savePathLoading !== undefined}
-            disabled={params.row.filePath.raw in openSavePaths}
-            title={params.row.filePath.raw in openSavePaths ? 'Save is already open' : undefined}
+            disabled={saveRef.filePath.raw in openSavePaths}
+            title={saveRef.filePath.raw in openSavePaths ? 'Save is already open' : undefined} //! this check should be elsewhere. why is the render function checking if the save is open
           >
             Open
           </OhoButton>
@@ -117,7 +119,8 @@ export default function RecentSaves(props: RecentSavesProps) {
           >
             <ErrorIcon />
           </button>
-        ),
+        )
+      },
       cellClass: 'centered-cell',
     },
     {
@@ -257,7 +260,7 @@ export default function RecentSaves(props: RecentSavesProps) {
           >
             <SaveCard
               save={save}
-              onOpen={() => onOpen(save.filePath)}
+              onOpen={() => onOpen(saveParamsFromRef(save))}
               onRemove={() => removeRecentSave(save.filePath.raw)}
               size={cardSize}
             />
@@ -265,4 +268,8 @@ export default function RecentSaves(props: RecentSavesProps) {
         ))}
     </Flex>
   )
+}
+
+function saveParamsFromRef(ref: SaveRef): SaveFileParameters {
+  return { path: ref.filePath, game: ref.game ?? undefined, language: ref.language ?? undefined }
 }

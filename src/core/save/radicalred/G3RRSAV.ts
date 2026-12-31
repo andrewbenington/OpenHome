@@ -16,7 +16,7 @@ import {
   GEN3_SIGNATURE_OFFSET,
 } from '../G3SAV'
 import { SlotMetadata } from '../interfaces'
-import { PathData } from '../util/path'
+import { SaveFileParameters } from '../types'
 import { RRExcludedForms, RRTransferMon } from './conversion/RRTransferMons'
 import PK3RR from './PK3RR'
 
@@ -49,8 +49,8 @@ export class G3RRSAV extends G3CFRUSAV<PK3RR> {
     return ItemRadicalRed.fromModern(itemIndex) !== undefined
   }
 
-  constructor(path: PathData, bytes: Uint8Array) {
-    super(path, bytes, PK3RR)
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
+    super(bytes, params, PK3RR)
   }
 
   static pkmType = PK3RR

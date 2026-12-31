@@ -9,7 +9,7 @@ import {
 import { $R, Option, R, Result } from '@openhome-core/util/functional'
 import { BinaryGender, Gen3Strings, Language, OriginGame } from '@pkm-rs/pkg'
 import { Box, BoxAndSlot, PluginSAV } from '../interfaces'
-import { LookupType } from '../types'
+import { LookupType, SaveFileParameters } from '../types'
 import { PathData } from '../util/path'
 
 export const SAVE_SIZES_BYTES = [0x20000, 0x20010]
@@ -212,11 +212,11 @@ export abstract class G3CFRUSAV<T extends PluginPKMInterface> extends PluginSAV<
   tooEarlyToOpen: boolean = false
   updatedBoxSlots: BoxAndSlot[] = []
 
-  constructor(path: PathData, bytes: Uint8Array, pkmType: any) {
+  constructor(bytes: Uint8Array, params: SaveFileParameters, pkmType: any) {
     super()
     this.pkmTypeClass = pkmType
     this.bytes = bytes
-    this.filePath = path
+    this.filePath = params.path
 
     const saveOne = new G3CFRUSaveBackup<T>(bytes.slice(0, 0xe000), pkmType, this.getBoxCount())
     const saveTwo = new G3CFRUSaveBackup<T>(
