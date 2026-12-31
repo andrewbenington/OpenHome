@@ -42,7 +42,9 @@ pub const BASCULIN_WHITE_STRIPE: u16 = 2;
 pub const ZORUA_HISUI: u16 = 1;
 pub const ZOROARK_HISUI: u16 = 1;
 pub const BRAVIARY_HISUI: u16 = 1;
+pub const DARMANITAN_ZEN: u16 = 1;
 pub const DARMANITAN_GALAR_BASE: u16 = 2;
+pub const DARMANITAN_GALAR_ZEN: u16 = 3;
 pub const KELDEO_RESOLUTE: u16 = 1;
 pub const MELOETTA_PIROUETTE: u16 = 1;
 

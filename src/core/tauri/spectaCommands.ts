@@ -136,6 +136,16 @@ export const commands = {
       else return { status: 'error', error: e as any }
     }
   },
+  async getPotentialDexUpdates(
+    updates: PokedexUpdatableMonWasm[]
+  ): Promise<Result<EntryUpdate[], CommandError>> {
+    try {
+      return { status: 'ok', data: await TAURI_INVOKE('get_potential_dex_updates', { updates }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
   async syncPokedex(): Promise<Result<null, CommandError>> {
     try {
       return { status: 'ok', data: await TAURI_INVOKE('sync_pokedex') }

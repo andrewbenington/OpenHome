@@ -2,13 +2,13 @@ use crate::data_controller::ToDataController;
 use crate::plugin;
 use crate::state::{AppState, AppStateInner};
 use crate::{menu, util};
-use openhome_core::EntryUpdate;
 use openhome_core::data_controller::{DataController, DataDir};
 use openhome_core::error::{Error, Result};
 use openhome_core::pkm_storage::StoredBankDataWasm;
 use openhome_core::pokedex::{Pokedex, PokedexState};
 use openhome_core::saves::{self, SaveFileSearch};
 use openhome_core::updates_wasm::{PokedexUpdatableMonWasm, PokedexUpdatableMonWasmValidated};
+use openhome_core::{EntryUpdate, pokedex_updates_for_mon};
 use pkm_rs::ohpkm::OhpkmV2;
 use serde_json::Value;
 use std::fs;
@@ -293,6 +293,22 @@ pub fn update_pokedex(
                 "Could not emit 'pokedex_update' to frontend: {err}"
             ))
         })?;
+
+    Ok(all_new_updates)
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn get_potential_dex_updates(
+    updates: Vec<PokedexUpdatableMonWasm>,
+) -> CommandResult<Vec<EntryUpdate>> {
+    let mut all_new_updates = Vec::<EntryUpdate>::new();
+    for update in updates
+        .into_iter()
+        .filter_map(|data| PokedexUpdatableMonWasmValidated::try_from(data).ok())
+    {
+        all_new_updates.extend(pokedex_updates_for_mon(&update));
+    }
 
     Ok(all_new_updates)
 }

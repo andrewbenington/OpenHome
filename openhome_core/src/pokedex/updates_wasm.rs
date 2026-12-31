@@ -4,7 +4,7 @@ use pkm_rs_resources::species::SpeciesForm;
 use pkm_rs_resources::{items::Item, species::HasSpeciesForm};
 use pkm_rs_types::{Gender, Origin, ShinyLeaves};
 
-#[derive(Debug, Clone, specta::Type, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, specta::Type, tsify::Tsify, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PokedexUpdateFieldsWasm {
     gender: Option<Gender>,
@@ -19,7 +19,7 @@ pub struct PokedexUpdateFieldsWasm {
     shiny_leaves: Option<ShinyLeaves>,
 }
 
-#[derive(Debug, Clone, specta::Type, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, specta::Type, tsify::Tsify, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PokedexUpdatableMonWasm {
     national_dex: u16,
@@ -32,7 +32,7 @@ pub struct PokedexUpdatableMonWasmValidated(SpeciesForm, PokedexUpdateFieldsWasm
 
 impl HasSpeciesForm for PokedexUpdatableMonWasmValidated {
     fn species_form(&self) -> pkm_rs_resources::species::SpeciesForm {
-        todo!()
+        self.0
     }
 }
 

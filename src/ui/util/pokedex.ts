@@ -99,7 +99,7 @@ export function toDexUpdateFields(
   return {
     gender: toSpectaGenderNullable(mon.gender),
     heldItemIndex: mon.heldItemIndex,
-    moves: mon.moves,
+    moves: mon.moves.filter((move) => move !== 0),
     origin:
       game === undefined
         ? null
@@ -109,7 +109,7 @@ export function toDexUpdateFields(
     isShiny: mon.isShiny(),
     isAlpha: mon.isAlpha ?? false,
     isNsPokemon: mon.isNsPokemon ?? false,
-    isTitan: mon.ribbons?.includes('TItan Mark') ?? false,
+    isTitan: mon.ribbons?.includes('Titan Mark') ?? false,
     canGigantamax: mon.canGigantamax ?? false,
     shinyLeaves: mon.shinyLeaves?.toByte() ?? null,
   }

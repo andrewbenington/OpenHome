@@ -8,16 +8,18 @@ use pkm_rs_resources::species::mega_evolutions::mega_forms_for_stone;
 use pkm_rs_resources::species::{HasSpeciesForm, SpeciesForm};
 use pkm_rs_types::form::{
     AEGISLASH_BLADE, CASTFORM_RAINY, CASTFORM_SNOWY, CASTFORM_SUNNY, CHERRIM_SUNSHINE,
-    CRAMORANT_GORGING, CRAMORANT_GULPING, EISCUE_NOICE, GROUDON_PRIMAL, KELDEO_RESOLUTE,
-    KORAIDON_GLIDE, KORAIDON_LIMITED, KORAIDON_SPRINT, KORAIDON_SWIM, KYOGRE_PRIMAL,
-    MIMIKYU_BUSTED, MIRAIDON_AQUATIC, MIRAIDON_DRIVE, MIRAIDON_GLIDE, MIRAIDON_LOW_POWER,
-    MORPEKO_HANGRY, NECROZMA_DAWN_WINGS, NECROZMA_DUSK_MANE, NECROZMA_ULTRA, PALAFIN_HERO,
-    RAYQUAZA_MEGA, TERAPAGOS_STELLAR, TERAPAGOS_TERASTAL, ZACIAN_CROWNED, ZAMAZENTA_CROWNED,
+    CRAMORANT_GORGING, CRAMORANT_GULPING, DARMANITAN_GALAR_BASE, DARMANITAN_GALAR_ZEN,
+    DARMANITAN_ZEN, EISCUE_NOICE, GROUDON_PRIMAL, KELDEO_RESOLUTE, KORAIDON_GLIDE,
+    KORAIDON_LIMITED, KORAIDON_SPRINT, KORAIDON_SWIM, KYOGRE_PRIMAL, MIMIKYU_BUSTED,
+    MIRAIDON_AQUATIC, MIRAIDON_DRIVE, MIRAIDON_GLIDE, MIRAIDON_LOW_POWER, MORPEKO_HANGRY,
+    NECROZMA_DAWN_WINGS, NECROZMA_DUSK_MANE, NECROZMA_ULTRA, PALAFIN_HERO, RAYQUAZA_MEGA,
+    TERAPAGOS_STELLAR, TERAPAGOS_TERASTAL, XERNEAS_ACTIVE, ZACIAN_CROWNED, ZAMAZENTA_CROWNED,
 };
-use pkm_rs_types::{NationalDex, Origin, OriginGame, ShinyLeaves, ShinyLeavesUpdate};
+use pkm_rs_types::{JsResult, NationalDex, Origin, OriginGame, ShinyLeaves, ShinyLeavesUpdate};
 use serde::Serialize;
 use strum::Display;
 
+use crate::updates_wasm::{PokedexUpdatableMonWasm, PokedexUpdatableMonWasmValidated};
 use crate::{PokedexFlag, PokedexFlagSetter, PokedexLevel};
 
 #[cfg_attr(feature = "desktop", derive(specta::Type))]
@@ -35,7 +37,7 @@ pub enum PokedexField {
     ShinyLeaves(ShinyLeavesUpdate),
 }
 
-#[cfg_attr(feature = "desktop", derive(specta::Type))]
+#[cfg_attr(feature = "desktop", derive(specta::Type, tsify::Tsify))]
 #[derive(Debug, Clone, Copy, Serialize)]
 pub struct EntryUpdate {
     national_dex: NationalDex,
@@ -75,7 +77,7 @@ impl EntryUpdate {
     }
 }
 
-pub trait PokedexUpdatableMon: HasSpeciesForm + PokedexFlagSetter {
+pub trait PokedexUpdatableMon: HasSpeciesForm + PokedexFlagSetter + std::fmt::Debug {
     fn get_held_item(&self) -> Option<HeldItem>;
     fn get_moves(&self) -> impl IntoIterator<Item = MoveSlot>;
     fn get_origin(&self) -> Option<Origin>;
@@ -142,11 +144,99 @@ fn single_entry_auto_unlocks(species_form: SpeciesForm) -> Option<SpeciesForm> {
         (ND::Keldeo, _) => form_entry(KELDEO_RESOLUTE),
         (ND::Meloetta, _) => form_entry(KELDEO_RESOLUTE),
         (ND::Aegislash, _) => form_entry(AEGISLASH_BLADE),
+        (ND::Xerneas, _) => form_entry(XERNEAS_ACTIVE),
         (ND::Minior, 7..=13) => form_entry(form_index - 7), // meteor forms are battle only, first 7 are meteor forms
         (ND::Mimikyu, _) => form_entry(MIMIKYU_BUSTED),
         (ND::Eiscue, _) => form_entry(EISCUE_NOICE),
         (ND::Morpeko, _) => form_entry(MORPEKO_HANGRY),
         (ND::Palafin, _) => form_entry(PALAFIN_HERO),
+        _ => None,
+    }
+}
+
+const MINIOR_CORE_CONDITIONS: &[FormUnlockConditions; 7] = &{
+    let mut minior_unlocks = [FormUnlockConditions::empty(); 7];
+
+    let mut i: usize = 0;
+    while i < 7 {
+        let meteor_form_index = i as u16;
+        let core_form_index = meteor_form_index + 7;
+
+        minior_unlocks[i] = Form(core_form_index).unlocks_with_other_form(meteor_form_index);
+        i += 1;
+    }
+
+    minior_unlocks
+};
+
+const CASTFORM_CONDITIONS: &[FormUnlockConditions; 3] = &[
+    Form(CASTFORM_SUNNY).unlocks_automatically(),
+    Form(CASTFORM_RAINY).unlocks_automatically(),
+    Form(CASTFORM_SNOWY).unlocks_automatically(),
+];
+
+const DARMANITAN_CONDITIONS: &[FormUnlockConditions; 2] = &[
+    Form(DARMANITAN_ZEN).unlocks_automatically(),
+    Form(DARMANITAN_GALAR_ZEN).unlocks_with_other_form(DARMANITAN_GALAR_BASE),
+];
+
+const CRAMORANT_CONDITIONS: &[FormUnlockConditions; 2] = &[
+    Form(CRAMORANT_GULPING).unlocks_automatically(),
+    Form(CRAMORANT_GORGING).unlocks_automatically(),
+];
+
+const KORAIDON_CONDITIONS: &[FormUnlockConditions; 4] = &[
+    Form(KORAIDON_LIMITED).unlocks_automatically(),
+    Form(KORAIDON_SPRINT).unlocks_automatically(),
+    Form(KORAIDON_SWIM).unlocks_automatically(),
+    Form(KORAIDON_GLIDE).unlocks_automatically(),
+];
+
+const MIRAIDON_CONDITIONS: &[FormUnlockConditions; 4] = &[
+    Form(MIRAIDON_LOW_POWER).unlocks_automatically(),
+    Form(MIRAIDON_DRIVE).unlocks_automatically(),
+    Form(MIRAIDON_AQUATIC).unlocks_automatically(),
+    Form(MIRAIDON_GLIDE).unlocks_automatically(),
+];
+
+const TERAPAGOS_CONDITIONS: &[FormUnlockConditions; 2] = &[
+    Form(TERAPAGOS_TERASTAL).unlocks_automatically(),
+    Form(TERAPAGOS_STELLAR).unlocks_automatically(),
+];
+
+fn all_species_unlock_conditions(national_dex: NationalDex) -> Option<Conditions> {
+    use NationalDex as ND;
+    match national_dex {
+        ND::Castform => Some(Conditions::Any(CASTFORM_CONDITIONS)),
+        ND::Cherrim => Some(Conditions::One(
+            Form(CHERRIM_SUNSHINE).unlocks_automatically(),
+        )),
+        ND::Darmanitan => Some(Conditions::Any(DARMANITAN_CONDITIONS)),
+        ND::Keldeo => Some(Conditions::One(
+            Form(KELDEO_RESOLUTE).unlocks_automatically(),
+        )),
+        ND::Meloetta => Some(Conditions::One(
+            Form(KELDEO_RESOLUTE).unlocks_automatically(),
+        )),
+        ND::Aegislash => Some(Conditions::One(
+            Form(AEGISLASH_BLADE).unlocks_automatically(),
+        )),
+        ND::Xerneas => Some(Conditions::One(
+            Form(XERNEAS_ACTIVE).unlocks_automatically(),
+        )),
+        ND::Minior => Some(Conditions::Any(MINIOR_CORE_CONDITIONS)),
+        ND::Mimikyu => Some(Conditions::One(
+            Form(MIMIKYU_BUSTED).unlocks_automatically(),
+        )),
+        ND::Cramorant => Some(Conditions::Any(CRAMORANT_CONDITIONS)),
+        ND::Eiscue => Some(Conditions::One(Form(EISCUE_NOICE).unlocks_automatically())),
+        ND::Morpeko => Some(Conditions::One(
+            Form(MORPEKO_HANGRY).unlocks_automatically(),
+        )),
+        ND::Palafin => Some(Conditions::One(Form(PALAFIN_HERO).unlocks_automatically())),
+        ND::Koraidon => Some(Conditions::Any(KORAIDON_CONDITIONS)),
+        ND::Miraidon => Some(Conditions::Any(MIRAIDON_CONDITIONS)),
+        ND::Terapagos => Some(Conditions::Any(TERAPAGOS_CONDITIONS)),
         _ => None,
     }
 }
@@ -261,6 +351,25 @@ pub fn pokedex_updates_for_mon(source_mon: &impl PokedexUpdatableMon) -> Vec<Ent
 
     all_updates
 }
+#[cfg(feature = "desktop")]
+use pkm_rs_types::TryIntoTs;
+#[cfg(feature = "desktop")]
+use tsify::Ts;
+#[cfg(feature = "desktop")]
+use wasm_bindgen::prelude::*;
+
+#[cfg_attr(feature = "desktop", wasm_bindgen(js_name = pokedexUpdatesForMonWasm))]
+pub fn pokedex_updates_for_mon_wasm(
+    source_mon: &Ts<PokedexUpdatableMonWasm>,
+) -> JsResult<Vec<Ts<EntryUpdate>>> {
+    let validated: PokedexUpdatableMonWasmValidated =
+        PokedexUpdatableMonWasmValidated::try_from(source_mon.to_rust()?)?;
+
+    pokedex_updates_for_mon(&validated)
+        .into_iter()
+        .map(|update| update.try_into_ts())
+        .collect()
+}
 
 pub fn mega_form_updates(
     source_mon: &impl PokedexUpdatableMon,
@@ -299,12 +408,21 @@ impl FormUnlockConditions {
     fn is_unlocked_by(&self, mon: &impl PokedexUpdatableMon) -> bool {
         self.form_index == mon.form_index() && self.condition.are_satisfied_by(mon)
     }
+
+    const fn empty() -> Self {
+        Self {
+            form_index: 0,
+            condition: UnlockCondition::Automatic,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy)]
 enum UnlockCondition {
+    Automatic,
     Item(HeldItemCondition),
     Move(MoveCondition),
+    OtherForm(u16),
 }
 
 impl UnlockCondition {
@@ -319,6 +437,8 @@ impl UnlockCondition {
         match self {
             Self::Item(condition) => condition.is_satisifed_by(mon),
             Self::Move(condition) => condition.is_satisfied_by(mon),
+            Self::Automatic => true,
+            Self::OtherForm(form_index) => mon.form_index() == *form_index,
         }
     }
 }
@@ -372,6 +492,20 @@ impl Form {
         FormUnlockConditions {
             form_index: self.0,
             condition: UnlockCondition::Move(MoveCondition(m)),
+        }
+    }
+
+    const fn unlocks_automatically(self) -> FormUnlockConditions {
+        FormUnlockConditions {
+            form_index: self.0,
+            condition: UnlockCondition::Automatic,
+        }
+    }
+
+    const fn unlocks_with_other_form(self, required_form: FormIndex) -> FormUnlockConditions {
+        FormUnlockConditions {
+            form_index: self.0,
+            condition: UnlockCondition::OtherForm(required_form),
         }
     }
 }
@@ -435,5 +569,76 @@ pub const fn unlockable_entries(national_dex: NationalDex) -> Conditions {
             Conditions::One(Form(ZAMAZENTA_CROWNED).unlocks_with_item(Item::RustedShield))
         }
         _ => Conditions::Automatic,
+    }
+}
+
+pub fn unlockable_entries_2(national_dex: NationalDex) -> Conditions {
+    match national_dex {
+        Dex::Groudon => Conditions::One(Form(GROUDON_PRIMAL).unlocks_with_item(Item::RedOrb)),
+        Dex::Kyogre => Conditions::One(Form(KYOGRE_PRIMAL).unlocks_with_item(Item::BlueOrb)),
+        Dex::Rayquaza => Conditions::One(Form(RAYQUAZA_MEGA).unlocks_with_move(DRAGON_ASCENT)),
+        //
+        // two ultra necrozma unlock methods
+        Dex::Necrozma => Conditions::Any(NECROZMA_UNLOCKS),
+        //
+        // hero duo crowned forms
+        Dex::Zacian => Conditions::One(Form(ZACIAN_CROWNED).unlocks_with_item(Item::RustedSword)),
+        Dex::Zamazenta => {
+            Conditions::One(Form(ZAMAZENTA_CROWNED).unlocks_with_item(Item::RustedShield))
+        }
+        _ => Conditions::Automatic,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::Result;
+
+    use super::*;
+
+    fn ohpkm_with_item(
+        national_dex: NationalDex,
+        form_index: u16,
+        item: ItemIndex,
+    ) -> Result<OhpkmV2> {
+        let mut ohpkm = OhpkmV2::default_with_species(national_dex as u16, form_index)?;
+        ohpkm.set_held_item_index(item as u16);
+
+        Ok(ohpkm)
+    }
+
+    fn ohpkm_base_with_item(national_dex: NationalDex, item: ItemIndex) -> Result<OhpkmV2> {
+        let mut ohpkm = OhpkmV2::default_with_species(national_dex as u16, 0)?;
+        ohpkm.set_held_item_index(item as u16);
+
+        Ok(ohpkm)
+    }
+
+    fn unlocks_dex_form(mon: &OhpkmV2, form_index: u16) -> bool {
+        pokedex_updates_for_mon(mon)
+            .iter()
+            .any(|cond| cond.form_index == form_index)
+    }
+
+    #[test]
+    fn expected_items_and_forms_unlock() -> Result<()> {
+        use ItemIndex as I;
+        use NationalDex as ND;
+
+        let castform = OhpkmV2::default_with_species(ND::Castform as u16, 0)?;
+        assert!(unlocks_dex_form(&castform, CASTFORM_SNOWY));
+
+        let groudon_orb = ohpkm_base_with_item(ND::Groudon, I::RedOrb)?;
+        assert!(unlocks_dex_form(&groudon_orb, GROUDON_PRIMAL));
+
+        let necrozma_dawn =
+            ohpkm_with_item(ND::Necrozma, NECROZMA_DAWN_WINGS, I::UltranecroziumZHeld)?;
+        assert!(unlocks_dex_form(&necrozma_dawn, NECROZMA_ULTRA));
+
+        let necrozma_dusk =
+            ohpkm_with_item(ND::Necrozma, NECROZMA_DUSK_MANE, I::UltranecroziumZHeld)?;
+        assert!(unlocks_dex_form(&necrozma_dusk, NECROZMA_ULTRA));
+
+        Ok(())
     }
 }
