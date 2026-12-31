@@ -25,7 +25,7 @@ use pkm_rs_resources::items::ItemMetadataPastGen;
 use pkm_rs_resources::moves::{get_move, MoveSlotWithPp, POLISHED_CRYSTAL_TO_GLOBAL_MOVE_BIMAPPING};
 use pkm_rs_resources::species::FormMetadata;
 use pkm_rs_types::polished_crystal_ivs::{PolishedCrystalIv, PolishedCrystalIvs};
-use pkm_rs_types::{AbilityNumber, BoundedU8, Ivs, PokeDate, Stats, Stats16Le};
+use pkm_rs_types::{AbilityNumber, BoundedU8, Ivs, NationalDex, PokeDate, Stats, Stats16Le};
 use strum::EnumProperty;
 use pkm_rs_resources::polished_crystal::global_abilities::GlobalAbility;
 use pkm_rs_resources::polished_crystal::polished_abilities::PolishedAbility;
@@ -38,6 +38,8 @@ use crate::rom_hacks::polished_crystal::pkm_data::ball::polished_ball::PolishedB
 impl OhpkmConvert for PK2PolishedCrystal {
   fn to_main_data(&self) -> ohpkm::data_sections::MainDataV2 {
 
+    let (polished_ability, polished_ability_number) = convert_polished_to_national_ability_info(self);
+
     ohpkm::data_sections::MainDataV2 {
       personality_value: self.personality_value,
       encryption_constant: self.encryption_constant,
@@ -47,8 +49,7 @@ impl OhpkmConvert for PK2PolishedCrystal {
       secret_id: self.secret_id,
       exp: self.exp,
 
-      // TODO: Change this to use Polished Crystal's system
-      ability_index: self.as_global_ability(),
+      ability_index: self.get_global_ability(),
       ability_num: self.ability_number,
       nature: self.nature,
       gender: self.gender,
@@ -86,10 +87,10 @@ impl OhpkmConvert for PK2PolishedCrystal {
     let met_data = converter.met_data(ohpkm);
 
     let moves = ohpkm.moves();
-    let target_ability = convert_to_polished_crystal_ability(ohpkm, form_metadata);
+    let target_ability = get_polished_crystal_ability(ohpkm, form_metadata);
 
 
-    let (converted_ability, converted_ability_number) = calculate_converted_ability_info(ohpkm, form_metadata);
+    let (converted_ability, converted_ability_number) = convert_national_to_polished_ability_info(ohpkm, form_metadata);
 
     let mut mon = Self {
       encryption_constant: ohpkm.encryption_constant(),
@@ -102,8 +103,8 @@ impl OhpkmConvert for PK2PolishedCrystal {
       exp: ohpkm.exp(),
 
       // TODO Change this to use Polished Crystal's system
-      ability: target_ability,
-      ability_number: convert_to_polished_crystal_ability_number(get_polished_form(ohpkm), target_ability),
+      ability: converted_ability,
+      ability_number: converted_ability_number,
       markings: ohpkm.markings(),
       personality_value: ohpkm.personality_value(),
       nature: ohpkm.nature(),
@@ -182,22 +183,67 @@ impl OhpkmConvert for PK2PolishedCrystal {
   }
 }
 
-pub fn calculate_converted_ability_info(ohpkm: &OhpkmV2, form_metadata: &FormMetadata) -> (PolishedAbility, AbilityNumber) {
+fn convert_polished_to_national_ability_info(pk2_polished_crystal: &PK2PolishedCrystal) -> (AbilityIndex, AbilityNumber) {
+  let polished_form_metadata = pk2_polished_crystal.species_and_form.get_form_metadata();
+  let polished_ability_number = pk2_polished_crystal.ability_number;
+  let polished_ability = pk2_polished_crystal.ability;
+  let polished_form = pk2_polished_crystal.get_polished_form();
 
-  let target_ability = convert_to_polished_crystal_ability(ohpkm, form_metadata);
 
-
-  // todo!() Correct this
-
-  // Case 1: Ability is present in the same slot
-  // Case 2a: Ability is present in a different slot
-  // Case 2b: Ability is NOT present, so we just use the same ability number
-  (target_ability, ohpkm.ability_num())
+  let national_ability = polished_ability.to_global_ability_index();
+  let national_potential_abilities = pk2_polished_crystal.species_and_form.get_form_metadata().abilities();
 
 
 
 
 
+  // Get all of this Pokemon's abilities in-game in polished crystal
+  // Case 1: Polished ability is present in the same slot
+  if (national_potential_abilities[polished_ability_number.to_byte() as usize / 2usize] == national_ability) {
+    (national_ability, polished_ability_number)
+  }
+
+  // Case 2a: Polished ability is NOT present, so we just return polished ability with the same ability number
+  else if (!national_potential_abilities.contains(&polished_ability)) {
+    (polished_potential_abilities[ohpkm.ability_num().to_byte() as usize], ohpkm.ability_num())
+  }
+
+  // Case 2b: Ability is present in a different slot
+  else {
+    (national_ability, AbilityNumber::from(national_potential_abilities.iter().position(|x| polished_ability == *x).unwrap() * 2u8))
+  }
+
+  todo!()
+}
+
+pub fn convert_national_to_polished_ability_info(ohpkm: &OhpkmV2, form_metadata: &FormMetadata) -> (PolishedAbility, AbilityNumber) {
+
+  let nat_species = ohpkm.species_metadata().national_dex();
+  let nat_form_index = ohpkm.species_and_form().get_form_metadata().form_index;
+  let nat_ability_number = ohpkm.ability_num();
+
+  let polished_ability = get_polished_crystal_ability(ohpkm, form_metadata);
+  let polished_species = PolishedPkmSpecies::from(NationalDex::try_from(nat_species).unwrap());
+  let polished_form_index = convert_to_polished_form_index(&polished_species,
+                                                           NationalFormIndex(nat_form_index));
+  let polished_form = polished_species.get_form(polished_form_index);
+  let polished_potential_abilities = polished_form.get_ability();
+
+  // Get all of this Pokemon's abilities in-game in polished crystal
+  // Case 1: National ability is present in the same slot
+  if (polished_potential_abilities[nat_ability_number.to_byte() as usize / 2usize] == polished_ability) {
+    (polished_ability, ohpkm.ability_num())
+  }
+
+  // Case 2a: National ability is NOT present, so we just return polished ability with the same ability number
+  else if (!polished_potential_abilities.contains(nat_ability)) {
+    (polished_potential_abilities[ohpkm.ability_num().to_byte() as usize], ohpkm.ability_num())
+  }
+
+  // Case 2b: Ability is present in a different slot
+  else {
+    (polished_ability, AbilityNumber::from(polished_potential_abilities.iter().position(|x| polished_ability == *x).unwrap() as u8))
+  }
 }
 
 fn convert_polished_to_national_item_index(polished_index: PolishedItemIndex) -> NationalItemIndex {
@@ -239,7 +285,7 @@ fn convert_to_polished_crystal_ivs(ivs: Ivs) -> PolishedCrystalIvs {
 }
 
 impl PK2PolishedCrystal {
-  fn as_global_ability(&self) -> AbilityIndexBounded {
+  fn get_global_ability(&self) -> AbilityIndexBounded {
 
     // Map this Pokémon's Polished ability to the global indexed ability.
     self.ability.to_global_ability_index()
@@ -252,7 +298,7 @@ impl PK2PolishedCrystal {
 * Convert the provided Pokémon's ability to an ability in Polished Crystal.
 */
 #[allow(unused_variables)]
-pub fn convert_to_polished_crystal_ability(ohpkm: &OhpkmV2, form_metadata: &FormMetadata) -> PolishedAbility {
+pub fn get_polished_crystal_ability(ohpkm: &OhpkmV2, form_metadata: &FormMetadata) -> PolishedAbility {
   let ability_index : u16 = ohpkm.ability_index().to_u16();
   let global_ability = GlobalAbility::from(ability_index);
   let polished_ability = PolishedAbility::from(global_ability);
@@ -268,12 +314,13 @@ pub fn convert_to_polished_crystal_ability(ohpkm: &OhpkmV2, form_metadata: &Form
 }
 
 fn convert_to_polished_ability_index(global_ability: AbilityIndexBounded) -> u8 {
-  let global_ability_struct: GlobalAbility = global_ability.to_u16().into();
+  let as_u16: u16 = global_ability.to_u16();
+  let global_ability_struct: GlobalAbility = Into::<GlobalAbility>::into(as_u16);
 
   let mapping = POLISHED_TO_GLOBAL_ABILITIES_BIMAPPING;
   let option: Option<&PolishedAbility> = mapping.get_by_right(&global_ability_struct);
   let x: PolishedAbility = *option.unwrap();
-  x.into()
+  Into::<u8>::into(x)
 }
 
 fn get_polished_form(ohpkm: &OhpkmV2) -> PolishedPkmForm {

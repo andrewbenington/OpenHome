@@ -1,7 +1,11 @@
 use serde::Serialize;
+use crate::polished_crystal::polished_abilities::PolishedAbility;
+use crate::polished_crystal::polished_pkm_form_to_abilities_mapping::POLISHED_PKM_FORM_TO_ABILITIES_MAPPING;
 
 #[derive(Default, Debug, Copy, Clone, Serialize, Eq, PartialEq)]
 pub struct PolishedFormIndex(pub u8);
+
+
 
 #[derive(Default, Debug, Copy, Clone, Serialize)]
 pub struct NationalFormIndex(pub u16);

@@ -8,6 +8,11 @@ use strum_macros::{Display, EnumString};
 
 use crate::species::{get_ndex_species_metadata, SpeciesMetadata};
 use pkm_rs_types::NationalDex;
+use crate::polished_crystal::form::polished_form_index::PolishedFormIndex;
+use crate::polished_crystal::form::polished_species_to_form_mapping::POLISHED_SPECIES_TO_FORM_MAPPING;
+use crate::polished_crystal::polished_abilities::PolishedAbility;
+use crate::polished_crystal::polished_pkm_form::PolishedPkmForm;
+use crate::polished_crystal::polished_pkm_form_to_abilities_mapping::POLISHED_PKM_FORM_TO_ABILITIES_MAPPING;
 use crate::polished_crystal::polished_to_global_dex_bimapping::POLISHED_TO_GLOBAL_DEX_BIMAPPING;
 
 #[derive(EnumString, Display, PartialEq, Hash, Eq, IntoPrimitive, FromPrimitive, Debug, Default,
@@ -311,6 +316,13 @@ pub enum PolishedPkmSpecies {
 }
 
 impl PolishedPkmSpecies {
+  pub fn get_form(&self, form: PolishedFormIndex) -> PolishedPkmForm {
+    POLISHED_SPECIES_TO_FORM_MAPPING.get(self).unwrap()[form.0 as usize]
+  }
+}
+
+impl PolishedPkmSpecies {
+
   pub fn get_species_metadata(&self) -> &'static SpeciesMetadata {
     get_ndex_species_metadata(NationalDex::from(*self))
   }

@@ -1,8 +1,8 @@
 use num_enum::{FromPrimitive, IntoPrimitive};
 use serde::Serialize;
 use strum_macros::{Display, EnumProperty, EnumString};
-
-
+use crate::polished_crystal::polished_abilities::PolishedAbility;
+use crate::polished_crystal::polished_pkm_form_to_abilities_mapping::POLISHED_PKM_FORM_TO_ABILITIES_MAPPING;
 
 #[derive(
   EnumString,
@@ -1208,4 +1208,12 @@ pub enum PolishedPkmForm {
   // Placeholder for forms that have empty indices
   #[strum(props(hp = 0, atk = 0, def = 0, spa = 0, spd = 0, spe = 0))]
   Placeholder,
+}
+
+impl PolishedPkmForm {
+
+  pub fn get_ability(&self) -> &[PolishedAbility; 3] {
+    POLISHED_PKM_FORM_TO_ABILITIES_MAPPING.get(self).unwrap()
+  }
+
 }
