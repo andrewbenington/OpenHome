@@ -1,15 +1,22 @@
 pub mod gen2;
 pub mod gen3_gba;
 pub mod gen4;
+pub mod gen2_polished_crystal;
 
+use num_enum::IntoPrimitive;
 use pkm_rs_types::OriginGame;
 
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
+use crate::location::Location::JohtoVirtualConsole;
 
+#[derive(Copy, Clone, Eq, Hash, PartialEq, IntoPrimitive, Default)]
+#[repr(u16)]
 pub enum Location {
     // General
     LinkTrade,
+
+    #[default]
     CantTell,
     PalPark,
     PokeTransferLab,
@@ -232,7 +239,6 @@ pub enum Location {
     SkyPillar,
     SecretBase,
     Ferry,
-    FarawawayIsland,
     VictoryRoadHoenn,
     SafariZoneHoenn,
     PokemonLeagueHoenn,
@@ -338,7 +344,7 @@ pub enum Location {
     PrismTower,
     LysandreLabs,
 
-    // Other
+    // Other (since there are multiples of these)
     DiglettsCave,
     SafariZone,
     PokemonLeague,
@@ -348,6 +354,34 @@ pub enum Location {
     PowerPlant,
     GameCorner,
     RotomsRoom,
+
+    // Sinjoh
+    SinjohRuins,
+    MystriStage,
+
+    // Johto (Polished Crystal only)
+    Underground,
+    CeruleanCape,
+    BellchimeTrail,
+
+    // Johto (in HGSS onwards)
+    CliffCave,
+    CliffEdgeGate,
+    LavRadioTower,
+
+    // Kanto (
+    PokemonLeagueGate,
+    PokemonLab,
+    HouseOfSouls, // todo(): Note that this is also in HGSS; need a PR to rectify this
+
+    // Unknown
+    FarawayIsland,
+
+    // Sevii Islands
+    NavelRock,
+
+    // Other
+    FastShip, // Since this can be in Kanto OR Johto
 }
 
 pub const CANT_TELL_GEN2: u16 = 126;
@@ -598,7 +632,7 @@ impl Location {
             "Sky Pillar" => Some(SkyPillar),
             "Secret Base" => Some(SecretBase),
             "Ferry" => Some(Ferry),
-            "Faraway Island" => Some(FarawawayIsland),
+            "Faraway Island" => Some(FarawayIsland),
             "Team Aqua Hideout" => Some(TeamAquaHideout),
             "Aqua Hideout" => Some(TeamAquaHideout),
             "Team Magma Hideout" => Some(TeamMagmaHideout),
@@ -719,6 +753,7 @@ impl Location {
             Invalid0 | Invalid6 | Invalid9 | Invalid13 | Invalid14 | BattleRevolution
             | Invalid17 | Invalid18 | Invalid19 | Invalid28 | Invalid29 | Invalid53 | Invalid54
             | Invalid55 => Self::LinkTrade,
+            PolishedCrystal => JohtoVirtualConsole
         }
     }
 
@@ -759,6 +794,7 @@ impl Location {
             Invalid0 | Invalid6 | Invalid9 | Invalid13 | Invalid14 | BattleRevolution
             | Invalid17 | Invalid18 | Invalid19 | Invalid28 | Invalid29 | Invalid53 | Invalid54
             | Invalid55 => Self::LinkTrade,
+            PolishedCrystal => Self::JohtoVirtualConsole
         }
     }
 }

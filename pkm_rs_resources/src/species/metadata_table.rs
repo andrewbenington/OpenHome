@@ -11,6 +11,7 @@ pub mod gen8_la;
 pub mod gen8_swsh;
 pub mod gen9_sv;
 pub mod gen9_za;
+pub mod dummy;
 
 use std::marker::PhantomData;
 
@@ -45,7 +46,9 @@ use crate::species::metadata_table::{
     gen8_la::METADATA_TABLE_LA,
     gen8_swsh::METADATA_TABLE_SWSH,
     gen9_sv::METADATA_TABLE_SV,
-    gen9_za::METADATA_TABLE_LZA,
+    gen9_za::{METADATA_TABLE_LZA},
+    dummy::{METADATA_TABLE_POLISHED_CRYSTAL}
+
 };
 
 #[derive(Clone, Copy)]
@@ -501,6 +504,7 @@ fn metadata_table_by_source(source: MetadataSource) -> &'static dyn MetadataTabl
         MetadataSource::LegendsArceus => &METADATA_TABLE_LA,
         MetadataSource::ScarletViolet => &METADATA_TABLE_SV,
         MetadataSource::LegendsZa => &METADATA_TABLE_LZA,
+        MetadataSource::PolishedCrystal => &METADATA_TABLE_POLISHED_CRYSTAL
     }
 }
 

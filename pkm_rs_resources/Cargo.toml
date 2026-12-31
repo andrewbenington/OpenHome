@@ -25,6 +25,8 @@ specta = { version = "=2.0.0-rc.22", features = ["serde_json", "derive"], option
 num_enum = "0.7.6"
 thiserror = "2.0.21"
 console_error_panic_hook = "0.1.7"
+bimap = "0.6.3"
+adv_random = "3.1.0"
 
 [lib]
 name = "pkm_rs_resources"
@@ -38,3 +40,4 @@ missing_const_for_fn = "warn"
 wasm = ["wasm-bindgen", "js-sys", "serde-wasm-bindgen", "getrandom/wasm_js", "pkm_rs_types/wasm"]
 randomize = ["rand", "pkm_rs_types/randomize"]
 specta = ["dep:specta"]
+rand = ["dep:rand"]

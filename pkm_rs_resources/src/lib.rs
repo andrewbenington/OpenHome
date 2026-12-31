@@ -1,15 +1,16 @@
 mod pkhex_bin;
-mod pkhex_text;
+pub mod pkhex_text;
 mod result;
 #[cfg(test)]
 mod tests;
 
-pub mod abilities;
+pub mod polished_crystal;
 pub mod ball;
 pub mod items;
 pub mod levelup;
 pub mod lookup;
 pub mod metadata_source;
+pub mod move_data;
 pub mod moves;
 pub mod natures;
 pub mod restrictions;
@@ -18,6 +19,8 @@ pub mod species;
 pub mod stats;
 pub mod text_resource;
 pub mod variants;
+pub mod utils;
+pub mod abilities;
 
 pub use pkhex_text::species_names::*;
 pub use result::*;

@@ -1,0 +1,9 @@
+pub mod polished_pkm_form_to_abilities_mapping;
+pub mod global_abilities;
+pub mod polished_abilities;
+pub mod polished_pkm_form;
+pub mod form;
+pub mod polished_pkm_species;
+pub mod polished_to_global_dex_bimapping;
+pub mod polished_to_global_abilities_bimapping;
+pub mod polished_crystal_moves;

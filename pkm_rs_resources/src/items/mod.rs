@@ -2,6 +2,7 @@ mod items_gen1;
 mod items_gen2;
 mod items_gen3;
 mod items_modern;
+pub mod items_polished_crystal;
 mod items_radical_red;
 mod items_unbound;
 mod types;

@@ -89,6 +89,8 @@ export default function PokemonDetailsModal(props: PokemonDetailsModalProps) {
   const mon = props.mon && isResult(props.mon) ? $R(props.mon).dropError() : props.mon
   const error = props.mon && isResult(props.mon) ? $R(props.mon).err() : undefined
 
+  console.log(mon?.nickname)
+
   if (!mon && !error) return null
 
   return (
@@ -240,7 +242,7 @@ function ModalContents(props: ModalContentsProps) {
         (mon) => (
           <Fallback>
             <SideTabs.Panel value="summary">
-              <SummaryTab mon={mon} />
+              <SummaryTab mon={mon} displayFormat={mon.format} />
             </SideTabs.Panel>
             <SideTabs.Panel value="moves">
               <MovesTab mon={mon} />

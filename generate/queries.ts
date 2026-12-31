@@ -255,17 +255,36 @@ SELECT
 FROM
   item_radical_red`
 
+export const itemPolishedCrystalGetAllQuery = `-- name: ItemPolishedCrystalGetAll :many
+SELECT
+  id, modern_id, name
+FROM
+  item_polished_crystal`
+
 export interface ItemRadicalRedGetAllRow {
   id: number
   modernId: number | null
   name: any
 }
 
+
+export interface ItemPolishedCrystalGetAllRow {
+  id: number
+  modernId: number | null
+  name: any
+}
 export async function itemRadicalRedGetAll(database: Database): Promise<ItemRadicalRedGetAllRow[]> {
   const stmt = database.prepare(itemRadicalRedGetAllQuery)
   const result = stmt.all()
   return camelcaseKeys(result) as ItemRadicalRedGetAllRow[]
 }
+
+export async function itemPolishedCrystalGetAll(database: Database): Promise<ItemPolishedCrystalGetAllRow[]> {
+  const stmt = database.prepare(itemPolishedCrystalGetAllQuery)
+  const result = stmt.all()
+  return camelcaseKeys(result) as ItemPolishedCrystalGetAllRow[]
+}
+
 
 export const itemUnboundGetAllQuery = `-- name: ItemUnboundGetAll :many
 SELECT

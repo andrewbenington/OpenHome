@@ -1,3 +1,4 @@
+use num_enum::{FromPrimitive, IntoPrimitive};
 use serde::Serialize;
 
 #[cfg(feature = "wasm")]
@@ -9,7 +10,7 @@ use pkm_rs_types::randomize::Randomize;
 use rand::RngExt;
 
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Hash, Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, IntoPrimitive)]
 #[repr(u8)]
 pub enum Ball {
     None,

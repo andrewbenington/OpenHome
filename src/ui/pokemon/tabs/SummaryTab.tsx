@@ -2,12 +2,12 @@ import { PKMInterface, PKMInterface as PkmInterface } from '@openhome-core/pkm/i
 import { getLocationString, getLocationStringOrOrigin } from '@openhome-core/pkm/MetLocation'
 import { OHPKM } from '@openhome-core/pkm/OHPKM'
 import { PKM } from '@openhome-core/pkm/PKM'
-import { getCharacteristic, getTypes } from '@openhome-core/pkm/util'
+import {AllPKMFields, getCharacteristic, getTypes, PkmOrOhpkmFormat} from '@openhome-core/pkm/util'
 import { SAVClass } from '@openhome-core/save/types'
 import { getPluginIdentifier } from '@openhome-core/save/util'
 import { FullMetadataLookup, getDisplayID } from '@openhome-core/util'
 import { Option } from '@openhome-core/util/functional'
-import { Markings } from '@openhome-core/util/types'
+import {Markings, Stats} from '@openhome-core/util/types'
 import AttributeRow from '@openhome-ui/components/AttributeRow'
 import Badge from '@openhome-ui/components/badge/Badge'
 import OhoFlex from '@openhome-ui/components/OhoFlex'
@@ -35,20 +35,22 @@ import {
   Language,
   Languages,
   OriginGame,
-  OriginGames,
+  OriginGames, SpeciesMetadata, StatsPreSplit,
 } from '@pkm-rs/pkg'
 import { Button, Flex, Badge as RadixBadge, Separator, Spinner, Tooltip } from '@radix-ui/themes'
 import { useContext, useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { TagIcon } from '../../components/TagIcon'
 import useMonSprite from '../useMonSprite'
 import './SummaryTab.css'
+import PK2PolishedCrystal from "@openhome-core/pkm/PK2PolishedCrystal.ts";
 
 type SummaryDisplayProps = {
   mon: PkmInterface
+  displayFormat : Option<PkmOrOhpkmFormat>
 }
 
 export default function SummaryTab(props: SummaryDisplayProps) {
-  const { mon } = props
+  const { mon, displayFormat } = props
   const [spriteError, setSpriteError] = useState<string>()
 
   const monMetadata = FullMetadataLookup(mon)
@@ -161,7 +163,7 @@ export default function SummaryTab(props: SummaryDisplayProps) {
             <Badge.NsPokemon showIf={mon.isNsPokemon} showLabel />
           </div>
         </Flex>
-        <SummaryAttributeRows mon={mon} monMetadata={monMetadata} />
+        <SummaryAttributeRows mon={mon} monMetadata={monMetadata} displayFormat={displayFormat}/>
       </Flex>
       <div
         className="pokemon-modal-card"
@@ -194,11 +196,87 @@ export default function SummaryTab(props: SummaryDisplayProps) {
 type SummaryAttributeRowsProps = {
   mon: PkmInterface
   monMetadata: Option<FormMetadata | ExtraFormMetadata>
+  displayFormat: Option<PkmOrOhpkmFormat>
 }
 
 function SummaryAttributeRows(props: SummaryAttributeRowsProps) {
-  const { mon, monMetadata } = props
+  const { mon, monMetadata, displayFormat } = props
   const { revertMonAbility } = useSaves()
+
+  function getAbilityAttributeRows() {
+
+    // noinspection SuspiciousTypeOfGuard
+    if (mon.ability !== undefined && mon instanceof OHPKM && mon.abilityWasChanged()) {
+      return <>
+        {<AttributeRow label="Ability">
+          {mon.ability.name} ({mon.abilityNum === 4 ? 'HA' : mon.abilityNum})
+          {monMetadata &&
+            'abilityByNum' in monMetadata &&
+            !monMetadata
+              .abilityByNum(AbilityNumber.First)
+              .equals(monMetadata?.abilityByNum(AbilityNumber.Second)) && (
+              <Button
+                size="1"
+                radius="full"
+                style={{height: '1rem', marginLeft: 5}}
+                onClick={() => revertMonAbility(mon.openhomeId)}
+              >
+                Revert
+              </Button>
+            )}
+        </AttributeRow>}
+      </>;
+    }
+    else if (displayFormat == "PK2PolishedCrystal") {
+
+      let pk2PolishedCrystalMon = (mon as unknown) as PK2PolishedCrystal;
+
+      return <>
+        {monMetadata &&
+          'abilityByNum' in monMetadata && (
+            <AttributeRow label="Ability">
+              <ToggleTabs
+                options={[
+                  {id: '1', display: `1. ${monMetadata?.abilityByNumGen2PolishedCrystal(1).name}`},
+                  {id: '2', display: `2. ${monMetadata?.abilityByNumGen2PolishedCrystal(2).name}`},
+                  {id: '4', display: `HA. ${monMetadata?.abilityByNumGen2PolishedCrystal(4).name}`},
+                ]}
+                active={String(pk2PolishedCrystalMon.inner.ability_number)}
+              />
+            </AttributeRow>
+          )}
+      </>;
+    }
+
+    else {
+      return <>
+        {monMetadata &&
+          'abilityByNum' in monMetadata && (
+            <AttributeRow label="Ability">
+              <ToggleTabs
+                options={[
+                  {id: '1', display: `1. ${monMetadata?.abilityByNum(1).name}`},
+                  {id: '2', display: `2. ${monMetadata?.abilityByNum(2).name}`},
+                  {id: '4', display: `HA. ${monMetadata?.abilityByNum(4).name}`},
+                ]}
+                active={String(mon.abilityNum)}
+              />
+            </AttributeRow>
+          )}
+      </>;
+    }
+  }
+
+  function getGenderIcon(displayFormat: "PK1" | "PK2" | "PK3" | "COLOPKM" | "XDPKM" | "PK4" | "PK5" | "PK6" | "PK7" | "PB7" | "PK8" | "PA8" | "PB8" | "PK9" | "PA9" | "PH4" | "PK3RR" | "PK3UB" | "PB8LUMI" | "PK9Compass" | "PK2PolishedCrystal" | "OHPKM" | undefined) {
+
+    // The trainer gender isn't tracked in Polished Crystal.
+    if (displayFormat == 'PK2PolishedCrystal') {
+      return <></>;
+    }
+
+
+    return <GenderIcon gender={mon.trainerGender}/>;
+  }
 
   return (
     <Flex direction="column" gap="2px" flexGrow="1">
@@ -225,55 +303,23 @@ function SummaryAttributeRows(props: SummaryAttributeRowsProps) {
           ) : (
             monMetadata?.formName
           )}
-          <GenderIcon gender={mon.gender} />
+          <GenderIcon gender={mon.gender}/>
         </Flex>
       </AttributeRow>
-      <AttributeRow label="Dex No." value={`${mon.nationalDex}`} />
+      <AttributeRow label="Dex No." value={`${mon.nationalDex}`}/>
       <AttributeRow label="Type">
         {getTypes(mon)?.map((type) => (
-          <TypeIcon type={type} key={`${type}_type_icon`} />
+          <TypeIcon type={type} key={`${type}_type_icon`}/>
         ))}
       </AttributeRow>
       <AttributeRow label="OT">
         <Flex gap="1">
           {mon.trainerName}
-          <GenderIcon gender={mon.trainerGender} />
+          {getGenderIcon(displayFormat)}
         </Flex>
       </AttributeRow>
-      <AttributeRow label="Trainer ID" value={getDisplayID(mon as PKM)} />
-      {mon.ability !== undefined && mon instanceof OHPKM && mon.abilityWasChanged() ? (
-        <AttributeRow label="Ability">
-          {mon.ability.name} ({mon.abilityNum === 4 ? 'HA' : mon.abilityNum})
-          {monMetadata &&
-            'abilityByNum' in monMetadata &&
-            !monMetadata
-              .abilityByNum(AbilityNumber.First)
-              .equals(monMetadata?.abilityByNum(AbilityNumber.Second)) && (
-              <Button
-                size="1"
-                radius="full"
-                style={{ height: '1rem', marginLeft: 5 }}
-                onClick={() => revertMonAbility(mon.openhomeId)}
-              >
-                Revert
-              </Button>
-            )}
-        </AttributeRow>
-      ) : (
-        monMetadata &&
-        'abilityByNum' in monMetadata && (
-          <AttributeRow label="Ability">
-            <ToggleTabs
-              options={[
-                { id: '1', display: `1. ${monMetadata?.abilityByNum(1).name}` },
-                { id: '2', display: `2. ${monMetadata?.abilityByNum(2).name}` },
-                { id: '4', display: `HA. ${monMetadata?.abilityByNum(4).name}` },
-              ]}
-              active={String(mon.abilityNum)}
-            />
-          </AttributeRow>
-        )
-      )}
+      <AttributeRow label="Trainer ID" value={getDisplayID(mon as PKM)}/>
+      {getAbilityAttributeRows()}
       <AttributeRow label="Level">{mon.getLevel()}</AttributeRow>
       <AttributeRow label="EXP">{mon.exp}</AttributeRow>
     </Flex>
@@ -306,6 +352,7 @@ function ToggleTabs(props: ToggleTabsProps) {
 }
 
 const metTimesOfDay = ['in the morning', 'during the daytime', 'in the evening']
+const polishedCrystalMetTimesOfDay = ['in the evening', 'in the morning', 'during the daytime', 'in the evening', 'at night']
 const eeveelutions = [133, 134, 135, 136, 196, 197, 470, 471, 720]
 
 const MetDataDisplay = (props: { mon: PKMInterface }) => {
@@ -398,7 +445,42 @@ const MetDataDisplay = (props: { mon: PKMInterface }) => {
   )
 }
 
+function monIsXdStarter(mon: AllPKMFields & {
+  getStats(): (Stats | StatsPreSplit);
+  selectColor?: string;
+  speciesMetadata?: SpeciesMetadata
+}) {
+  return mon.gameOfOrigin === OriginGame.ColosseumXd &&
+    eeveelutions.includes(mon.nationalDex) &&
+    mon.metLocationIndex === 0;
+}
+
+function monIsPalPark(mon: AllPKMFields & {
+  getStats(): (Stats | StatsPreSplit);
+  selectColor?: string;
+  speciesMetadata?: SpeciesMetadata
+}) {
+  return mon.format === 'PK4' &&
+    !mon.encounterType &&
+    (OriginGames.isGba(mon.gameOfOrigin) || mon.gameOfOrigin === OriginGame.ColosseumXd) &&
+    mon.metLocationIndex === 0x37;
+}
+
+function monIsHayleyGift(mon: AllPKMFields & {
+  getStats(): (Stats | StatsPreSplit);
+  selectColor?: string;
+  speciesMetadata?: SpeciesMetadata
+}) {
+  return mon.gameOfOrigin === OriginGame.Diamond &&
+    mon.trainerName === 'Hayley' &&
+    mon.trainerID === 1000 &&
+    mon.trainerGender === BinaryGender.Female;
+}
+
+
 function buildMetMessage(mon: PKMInterface, enabledSaves: SAVClass[]) {
+
+
   if (
     (mon.gameOfOrigin !== OriginGame.ColosseumXd &&
       !OriginGames.isGameboy(mon.gameOfOrigin) &&
@@ -412,22 +494,11 @@ function buildMetMessage(mon: PKMInterface, enabledSaves: SAVClass[]) {
     return 'Obtained in a trade.' // todo: i18n
   }
 
-  let isXdStarter =
-    mon.gameOfOrigin === OriginGame.ColosseumXd &&
-    eeveelutions.includes(mon.nationalDex) &&
-    mon.metLocationIndex === 0
+  let isXdStarter = monIsXdStarter(mon)
   let isGcnMetAt254 = mon.gameOfOrigin === OriginGame.ColosseumXd && mon.metLocationIndex === 254
   let isColoStarter = isGcnMetAt254 && [196, 197].includes(mon.nationalDex)
-  let isPalPark =
-    mon.format === 'PK4' &&
-    !mon.encounterType &&
-    (OriginGames.isGba(mon.gameOfOrigin) || mon.gameOfOrigin === OriginGame.ColosseumXd) &&
-    mon.metLocationIndex === 0x37
-  let isHayleyGift =
-    mon.gameOfOrigin === OriginGame.Diamond &&
-    mon.trainerName === 'Hayley' &&
-    mon.trainerID === 1000 &&
-    mon.trainerGender === BinaryGender.Female // My Pokemon Ranch gift
+  let isPalPark = monIsPalPark(mon)
+  let isHayleyGift = monIsHayleyGift(mon) // My Pokemon Ranch gift
 
   let message = 'Met'
   if (isXdStarter) {
@@ -475,7 +546,7 @@ function buildMetMessage(mon: PKMInterface, enabledSaves: SAVClass[]) {
     message = 'Reunited in Pal Park' // todo: i18n
   }
 
-  if (mon.pluginOrigin) {
+  if (mon.pluginOrigin && mon.gameOfOrigin != OriginGame.PolishedCrystal) {
     const pluginSaveType = enabledSaves.find(
       (saveType) => mon.pluginOrigin === getPluginIdentifier(saveType)
     )
@@ -488,12 +559,22 @@ function buildMetMessage(mon: PKMInterface, enabledSaves: SAVClass[]) {
   }
 
   if (mon.metTimeOfDay) {
-    message += ` ${metTimesOfDay[mon.metTimeOfDay - 1]}`
+
+    if (mon.gameOfOrigin == OriginGame.PolishedCrystal) {
+
+      message += ` ${polishedCrystalMetTimesOfDay[mon.metTimeOfDay - 1]}`
+    }
+    else {
+
+      message += ` ${metTimesOfDay[mon.metTimeOfDay - 1]}`
+    }
+
   }
   if (mon.metDate) {
     if (mon.format === 'OHPKM' && (isColoStarter || isXdStarter)) {
       message += ' sometime before'
-    } else {
+    }
+    else {
       message += ' on'
     }
     message += ` ${mon.metDate.month}/${mon.metDate.day}/${mon.metDate.year}`

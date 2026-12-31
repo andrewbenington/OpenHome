@@ -377,6 +377,8 @@ export function pluginGameName(
       return type === 'full' ? 'Luminescent Platinum' : 'Lumi. Platinum'
     case 'compass':
       return 'Compass'
+    case 'polished_crystal':
+      return "Polished Crystal"
     default:
       return 'Unknown Plugin'
   }
