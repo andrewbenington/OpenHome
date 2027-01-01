@@ -414,6 +414,18 @@ exports[`save data snapshots > firered_only_saved_once > save-file-data-firered_
 }
 `;
 
+exports[`save data snapshots > gold > save-file-data-gold 1`] = `
+{
+  "displayId": "04539",
+  "game": "Gold",
+  "language": 0,
+  "plugin": undefined,
+  "secretId": undefined,
+  "trainerId": 4539,
+  "trainerName": "RoC",
+}
+`;
+
 exports[`save data snapshots > heartgold > save-file-data-heartgold 1`] = `
 {
   "displayId": "41896",
@@ -675,5 +687,17 @@ exports[`save data snapshots > y > save-file-data-y 1`] = `
   "secretId": 43652,
   "trainerId": 61014,
   "trainerName": "RoC",
+}
+`;
+
+exports[`save data snapshots > yellow-jpn > save-file-data-yellow-jpn 1`] = `
+{
+  "displayId": "00812",
+  "game": "Yellow",
+  "language": 1,
+  "plugin": undefined,
+  "secretId": undefined,
+  "trainerId": 812,
+  "trainerName": "サトシ",
 }
 `;

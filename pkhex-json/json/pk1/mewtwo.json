@@ -1,0 +1,62 @@
+{
+  "pokemon_index": 131,
+  "held_item_index": null,
+  "trainer_id": 28226,
+  "exp": 428750,
+  "evs": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "spa": 0,
+    "spd": 0,
+    "spe": 0
+  },
+  "nickname": "MEWTWO",
+  "nickname_trash": "8C849693968E5000000000",
+  "moves": [
+    {
+      "move_index": "Swift",
+      "pp": 20,
+      "pp_ups": 0
+    },
+    {
+      "move_index": "Psychic",
+      "pp": 10,
+      "pp_ups": 0
+    },
+    {
+      "move_index": "Barrier",
+      "pp": 30,
+      "pp_ups": 0
+    },
+    {
+      "move_index": "Recover",
+      "pp": 20,
+      "pp_ups": 0
+    }
+  ],
+  "dvs": {
+    "hp": 9,
+    "atk": 5,
+    "def": 12,
+    "spa": 9,
+    "spd": 9,
+    "spe": 14
+  },
+  "trainer_name": "RoC",
+  "trainer_name_trash": "91AE825000000000000000",
+  "language": "English",
+  "status_condition": 0,
+  "type1": 24,
+  "type2": 24,
+  "level_stored": 70,
+  "current_hp": 241,
+  "stats": {
+    "hp": 241,
+    "atk": 166,
+    "def": 147,
+    "spa": 233,
+    "spd": 233,
+    "spe": 206
+  }
+}

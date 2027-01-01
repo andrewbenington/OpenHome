@@ -39,3 +39,4 @@ Cargo.lock merge=ours
 *.ohpkm binary
 *.sav binary
 *.exe binary
+*.db binary

@@ -14,6 +14,7 @@ import {
 import { OHPKM } from '../pkm/OHPKM'
 import { Result } from '../util/functional'
 import { BoxAndSlot, WasmOfficialSave } from './interfaces'
+import { SaveFileParameters } from './types'
 import { PathData } from './util/path'
 import { isRestricted } from './util/TransferRestrictions'
 
@@ -34,9 +35,9 @@ export class Gen7AlolaSave extends WasmOfficialSave<Pk7Wasm, PK7, Gen7AlolaSaveR
 
   updatedBoxSlots: BoxAndSlot[] = []
 
-  constructor(path: PathData, bytes: Uint8Array) {
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
     super(Gen7AlolaSaveRust.fromBytes(bytes))
-    this.filePath = path
+    this.filePath = params.path
   }
 
   static fileIsSave(bytes: Uint8Array): boolean {

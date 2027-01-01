@@ -97,11 +97,9 @@ export function useManageTracked() {
           continue
         }
 
-        const saveFile = buildUnknownSaveFile(
-          savePath,
-          saveFileBytes.data.fileBytes,
-          enabledSaveTypes
-        )
+        const saveFile = buildUnknownSaveFile(saveFileBytes.data.fileBytes, enabledSaveTypes, {
+          path: savePath,
+        })
 
         if (R.isErr(saveFile)) {
           console.error(`could not build save file ${savePath.raw}: ${saveFile.error}`)
@@ -213,7 +211,9 @@ export function useManageTracked() {
         continue
       }
 
-      const result = buildUnknownSaveFile(savePath, saveFileBytes.data.fileBytes, enabledSaveTypes)
+      const result = buildUnknownSaveFile(saveFileBytes.data.fileBytes, enabledSaveTypes, {
+        path: savePath,
+      })
 
       if (R.isErr(result)) {
         console.error(`could not build save file ${savePath.raw}: ${result.error}`)

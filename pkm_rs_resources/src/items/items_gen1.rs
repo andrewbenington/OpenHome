@@ -7,7 +7,7 @@ use crate::items::{ItemGen1, ItemMetadataPastGen};
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
 
-pub const ITEM_MAX_GEN1: usize = 254;
+pub const ITEM_MAX_GEN1: usize = 255;
 
 #[allow(clippy::missing_const_for_fn)]
 #[wasm_bindgen(js_name = "getAllItemsGen1")]
@@ -1497,5 +1497,10 @@ pub static ALL_ITEMS_GEN1: [&ItemMetadataPastGen; ITEM_MAX_GEN1] = [
         id: 254,
         modern_id: None,
         name: "HM12 (Unused)",
+    },
+    &ItemMetadataPastGen {
+        id: 255,
+        modern_id: Some(155),
+        name: "Berry",
     },
 ];

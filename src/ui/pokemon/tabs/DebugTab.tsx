@@ -62,7 +62,6 @@ const DebugTabInner = (props: DebugTabInnerProps) => {
 }
 
 async function fetchDexUpdates(mon: PKMInterface) {
-  console.dir(toPokedexUpdatable(mon))
   const res = await Commands.getPotentialDexUpdates([toPokedexUpdatable(mon)])
   return R.assert(res)
 }

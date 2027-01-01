@@ -1,5 +1,3 @@
-import { xorChecksum8BitLe } from '@openhome-core/util/byteLogic'
-
 /**
  * Checksum helpers for Japanese Gen 1/2 saves.
  *
@@ -15,9 +13,9 @@ import { xorChecksum8BitLe } from '@openhome-core/util/byteLogic'
  * trainer data region to 0x7209.
  */
 
-export const G1_JP_CHECKSUM_START = 0x2598
-export const G1_JP_CHECKSUM_END = 0x3593 // inclusive
-export const G1_JP_CHECKSUM_OFFSET = 0x3594
+import { gen1ChecksumJapan } from '@pkm-rs/pkg'
+
+const G1_JP_CHECKSUM_OFFSET = 0x3594
 
 export const G2_JP_CHECKSUM_START = 0x2009
 export const G2_JP_CHECKSUM_END_GS = 0x2c8b // inclusive
@@ -26,32 +24,8 @@ export const G2_JP_CHECKSUM_OFFSET = 0x2d0d
 export const G2_JP_CHECKSUM_OFFSET_2 = 0x7f0d
 export const G2_JP_BACKUP_OFFSET = 0x7209
 
-export function getGen1JapanChecksum(bytes: Uint8Array): number {
-  return xorChecksum8BitLe(bytes, G1_JP_CHECKSUM_START, G1_JP_CHECKSUM_END) ^ 0xff
-}
-
 export function isGen1JapanChecksumValid(bytes: Uint8Array): boolean {
-  return getGen1JapanChecksum(bytes) === bytes[G1_JP_CHECKSUM_OFFSET]
-}
-
-const G1_JP_PARTY_OFFSET = 0x2ed5
-
-/**
- * A Japanese Gen 1 save must have a valid main checksum AND a plausible party
- * list. The second condition guards against degenerate checksum collisions:
- * an international save whose Japanese checksum region is mostly zeroes can
- * accidentally "validate" (complement of a 0xFF sum against a 0x00 byte).
- */
-export function looksLikeGen1JapanSave(bytes: Uint8Array): boolean {
-  if (!isGen1JapanChecksumValid(bytes)) {
-    return false
-  }
-  const partyCount = bytes[G1_JP_PARTY_OFFSET]
-
-  if (partyCount < 1 || partyCount > 6) {
-    return false
-  }
-  return partyCount === 6 || bytes[G1_JP_PARTY_OFFSET + 1 + partyCount] === 0xff
+  return gen1ChecksumJapan(bytes) === bytes[G1_JP_CHECKSUM_OFFSET]
 }
 
 function sumChecksum16(bytes: Uint8Array, start: number, endInclusive: number): number {

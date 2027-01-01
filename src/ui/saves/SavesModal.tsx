@@ -1,4 +1,4 @@
-import { PathData } from '@openhome-core/save/util/path'
+import { SaveFileParameters } from '@openhome-core/save/types'
 import { R } from '@openhome-core/util/functional'
 import { Dialog } from '@openhome-ui/components/dialog/Dialog'
 import OhoButton from '@openhome-ui/components/OhoButton'
@@ -38,8 +38,8 @@ const SavesModal = (props: SavesModalProps) => {
   )
 
   const openSaveAndCloseModal = useCallback(
-    async (filePath?: PathData) =>
-      buildAndOpenSave(filePath).then(
+    async (params?: SaveFileParameters) =>
+      buildAndOpenSave(params).then(
         R.match(
           (save) => {
             if (save) onClose?.()

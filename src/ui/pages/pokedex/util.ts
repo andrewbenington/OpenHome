@@ -62,10 +62,6 @@ export function getPokedexSummary(
     text += ` It is a regional form from the ${form.regional} region.`
   }
 
-  if (form.isBattleOnly) {
-    text += ` This form can only be seen in battle.`
-  }
-
   return text
 }
 

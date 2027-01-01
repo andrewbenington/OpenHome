@@ -44,6 +44,12 @@ impl ChecksumAlgorithm for ChecksumU16Le {
     }
 }
 
+pub fn checksum_u8(bytes: &[u8]) -> u8 {
+    let wrapped_sum: Wrapping<u8> = bytes.iter().copied().map(Wrapping).sum();
+
+    wrapped_sum.0
+}
+
 pub fn checksum_u16_le(bytes: &[u8]) -> u16 {
     let chunks = bytes.as_chunks::<2>().0.iter().copied();
     let wrapped_sum: Wrapping<u16> = chunks.map(u16::from_le_bytes).map(Wrapping).sum();

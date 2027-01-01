@@ -5,8 +5,8 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, test } from 'vitest'
 import { G3SAV } from '../G3SAV'
-import { buildUnknownSaveFile } from '../util/load'
-import { emptyPathData } from '../util/path'
+import { buildSaveFile } from '../util/load'
+import { EMPTY_SAVE_PARAMS } from '../util/path'
 import { initializeWasm } from './init'
 
 function saveTestFilePath(...pathElements: string[]): string {
@@ -16,11 +16,10 @@ function saveTestFilePath(...pathElements: string[]): string {
 describe('G3SAV - Gen 3 Save File Read Test', async () => {
   await initializeWasm()
 
-  const result = buildUnknownSaveFile(
-    emptyPathData,
+  const result = buildSaveFile(
     new Uint8Array(fs.readFileSync(saveTestFilePath('emerald.sav'))),
-
-    [G3SAV]
+    G3SAV,
+    EMPTY_SAVE_PARAMS
   )
 
   if (!R.isOk(result)) {
@@ -74,7 +73,7 @@ describe('G3SAV - Correct Backup Loaded', async () => {
 
   function buildGen3Save(filename: string) {
     const bytes = new Uint8Array(fs.readFileSync(saveTestFilePath(filename)))
-    return new G3SAV(emptyPathData, bytes)
+    return new G3SAV(bytes, EMPTY_SAVE_PARAMS)
   }
 
   test('other backup is uninitialized', () => {

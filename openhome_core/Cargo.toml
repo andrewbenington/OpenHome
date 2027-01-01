@@ -1,6 +1,6 @@
 [package]
 name = "openhome_core"
-version = "1.19.2"
+version = "1.20.0-test.3+gen1-rust-port-build-3"
 edition = "2024"
 
 [dependencies]

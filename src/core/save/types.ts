@@ -2,7 +2,7 @@ import { PKMInterface } from '@openhome-core/pkm/interfaces'
 import { OHPKM } from '@openhome-core/pkm/OHPKM'
 import { PluginIdentifier } from '@openhome-core/tauri/spectaCommands'
 import { Errorable } from '@openhome-core/util/functional'
-import { ConvertStrategy, OriginGame, PkmFormat } from '@pkm-rs/pkg'
+import { ConvertStrategy, Language, OriginGame, PkmFormat } from '@pkm-rs/pkg'
 import { PluginSAV, SAV } from './interfaces'
 import { PathData } from './util/path'
 import { TransferRestrictions } from './util/TransferRestrictions'
@@ -13,8 +13,14 @@ export interface SavePkmClass {
   getFormat(): PkmFormat
 }
 
+export interface SaveFileParameters {
+  path: PathData
+  language?: Language
+  game?: OriginGame
+}
+
 export interface SAVClass<S extends SAV = SAV> {
-  new (path: PathData, bytes: Uint8Array): S
+  new (bytes: Uint8Array, params: SaveFileParameters): S
   pkmType: SavePkmClass
   fileIsSave: (bytes: Uint8Array) => boolean
   includesOrigin: (origin: OriginGame) => boolean

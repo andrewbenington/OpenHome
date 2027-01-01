@@ -172,7 +172,6 @@
 .bottom-right-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto 1fr;
   margin: -0.5rem;
   contain: paint;
 }
@@ -192,4 +191,9 @@
 
 .base-stats-and-attributes {
   width: 50%;
+}
+
+.battle-only-text {
+  color: var(--gray-11);
+  font-style: italic;
 }

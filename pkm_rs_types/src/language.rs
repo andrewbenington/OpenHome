@@ -1,10 +1,13 @@
-use serde::Serialize;
+use std::str::FromStr;
 
+use serde::{Deserialize, Serialize};
+
+use strum::IntoEnumIterator;
 use strum_macros::Display;
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
 
-use crate::{Error, Result};
+use crate::{Error, Generation, OriginGame, Result};
 
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
@@ -17,11 +20,14 @@ pub const LANGUAGE_MAX: u8 = Language::SpanishLatinAmerica as u8;
     Debug,
     Default,
     Serialize,
+    Deserialize,
     Clone,
     Copy,
     PartialEq,
     Eq,
     Display,
+    strum::EnumString,
+    strum::EnumIter,
     zerocopy::TryFromBytes,
     zerocopy::Unaligned,
     zerocopy::KnownLayout,
@@ -46,7 +52,7 @@ pub enum Language {
 }
 
 impl Language {
-    pub const fn as_str(&self) -> &'static str {
+    pub const fn as_abbr(&self) -> &'static str {
         match self {
             Language::None => "NONE",
             Language::Japanese => "JPN",
@@ -60,6 +66,23 @@ impl Language {
             Language::ChineseSimplified => "CHS",
             Language::ChineseTraditional => "CHT",
             Language::SpanishLatinAmerica => "ES-LA",
+        }
+    }
+
+    pub const fn as_full_str(&self) -> &'static str {
+        match self {
+            Language::None => "(none)",
+            Language::Japanese => "日本語",
+            Language::English => "English",
+            Language::French => "Français",
+            Language::Italian => "Italiano",
+            Language::German => "Deutsch",
+            Language::UNUSED => "--",
+            Language::SpanishSpain => "Español (España)",
+            Language::Korean => "한국어",
+            Language::ChineseSimplified => "简体中文",
+            Language::ChineseTraditional => "繁體中文",
+            Language::SpanishLatinAmerica => "Español (Latinoamérica)",
         }
     }
 
@@ -94,6 +117,24 @@ impl Language {
             Language::SpanishLatinAmerica => "Huevo",
         }
     }
+
+    pub fn translation_exists_for(&self, game: OriginGame) -> bool {
+        match self {
+            Language::None => false,
+            Language::Japanese
+            | Language::English
+            | Language::French
+            | Language::Italian
+            | Language::German
+            | Language::SpanishSpain => true,
+            Language::UNUSED => false,
+            Language::Korean => game.generation() != Generation::G1,
+            Language::ChineseSimplified | Language::ChineseTraditional => {
+                game.generation() >= Generation::G7
+            }
+            Language::SpanishLatinAmerica => game >= OriginGame::LegendsZa,
+        }
+    }
 }
 
 impl TryFrom<u8> for Language {
@@ -126,6 +167,11 @@ pub struct Languages;
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
 #[allow(clippy::missing_const_for_fn)]
 impl Languages {
+    #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = "all"))]
+    pub fn all_wasm() -> Vec<Language> {
+        Language::iter().collect()
+    }
+
     #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = "fromByteOrNone"))]
     pub fn from_u8_or_none(value: u8) -> Language {
         Language::try_from(value).unwrap_or(Language::None)
@@ -136,14 +182,24 @@ impl Languages {
         Language::try_from_gcn(value).unwrap_or(Language::None)
     }
 
-    #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = "stringFromByte"))]
-    pub fn string_from_byte(value: u8) -> String {
-        Languages::from_u8_or_none(value).as_str().to_owned()
+    #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = "fromStringOrNone"))]
+    pub fn from_string_or_none(value: &str) -> Option<Language> {
+        Language::from_str(value).ok()
     }
 
-    #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = "stringFromByteGcn"))]
-    pub fn string_from_byte_gcn(value: u8) -> String {
-        Languages::from_u8_or_none_gcn(value).as_str().to_owned()
+    #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = "abbreviationFromByte"))]
+    pub fn abbreviation_from_byte(value: u8) -> String {
+        Languages::from_u8_or_none(value).as_abbr().to_owned()
+    }
+
+    #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = "displayFromByte"))]
+    pub fn display_from_byte(value: u8) -> String {
+        Languages::from_u8_or_none(value).as_full_str().to_owned()
+    }
+
+    #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = "abbreviationFromByteGcn"))]
+    pub fn abbreviation_from_byte_gcn(value: u8) -> String {
+        Languages::from_u8_or_none_gcn(value).as_abbr().to_owned()
     }
 
     #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = "toGcnByte"))]

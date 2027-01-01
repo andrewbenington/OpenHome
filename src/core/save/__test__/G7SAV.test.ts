@@ -32,7 +32,7 @@ describe('gen 7 save files', () => {
       sep: '/',
     }
 
-    ultraSunSave = new Gen7AlolaSave(parsedPath, saveBytes)
+    ultraSunSave = new Gen7AlolaSave(saveBytes, { path: parsedPath })
   })
 
   test('should have expected trainer name', () => {
@@ -67,7 +67,7 @@ describe('moon save file', () => {
       sep: '/',
     }
 
-    return new Gen7AlolaSave(parsedPath, saveBytes)
+    return new Gen7AlolaSave(saveBytes, { path: parsedPath })
   }
 
   test('should have expected trainer name', () => {
