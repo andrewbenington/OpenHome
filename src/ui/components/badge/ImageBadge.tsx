@@ -21,9 +21,14 @@ export function ImageBadge(props: ImageBadgeProps) {
   const contrastIsWhite = colorIsDark(backgroundColor)
 
   const filterClass = cssClass('white-filter')
-    .if(contrastIsWhite && (color === undefined || color === 'white'))
+    .if(
+      (contrastIsWhite && backgroundColor !== undefined && color === undefined) || color === 'white'
+    )
     .with('black-filter')
-    .if(!contrastIsWhite && (color === undefined || color === 'black'))
+    .if(
+      (!contrastIsWhite && backgroundColor !== undefined && color === undefined) ||
+        color === 'black'
+    )
     .build()
 
   return (

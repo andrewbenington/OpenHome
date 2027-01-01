@@ -1,9 +1,12 @@
 import { PluginIdentifier } from '@openhome-core/tauri/spectaCommands'
+import { FullMetadataLookup } from '@openhome-core/util'
 import { pluralize } from '@openhome-core/util/format'
-import { Nullable, Option } from '@openhome-core/util/functional'
+import { $R, Nullable, Option } from '@openhome-core/util/functional'
 import { getPublicImageURL } from '@openhome-ui/images/images'
 import { getItemIconPath } from '@openhome-ui/images/items'
+import { boxIconImagePath } from '@openhome-ui/pokemon/useBoxIconImage'
 import { getDetailsOfficialSave, getDetailsPluginSave } from '@openhome-ui/saves/util'
+import { MonSpriteData } from '@openhome-ui/state/plugin/reducer'
 import { OPENHOME_COLOR } from '@openhome-ui/util/color'
 import { Item, Pokerus } from '@pkm-rs/pkg'
 import { memo } from 'react'
@@ -226,6 +229,16 @@ function TotemBadge(props: BadgePropsNoBackground) {
   )
 }
 
+type PokemonIconBadgeProps = BadgeProps & { mon: Omit<MonSpriteData, 'format'> }
+
+function PokemonIconBadge(props: PokemonIconBadgeProps) {
+  const label = labelIf(props.showLabel, FullMetadataLookup(props.mon)?.formName)
+  return $R(boxIconImagePath({ ...props.mon, format: 'OHPKM' }, 'default')).match(
+    (imagePath) => <ImageBadge src={imagePath} noSillhouette label={label} {...props} />,
+    (err) => <div>{err}</div>
+  )
+}
+
 const Badge = {
   Alpha: memo(AlphaBadge),
   Game: memo(GameBadge),
@@ -236,6 +249,7 @@ const Badge = {
   Item: memo(ItemBadge),
   Numeric: memo(NumericBadge),
   NsPokemon: memo(NsPokemonBadge),
+  PokemonIcon: memo(PokemonIconBadge),
   Pokerus: memo(PokerusBadge),
   Titan: memo(TitanBadge),
   Totem: memo(TotemBadge),

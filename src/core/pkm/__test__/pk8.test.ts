@@ -1,6 +1,6 @@
 import { PK8 } from '@openhome-core/pkm'
 import { R } from '@openhome-core/util/functional'
-import { ConvertStrategies } from '@pkm-rs/pkg/pkm_rs'
+import { ConvertStrategies } from '@pkm-rs/pkg'
 import fs from 'fs'
 import { TextDecoder } from 'node:util' // (ESM style imports)
 import path from 'path'

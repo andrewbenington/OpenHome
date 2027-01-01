@@ -1,6 +1,6 @@
 import { PKMInterface } from '@openhome-core/pkm/interfaces'
 import { RibbonTitles } from '@openhome-core/resources'
-import { ModernRibbon } from '@pkm-rs/pkg/pkm_rs'
+import { ModernRibbon } from '@pkm-rs/pkg'
 
 export function formatTitleAndNickname(mon: PKMInterface) {
   return mon.affixedRibbon

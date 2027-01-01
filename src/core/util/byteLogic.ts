@@ -1,4 +1,4 @@
-import { BinaryGender } from '@pkm-rs/pkg/pkm_rs'
+import { BinaryGender } from '@pkm-rs/pkg'
 import { lowestToHighest } from './sort'
 
 const bytesToNumberBigEndian = (bytes: Uint8Array) => {

@@ -99,6 +99,7 @@ export function toDexUpdateFields(
   return {
     gender: toSpectaGenderNullable(mon.gender),
     heldItemIndex: mon.heldItemIndex,
+    level: mon.level ?? 1,
     moves: mon.moves.filter((move) => move !== 0),
     origin:
       game === undefined

@@ -16,7 +16,8 @@ use strum::Display;
 
 mod pokedex_updates;
 pub use pokedex_updates::{
-    EntryUpdate, PokedexField, PokedexUpdatableMon, pokedex_updates_for_mon,
+    EntryUpdate, PokedexField, PokedexUpdatableMon, all_species_unlock_conditions,
+    pokedex_updates_for_mon,
 };
 mod pokedex_flags;
 pub use pokedex_flags::*;

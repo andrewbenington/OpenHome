@@ -53,7 +53,7 @@
     rgba(0, 0, 0, 0.07) 0px 16px 16px;
   color: var(--accent-contrast);
   gap: 1.5rem;
-  z-index: 100;
+  /* z-index: 100; */
   input {
     width: 22rem;
     background-color: var(--accent-5);
@@ -78,7 +78,7 @@
     rgba(0, 0, 0, 0.09) 0px 8px 4px,
     rgba(0, 0, 0, 0.09) 0px 16px 8px,
     rgba(0, 0, 0, 0.09) 0px 32px 16px;
-  z-index: 10;
+  /* z-index: 10; */
 
   button {
     border-color: transparent;
@@ -125,7 +125,7 @@
 
 .pokedex-tab-row {
   position: absolute;
-  z-index: 10;
+  /* z-index: 10; */
   width: 100%;
 }
 
@@ -154,7 +154,7 @@
   background-color: var(--color-header);
   color: var(--accent-contrast);
   height: 2.5rem;
-  z-index: 1;
+  /* z-index: 1; */
 }
 
 .compatible-game-card {

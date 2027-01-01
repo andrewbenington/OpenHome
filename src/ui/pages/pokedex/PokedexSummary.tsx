@@ -3,11 +3,13 @@ import { $O } from '@openhome-core/util/option'
 import { filterUndefined, multiSorter, numericSorter } from '@openhome-core/util/sort'
 import AttributeRow from '@openhome-ui/components/AttributeRow'
 import Badge from '@openhome-ui/components/badge/Badge'
+import { DebugDataDisplay } from '@openhome-ui/components/DebugDataDisplay'
 import OhoFlex from '@openhome-ui/components/OhoFlex'
 import TypeIcon from '@openhome-ui/components/pokemon/TypeIcon'
 import { AppInfoContext } from '@openhome-ui/state/appInfo'
 import { parseOriginGame, Pokedex } from '@openhome-ui/util/pokedex'
 import {
+  allSpeciesUnlockConditions,
   currentMetadataReader,
   ExtraFormMetadata,
   FormMetadata,
@@ -23,6 +25,7 @@ import { Card, Flex, ScrollArea, Text } from '@radix-ui/themes'
 import { useContext } from 'react'
 import BaseStatsChart from './BaseStatsChart'
 import './pokedex.css'
+import PokedexUnlockCondition from './PokedexUnlockCondition'
 import {
   getFormPokedexData,
   getPokedexSummary,
@@ -117,6 +120,14 @@ export default function PokedexSummary(props: PokedexSummaryProps) {
               <div>{selectedForm.eggGroups.join(' • ')}</div>
             </AttributeRow>
             <AttributeRow label="Gender Ratio">{selectedForm.genderRatioDisplay}</AttributeRow>
+            <DebugDataDisplay data={allSpeciesUnlockConditions(species.nationalDex)} />
+            {allSpeciesUnlockConditions(species.nationalDex).map((conditions, i) => (
+              <PokedexUnlockCondition
+                key={`${conditions.form_index}-${i}`}
+                conditions={conditions}
+                nationalDex={species.nationalDex}
+              />
+            ))}
           </Flex>
         </Flex>
       </Card>

@@ -21,7 +21,7 @@ export default defineConfig(async () => ({
       '@openhome-core/resources': fileURLToPath(
         new URL('./packages/pokemon-resources/src', import.meta.url)
       ),
-      '@pkm-rs': fileURLToPath(new URL('./pkm_rs', import.meta.url)),
+      '@pkm-rs': fileURLToPath(new URL('./openhome_core', import.meta.url)),
     },
   },
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`

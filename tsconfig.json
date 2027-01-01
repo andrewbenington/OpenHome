@@ -12,8 +12,8 @@
       "@openhome-ui/*": ["./src/ui/*"],
       "@openhome-core/*": ["./src/core/*"],
       "@openhome-core/resources/*": ["./src/core/resources/*"],
-      "@pkm-rs/*": ["./pkm_rs/*"],
-      "@pkm-rs": ["./pkm_rs"]
+      "@pkm-rs/*": ["./openhome_core/*"],
+      "@pkm-rs": ["./openhome_core"]
     },
     "typeRoots": ["./src/types", "./node_modules/@types"],
     /* Bundler mode */

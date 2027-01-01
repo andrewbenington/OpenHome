@@ -1598,6 +1598,7 @@ export type PokedexUpdateFieldsWasm = {
   gender: Gender | null
   heldItemIndex: number | null
   moves: MoveSlot[]
+  level: number
   origin: Origin | null
   isShiny: boolean
   isAlpha: boolean

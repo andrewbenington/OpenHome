@@ -1,0 +1,6 @@
+.condition-card {
+  display: inline-flex;
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+  column-gap: 0.5rem;
+}

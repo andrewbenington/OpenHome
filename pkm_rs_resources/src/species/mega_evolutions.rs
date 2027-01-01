@@ -127,7 +127,6 @@ pub const fn mega_forms_for_stone(stone_item_index: u16) -> &'static [SpeciesFor
 pub const fn mega_stone_for_form(species_form: &SpeciesForm) -> Option<u16> {
     let (national_dex, form_index) = species_form.split();
     match (national_dex as u16, form_index) {
-        (952, 1) => Some(2647),
         (3, 1) => Some(659),
         (6, 1) => Some(660),
         (6, 2) => Some(678),
