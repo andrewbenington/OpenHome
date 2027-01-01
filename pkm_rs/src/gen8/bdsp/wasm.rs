@@ -1,5 +1,7 @@
 use super::{Pb8, Pb8Lumi};
 use crate::convert_strategy::ConvertStrategy;
+#[cfg(feature = "wasm")]
+use crate::extra_form::ExtraFormIndex;
 use crate::ohpkm::{OhpkmConvert, OhpkmV2};
 use crate::result::Result;
 use crate::traits::{HasSpeciesAndForm, IsShiny, PkmBytes};
@@ -326,29 +328,19 @@ impl Pb8Lumi {
             .set_ribbons(indices.into_iter().filter_map(ModernRibbon::from_index));
     }
 
-    #[wasm_bindgen]
-    pub fn set_species_and_form(
-        &mut self,
-        national_dex: u16,
-        form_index: u16,
-    ) -> core::result::Result<(), JsValue> {
-        match SpeciesForm::new(national_dex, form_index) {
-            Ok(species_and_form) => {
-                self.species_and_form = species_and_form;
-                Ok(())
-            }
-            Err(e) => Err(JsValue::from_str(&e.to_string())),
-        }
-    }
-
     #[wasm_bindgen(getter = nationalDex)]
     pub fn national_dex_wasm(&self) -> u16 {
-        self.species_and_form.get_ndex() as u16
+        self.species_form.national_dex() as u16
     }
 
     #[wasm_bindgen(getter = formIndex)]
     pub fn form_index_wasm(&self) -> u16 {
-        self.species_and_form.get_form_index()
+        self.species_form.official_form_index()
+    }
+
+    #[wasm_bindgen(getter = extraFormIndex)]
+    pub fn extra_form_wasm(&self) -> Option<ExtraFormIndex> {
+        self.species_form.extra_form_index()
     }
 
     #[wasm_bindgen(getter = evs)]

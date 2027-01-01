@@ -580,6 +580,12 @@ impl ExtraFormIndex {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Hash)]
+pub enum SpeciesFormExtra {
+    Official(SpeciesForm),
+    Extra(ExtraFormIndex),
+}
+
 #[cfg(feature = "wasm")]
 #[wasm_bindgen(js_name = "orasFormIndexIfSupported")]
 #[allow(clippy::missing_const_for_fn)]

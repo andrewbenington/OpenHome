@@ -226,12 +226,12 @@ impl<S: AsRef<[u8]>> Pk8Pb8Buffer<S> {
         self.get_u16_le(Offset::NationalDex)
     }
 
-    pub fn form_num(&self) -> u16 {
+    pub fn form_index(&self) -> u16 {
         self.get_u16_le(Offset::FormNum)
     }
 
     pub fn species_and_form(&self) -> Result<SpeciesForm> {
-        Ok(SpeciesForm::new(self.species_ndex(), self.form_num())?)
+        Ok(SpeciesForm::new(self.species_ndex(), self.form_index())?)
     }
 
     pub fn species_and_form_swsh(&self) -> Result<Pk8SpeciesAndForm> {
@@ -681,13 +681,13 @@ impl<S: AsRef<[u8]> + AsMut<[u8]>> Pk8Pb8Buffer<S> {
         self.set_u16_le(Offset::NationalDex, v);
     }
 
-    pub fn set_form_num(&mut self, v: u16) {
+    pub fn set_form_index(&mut self, v: u16) {
         self.set_u16_le(Offset::FormNum, v);
     }
 
     pub fn set_species_and_form(&mut self, v: SpeciesForm) {
         self.set_species_ndex(v.get_ndex() as u16);
-        self.set_form_num(v.get_form_index());
+        self.set_form_index(v.get_form_index());
     }
 
     pub fn set_held_item_index(&mut self, v: u16) {

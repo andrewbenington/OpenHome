@@ -126,6 +126,14 @@ export default class PB8LUMI implements PluginPKMInterface, WasmPkmInterface {
     return this.inner.nationalDex
   }
 
+  get formIndex() {
+    return this.inner.formIndex
+  }
+
+  get extraFormIndex() {
+    return this.inner.extraFormIndex
+  }
+
   get heldItemIndex() {
     return this.inner.held_item_index
   }
@@ -205,10 +213,6 @@ export default class PB8LUMI implements PluginPKMInterface, WasmPkmInterface {
   }
   set gender(value: number) {
     this.inner.gender = value
-  }
-
-  get formIndex() {
-    return this.inner.formIndex
   }
 
   get evs() {

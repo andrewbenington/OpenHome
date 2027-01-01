@@ -1,6 +1,7 @@
 use crate::checksum::{Checksum, RefreshChecksum};
 use crate::gen8::Gen8AbilityIndex;
 use crate::gen8::bdsp::MAX_RIBBON_BDSP;
+use crate::gen8::bdsp::luminescent_platinum::convert::LumiSpeciesForm;
 use crate::gen8::pk8_pb8_buffer::{Pk8Pb8Buffer, Pk8Pb8BufferMut};
 use crate::result::{Error, Result};
 #[cfg(feature = "wasm")]
@@ -14,7 +15,7 @@ use pkm_rs_resources::metadata_source::MetadataSource;
 use pkm_rs_resources::moves::{MoveSlot, MoveSlots};
 use pkm_rs_resources::natures::NatureIndex;
 use pkm_rs_resources::ribbons::{ModernRibbon, ModernRibbonSet};
-use pkm_rs_resources::species::{FormMetadata, SpeciesForm, SpeciesMetadata};
+use pkm_rs_resources::species::{FormMetadata, SpeciesMetadata};
 use pkm_rs_resources::stats;
 use pkm_rs_types::strings::SizedUtf16String;
 use pkm_rs_types::{
@@ -34,13 +35,13 @@ use pkm_rs_types::randomize::RandomizeAndFix;
 
 #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = "Pb8LumiWasm"))]
 #[cfg_attr(feature = "randomize", derive(Randomize))]
-#[derive(Debug, Default, Serialize, Clone, Copy, IsShiny4096)]
+#[derive(Debug, Serialize, Clone, Copy, IsShiny4096)]
 pub struct Pb8Lumi {
     pub encryption_constant: u32,
     pub sanity: u16,
     pub checksum: u16,
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
-    pub species_and_form: SpeciesForm,
+    pub species_form: LumiSpeciesForm,
     pub held_item_index: u16,
     pub trainer_id: u16,
     pub secret_id: u16,
@@ -123,11 +124,12 @@ impl Pb8Lumi {
 
     pub fn from_buffer<S: AsRef<[u8]>>(buf: &Pk8Pb8Buffer<S>) -> Result<Self> {
         let home_tracker_raw = buf.home_tracker_raw();
+
         let mut mon = Pb8Lumi {
             encryption_constant: buf.encryption_constant(),
             sanity: buf.sanity(),
             checksum: buf.checksum(),
-            species_and_form: buf.species_and_form()?,
+            species_form: LumiSpeciesForm::from_buf(buf)?,
             held_item_index: buf.held_item_index(),
             trainer_id: buf.trainer_id(),
             secret_id: buf.secret_id(),
@@ -192,7 +194,9 @@ impl Pb8Lumi {
                 None
             },
             hyper_training: buf.hyper_training(),
-            ..Default::default()
+            stat_level: 0,
+            current_hp: 0,
+            stats: Default::default(),
         };
 
         mon.stat_level = mon.calculate_level();
@@ -203,9 +207,12 @@ impl Pb8Lumi {
     }
 
     pub fn write_to_box_buffer(&self, buf: &mut Pk8Pb8BufferMut) {
+        let (national_dex, lumi_form) = self.species_form.ndex_and_lumi_form();
+
         buf.set_encryption_constant(self.encryption_constant);
         buf.reset_sanity();
-        buf.set_species_and_form(self.species_and_form);
+        buf.set_species_ndex(national_dex);
+        buf.set_form_index(lumi_form);
         buf.set_held_item_index(self.held_item_index);
         buf.set_trainer_id(self.trainer_id);
         buf.set_secret_id(self.secret_id);
@@ -309,7 +316,7 @@ impl Pb8Lumi {
     pub fn calculate_stats(&self) -> Stats16Le {
         stats::calculate_all_modern_for_source(
             MetadataSource::LuminescentPlatinum,
-            self.species_and_form,
+            self.species_form.drop_extra(),
             &self.ivs,
             &self.evs,
             self.calculate_level() as u16,
@@ -319,7 +326,7 @@ impl Pb8Lumi {
         .unwrap_or_else(|| {
             panic!(
                 "pb8lumi has species/form present in Luminescent Platinum: {:#?}",
-                self.species_and_form
+                self.species_form
             )
         })
     }
@@ -359,11 +366,11 @@ impl PkmBytes for Pb8Lumi {
 
 impl HasSpeciesAndForm for Pb8Lumi {
     fn get_species_metadata(&self) -> &'static SpeciesMetadata {
-        self.species_and_form.get_species_metadata()
+        self.species_form.drop_extra().get_species_metadata()
     }
 
     fn get_form_metadata(&self) -> &'static FormMetadata {
-        self.species_and_form.get_form_metadata()
+        self.species_form.drop_extra().get_form_metadata()
     }
 
     fn calculate_level(&self) -> u8 {

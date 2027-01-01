@@ -1,6 +1,5 @@
 use pkm_rs_resources::metadata_source::MetadataSource;
 use pkm_rs_resources::ribbons::OpenHomeRibbonSet;
-use pkm_rs_resources::species::SpeciesForm;
 use pkm_rs_types::{AbilityNumber, Stats16Le};
 
 use super::OhpkmConvert;
@@ -8,7 +7,7 @@ use crate::PluginIdentifier;
 use crate::convert_strategy::ConvertStrategy;
 use crate::convert_strategy::PkmConverter;
 use crate::format::PkmFormat;
-use crate::gen8::bdsp::luminescent_platinum::convert::LUMI_EXTRA_FORM_MAP;
+use crate::gen8::bdsp::luminescent_platinum::convert::LumiSpeciesForm;
 use crate::gen8::bdsp::{Pb8, Pb8Lumi};
 use crate::ohpkm::OhpkmV2;
 use crate::ohpkm::data_sections::PluginData;
@@ -197,22 +196,11 @@ impl OhpkmConvert for Pb8 {
 impl OhpkmConvert for Pb8Lumi {
     fn to_main_data(&self) -> ohpkm::data_sections::MainDataV2 {
         // handle Luminescent Platinum extra forms
-        let (ndex, form_index) = self.species_and_form.split();
-
-        let (species_form, extra_form) =
-            match LUMI_EXTRA_FORM_MAP.get_by_left(&(ndex as u16, form_index)) {
-                Some(&(ndex, form_index, extra_form)) => (
-                    SpeciesForm::new(ndex, form_index)
-                        .expect("LUMI_EXTRA_FORM_MAP maps to a valid extra form"),
-                    extra_form,
-                ),
-                None => (self.species_and_form, None),
-            };
 
         ohpkm::data_sections::MainDataV2 {
             personality_value: self.personality_value,
             encryption_constant: self.encryption_constant,
-            species_form,
+            species_form: self.species_form.official_species_form(),
             held_item_index: self.held_item_index,
             trainer_id: self.trainer_id,
             secret_id: self.secret_id,
@@ -261,7 +249,7 @@ impl OhpkmConvert for Pb8Lumi {
             language: self.language,
             form_argument: self.form_argument,
             affixed_ribbon: self.affixed_ribbon,
-            extra_form,
+            extra_form: self.species_form.extra_form_index(),
             trainer_name: self.trainer_name,
             trainer_friendship: self.trainer_friendship,
             trainer_memory: self.trainer_memory,
@@ -306,7 +294,7 @@ impl OhpkmConvert for Pb8Lumi {
             encryption_constant: ohpkm.encryption_constant(),
             sanity: 0,
             checksum: 0,
-            species_and_form: ohpkm.species_and_form(),
+            species_form: LumiSpeciesForm::new(ohpkm.species_and_form(), ohpkm.extra_form_index())?,
             held_item_index: ohpkm.held_item_index(),
             trainer_id: ohpkm.trainer_id(),
             secret_id: ohpkm.secret_id(),
@@ -366,7 +354,8 @@ impl OhpkmConvert for Pb8Lumi {
             stat_level: 0,
             current_hp: 0,
             stats: Stats16Le::default(),
-            ..Default::default()
+            is_favorite: false,
+            handler_id: 0,
         };
 
         mon.stat_level = mon.calculate_level();
