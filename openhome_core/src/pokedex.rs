@@ -305,9 +305,15 @@ impl Pokedex {
         }
     }
 
-    pub fn update_from_ohpkm(&mut self, ohpkm: &OhpkmV2, level: PokedexLevel) {
+    pub fn update_from_ohpkm(&mut self, ohpkm: &OhpkmV2) {
         let (national_dex, form_index) = ohpkm.species_and_form().split();
         let national_dex = national_dex as u16;
+        let level = if ohpkm.is_shiny() {
+            PokedexLevel::ShinyCaught
+        } else {
+            PokedexLevel::Caught
+        };
+
         self.update(
             national_dex,
             form_index,

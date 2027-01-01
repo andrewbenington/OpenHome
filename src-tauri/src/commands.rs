@@ -291,11 +291,9 @@ pub fn sync_pokedex(
     pokedex_state: tauri::State<'_, PokedexState>,
     synced_state: tauri::State<'_, crate::synced_state::AllSyncedState>,
 ) -> CommandResult<()> {
-    use openhome_core::pokedex::PokedexLevel;
-
     let mut pokedex = pokedex_state.lock()?;
     synced_state.for_each_ohpkm_stored(|id, bytes| match OhpkmV2::from_bytes(bytes) {
-        Ok(ohpkm) => pokedex.update_from_ohpkm(&ohpkm, PokedexLevel::Caught),
+        Ok(ohpkm) => pokedex.update_from_ohpkm(&ohpkm),
         Err(err) => tracing::error!("error building OHPKM with id {id}: {err}"),
     })?;
 
