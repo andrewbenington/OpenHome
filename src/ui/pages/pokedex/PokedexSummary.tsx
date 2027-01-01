@@ -82,6 +82,47 @@ export default function PokedexSummary(props: PokedexSummaryProps) {
       )
   )
 
+  const caughtInGames = (
+    <ScrollArea>
+      <OhoFlex.Row wrap="wrap" gap="1" justify="center">
+        {orderedGameSets.map((gamesForOrigin) => {
+          const caughtOrigins = dexEntry?.games.map(parseOriginGame).filter(filterUndefined)
+          const firstRegistered = caughtOrigins?.find((game) => gamesForOrigin.includes(game))
+          const badgeGame = firstRegistered ?? gamesForOrigin[0]
+
+          const gameGroup = ALL_GAME_GROUPS.find((group) => group.originGames.includes(badgeGame))
+
+          return (
+            <Badge.Game
+              key={badgeGame}
+              originGame={badgeGame}
+              size="3"
+              style={{ fontWeight: 'bold' }}
+              inactive={!firstRegistered}
+              tooltip={gameGroup?.description}
+            />
+          )
+        })}
+      </OhoFlex.Row>
+      <h3 style={{ width: '100%', textAlign: 'center', margin: '1rem 0 0.5rem' }}>Extra Games</h3>
+      <OhoFlex.Row wrap="wrap" gap="1" justify="center">
+        {extraGames.map((saveType) => {
+          const pluginIdentifier = saveType.getPluginIdentifier()
+          return (
+            <Badge.Game
+              key={origin}
+              plugin={pluginIdentifier}
+              // withName
+              size="3"
+              style={{ fontWeight: 'bold' }}
+              inactive={!pluginIdentifier || !dexEntry?.extra.includes(pluginIdentifier)}
+            />
+          )
+        })}
+      </OhoFlex.Row>
+    </ScrollArea>
+  )
+
   return (
     <OhoFlex.ColStart p="1" height="100%" overflow="auto">
       <Card className="pokedex-summary-card">
@@ -129,48 +170,11 @@ export default function PokedexSummary(props: PokedexSummaryProps) {
             Caught In
           </Text>
           <Text>{getPokedexSummary(species, selectedForm)}</Text>
-          <ScrollArea>
-            <OhoFlex.Row wrap="wrap" gap="1" justify="center">
-              {orderedGameSets.map((gamesForOrigin) => {
-                const caughtOrigins = dexEntry?.games.map(parseOriginGame).filter(filterUndefined)
-                const firstRegistered = caughtOrigins?.find((game) => gamesForOrigin.includes(game))
-                const badgeGame = firstRegistered ?? gamesForOrigin[0]
-
-                const gameGroup = ALL_GAME_GROUPS.find((group) =>
-                  group.originGames.includes(badgeGame)
-                )
-
-                return (
-                  <Badge.Game
-                    key={badgeGame}
-                    originGame={badgeGame}
-                    size="3"
-                    style={{ fontWeight: 'bold' }}
-                    inactive={!firstRegistered}
-                    tooltip={gameGroup?.description}
-                  />
-                )
-              })}
-            </OhoFlex.Row>
-            <h3 style={{ width: '100%', textAlign: 'center', margin: '1rem 0 0.5rem' }}>
-              Extra Games
-            </h3>
-            <OhoFlex.Row wrap="wrap" gap="1" justify="center">
-              {extraGames.map((saveType) => {
-                const pluginIdentifier = saveType.getPluginIdentifier()
-                return (
-                  <Badge.Game
-                    key={origin}
-                    plugin={pluginIdentifier}
-                    // withName
-                    size="3"
-                    style={{ fontWeight: 'bold' }}
-                    inactive={!pluginIdentifier || !dexEntry?.extra.includes(pluginIdentifier)}
-                  />
-                )
-              })}
-            </OhoFlex.Row>
-          </ScrollArea>
+          {selectedForm.isBattleOnly ? (
+            <p className="battle-only-text">This form can only be seen in battle</p>
+          ) : (
+            caughtInGames
+          )}
         </div>
       </Card>
     </OhoFlex.ColStart>
