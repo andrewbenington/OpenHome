@@ -511,4 +511,33 @@ impl LumiPlatVersion {
     }
 }
 
-// TODO: tests
+#[cfg(test)]
+mod tests {
+
+    use std::path::Path;
+
+    use super::*;
+    use crate::tests::{self, TestResult};
+
+    #[test]
+    fn all_pkm_well_formed_lumi() -> TestResult<()> {
+        let path = Path::new("gen8-bdsp").join("lumi.bin");
+        let bytes = tests::save_bytes_from_file(&path).expect("lumi.bin exists");
+        let save =
+            LumiPlatSave::from_bytes(bytes.into_boxed_slice()).expect("lumi.bin is well formed");
+
+        let mut errors = 0usize;
+        for box_index in BoxIndex::all() {
+            for box_slot in BoxSlot::all() {
+                if let Err(err) = save.get_mon_at(box_index, box_slot) {
+                    dbg!(err);
+                    errors += 1;
+                }
+            }
+        }
+
+        assert_eq!(errors, 0);
+
+        Ok(())
+    }
+}

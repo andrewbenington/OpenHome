@@ -5,6 +5,7 @@ mod encryption;
 #[cfg(feature = "wasm")]
 mod items;
 mod rom_hacks;
+mod saves;
 mod strings;
 mod util;
 

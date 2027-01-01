@@ -100,4 +100,13 @@ mod tests {
                 .form_is_present(NationalDex::Pikachu as u16, form::PIKACHU_STARTER)
         );
     }
+
+    #[test]
+    fn chimchar_present() {
+        let index = METADATA_TABLE_BDSPLUMI.get_game_index(NationalDex::Chimchar as u16, 0);
+
+        assert!(index.is_some());
+
+        assert!(METADATA_TABLE_BDSPLUMI.form_is_present(NationalDex::Chimchar as u16, 0));
+    }
 }

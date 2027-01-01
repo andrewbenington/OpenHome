@@ -6,6 +6,7 @@ import { Errorable } from '@openhome-core/util/functional'
 import { BdspSaveRust, ConvertStrategy, ExtraFormIndex, OriginGame, Pb8Wasm } from '@pkm-rs/pkg'
 import { OHPKM } from '../../pkm/OHPKM'
 import { BoxAndSlot, WasmOfficialSave } from '../interfaces'
+import { SaveFileParameters } from '../types'
 import { PathData } from '../util/path'
 
 export abstract class BdspSave extends WasmOfficialSave<Pb8Wasm, PB8, BdspSaveRust> {
@@ -27,9 +28,9 @@ export abstract class BdspSave extends WasmOfficialSave<Pb8Wasm, PB8, BdspSaveRu
 
   updatedBoxSlots: BoxAndSlot[] = []
 
-  constructor(path: PathData, bytes: Uint8Array) {
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
     super(BdspSaveRust.fromBytes(bytes))
-    this.filePath = path
+    this.filePath = params.path
   }
 
   convertOhpkm(ohpkm: OHPKM, strategy: ConvertStrategy): Errorable<PB8> {

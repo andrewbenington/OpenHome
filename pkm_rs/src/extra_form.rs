@@ -291,7 +291,17 @@ impl ExtraFormIndex {
         self.is_clone()
             || matches!(
                 self,
-                Self::EeveeBandana | Self::GengarStitched | Self::OnixCrystal
+                Self::EeveeBandana
+                    | Self::GengarStitched
+                    | Self::OnixCrystal
+                    | Self::VenusaurGiga
+                    | Self::CharizardGiga
+                    | Self::BlastoiseGiga
+                    | Self::PikachuGiga
+                    | Self::GengarGiga
+                    | Self::EeveeGiga
+                    | Self::MewtwoArmorMk1
+                    | Self::MewtwoArmorMk2
             )
     }
 
@@ -565,6 +575,12 @@ impl ExtraFormIndex {
         Self::iter()
             .filter(|form: &ExtraFormIndex| form.national_dex() == national_dex)
             .collect()
+    }
+}
+
+impl std::fmt::Display for ExtraFormIndex {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.display_name())
     }
 }
 

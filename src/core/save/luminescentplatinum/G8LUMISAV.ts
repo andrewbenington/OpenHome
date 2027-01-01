@@ -10,6 +10,7 @@ import {
 } from '@pkm-rs/pkg'
 import { OHPKM } from '../../pkm/OHPKM'
 import { BoxAndSlot, SlotMetadata, WasmPluginSave } from '../interfaces'
+import { SaveFileParameters } from '../types'
 import {
   isRestricted,
   TransferLockedForms,
@@ -53,9 +54,9 @@ export class G8LumiSAV extends WasmPluginSave<Pb8LumiWasm, PB8LUMI, LumiPlatSave
 
   updatedBoxSlots: BoxAndSlot[] = []
 
-  constructor(path: PathData, bytes: Uint8Array) {
+  constructor(bytes: Uint8Array, params: SaveFileParameters) {
     super(LumiPlatSaveRust.fromBytes(bytes))
-    this.filePath = path
+    this.filePath = params.path
     // this.bytes = bytes
     // this.hashOffset = this.bytes.length - 16
 

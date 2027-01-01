@@ -1,6 +1,7 @@
 use crate::extra_form::{ExtraFormIndex, SpeciesFormExtra};
 use crate::gen8::pk8_pb8_buffer::Pk8Pb8Buffer;
-use crate::result::{Error, Result};
+use crate::result::StdResult;
+use crate::saves::IncompatibleMonError;
 #[cfg(feature = "randomize")]
 use rand::RngExt;
 #[cfg(feature = "randomize")]
@@ -23,7 +24,6 @@ use std::sync::LazyLock;
  */
 
 type LumiPlatNdexAndForm = (u16, u16); // lumi ndex, lumi form
-type OpenHomeNdexAndForm = (u16, u16, Option<ExtraFormIndex>); // ndex, form, extra form index
 
 use ExtraFormIndex as Extra;
 
@@ -62,55 +62,66 @@ pub static LUMI_EXTRA_FORM_MAP: LazyLock<BiHashMap<LumiPlatNdexAndForm, LumiSpec
 pub struct LumiSpeciesForm(SpeciesFormExtra);
 
 impl LumiSpeciesForm {
-    pub fn new(species_form: SpeciesForm, extra: Option<ExtraFormIndex>) -> Result<Self> {
+    pub fn new(
+        species_form: SpeciesForm,
+        extra: Option<ExtraFormIndex>,
+    ) -> StdResult<Self, IncompatibleMonError> {
         if let Some(extra_form_index) = extra {
             if extra_form_index.in_luminescent() {
                 Ok(Self(SpeciesFormExtra::Extra(extra_form_index)))
             } else {
-                Err(Error::Other(format!(
-                    "extra form incompatible with luminescent: {}",
-                    extra_form_index.display_name()
-                )))
+                Err(IncompatibleMonError::Extra(extra_form_index))
             }
         } else {
             Self::from_official(species_form)
         }
     }
 
-    pub fn from_buf<S: AsRef<[u8]>>(buf: &Pk8Pb8Buffer<S>) -> Result<Self> {
+    pub fn from_buf<S: AsRef<[u8]>>(
+        buf: &Pk8Pb8Buffer<S>,
+    ) -> StdResult<Self, IncompatibleMonError> {
         let (national_dex, form_index) = (buf.species_ndex(), buf.form_index());
         if let Some(&lumi_species_form) =
             LUMI_EXTRA_FORM_MAP.get_by_left(&(national_dex, form_index))
         {
             Ok(lumi_species_form)
         } else {
-            Self::from_official(SpeciesForm::new(national_dex, form_index)?)
+            Self::from_official(SpeciesForm::new(national_dex, form_index).map_err(|_| {
+                IncompatibleMonError::Official {
+                    national_dex,
+                    form_index,
+                }
+            })?)
         }
     }
 
     fn assert_extra(extra: ExtraFormIndex) -> Self {
-        assert!(extra.in_luminescent());
-
+        if !extra.in_luminescent() {
+            panic!(
+                "extra form incompatible with luminescent: {}",
+                extra.display_name()
+            )
+        }
         Self(SpeciesFormExtra::Extra(extra))
     }
 
-    fn pikachu_starter() -> Self {
+    const fn pikachu_starter() -> Self {
         Self(SpeciesFormExtra::Official(SpeciesForm::assert_new(
             NationalDex::Pikachu as u16,
             PIKACHU_STARTER,
         )))
     }
 
-    fn from_official(species_form: SpeciesForm) -> Result<Self> {
+    fn from_official(species_form: SpeciesForm) -> StdResult<Self, IncompatibleMonError> {
         let (national_dex, form_index) = species_form.split_raw();
-        if !source_has_form_metadata(
+        if source_has_form_metadata(
             MetadataSource::LuminescentPlatinum,
             national_dex,
             form_index,
         ) {
             Ok(Self(SpeciesFormExtra::Official(species_form)))
         } else {
-            Err(Error::FormIndex {
+            Err(IncompatibleMonError::Official {
                 national_dex,
                 form_index,
             })
@@ -126,14 +137,14 @@ impl LumiSpeciesForm {
         }
     }
 
-    pub fn national_dex(&self) -> NationalDex {
+    pub const fn national_dex(&self) -> NationalDex {
         match self.0 {
             SpeciesFormExtra::Official(species_form) => species_form.get_ndex(),
             SpeciesFormExtra::Extra(extra_form_index) => extra_form_index.national_dex(),
         }
     }
 
-    pub fn official_form_index(&self) -> u16 {
+    pub const fn official_form_index(&self) -> u16 {
         match self.0 {
             SpeciesFormExtra::Official(species_form) => species_form.get_form_index(),
             SpeciesFormExtra::Extra(..) => 0,
@@ -149,7 +160,7 @@ impl LumiSpeciesForm {
         }
     }
 
-    pub fn extra_form_index(&self) -> Option<ExtraFormIndex> {
+    pub const fn extra_form_index(&self) -> Option<ExtraFormIndex> {
         match self.0 {
             SpeciesFormExtra::Official(..) => None,
             SpeciesFormExtra::Extra(extra_form_index) => Some(extra_form_index),
@@ -157,7 +168,7 @@ impl LumiSpeciesForm {
     }
 
     pub fn ndex_and_lumi_form(&self) -> (u16, u16) {
-        if let Some(dex_and_form) = LUMI_EXTRA_FORM_MAP.get_by_right(&self) {
+        if let Some(dex_and_form) = LUMI_EXTRA_FORM_MAP.get_by_right(self) {
             *dex_and_form
         } else {
             self.official_species_form().split_raw()
