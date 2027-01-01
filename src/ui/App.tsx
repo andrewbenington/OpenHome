@@ -262,7 +262,7 @@ function serializeArg(arg: unknown): string {
 
 function buildKeyboardHandler(backend: BackendInterface) {
   return async (e: KeyboardEvent) => {
-    if (!e.ctrlKey) return
+    if (!e.ctrlKey || e.key === 'Control') return
     switch (e.key) {
       case 'o':
         return backend.emitMenuEvent('open')
@@ -278,6 +278,12 @@ function buildKeyboardHandler(backend: BackendInterface) {
         return backend.emitMenuEvent('check-updates')
       case 'g':
         return backend.emitMenuEvent('visit-github')
+      case '=': // plus key if not holding shift
+        return backend.emitMenuEvent('zoom_in')
+      case '-':
+        return backend.emitMenuEvent('zoom_out')
+      case '0':
+        return backend.emitMenuEvent('reset_zoom')
     }
   }
 }
