@@ -72,7 +72,7 @@ const FileTypeSelect = (props: FileTypeSelectProps) => {
       value={currentFormat}
       onChange={(e) => onChange(e.target.value as PkmOrOhpkmFormat)}
       style={{
-        backgroundColor: color ?? fileTypeColors[currentFormat],
+        backgroundColor,
         backgroundImage: props.disabled ? 'none' : undefined,
         color: gameColorIsDark ? 'white' : 'black',
       }}
