@@ -264,15 +264,31 @@ function usePokemonDetailsDisplay(
   const { boxIndicatorVisible, navigateLeftWithIndicator, navigateRightWithIndicator } =
     useNavigation(navigateLeft, navigateRight)
 
-  function navigateLeftResettingFormat() {
-    setDisplayFormat(mon.format)
+  const navigateLeftResettingFormat = useCallback(() => {
     navigateLeftWithIndicator()
-  }
+    setDisplayFormat(undefined)
+  }, [setDisplayFormat, navigateLeftWithIndicator])
 
-  function navigateRightResettingFormat() {
-    setDisplayFormat(mon.format)
+  const navigateRightResettingFormat = useCallback(() => {
     navigateRightWithIndicator()
-  }
+    setDisplayFormat(undefined)
+  }, [setDisplayFormat, navigateRightWithIndicator])
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') {
+        e.stopPropagation()
+        e.preventDefault() // KEEP THIS: otherwise the event can cause other elements like the file type dropdown to change value
+        navigateLeftResettingFormat?.()
+      } else if (e.key === 'ArrowRight') {
+        e.stopPropagation()
+        e.preventDefault() // KEEP THIS: otherwise the event can cause other elements like the file type dropdown to change value
+        navigateRightResettingFormat?.()
+      }
+    }
+    window.addEventListener('keydown', handler, true)
+    return () => window.removeEventListener('keydown', handler, true)
+  }, [navigateLeftResettingFormat, navigateRightResettingFormat])
 
   return {
     displayMon,
@@ -293,7 +309,7 @@ type DisplayMonController = {
   displayFormat: Option<PkmOrOhpkmFormat>
   showOriginal: boolean
   setShowOriginal: (value: boolean) => void
-  setDisplayFormat: (newFormat: PkmOrOhpkmFormat) => void
+  setDisplayFormat: (newFormat: Option<PkmOrOhpkmFormat>) => void
 }
 
 function useDisplayMon(mon: PKMInterface): DisplayMonController {
@@ -302,15 +318,15 @@ function useDisplayMon(mon: PKMInterface): DisplayMonController {
   const [showOriginal, setShowOriginal] = useState(false)
   const { defaultConvertStrategy } = useConvertStrategies()
 
-  function setDisplayFormatIfDifferent(newFormat: PkmOrOhpkmFormat) {
+  function setDisplayFormatIfDifferent(newFormat: Option<PkmOrOhpkmFormat>) {
     setDisplayFormat(newFormat === mon.format ? undefined : newFormat)
   }
 
   const originalMon = mon instanceof OHPKM ? mon.originalData : undefined
+  const originalMonTag = originalMon?.tag ? originalDataTagToMonFormat(originalMon.tag) : undefined
 
   return {
-    displayFormat:
-      showOriginal && originalMon ? originalDataTagToMonFormat(originalMon.tag) : displayFormat,
+    displayFormat: showOriginal ? originalMonTag : displayFormat,
     setDisplayFormat: setDisplayFormatIfDifferent,
     showOriginal,
     setShowOriginal,
@@ -357,7 +373,6 @@ function getDisplayOhpkm(
   }
 
   const PkmClass = fileTypeFromStringNonOhpkm(displayFormat)
-
   if (!PkmClass) {
     return R.Err(`Invalid filetype: ${PkmClass}`)
   }
@@ -412,22 +427,6 @@ function useNavigation(navigateLeft?: () => void, navigateRight?: () => void) {
       showTemporaryBoxIndicator()
     }
   }, [navigateRight, showTemporaryBoxIndicator])
-
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft') {
-        e.stopPropagation()
-        e.preventDefault()
-        navigateLeftWithIndicator?.()
-      } else if (e.key === 'ArrowRight') {
-        e.stopPropagation()
-        e.preventDefault()
-        navigateRightWithIndicator?.()
-      }
-    }
-    window.addEventListener('keydown', handler, true)
-    return () => window.removeEventListener('keydown', handler, true)
-  }, [navigateLeftWithIndicator, navigateRightWithIndicator])
 
   return { boxIndicatorVisible, navigateLeftWithIndicator, navigateRightWithIndicator }
 }
