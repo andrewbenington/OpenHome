@@ -1,7 +1,7 @@
 use crate::checksum::{Checksum, RefreshChecksum};
 use crate::gen8::Gen8AbilityIndex;
 use crate::gen8::bdsp::MAX_RIBBON_BDSP;
-use crate::gen8::bdsp::luminescent_platinum::convert::LumiSpeciesForm;
+use crate::gen8::bdsp::luminescent_platinum::LumiSpeciesForm;
 use crate::gen8::pk8_pb8_buffer::{Pk8Pb8Buffer, Pk8Pb8BufferMut};
 use crate::result::{Error, Result};
 #[cfg(feature = "wasm")]

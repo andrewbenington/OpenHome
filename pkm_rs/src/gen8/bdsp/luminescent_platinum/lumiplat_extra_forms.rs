@@ -27,7 +27,7 @@ type LumiPlatNdexAndForm = (u16, u16); // lumi ndex, lumi form
 
 use ExtraFormIndex as Extra;
 
-pub static LUMI_EXTRA_FORM_MAP: LazyLock<BiHashMap<LumiPlatNdexAndForm, LumiSpeciesForm>> =
+static LUMI_EXTRA_FORM_MAP: LazyLock<BiHashMap<LumiPlatNdexAndForm, LumiSpeciesForm>> =
     LazyLock::new(|| {
         BiHashMap::from_iter([
             ((3, 2), LumiSpeciesForm::assert_extra(Extra::VenusaurGiga)),

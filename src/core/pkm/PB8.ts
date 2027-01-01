@@ -1,43 +1,30 @@
 import { OHPKM } from '@openhome-core/pkm/OHPKM'
 import { ModernRibbons } from '@openhome-core/resources/other'
-import * as byteLogic from '@openhome-core/util/byteLogic'
 import { Errorable, Option, R } from '@openhome-core/util/functional'
 import { FourMoves, PKMDate } from '@openhome-core/util/types'
 import {
   AbilityIndex,
   Ball,
   BinaryGender,
-  ContestStats,
   ConvertStrategies,
   ConvertStrategy,
-  HyperTraining,
   Item,
   Language,
-  Languages,
-  MarkingsSixShapesColors,
   MetadataSummaryLookup,
   ModernRibbon,
   NatureIndex,
   OhpkmWasm,
   OriginGame,
-  Pb8LumiWasm,
   Pb8Wasm,
   PkmFormat,
   PokeDate,
   Pokerus,
   SpeciesLookup,
-  TrainerMemory,
 } from '@pkm-rs/pkg'
-import * as stringLogic from '../util/stringConversion'
-import * as types from '../util/types'
-import { MoveFilter } from '../util/util'
-import { PkmConverter } from './conversion/converter'
-import { PkmBuildOptions, PkmFromBytesOptions } from './types'
-import { modernStatCalc } from './util'
-import * as encryption from './util/encryption'
-import { filterRibbons } from './util/ribbonLogic'
-import { convertPokeDate, convertPokeDateOptional } from './wasm/convert'
 import { WasmPkmInterface } from './PKM'
+import { PkmBuildOptions, PkmFromBytesOptions } from './types'
+import * as encryption from './util/encryption'
+import { convertPokeDate, convertPokeDateOptional } from './wasm/convert'
 
 export default class PB8 implements WasmPkmInterface {
   format: PkmFormat = 'PB8' as const
@@ -66,9 +53,9 @@ export default class PB8 implements WasmPkmInterface {
 
   static fromBytes(buffer: ArrayBuffer, options: PkmFromBytesOptions = {}): PB8 {
     const byteArray = new Uint8Array(buffer)
-        return PB8.fromWasm(
-          options.encrypted ? Pb8Wasm.fromEncryptedBytes(byteArray) : Pb8Wasm.fromBytes(byteArray)
-        )
+    return PB8.fromWasm(
+      options.encrypted ? Pb8Wasm.fromEncryptedBytes(byteArray) : Pb8Wasm.fromBytes(byteArray)
+    )
   }
 
   static fromOhpkm(ohpkm: OHPKM, strategy: ConvertStrategy): Errorable<PB8> {

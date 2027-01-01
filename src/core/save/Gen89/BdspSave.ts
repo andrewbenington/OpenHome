@@ -9,7 +9,7 @@ import { BoxAndSlot, WasmOfficialSave } from '../interfaces'
 import { SaveFileParameters } from '../types'
 import { PathData } from '../util/path'
 
-export abstract class BdspSave extends WasmOfficialSave<Pb8Wasm, PB8, BdspSaveRust> {
+export class BdspSave extends WasmOfficialSave<Pb8Wasm, PB8, BdspSaveRust> {
   WASM_SAVE_CLASS = BdspSaveRust
 
   static boxSizeBytes = PB8.getBoxSize() * 30

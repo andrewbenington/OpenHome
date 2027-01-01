@@ -7,7 +7,7 @@ use crate::PluginIdentifier;
 use crate::convert_strategy::ConvertStrategy;
 use crate::convert_strategy::PkmConverter;
 use crate::format::PkmFormat;
-use crate::gen8::bdsp::luminescent_platinum::convert::LumiSpeciesForm;
+use crate::gen8::bdsp::luminescent_platinum::LumiSpeciesForm;
 use crate::gen8::bdsp::{Pb8, Pb8Lumi};
 use crate::ohpkm::OhpkmV2;
 use crate::ohpkm::data_sections::PluginData;

@@ -330,7 +330,6 @@ export function useSaves(): SavesAndBanksManager {
     }
 
     const fileBytes = bytesResult.data.fileBytes
-    console.dir(fileBytes)
 
     const saveTypes = getPossibleSaveTypes(fileBytes, getEnabledSaveTypes())
 
