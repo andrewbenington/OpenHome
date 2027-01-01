@@ -49,6 +49,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::write_banks,
         commands::get_pokedex,
         commands::update_pokedex,
+        commands::get_potential_dex_updates,
         commands::sync_pokedex,
         startup_config::get_data_dir_path,
         startup_config::change_data_dir,
@@ -176,7 +177,9 @@ pub fn run() {
             if let Ok(mut pokedex_state_mut) = pokedex_state.lock() {
                 synced_state.for_each_ohpkm_stored(|id, bytes| {
                     match OhpkmV2::from_bytes(bytes) {
-                        Ok(ohpkm) => pokedex_state_mut.update_from_ohpkm(&ohpkm),
+                        Ok(ohpkm) => {
+                            pokedex_state_mut.update_from_mon_data(&ohpkm);
+                        }
                         Err(err) => tracing::error!("error building OHPKM with id {id}: {err}"),
                     }
                 })?;

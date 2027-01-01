@@ -11,6 +11,7 @@ use crate::convert_strategy::{
     ConvertStrategy, PidGenerationParameters, PidInitialization, PidModificationStrategy,
     PkmConverter, generate_pk3_compatible_pid,
 };
+use crate::format::PkmFormat;
 use crate::gen1::{
     Gen1StringIntl, Gen1StringJp, PK1_FILE_SIZE_INTL, PK1_FILE_SIZE_JP,
     PK1_FILE_SIZE_NO_HEADER_INTL, PK1_FILE_SIZE_NO_HEADER_JP,
@@ -23,8 +24,7 @@ use crate::ohpkm::data_sections::pkm_bytes::{
     StoredPkmBytes, copy_to_sized_array_pk1_intl, copy_to_sized_array_pk1_jp,
 };
 use crate::result::{Error, Result};
-use crate::traits::IsShiny;
-use crate::{format::PkmFormat, traits::HasSpeciesAndForm};
+use crate::traits::{HasSpeciesFormMetadata, IsShiny};
 
 impl OhpkmConvert for Pk1Complete {
     fn to_main_data(&self) -> ohpkm::data_sections::MainDataV2 {

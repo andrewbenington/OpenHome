@@ -818,3 +818,15 @@ impl std::fmt::Display for OriginMark {
         f.write_str(self.into())
     }
 }
+
+type ExtraGameString = String;
+
+#[cfg_attr(
+    feature = "specta",
+    derive(specta::Type, serde::Serialize, serde::Deserialize)
+)]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Origin {
+    Official(OriginGame),
+    Extra(ExtraGameString),
+}

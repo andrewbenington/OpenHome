@@ -6,7 +6,7 @@ use crate::convert_strategy::ConvertStrategy;
 use crate::gen7_alola::MAX_RIBBON_ALOLA;
 use crate::result::{Error, Result};
 use crate::traits::ModernEvs;
-use crate::traits::{HasSpeciesAndForm, PkmBytes};
+use crate::traits::{HasSpeciesFormMetadata, PkmBytes};
 #[cfg(feature = "wasm")]
 use pkm_rs_types::JsResult;
 
@@ -399,7 +399,7 @@ impl PkmBytes for Pk7 {
     }
 }
 
-impl HasSpeciesAndForm for Pk7 {
+impl HasSpeciesFormMetadata for Pk7 {
     fn get_species_metadata(&self) -> &'static SpeciesMetadata {
         self.species_and_form.0.get_species_metadata()
     }

@@ -1,7 +1,7 @@
 use crate::convert_strategy::ConvertStrategy;
 use crate::ohpkm::{OhpkmConvert, OhpkmV2};
 use crate::result::Result;
-use crate::traits::{HasSpeciesAndForm, PkmBytes};
+use crate::traits::{HasSpeciesFormMetadata, PkmBytes};
 use pkm_rs_resources::abilities::AbilityIndexBounded;
 use pkm_rs_resources::abilities::AbilityIndexWasm;
 use pkm_rs_resources::moves::MoveSlot;

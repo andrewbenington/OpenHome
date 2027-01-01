@@ -5,6 +5,7 @@ import { PathData, PossibleSaves } from '@openhome-core/save/util/path'
 import { SaveFolder, StoredBankData } from '@openhome-core/save/util/storage'
 import {
   ConvertStrategyEntries,
+  EntryUpdate,
   Filter,
   PaginatedPage,
   PaginationCursor,
@@ -17,7 +18,7 @@ import { LogFilter } from '@openhome-ui/pages/logs'
 import { AppTheme, Settings } from '@openhome-ui/state/appInfo'
 import { ConvertStrategies } from '@openhome-ui/state/convert-strategies'
 import { OhpkmBatchLookupResults } from '@openhome-ui/state/ohpkm'
-import { Pokedex, PokedexUpdate } from '@openhome-ui/util/pokedex'
+import { Pokedex, PokedexUpdatableMon } from '@openhome-ui/util/pokedex'
 import { Dayjs } from 'dayjs'
 
 export type AppState = {
@@ -91,7 +92,7 @@ export default interface BackendInterface {
 
   /* past gen identifier lookups */
   loadPokedex: () => Promise<Result<Pokedex>>
-  registerInPokedex: (updates: PokedexUpdate[]) => Promise<Result<null>>
+  registerInPokedex: (updates: PokedexUpdatableMon[]) => Promise<Result<EntryUpdate[]>>
   syncPokedex: () => Promise<Result<null>>
 
   /* openhome banks/boxes */

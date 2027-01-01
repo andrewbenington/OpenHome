@@ -4,7 +4,7 @@ use super::{Pk8AbilityIndex, Pk8SpeciesAndForm};
 use crate::checksum::{Checksum, RefreshChecksum};
 use crate::result::{Error, Result};
 use crate::traits::ModernEvs;
-use crate::traits::{HasSpeciesAndForm, PkmBytes};
+use crate::traits::{HasSpeciesFormMetadata, PkmBytes};
 
 use pkm_rs_derive::IsShiny4096;
 use pkm_rs_resources::abilities::AbilityIndexBounded;
@@ -379,7 +379,7 @@ impl PkmBytes for Pk8 {
     }
 }
 
-impl HasSpeciesAndForm for Pk8 {
+impl HasSpeciesFormMetadata for Pk8 {
     fn get_species_metadata(&self) -> &'static SpeciesMetadata {
         self.species_and_form.0.get_species_metadata()
     }

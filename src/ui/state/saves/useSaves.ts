@@ -17,7 +17,7 @@ import { useConvertStrategies } from '@openhome-ui/state/convert-strategies'
 import { useItemBag } from '@openhome-ui/state/items'
 import { OhpkmStoreData } from '@openhome-ui/state/ohpkm'
 import { IdentifierNotPresentError, useOhpkmStore } from '@openhome-ui/state/ohpkm/useOhpkmStore'
-import { pokedexUpdatesFromSave } from '@openhome-ui/util/pokedex'
+import { getDexUpdatableMons } from '@openhome-ui/util/pokedex'
 import {
   Generation,
   Item,
@@ -268,7 +268,7 @@ export function useSaves(): SavesAndBanksManager {
   const addSave = async (save: SAV): Promise<Result<SAV, OpenSaveError>> => {
     try {
       await backend.addRecentSave(getSaveRef(save))
-      const result = await backend.registerInPokedex(pokedexUpdatesFromSave(save))
+      const result = await backend.registerInPokedex(getDexUpdatableMons(save))
       if (R.isErr(result)) {
         console.error('Error registering pokedex entries from save:', result.error)
       }

@@ -1,5 +1,5 @@
 use pkm_rs::ohpkm::OhpkmV2;
-use pkm_rs::traits::HasSpeciesAndForm;
+use pkm_rs::traits::HasSpeciesFormMetadata;
 use pkm_rs_resources::moves::MoveSlot;
 use pkm_rs_resources::natures::NatureIndex;
 use pkm_rs_types::{Gender, PkmType};

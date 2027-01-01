@@ -1,5 +1,5 @@
 import { Stats } from '@openhome-core/util/types'
-import { ContestStats, HyperTraining, StatsPreSplit } from '@pkm-rs/pkg/pkm_rs'
+import { ContestStats, HyperTraining, StatsPreSplit } from '@pkm-rs/pkg'
 import { Table } from '@radix-ui/themes'
 import Badge from '../badge/Badge'
 

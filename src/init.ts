@@ -2,7 +2,7 @@ import '@radix-ui/themes/styles.css'
 import dayjs from 'dayjs'
 import localizedFormat from 'dayjs/plugin/localizedFormat'
 import { enableMapSet } from 'immer'
-import init, { InitOutput } from '../pkm_rs/pkg'
+import init, { InitOutput } from '../openhome_core/pkg'
 import { addMissingFunctions } from './polyfill'
 
 export let PKM_RS_WASM: InitOutput

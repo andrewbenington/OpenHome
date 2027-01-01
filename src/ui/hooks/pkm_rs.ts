@@ -1,4 +1,4 @@
-import { all_species_data } from '@pkm-rs/pkg/pkm_rs'
+import { all_species_data } from '@pkm-rs/pkg'
 import { useMemo } from 'react'
 
 export function useSpeciesData() {

@@ -38,6 +38,20 @@ use crate::species::SpeciesForm;
     }
   }
 
+pub const fn mega_stone_for_form(species_form: &SpeciesForm) -> Option<u16> {
+    let (national_dex, form_index) = species_form.split();
+    match (national_dex as u16, form_index) {
+        \t${megaEvolutionData
+          .filter(({ megaStoneId }) => megaStoneId !== null)
+          .map(
+            ({ megaStoneId, nationalDex, formIndex }) =>
+              `(${nationalDex}, ${formIndex}) => Some(${megaStoneId})`
+          )
+          .join(',\n\t')},
+        _ => None,
+    }
+  }
+
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
 

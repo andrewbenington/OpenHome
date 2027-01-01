@@ -24,7 +24,7 @@ export default defineConfig({
       '@openhome-core/resources': fileURLToPath(
         new URL('./src/core/pokemon-resources/src', import.meta.url)
       ),
-      '@pkm-rs': fileURLToPath(new URL('./pkm_rs', import.meta.url)),
+      '@pkm-rs': fileURLToPath(new URL('./openhome_core', import.meta.url)),
     },
   },
 })

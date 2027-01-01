@@ -5,8 +5,10 @@ use crate::{menu, util};
 use openhome_core::data_controller::{DataController, DataDir};
 use openhome_core::error::{Error, Result};
 use openhome_core::pkm_storage::StoredBankDataWasm;
-use openhome_core::pokedex::{Pokedex, PokedexState, PokedexUpdateWasm};
+use openhome_core::pokedex::{Pokedex, PokedexState};
 use openhome_core::saves::{self, SaveFileSearch};
+use openhome_core::updates_wasm::{PokedexUpdatableMonWasm, PokedexUpdatableMonWasmValidated};
+use openhome_core::{EntryUpdate, pokedex_updates_for_mon};
 use pkm_rs::ohpkm::OhpkmV2;
 use serde_json::Value;
 use std::fs;
@@ -272,16 +274,43 @@ pub fn get_pokedex(pokedex_state: tauri::State<'_, PokedexState>) -> CommandResu
 pub fn update_pokedex(
     app_handle: tauri::AppHandle,
     pokedex_state: tauri::State<'_, PokedexState>,
-    updates: Vec<PokedexUpdateWasm>,
-) -> CommandResult<()> {
+    updates: Vec<PokedexUpdatableMonWasm>,
+) -> CommandResult<Vec<EntryUpdate>> {
     let mut pokedex = pokedex_state.lock()?;
-    for update in updates {
-        pokedex.update(update.national_dex, update.form_index, update.data);
+
+    let mut all_new_updates = Vec::<EntryUpdate>::new();
+    for update in updates
+        .into_iter()
+        .filter_map(|data| PokedexUpdatableMonWasmValidated::try_from(data).ok())
+    {
+        all_new_updates.extend(pokedex.update_from_mon_data(&update));
     }
 
     app_handle
         .emit("pokedex_update", pokedex.clone())
-        .map_err(|err| format!("Could not emit 'pokedex_update' to frontend: {err}").into())
+        .map_err(|err| {
+            CommandError::from(format!(
+                "Could not emit 'pokedex_update' to frontend: {err}"
+            ))
+        })?;
+
+    Ok(all_new_updates)
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn get_potential_dex_updates(
+    updates: Vec<PokedexUpdatableMonWasm>,
+) -> CommandResult<Vec<EntryUpdate>> {
+    let mut all_new_updates = Vec::<EntryUpdate>::new();
+    for update in updates
+        .into_iter()
+        .filter_map(|data| PokedexUpdatableMonWasmValidated::try_from(data).ok())
+    {
+        all_new_updates.extend(pokedex_updates_for_mon(&update));
+    }
+
+    Ok(all_new_updates)
 }
 
 #[tauri::command]
@@ -293,7 +322,9 @@ pub fn sync_pokedex(
 ) -> CommandResult<()> {
     let mut pokedex = pokedex_state.lock()?;
     synced_state.for_each_ohpkm_stored(|id, bytes| match OhpkmV2::from_bytes(bytes) {
-        Ok(ohpkm) => pokedex.update_from_ohpkm(&ohpkm),
+        Ok(ohpkm) => {
+            pokedex.update_from_mon_data(&ohpkm);
+        }
         Err(err) => tracing::error!("error building OHPKM with id {id}: {err}"),
     })?;
 

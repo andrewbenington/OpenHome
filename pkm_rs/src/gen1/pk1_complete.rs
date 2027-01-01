@@ -9,8 +9,7 @@ use crate::gen1::pk1_stored::{Pk1File, SingleStoredPkmIntl, SingleStoredPkmJp};
 use crate::gen1::{PK1_BOXDATA_SIZE, PK1_FILE_SIZE_INTL, PK1_FILE_SIZE_JP};
 use crate::ohpkm::OhpkmV2;
 use crate::result::{Error, Result, StdResult};
-use crate::traits::HasSpeciesAndForm;
-use crate::traits::IsShiny;
+use crate::traits::{HasSpeciesFormMetadata, IsShiny};
 
 use pkm_rs_resources::items::Item;
 use pkm_rs_resources::lookup;
@@ -466,7 +465,7 @@ impl Gen1SaveContext for OhpkmV2 {
     }
 }
 
-impl HasSpeciesAndForm for Pk1Complete {
+impl HasSpeciesFormMetadata for Pk1Complete {
     fn get_species_metadata(&self) -> &'static SpeciesMetadata {
         self.national_dex.get_species_metadata()
     }

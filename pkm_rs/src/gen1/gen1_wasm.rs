@@ -9,7 +9,7 @@ use crate::gen1::{
 };
 use crate::ohpkm::{OhpkmConvert, OhpkmV2};
 use crate::result::{Error, Result, StdResult};
-use crate::traits::{HasSpeciesAndForm, IsShiny};
+use crate::traits::{HasSpeciesFormMetadata, IsShiny};
 
 use pkm_rs_types::{
     BinaryGender, BoundViolated, Gender, JsResult, Language, OriginGame, StatsPreSplit, TryIntoTs,

@@ -1,6 +1,8 @@
 import { Code, DataList, Flex, Separator } from '@radix-ui/themes'
 import type { Responsive } from '@radix-ui/themes/props'
 import { isDayjs } from 'dayjs'
+import OhoFlex from './OhoFlex'
+import PokemonIcon from './PokemonIcon'
 
 const primitiveTypes = ['number', 'bigint', 'boolean', 'string', 'undefined', 'null']
 
@@ -28,7 +30,13 @@ export function InfoGrid(props: InfoGridProps) {
       {Object.entries(data ?? {})
         .filter(([, value]) => value !== undefined)
         .map(([key, value]) => (
-          <InfoGridItem key={key} objectKey={key} value={value} labelWidth={labelWidth} />
+          <InfoGridItem
+            key={key}
+            objectKey={key}
+            value={value}
+            parent={data}
+            labelWidth={labelWidth}
+          />
         ))}
     </DataList.Root>
   )
@@ -37,6 +45,7 @@ export function InfoGrid(props: InfoGridProps) {
 type InfoGridItemProps = {
   objectKey: string
   value: object | Primitive
+  parent?: object | Primitive
   labelWidth?: Responsive<string>
 }
 
@@ -63,6 +72,53 @@ function InfoGridItem(props: InfoGridItemProps) {
   }
 
   const labelWidth = labelWidthProp ?? 'fit-content'
+
+  if (typeof value === 'number' && key === 'national_dex') {
+    return (
+      <DataList.Item>
+        <DataList.Label minWidth={labelWidth}>
+          <Code color="gray">{key}</Code>
+        </DataList.Label>
+        <DataList.Value>
+          <OhoFlex.RowStart>
+            <Code variant="ghost" color={'blue'}>
+              {value}
+            </Code>
+          </OhoFlex.RowStart>
+          <PokemonIcon nationalDex={value} style={{ width: 26, marginLeft: 8 }} />
+        </DataList.Value>
+      </DataList.Item>
+    )
+  }
+
+  if (typeof value === 'number' && key === 'form_index') {
+    const nationalDex =
+      typeof props.parent === 'object' &&
+      props.parent !== null &&
+      'national_dex' in props.parent &&
+      typeof props.parent.national_dex === 'number'
+        ? props.parent.national_dex
+        : 0
+    return (
+      <DataList.Item>
+        <DataList.Label minWidth={labelWidth}>
+          <Code color="gray">{key}</Code>
+        </DataList.Label>
+        <DataList.Value>
+          <OhoFlex.RowStart>
+            <Code variant="ghost" color={'blue'}>
+              {value}
+            </Code>
+          </OhoFlex.RowStart>
+          <PokemonIcon
+            nationalDex={nationalDex}
+            formIndex={value}
+            style={{ width: 26, marginLeft: 8 }}
+          />
+        </DataList.Value>
+      </DataList.Item>
+    )
+  }
 
   return isPrimitive(value) ? (
     <DataList.Item>

@@ -8,8 +8,8 @@ import {
   extraFormsByNationalDex,
   extraFormSpriteName,
   Gender,
+  Generation,
 } from '@pkm-rs/pkg'
-import { Generation } from '@pkm-rs/pkg/pkm_rs'
 import { Flex, ScrollArea, Separator, Switch, Tooltip } from '@radix-ui/themes'
 import { useState } from 'react'
 import './IconCheck.css'

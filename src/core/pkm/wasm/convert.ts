@@ -1,5 +1,5 @@
 import { PKMDate } from '@openhome-core/util/types'
-import { PokeDate } from '@pkm-rs/pkg/pkm_rs'
+import { PokeDate } from '@pkm-rs/pkg'
 
 export function convertPokeDate(date: PokeDate): PKMDate {
   return {
