@@ -4,14 +4,13 @@ import { fileTypeFromStringNonOhpkm } from '@openhome-core/pkm/FileImport'
 import { PKMInterface } from '@openhome-core/pkm/interfaces'
 import { OHPKM, originalDataTagToMonFormat } from '@openhome-core/pkm/OHPKM'
 import { isRomHackFormat } from '@openhome-core/pkm/PKM'
-import { $R, isResult, Option, R, Result } from '@openhome-core/util/functional'
+import { $R, Option, R, Result } from '@openhome-core/util/functional'
 import Badge from '@openhome-ui/components/badge/Badge'
 import DebugOnly from '@openhome-ui/components/DebugOnly'
 import { Dialog } from '@openhome-ui/components/dialog/Dialog'
 import Fallback from '@openhome-ui/components/Fallback'
 import FileTypeSelect from '@openhome-ui/components/FileTypeSelect'
 import HexDisplay from '@openhome-ui/components/HexDisplay'
-import MessageRibbon from '@openhome-ui/components/MessageRibbon'
 import OhoButton from '@openhome-ui/components/OhoButton'
 import SideTabs from '@openhome-ui/components/side-tabs/SideTabs'
 import { ArrowLeftIcon, ArrowRightIcon } from '@openhome-ui/icons/Icons'
@@ -36,60 +35,28 @@ import SummaryTab from './tabs/SummaryTab'
 import TrainersDisplay from './tabs/TrainersTab'
 
 export type PokemonDetailsModalProps = {
-  mon?: PKMInterface | Result<PKMInterface>
+  mon?: PKMInterface
   onClose?: () => void
   navigateLeft?: () => void
   navigateRight?: () => void
   boxIndicatorProps?: MiniBoxIndicatorProps
 }
 
-export default function PokemonDetailsModal(props: PokemonDetailsModalProps) {
-  const { onClose, navigateLeft, navigateRight, boxIndicatorProps } = props
-  const [boxIndicatorVisible, setBoxIndicatorVisible] = useState(false)
-  const [boxIndicatorTimeout, setBoxIndicatorTimeout] = useState<NodeJS.Timeout>()
+export default function PokemonDetailsModalWrapper(props: PokemonDetailsModalProps) {
+  const mon = props.mon
+  if (!mon) {
+    return null
+  } else {
+    return <PokemonDetailsModal {...{ ...props, mon }} />
+  }
+}
 
-  const showTemporaryBoxIndicator = useCallback(() => {
-    setBoxIndicatorVisible(true)
-    if (boxIndicatorTimeout) {
-      clearTimeout(boxIndicatorTimeout)
-    }
-    const timeout = setTimeout(() => setBoxIndicatorVisible(false), 1000)
+function PokemonDetailsModal(props: PokemonDetailsModalProps & { mon: PKMInterface }) {
+  const { mon, onClose, navigateLeft, navigateRight, boxIndicatorProps } = props
 
-    setBoxIndicatorTimeout(timeout)
-  }, [boxIndicatorTimeout])
-
-  const navigateLeftWithIndicator = useCallback(() => {
-    if (navigateLeft) {
-      navigateLeft()
-      showTemporaryBoxIndicator()
-    }
-  }, [navigateLeft, showTemporaryBoxIndicator])
-
-  const navigateRightWithIndicator = useCallback(() => {
-    if (navigateRight) {
-      navigateRight()
-      showTemporaryBoxIndicator()
-    }
-  }, [navigateRight, showTemporaryBoxIndicator])
-
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft') {
-        e.stopPropagation()
-        navigateLeftWithIndicator?.()
-      } else if (e.key === 'ArrowRight') {
-        e.stopPropagation()
-        navigateRightWithIndicator?.()
-      }
-    }
-    window.addEventListener('keydown', handler, true)
-    return () => window.removeEventListener('keydown', handler, true)
-  }, [navigateLeftWithIndicator, navigateRightWithIndicator])
-
-  const mon = props.mon && isResult(props.mon) ? $R(props.mon).dropError() : props.mon
-  const error = props.mon && isResult(props.mon) ? $R(props.mon).err() : undefined
-
-  if (!mon && !error) return null
+  const controller = usePokemonDetailsDisplay(mon, navigateLeft, navigateRight)
+  const { navigateLeftResettingFormat, navigateRightResettingFormat, boxIndicatorVisible } =
+    controller
 
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose?.()}>
@@ -104,49 +71,46 @@ export default function PokemonDetailsModal(props: PokemonDetailsModalProps) {
               </Dialog.Description>
             </VisuallyHidden>
             <Fallback>
-              {mon && <ModalContents mon={mon} />}
-              {error && <MessageRibbon type="error">{error}</MessageRibbon>}
+              <ModalContents mon={mon} controller={controller} />
             </Fallback>
-            {mon && (
-              <div className="modal-footer">
-                <Flex gap="1" align="center" minWidth="7rem">
-                  <PokemonIcon
-                    nationalDex={mon.nationalDex}
-                    formIndex={mon.formIndex}
-                    style={{ width: '1rem', height: '1rem' }}
-                  />
-                  {mon.nickname}
-                </Flex>
-                <Flex gap="1" align="center" minWidth="5rem">
-                  <Badge.Game
-                    originGame={mon.gameOfOrigin}
-                    plugin={mon.pluginOrigin}
-                    style={{ minWidth: 15, height: 15 }}
-                  />
-                  {mon.trainerName}
-                </Flex>
-                {mon.personalityValue && (
-                  <code>PID {mon.personalityValue.toString(16).padStart(8, '0')}</code>
-                )}
-                <div>Level {mon.getLevel()}</div>
-                <div style={{ flex: 1 }} />
-                {mon instanceof OHPKM && mon.startedTrackingTimestamp && (
-                  <>
-                    <div>OpenHome ID: {mon.openhomeId}</div>
-                    <div>Tracked since {mon.startedTrackingTimestamp?.format('MMMM D, YYYY')}</div>
-                  </>
-                )}
-              </div>
-            )}
+            <div className="modal-footer">
+              <Flex gap="1" align="center" minWidth="7rem">
+                <PokemonIcon
+                  nationalDex={mon.nationalDex}
+                  formIndex={mon.formIndex}
+                  style={{ width: '1rem', height: '1rem' }}
+                />
+                {mon.nickname}
+              </Flex>
+              <Flex gap="1" align="center" minWidth="5rem">
+                <Badge.Game
+                  originGame={mon.gameOfOrigin}
+                  plugin={mon.pluginOrigin}
+                  style={{ minWidth: 15, height: 15 }}
+                />
+                {mon.trainerName}
+              </Flex>
+              {mon.personalityValue && (
+                <code>PID {mon.personalityValue.toString(16).padStart(8, '0')}</code>
+              )}
+              <div>Level {mon.getLevel()}</div>
+              <div style={{ flex: 1 }} />
+              {mon instanceof OHPKM && mon.startedTrackingTimestamp && (
+                <>
+                  <div>OpenHome ID: {mon.openhomeId}</div>
+                  <div>Tracked since {mon.startedTrackingTimestamp?.format('MMMM D, YYYY')}</div>
+                </>
+              )}
+            </div>
           </Dialog.Popup>
         </Dialog.Viewport>
         {navigateLeft && (
-          <button className="modal-arrow modal-arrow-left" onClick={navigateLeftWithIndicator}>
+          <button className="modal-arrow modal-arrow-left" onClick={navigateLeftResettingFormat}>
             <ArrowLeftIcon />
           </button>
         )}
         {navigateRight && (
-          <button className="modal-arrow modal-arrow-right" onClick={navigateRightWithIndicator}>
+          <button className="modal-arrow modal-arrow-right" onClick={navigateRightResettingFormat}>
             <ArrowRightIcon />
           </button>
         )}
@@ -165,19 +129,16 @@ export default function PokemonDetailsModal(props: PokemonDetailsModalProps) {
 
 type ModalContentsProps = {
   mon: PKMInterface
+  controller: PokemonDetailsDisplayController
 }
 
 const TAB_QUERY_KEY = 'pokemon-modal-tab'
 
 function ModalContents(props: ModalContentsProps) {
-  const { mon } = props
+  const { mon, controller } = props
   const backend = useBackend()
 
-  const displayMonController = useDisplayMon(mon)
-  const { displayFormat, setDisplayFormat, showOriginal, setShowOriginal } = displayMonController
-
-  const displayMon = $R(displayMonController.displayMon)
-  const displayMonOrFallback = displayMon.orElse(mon)
+  const { displayMon, displayFormat, setDisplayFormat, showOriginal, setShowOriginal } = controller
 
   return (
     <SideTabs.Root className="pokemon-modal-tabs" defaultValue="summary" queryKey={TAB_QUERY_KEY}>
@@ -186,7 +147,7 @@ function ModalContents(props: ModalContentsProps) {
           <FileTypeSelect
             baseFormat={mon.format}
             currentFormat={displayFormat ?? mon.format}
-            color={displayMonOrFallback.selectColor}
+            color={displayMon.selectColor}
             formData={mon}
             disabled={showOriginal}
             onChange={setDisplayFormat}
@@ -195,10 +156,10 @@ function ModalContents(props: ModalContentsProps) {
             className="mini-button"
             iconOnly
             onClickAsync={async () => {
-              displayMonOrFallback.refreshChecksum?.()
+              displayMon.refreshChecksum?.()
               await backend.saveLocalFile(
-                new Uint8Array(displayMonOrFallback.toBytes()),
-                `${displayMonOrFallback.nickname}.${displayMonOrFallback.format.toLocaleLowerCase()}`
+                new Uint8Array(displayMon.toBytes()),
+                `${displayMon.nickname}.${displayMon.format.toLocaleLowerCase()}`
               )
             }}
           >
@@ -213,7 +174,7 @@ function ModalContents(props: ModalContentsProps) {
         <DebugOnly>
           <SideTabs.Tab value="debug">Debug</SideTabs.Tab>
         </DebugOnly>
-        {displayMonOrFallback instanceof OHPKM && (
+        {displayMon instanceof OHPKM && (
           <>
             <SideTabs.Tab value="trainers">Trainers</SideTabs.Tab>
             <SideTabs.Tab value="notes">Notes</SideTabs.Tab>
@@ -236,65 +197,96 @@ function ModalContents(props: ModalContentsProps) {
           </Flex>
         )}
       </SideTabs.TabList>
-      {displayMon.match(
-        (mon) => (
+
+      <Fallback>
+        <SideTabs.Panel value="summary">
+          <SummaryTab mon={displayMon} />
+        </SideTabs.Panel>
+        <SideTabs.Panel value="moves">
+          <MovesTab mon={displayMon} />
+        </SideTabs.Panel>
+        <SideTabs.Panel value="stats">
+          <StatsDisplay mon={displayMon} />
+        </SideTabs.Panel>
+        <SideTabs.Panel value="ribbons">
+          <RibbonsDisplay mon={displayMon} />
+        </SideTabs.Panel>
+        <SideTabs.Panel value="other">
+          <OtherDisplay mon={displayMon} />
+        </SideTabs.Panel>
+        <DebugOnly>
+          <SideTabs.Panel value="debug">
+            <DebugTab mon={displayMon} />
+          </SideTabs.Panel>
+        </DebugOnly>
+        {displayMon instanceof OHPKM && (
+          <>
+            <SideTabs.Panel value="trainers">
+              <TrainersDisplay mon={displayMon} />
+            </SideTabs.Panel>
+            <SideTabs.Panel value="notes">
+              <NotesDisplay mon={displayMon} />
+            </SideTabs.Panel>
+            <SideTabs.Panel value="display">
+              <DisplayTab mon={displayMon} />
+            </SideTabs.Panel>
+            <SideTabs.Panel value="recent-save">
+              <RecentSaveTab mon={displayMon} />
+            </SideTabs.Panel>
+            <SideTabs.Panel value="logs">
+              <LogsPage openhomeIdFilter={displayMon.openhomeId} />
+            </SideTabs.Panel>
+          </>
+        )}
+        <SideTabs.Panel value="raw">
           <Fallback>
-            <SideTabs.Panel value="summary">
-              <SummaryTab mon={mon} />
-            </SideTabs.Panel>
-            <SideTabs.Panel value="moves">
-              <MovesTab mon={mon} />
-            </SideTabs.Panel>
-            <SideTabs.Panel value="stats">
-              <StatsDisplay mon={mon} />
-            </SideTabs.Panel>
-            <SideTabs.Panel value="ribbons">
-              <RibbonsDisplay mon={mon} />
-            </SideTabs.Panel>
-            <SideTabs.Panel value="other">
-              <OtherDisplay mon={mon} />
-            </SideTabs.Panel>
-            <DebugOnly>
-              <SideTabs.Panel value="debug">
-                <DebugTab mon={mon} />
-              </SideTabs.Panel>
-            </DebugOnly>
-            {mon instanceof OHPKM && (
-              <>
-                <SideTabs.Panel value="trainers">
-                  <TrainersDisplay mon={mon} />
-                </SideTabs.Panel>
-                <SideTabs.Panel value="notes">
-                  <NotesDisplay mon={mon} />
-                </SideTabs.Panel>
-                <SideTabs.Panel value="display">
-                  <DisplayTab mon={mon} />
-                </SideTabs.Panel>
-                <SideTabs.Panel value="recent-save">
-                  <RecentSaveTab mon={mon} />
-                </SideTabs.Panel>
-                <SideTabs.Panel value="logs">
-                  <LogsPage openhomeIdFilter={mon.openhomeId} />
-                </SideTabs.Panel>
-              </>
-            )}
-            <SideTabs.Panel value="raw">
-              <Fallback>
-                <HexDisplay
-                  data={new Uint8Array(mon.toBytes({ includeExtraFields: true }))}
-                  format={isRomHackFormat(mon.format) ? undefined : mon.format}
-                />
-              </Fallback>
-            </SideTabs.Panel>
+            <HexDisplay
+              data={new Uint8Array(displayMon.toBytes({ includeExtraFields: true }))}
+              format={isRomHackFormat(displayMon.format) ? undefined : displayMon.format}
+            />
           </Fallback>
-        ),
-        (error) => (
-          <MessageRibbon type="error">{error}</MessageRibbon>
-        )
-      )}
+        </SideTabs.Panel>
+      </Fallback>
     </SideTabs.Root>
   )
 }
+
+function usePokemonDetailsDisplay(
+  mon: PKMInterface,
+  navigateLeft?: () => void,
+  navigateRight?: () => void
+) {
+  const displayMonController = useDisplayMon(mon)
+  const { displayFormat, setDisplayFormat, showOriginal, setShowOriginal } = displayMonController
+
+  const displayMon = $R(displayMonController.displayMon).orElse(mon)
+
+  const { boxIndicatorVisible, navigateLeftWithIndicator, navigateRightWithIndicator } =
+    useNavigation(navigateLeft, navigateRight)
+
+  function navigateLeftResettingFormat() {
+    setDisplayFormat(mon.format)
+    navigateLeftWithIndicator()
+  }
+
+  function navigateRightResettingFormat() {
+    setDisplayFormat(mon.format)
+    navigateRightWithIndicator()
+  }
+
+  return {
+    displayMon,
+    displayFormat,
+    setDisplayFormat,
+    showOriginal,
+    setShowOriginal,
+    boxIndicatorVisible,
+    navigateLeftResettingFormat,
+    navigateRightResettingFormat,
+  }
+}
+
+type PokemonDetailsDisplayController = ReturnType<typeof usePokemonDetailsDisplay>
 
 type DisplayMonController = {
   displayMon: Result<PKMInterface>
@@ -391,4 +383,51 @@ function getDisplayOriginalPkm(originalData: OriginalDataJs): Result<PKMInterfac
     console.error(e)
     return R.Err(String(e))
   }
+}
+
+function useNavigation(navigateLeft?: () => void, navigateRight?: () => void) {
+  const [boxIndicatorVisible, setBoxIndicatorVisible] = useState(false)
+  const [boxIndicatorTimeout, setBoxIndicatorTimeout] = useState<NodeJS.Timeout>()
+
+  const showTemporaryBoxIndicator = useCallback(() => {
+    setBoxIndicatorVisible(true)
+    if (boxIndicatorTimeout) {
+      clearTimeout(boxIndicatorTimeout)
+    }
+    const timeout = setTimeout(() => setBoxIndicatorVisible(false), 1000)
+
+    setBoxIndicatorTimeout(timeout)
+  }, [boxIndicatorTimeout])
+
+  const navigateLeftWithIndicator = useCallback(() => {
+    if (navigateLeft) {
+      navigateLeft()
+      showTemporaryBoxIndicator()
+    }
+  }, [navigateLeft, showTemporaryBoxIndicator])
+
+  const navigateRightWithIndicator = useCallback(() => {
+    if (navigateRight) {
+      navigateRight()
+      showTemporaryBoxIndicator()
+    }
+  }, [navigateRight, showTemporaryBoxIndicator])
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') {
+        e.stopPropagation()
+        e.preventDefault()
+        navigateLeftWithIndicator?.()
+      } else if (e.key === 'ArrowRight') {
+        e.stopPropagation()
+        e.preventDefault()
+        navigateRightWithIndicator?.()
+      }
+    }
+    window.addEventListener('keydown', handler, true)
+    return () => window.removeEventListener('keydown', handler, true)
+  }, [navigateLeftWithIndicator, navigateRightWithIndicator])
+
+  return { boxIndicatorVisible, navigateLeftWithIndicator, navigateRightWithIndicator }
 }
