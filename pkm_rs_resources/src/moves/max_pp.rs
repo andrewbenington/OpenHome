@@ -54,9 +54,9 @@ const fn slice_for_source(source: MetadataSource) -> Option<&'static [u8]> {
         MetadataSource::XY | MetadataSource::OmegaRubyAlphaSapphire => Some(&MAX_PP_GEN6),
         MetadataSource::SunMoon | MetadataSource::UltraSunUltraMoon => Some(&MAX_PP_GEN7_ALOLA),
         MetadataSource::LetsGoPikachuEevee => Some(&MAX_PP_LETS_GO),
-        MetadataSource::SwordShield | MetadataSource::BrilliantDiamondShiningPearl => {
-            Some(&MAX_PP_SWSH_BDSP)
-        }
+        MetadataSource::SwordShield
+        | MetadataSource::BrilliantDiamondShiningPearl
+        | MetadataSource::LuminescentPlatinum => Some(&MAX_PP_SWSH_BDSP), // TODO: double check for lumi plat
         MetadataSource::LegendsArceus => Some(&MAX_PP_PLA),
         MetadataSource::ScarletViolet => Some(&MAX_PP_SV),
         MetadataSource::LegendsZa => Some(&MAX_PP_PLZA),

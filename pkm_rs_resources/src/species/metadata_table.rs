@@ -7,6 +7,7 @@ pub mod gen6;
 pub mod gen7_alola;
 pub mod gen7_lgpe;
 pub mod gen8_bdsp;
+pub mod gen8_bdsplumi;
 pub mod gen8_la;
 pub mod gen8_swsh;
 pub mod gen9_sv;
@@ -32,6 +33,7 @@ use tsify::Tsify;
 use crate::ExpectLog;
 use crate::levelup::{LearnsetFileReader, LearnsetReader, LevelupLearnsetReader};
 use crate::metadata_source::MetadataSource;
+use crate::species::metadata_table::gen8_bdsplumi::METADATA_TABLE_BDSPLUMI;
 use crate::species::metadata_table::{
     gen1::{METADATA_TABLE_RB, METADATA_TABLE_YELLOW},
     gen2::{METADATA_TABLE_CRYSTAL, METADATA_TABLE_GS},
@@ -158,20 +160,28 @@ impl<INFO: PersonalInfo, const ENTRY_BYTE_LEN: usize> PersonalTable<INFO, ENTRY_
 #[derive(Debug, Clone)]
 pub struct GameMetadata<INFO: PersonalInfo, const ENTRY_BYTE_LEN: usize> {
     personal: PersonalTable<INFO, ENTRY_BYTE_LEN>,
-    learnsets: LearnsetFileReader,
+    learnsets: Option<LearnsetFileReader>,
     filename: &'static str,
 }
 
 impl<INFO: PersonalInfo, const ENTRY_BYTE_LEN: usize> GameMetadata<INFO, ENTRY_BYTE_LEN> {
     pub const fn from_binary(
         personal_file: &'static [u8],
-        levelup_file: PklFileData<'static>,
+        levelup_file: Option<PklFileData<'static>>,
         filename: &'static str,
     ) -> Self {
-        Self {
-            personal: PersonalTable::<INFO, ENTRY_BYTE_LEN>::from_pkl_bytes(personal_file),
-            learnsets: LearnsetFileReader::from_pkl(levelup_file),
-            filename,
+        if let Some(pkl) = levelup_file {
+            Self {
+                personal: PersonalTable::<INFO, ENTRY_BYTE_LEN>::from_pkl_bytes(personal_file),
+                learnsets: Some(LearnsetFileReader::from_pkl(pkl)),
+                filename,
+            }
+        } else {
+            Self {
+                personal: PersonalTable::<INFO, ENTRY_BYTE_LEN>::from_pkl_bytes(personal_file),
+                learnsets: None,
+                filename,
+            }
         }
     }
 
@@ -184,7 +194,7 @@ impl<INFO: PersonalInfo, const ENTRY_BYTE_LEN: usize> GameMetadata<INFO, ENTRY_B
     }
 
     fn get_levelup_learnset(&self, national_dex: u16, form_index: u16) -> Option<LearnsetReader> {
-        self.learnsets
+        self.learnsets?
             .learnset_at_index(self.get_game_index(national_dex, form_index)?)
     }
 
@@ -501,6 +511,7 @@ fn metadata_table_by_source(source: MetadataSource) -> &'static dyn MetadataTabl
         MetadataSource::LegendsArceus => &METADATA_TABLE_LA,
         MetadataSource::ScarletViolet => &METADATA_TABLE_SV,
         MetadataSource::LegendsZa => &METADATA_TABLE_LZA,
+        MetadataSource::LuminescentPlatinum => &METADATA_TABLE_BDSPLUMI,
     }
 }
 
@@ -563,7 +574,7 @@ mod tests {
 
     use crate::species::metadata_table::MetadataSource;
 
-    const METADATA_SOURCES_IMPLEMENTED: [MetadataSource; 22] = [
+    const METADATA_SOURCES_IMPLEMENTED: [MetadataSource; 23] = [
         MetadataSource::RedBlue,
         MetadataSource::Yellow,
         MetadataSource::GoldSilver,
@@ -586,6 +597,7 @@ mod tests {
         MetadataSource::LegendsArceus,
         MetadataSource::ScarletViolet,
         MetadataSource::LegendsZa,
+        MetadataSource::LuminescentPlatinum,
     ];
 
     fn has_entry(source: MetadataSource, national_dex: u16, form_index: u16) -> bool {

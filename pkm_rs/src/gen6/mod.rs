@@ -9,7 +9,7 @@ mod gen6_save;
 pub use gen6_save::Gen6Save;
 use pkm_rs_resources::metadata_source::MetadataSource;
 
-use crate::ohpkm::extra_form::{ExtraFormIndex, oras_form_index_if_supported};
+use crate::extra_form::{ExtraFormIndex, oras_form_index_if_supported};
 use crate::result::{Error, Result, StdResult};
 pub use pk6::*;
 use pkm_rs_resources;

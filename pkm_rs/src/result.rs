@@ -3,6 +3,7 @@ use crate::encryption::swish_crypto::SwishError;
 use crate::gen1::BoxFull;
 #[cfg(feature = "wasm")]
 use crate::items::ItemUpdateError;
+use crate::saves::IncompatibleMonError;
 use crate::sectioned_data;
 
 use pkm_rs_resources::species::SpeciesForm;
@@ -66,6 +67,8 @@ pub enum Error {
     },
     #[error("Invalid form index {form_index} for national dex {national_dex}")]
     FormIndex { national_dex: u16, form_index: u16 },
+    #[error(transparent)]
+    IncompatibleMon(#[from] IncompatibleMonError),
     #[error("Invalid ability index {0} (must be between 1 and 3)")]
     AbilityIndex(u16),
     #[error(transparent)]

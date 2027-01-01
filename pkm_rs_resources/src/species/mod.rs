@@ -21,6 +21,17 @@ pub fn metadata_lookup(national_dex: u16, form_index: u16) -> Option<FormMetadat
     }
 }
 
+pub const fn get_form_identifier(national_dex: u16, form_index: u16) -> Option<&'static str> {
+    let arr_index = national_dex as usize - 1;
+    if arr_index < ALL_SPECIES.len()
+        && let Some(form) = ALL_SPECIES[arr_index].get_form(form_index as usize)
+    {
+        Some(form.form_name)
+    } else {
+        None
+    }
+}
+
 #[cfg_attr(feature = "wasm", wasm_bindgen(js_name = SpeciesLookup))]
 pub fn species_lookup(national_dex: u16) -> Option<SpeciesMetadata> {
     match national_dex {

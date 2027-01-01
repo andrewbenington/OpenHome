@@ -8,11 +8,11 @@ const GEN7_ALOLA_ENTRY_SIZE: usize = 0x54;
 type GameMetadataGen7Alola = GameMetadata<PersonalInfoGen7Alola, GEN7_ALOLA_ENTRY_SIZE>;
 
 pub static METADATA_TABLE_SM: GameMetadataGen7Alola =
-    GameMetadataGen7Alola::from_binary(SM_PERSONAL_FILE, SM_LEVELUP_PKL, "Sun/Moon");
+    GameMetadataGen7Alola::from_binary(SM_PERSONAL_FILE, Some(SM_LEVELUP_PKL), "Sun/Moon");
 
 pub static METADATA_TABLE_USUM: GameMetadataGen7Alola = GameMetadataGen7Alola::from_binary(
     USUM_PERSONAL_FILE,
-    USUM_LEVELUP_PKL,
+    Some(USUM_LEVELUP_PKL),
     "Ultra Sun/Ultra Moon",
 );
 

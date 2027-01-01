@@ -1,8 +1,10 @@
-use super::Pk8Buffer;
-use super::pk8_buffer::Pk8BufferMut;
-use super::{Pk8AbilityIndex, Pk8SpeciesAndForm};
 use crate::checksum::{Checksum, RefreshChecksum};
+use crate::gen8::Gen8AbilityIndex;
+use crate::gen8::bdsp::MAX_RIBBON_BDSP;
+use crate::gen8::bdsp::luminescent_platinum::LumiSpeciesForm;
+use crate::gen8::pk8_pb8_buffer::{Pk8Pb8Buffer, Pk8Pb8BufferMut};
 use crate::result::{Error, Result};
+#[cfg(feature = "wasm")]
 use crate::traits::ModernEvs;
 use crate::traits::{HasSpeciesAndForm, PkmBytes};
 
@@ -13,50 +15,41 @@ use pkm_rs_resources::metadata_source::MetadataSource;
 use pkm_rs_resources::moves::{MoveSlot, MoveSlots};
 use pkm_rs_resources::natures::NatureIndex;
 use pkm_rs_resources::ribbons::{ModernRibbon, ModernRibbonSet};
-use pkm_rs_resources::species::{FormMetadata, SpeciesForm, SpeciesMetadata};
+use pkm_rs_resources::species::{FormMetadata, SpeciesMetadata};
 use pkm_rs_resources::stats;
 use pkm_rs_types::strings::SizedUtf16String;
 use pkm_rs_types::{
-    AbilityNumber, BinaryGender, ContestStats, FlagSet, HyperTraining, Ivs, JsResult, Language,
-    MarkingsSixShapesColors, OriginGame, Pokerus, Stats8, Stats16Le, TryIntoTs, TsResult,
+    AbilityNumber, BinaryGender, ContestStats, HyperTraining, Ivs, Language,
+    MarkingsSixShapesColors, OriginGame, Pokerus, Stats8, Stats16Le,
 };
 use pkm_rs_types::{Gender, PokeDate, TrainerMemory};
 use serde::Serialize;
 
-use tsify::Ts;
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
-
-#[cfg(feature = "wasm")]
-use crate::convert_strategy::ConvertStrategy;
-#[cfg(feature = "wasm")]
-use crate::ohpkm::{OhpkmConvert, OhpkmV2};
-#[cfg(feature = "wasm")]
-use pkm_rs_resources::abilities::AbilityIndexWasm;
 
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::Randomize;
 #[cfg(feature = "randomize")]
 use pkm_rs_types::randomize::RandomizeAndFix;
 
-#[cfg_attr(feature = "wasm", wasm_bindgen(js_name = "Pk8Wasm"))]
+#[cfg_attr(feature = "wasm", wasm_bindgen(js_name = "Pb8LumiWasm"))]
 #[cfg_attr(feature = "randomize", derive(Randomize))]
-#[derive(Debug, Default, Serialize, Clone, Copy, IsShiny4096)]
-pub struct Pk8 {
+#[derive(Debug, Serialize, Clone, Copy, IsShiny4096)]
+pub struct Pb8Lumi {
     pub encryption_constant: u32,
     pub sanity: u16,
     pub checksum: u16,
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
-    pub species_and_form: Pk8SpeciesAndForm,
+    pub species_form: LumiSpeciesForm,
     pub held_item_index: u16,
     pub trainer_id: u16,
     pub secret_id: u16,
     pub exp: u32,
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
-    pub ability_index: Pk8AbilityIndex,
+    pub ability_index: Gen8AbilityIndex,
     pub ability_num: AbilityNumber,
     pub is_favorite: bool,
-    pub can_gigantamax: bool,
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
     pub markings: MarkingsSixShapesColors,
     pub personality_value: u32,
@@ -70,7 +63,7 @@ pub struct Pk8 {
     pub contest: ContestStats,
     pub pokerus: Pokerus,
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
-    pub ribbons: ModernRibbonSet<14, MAX_RIBBON_SWSH>,
+    pub ribbons: ModernRibbonSet<14, MAX_RIBBON_BDSP>,
     pub contest_memory_count: u8,
     pub battle_memory_count: u8,
     pub sociability: u32,
@@ -85,7 +78,6 @@ pub struct Pk8 {
     pub ivs: Ivs,
     pub is_egg: bool,
     pub is_nicknamed: bool,
-    pub dynamax_level: u8,
     pub status_condition: u32,
     pub palma: u32,
     pub handler_name: SizedUtf16String<26>,
@@ -96,7 +88,6 @@ pub struct Pk8 {
     pub handler_friendship: u8,
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
     pub handler_memory: TrainerMemory,
-    pub fullness: u8,
     pub enjoyment: u8,
     pub game_of_origin: OriginGame,
     pub game_of_origin_battle: Option<OriginGame>,
@@ -114,8 +105,6 @@ pub struct Pk8 {
     pub ball: Ball,
     pub met_level: u8,
     pub trainer_gender: BinaryGender,
-    #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
-    pub tr_flags_swsh: FlagSet<14>,
     pub home_tracker: Option<u64>,
     #[cfg_attr(feature = "wasm", wasm_bindgen(skip))]
     pub hyper_training: HyperTraining,
@@ -128,20 +117,19 @@ pub struct Pk8 {
     pub stats: Stats16Le,
 }
 
-const MAX_RIBBON_SWSH: usize = ModernRibbon::TowerMaster as usize;
-
-impl Pk8 {
+impl Pb8Lumi {
     // ------------------------------------------------------------------
-    // Deserialise from a Pk8Buffer (the single source of all byte offsets)
+    // Deserialise from a Pk8Pb8Buffer (the single source of all byte offsets)
     // ------------------------------------------------------------------
 
-    pub fn from_buffer<S: AsRef<[u8]>>(buf: &Pk8Buffer<S>) -> Result<Self> {
+    pub fn from_buffer<S: AsRef<[u8]>>(buf: &Pk8Pb8Buffer<S>) -> Result<Self> {
         let home_tracker_raw = buf.home_tracker_raw();
-        let mut mon = Pk8 {
+
+        let mut mon = Pb8Lumi {
             encryption_constant: buf.encryption_constant(),
             sanity: buf.sanity(),
             checksum: buf.checksum(),
-            species_and_form: buf.species_and_form()?,
+            species_form: LumiSpeciesForm::from_buf(buf)?,
             held_item_index: buf.held_item_index(),
             trainer_id: buf.trainer_id(),
             secret_id: buf.secret_id(),
@@ -149,7 +137,6 @@ impl Pk8 {
             ability_index: AbilityIndexBounded::try_from(buf.ability_index_raw())?,
             ability_num: buf.ability_num()?,
             is_favorite: buf.is_favorite(),
-            can_gigantamax: buf.can_gigantamax(),
             markings: buf.markings(),
             personality_value: buf.personality_value(),
             nature: buf.nature()?,
@@ -159,7 +146,7 @@ impl Pk8 {
             evs: buf.evs(),
             contest: buf.contest(),
             pokerus: buf.pokerus(),
-            ribbons: buf.ribbons(),
+            ribbons: buf.ribbons_bdsp(),
             contest_memory_count: buf.contest_memory_count(),
             battle_memory_count: buf.battle_memory_count(),
             sociability: buf.sociability(),
@@ -176,7 +163,6 @@ impl Pk8 {
             ivs: buf.ivs(),
             is_egg: buf.is_egg(),
             is_nicknamed: buf.is_nicknamed(),
-            dynamax_level: buf.dynamax_level(),
             status_condition: buf.status_condition(),
             palma: buf.palma(),
             handler_name: buf.handler_name(),
@@ -186,7 +172,6 @@ impl Pk8 {
             handler_id: buf.handler_id(),
             handler_friendship: buf.handler_friendship(),
             handler_memory: buf.handler_memory(),
-            fullness: buf.fullness(),
             enjoyment: buf.enjoyment(),
             game_of_origin: buf.game_of_origin(),
             game_of_origin_battle: buf.game_of_origin_battle(),
@@ -203,14 +188,15 @@ impl Pk8 {
             ball: buf.ball(),
             met_level: buf.met_level(),
             trainer_gender: buf.trainer_gender(),
-            tr_flags_swsh: FlagSet::from_bytes(buf.tr_flags_swsh_raw()),
             home_tracker: if home_tracker_raw != 0 {
                 Some(home_tracker_raw)
             } else {
                 None
             },
             hyper_training: buf.hyper_training(),
-            ..Default::default()
+            stat_level: 0,
+            current_hp: 0,
+            stats: Default::default(),
         };
 
         mon.stat_level = mon.calculate_level();
@@ -220,10 +206,13 @@ impl Pk8 {
         Ok(mon)
     }
 
-    pub fn write_to_box_buffer(&self, buf: &mut Pk8BufferMut) {
+    pub fn write_to_box_buffer(&self, buf: &mut Pk8Pb8BufferMut) {
+        let (national_dex, lumi_form) = self.species_form.ndex_and_lumi_form();
+
         buf.set_encryption_constant(self.encryption_constant);
         buf.reset_sanity();
-        buf.set_species_and_form(self.species_and_form.0);
+        buf.set_species_ndex(national_dex);
+        buf.set_form_index(lumi_form);
         buf.set_held_item_index(self.held_item_index);
         buf.set_trainer_id(self.trainer_id);
         buf.set_secret_id(self.secret_id);
@@ -231,7 +220,6 @@ impl Pk8 {
         buf.set_ability_index(self.ability_index);
         buf.set_ability_num(self.ability_num);
         buf.set_is_favorite(self.is_favorite);
-        buf.set_can_gigantamax(self.can_gigantamax);
         buf.set_markings(self.markings);
         buf.set_personality_value(self.personality_value);
         buf.set_nature(self.nature);
@@ -241,7 +229,7 @@ impl Pk8 {
         buf.set_evs(self.evs);
         buf.set_contest(self.contest);
         buf.set_pokerus(self.pokerus);
-        buf.set_ribbons(self.ribbons);
+        buf.set_ribbons_bdsp(self.ribbons);
         buf.set_contest_memory_count(self.contest_memory_count);
         buf.set_battle_memory_count(self.battle_memory_count);
         buf.set_sociability(self.sociability);
@@ -256,7 +244,6 @@ impl Pk8 {
         buf.set_ivs(&self.ivs);
         buf.set_is_egg(self.is_egg);
         buf.set_is_nicknamed(self.is_nicknamed);
-        buf.set_dynamax_level(self.dynamax_level);
         buf.set_status_condition(self.status_condition);
         buf.set_palma(self.palma);
         buf.set_handler_name(&self.handler_name);
@@ -268,7 +255,6 @@ impl Pk8 {
         buf.set_handler_id(self.handler_id);
         buf.set_handler_friendship(self.handler_friendship);
         buf.set_handler_memory(self.handler_memory);
-        buf.set_fullness(self.fullness);
         buf.set_enjoyment(self.enjoyment);
         buf.set_game_of_origin(self.game_of_origin);
         buf.set_game_of_origin_battle(self.game_of_origin_battle);
@@ -285,7 +271,6 @@ impl Pk8 {
         buf.set_ball(self.ball);
         buf.set_met_level(self.met_level);
         buf.set_trainer_gender(self.trainer_gender);
-        buf.set_tr_flags_swsh(&self.tr_flags_swsh.to_bytes());
         buf.set_home_tracker_raw(self.home_tracker.unwrap_or(0));
         buf.set_hyper_training(self.hyper_training);
         buf.set_stat_level(self.stat_level);
@@ -295,25 +280,25 @@ impl Pk8 {
         buf.refresh_checksum();
     }
 
-    pub fn write_to_party_buffer(&self, buf: &mut Pk8BufferMut) {
+    pub fn write_to_party_buffer(&self, buf: &mut Pk8Pb8BufferMut) {
         self.write_to_box_buffer(buf);
     }
 
     pub fn try_from_bytes(bytes: &[u8]) -> Result<Self> {
         let size = bytes.len();
         match size {
-            Self::BOX_SIZE => Self::from_buffer(&Pk8Buffer::new(bytes)),
+            Self::BOX_SIZE => Self::from_buffer(&Pk8Pb8Buffer::new(bytes)),
             _ => Err(Error::buffer_size(Self::BOX_SIZE, size)),
         }
     }
 
     pub fn from_encrypted_bytes(mut bytes: Box<[u8]>) -> Result<Self> {
-        Self::from_buffer(Pk8Buffer::new_mut(&mut bytes).decrypted())
+        Self::from_buffer(Pk8Pb8Buffer::new_mut(&mut bytes).decrypted())
     }
 
     pub fn to_box_bytes_encrypted(self) -> Box<[u8]> {
         let mut bytes = self.to_box_bytes();
-        Pk8Buffer::new_mut(&mut bytes).encrypt();
+        Pk8Pb8Buffer::new_mut(&mut bytes).encrypt();
 
         bytes
     }
@@ -321,7 +306,7 @@ impl Pk8 {
     pub fn calculate_checksum(&self) -> u16 {
         let mut bytes = [0u8; Self::BOX_SIZE];
         self.write_box_bytes(&mut bytes);
-        Pk8Buffer::new(&bytes).calculate_checksum()
+        Pk8Pb8Buffer::new(&bytes).calculate_checksum()
     }
 
     pub fn refresh_checksum(&mut self) {
@@ -330,8 +315,8 @@ impl Pk8 {
 
     pub fn calculate_stats(&self) -> Stats16Le {
         stats::calculate_all_modern_for_source(
-            MetadataSource::SwordShield,
-            self.species_and_form.0,
+            MetadataSource::LuminescentPlatinum,
+            self.species_form.drop_extra(),
             &self.ivs,
             &self.evs,
             self.calculate_level() as u16,
@@ -340,8 +325,8 @@ impl Pk8 {
         )
         .unwrap_or_else(|| {
             panic!(
-                "pk8 has species/form present in sword + shield: {:#?}",
-                self.species_and_form.0
+                "pb8lumi has species/form present in Luminescent Platinum: {:#?}",
+                self.species_form
             )
         })
     }
@@ -352,14 +337,14 @@ impl Pk8 {
 
     pub fn is_empty_slot(bytes: &[u8]) -> bool {
         let mut owned = bytes.to_owned();
-        let mut buffer = Pk8Buffer::new_mut(&mut owned);
+        let mut buffer = Pk8Pb8Buffer::new_mut(&mut owned);
         buffer.decrypt();
 
         buffer.species_ndex() == 0
     }
 }
 
-impl PkmBytes for Pk8 {
+impl PkmBytes for Pb8Lumi {
     const BOX_SIZE: usize = 344;
     const PARTY_SIZE: usize = 344; // Party data is also stored in the PC now
 
@@ -368,7 +353,7 @@ impl PkmBytes for Pk8 {
     }
 
     fn write_box_bytes(&self, bytes: &mut [u8]) {
-        self.write_to_box_buffer(&mut Pk8BufferMut::new_mut(bytes))
+        self.write_to_box_buffer(&mut Pk8Pb8BufferMut::new_mut(bytes))
     }
 
     fn to_box_bytes(&self) -> Box<[u8]> {
@@ -379,13 +364,13 @@ impl PkmBytes for Pk8 {
     }
 }
 
-impl HasSpeciesAndForm for Pk8 {
+impl HasSpeciesAndForm for Pb8Lumi {
     fn get_species_metadata(&self) -> &'static SpeciesMetadata {
-        self.species_and_form.0.get_species_metadata()
+        self.species_form.drop_extra().get_species_metadata()
     }
 
     fn get_form_metadata(&self) -> &'static FormMetadata {
-        self.species_and_form.0.get_form_metadata()
+        self.species_form.drop_extra().get_form_metadata()
     }
 
     fn calculate_level(&self) -> u8 {
@@ -395,226 +380,14 @@ impl HasSpeciesAndForm for Pk8 {
     }
 }
 
-#[cfg(feature = "wasm")]
-#[wasm_bindgen(js_class = "Pk8Wasm")]
-#[allow(clippy::missing_const_for_fn)]
-impl Pk8 {
-    #[wasm_bindgen(js_name = fromOhpkmBytes)]
-    pub fn from_ohpkm_bytes(bytes: Vec<u8>, strategy: Ts<ConvertStrategy>) -> JsResult<Self> {
-        let ohpkm = OhpkmV2::from_bytes(&bytes)?;
-        Ok(Self::from_ohpkm(&ohpkm, strategy.to_rust()?)?)
-    }
-
-    #[wasm_bindgen(js_name = fromBytes)]
-    pub fn from_byte_vector(bytes: Vec<u8>) -> core::result::Result<Self, JsValue> {
-        Self::from_bytes(&bytes).map_err(JsValue::from)
-    }
-
-    #[wasm_bindgen(js_name = fromEncryptedBytes)]
-    pub fn take_from_encrypted_bytes(bytes: Box<[u8]>) -> core::result::Result<Self, JsValue> {
-        Self::from_encrypted_bytes(bytes).map_err(JsValue::from)
-    }
-
-    #[wasm_bindgen(js_name = toBytes)]
-    pub fn to_bytes_wasm(&self) -> Box<[u8]> {
-        self.to_box_bytes()
-    }
-
-    #[wasm_bindgen(getter = abilityIndex)]
-    pub fn ability_index(&self) -> AbilityIndexWasm {
-        AbilityIndexWasm::try_from(self.ability_index.to_u16())
-            .expect("AbilityIndexWasm should accept any valid ability index")
-    }
-
-    #[wasm_bindgen(setter = abilityIndex)]
-    pub fn set_ability_index(&mut self, value: AbilityIndexWasm) -> Result<()> {
-        self.ability_index = AbilityIndexBounded::try_from(value.to_u16())?;
-        Ok(())
-    }
-
-    #[wasm_bindgen(getter)]
-    pub fn move_indices(&self) -> Vec<u16> {
-        self.moves.indices()
-    }
-
-    #[wasm_bindgen(setter)]
-    pub fn set_move_indices(&mut self, value: &[u16]) {
-        self.moves.set_indices(value);
-    }
-
-    #[wasm_bindgen(getter)]
-    pub fn move_pp(&self) -> Vec<u8> {
-        self.moves.pp()
-    }
-
-    #[wasm_bindgen(setter)]
-    pub fn set_move_pp(&mut self, value: &[u8]) {
-        self.moves.set_pp(value);
-    }
-
-    #[wasm_bindgen(getter)]
-    pub fn move_pp_ups(&self) -> Vec<u8> {
-        self.moves.pp_ups()
-    }
-
-    #[wasm_bindgen(setter)]
-    pub fn set_move_pp_ups(&mut self, value: &[u8]) {
-        self.moves.set_pp_ups(value);
-    }
-
-    #[wasm_bindgen(getter)]
-    pub fn relearn_move_indices(&self) -> Vec<u16> {
-        self.relearn_moves.into_iter().map(u16::from).collect()
-    }
-
-    #[wasm_bindgen(setter)]
-    pub fn set_relearn_move_indices(&mut self, value: Vec<u16>) {
-        self.relearn_moves = [
-            MoveSlot::from(value[0]),
-            MoveSlot::from(value[1]),
-            MoveSlot::from(value[2]),
-            MoveSlot::from(value[3]),
-        ]
-    }
-
-    #[wasm_bindgen(getter)]
-    pub fn ribbons(&self) -> Vec<String> {
-        self.ribbons
-            .get_ribbons()
-            .iter()
-            .map(|ribbon| ribbon.to_string())
-            .collect()
-    }
-
-    #[wasm_bindgen(getter)]
-    pub fn ribbon_bytes(&self) -> Vec<u8> {
-        self.ribbons.to_bytes().into_iter().collect()
-    }
-
-    #[wasm_bindgen(setter)]
-    pub fn set_ribbon_indices(&mut self, indices: Vec<usize>) {
-        self.ribbons
-            .set_ribbons(indices.into_iter().filter_map(ModernRibbon::from_index));
-    }
-
-    #[wasm_bindgen]
-    pub fn set_species_and_form(
-        &mut self,
-        national_dex: u16,
-        form_index: u16,
-    ) -> core::result::Result<(), JsValue> {
-        match SpeciesForm::new(national_dex, form_index) {
-            Ok(species_and_form) => {
-                self.species_and_form = species_and_form.try_into()?;
-                Ok(())
-            }
-            Err(e) => Err(JsValue::from_str(&e.to_string())),
-        }
-    }
-
-    #[wasm_bindgen(getter = nationalDex)]
-    pub fn national_dex_wasm(&self) -> u16 {
-        self.species_and_form.0.get_ndex() as u16
-    }
-
-    #[wasm_bindgen(getter = formIndex)]
-    pub fn form_index_wasm(&self) -> u16 {
-        self.species_and_form.0.get_form_index()
-    }
-
-    #[wasm_bindgen(getter = evs)]
-    pub fn evs_wasm(&self) -> TsResult<Stats16Le> {
-        Stats16Le::from(self.evs).try_into_ts()
-    }
-
-    #[wasm_bindgen(getter = ivs)]
-    pub fn ivs_wasm(&self) -> TsResult<Stats16Le> {
-        Stats16Le::from(self.ivs).try_into_ts()
-    }
-
-    #[wasm_bindgen(getter = trFlagsSwSh)]
-    pub fn tr_flags_swsh_wasm(&self) -> Vec<u8> {
-        self.tr_flags_swsh.to_bytes().to_vec()
-    }
-
-    #[wasm_bindgen(setter = trFlagsSwSh)]
-    pub fn set_tr_flags_swsh_wasm(&mut self, flags: &[u8]) -> Result<()> {
-        self.tr_flags_swsh = FlagSet::from_bytes(flags.try_into().map_err(|_| {
-            Error::other("incorrect byte array size passed to set_tr_flags_swsh_js")
-        })?);
-
-        Ok(())
-    }
-
-    #[wasm_bindgen(js_name = toOhpkm)]
-    pub fn to_ohpkm(&self) -> Result<OhpkmV2> {
-        OhpkmV2::convert_with_backup(self, &self.to_party_bytes())
-    }
-
-    #[wasm_bindgen(js_name = isEmptySlot)]
-    pub fn is_empty_slot_wasm(bytes: &[u8]) -> bool {
-        Self::is_empty_slot(bytes)
-    }
-
-    #[wasm_bindgen(js_name = calculateChecksum)]
-    pub fn calculate_checksum_wasm(&self) -> u16 {
-        self.calculate_checksum()
-    }
-
-    #[wasm_bindgen(js_name = calculateLevel)]
-    pub fn calculate_level_wasm(&self) -> u8 {
-        self.calculate_level()
-    }
-
-    #[wasm_bindgen(js_name = calculateStats)]
-    pub fn calculate_stats_wasm(&self) -> TsResult<Stats16Le> {
-        self.calculate_stats().try_into_ts()
-    }
-
-    #[wasm_bindgen(js_name = recalculateStats)]
-    pub fn recalculate_stats_wasm(&mut self) {
-        self.recalculate_stats()
-    }
-
-    #[wasm_bindgen(js_name = toBoxBytesEncrypted)]
-    pub fn to_box_bytes_encrypted_wasm(&self) -> Box<[u8]> {
-        self.to_box_bytes_encrypted()
-    }
-
-    #[wasm_bindgen(getter = markings)]
-    pub fn markings_wasm(&self) -> TsResult<MarkingsSixShapesColors> {
-        self.markings.try_into_ts()
-    }
-
-    #[wasm_bindgen(getter = trainerMemory)]
-    pub fn trainer_memory_wasm(&self) -> TsResult<TrainerMemory> {
-        self.trainer_memory.try_into_ts()
-    }
-
-    #[wasm_bindgen(getter = handlerMemory)]
-    pub fn handler_memory_wasm(&self) -> TsResult<TrainerMemory> {
-        self.handler_memory.try_into_ts()
-    }
-
-    #[wasm_bindgen(getter = contest)]
-    pub fn contest_stats_wasm(&self) -> TsResult<ContestStats> {
-        self.contest.try_into_ts()
-    }
-
-    #[wasm_bindgen(getter = hyperTraining)]
-    pub fn hyper_training_wasm(&self) -> TsResult<HyperTraining> {
-        self.hyper_training.try_into_ts()
-    }
-}
-
-impl ModernEvs for Pk8 {
+impl ModernEvs for Pb8Lumi {
     fn get_evs(&self) -> Stats8 {
         self.evs
     }
 }
 
 #[cfg(feature = "randomize")]
-impl RandomizeAndFix for Pk8 {
+impl RandomizeAndFix for Pb8Lumi {
     fn fix<R: rand::prelude::Rng>(&mut self, _: &mut R) {
         self.stat_level = self.calculate_level();
         self.stats = self.calculate_stats();
@@ -624,7 +397,7 @@ impl RandomizeAndFix for Pk8 {
 }
 
 #[cfg(test)]
-impl crate::tests::PkhexJson for Pk8 {
+impl crate::tests::PkhexJson for Pb8Lumi {
     fn to_pkhex_json_value(&self) -> std::result::Result<serde_json::Value, serde_json::Error> {
         let mut value = serde_json::to_value(self)?;
         value["nickname_trash"] = serde_json::json!(
@@ -646,8 +419,8 @@ mod tests {
 
     use crate::checksum::Checksum;
     use crate::convert_strategy::ConvertStrategy;
-    use crate::gen8_swsh::Pk8;
-    use crate::gen8_swsh::pk8_buffer::Pk8Buffer;
+    use crate::gen8::bdsp::Pb8Lumi;
+    use crate::gen8::pk8_pb8_buffer::Pk8Pb8Buffer;
     use crate::ohpkm::{OhpkmConvert, OhpkmV2};
 
     #[cfg(feature = "randomize")]
@@ -664,8 +437,8 @@ mod tests {
 
     #[test]
     fn to_from_bytes() -> TestResult<()> {
-        tests::to_from_bytes_all_in_dir::<Pk8>(
-            &PathBuf::from("test-files").join("pkm-files").join("pk8"),
+        tests::to_from_bytes_all_in_dir::<Pb8Lumi>(
+            &PathBuf::from("test-files").join("pkm-files").join("pb8"),
         )
     }
 
@@ -673,7 +446,7 @@ mod tests {
     #[test]
     fn to_from_bytes_random() -> std::result::Result<(), TestErrorWithSeed> {
         for seed in 0..=1000 {
-            let mon = Pk8::randomize_and_fix(&mut StdRng::seed_from_u64(seed));
+            let mon = Pb8Lumi::randomize_and_fix(&mut StdRng::seed_from_u64(seed));
             tests::find_inconsistencies_to_from_bytes(mon)
                 .map_err(|error| TestErrorWithSeed { seed, error })?;
         }
@@ -683,8 +456,8 @@ mod tests {
 
     #[test]
     fn is_shiny() -> TestResult<()> {
-        let path = PathBuf::from("pk8").join("bouffalant-shiny.pk8");
-        let mon = tests::pkm_from_file::<Pk8>(&path)?.0;
+        let path = PathBuf::from("pb8").join("bouffalant-shiny.pb8");
+        let mon = tests::pkm_from_file::<Pb8Lumi>(&path)?.0;
         assert!(mon.is_shiny());
 
         Ok(())
@@ -692,16 +465,16 @@ mod tests {
 
     #[test]
     fn compare_pkhex_json() -> TestResult<()> {
-        tests::compare_pkhex_json_all_in_dir::<Pk8>(&PathBuf::from("pk8"))
+        tests::compare_pkhex_json_all_in_dir::<Pb8Lumi>(&PathBuf::from("pb8"))
     }
 
     #[test]
     fn nickname_garbage_preserved() -> TestResult<()> {
-        let (mon, bytes) = tests::pkm_from_file::<Pk8>(
-            &PathBuf::from("pk8").join("toxtricity-garbage-bytes.pk8"),
+        let (mon, bytes) = tests::pkm_from_file::<Pb8Lumi>(
+            &PathBuf::from("pb8").join("toxtricity-garbage-bytes.pb8"),
         )?;
 
-        let mon_recreated = Pk8::from_ohpkm(
+        let mon_recreated = Pb8Lumi::from_ohpkm(
             &OhpkmV2::convert_with_backup(&mon, &bytes)?,
             ConvertStrategy::default(),
         )?;
@@ -713,15 +486,15 @@ mod tests {
 
     #[test]
     fn checksum() -> TestResult<()> {
-        let (mon, bytes) = tests::pkm_from_file::<Pk8>(
-            &PathBuf::from("pk8").join("toxtricity-garbage-bytes.pk8"),
+        let (mon, bytes) = tests::pkm_from_file::<Pb8Lumi>(
+            &PathBuf::from("pb8").join("toxtricity-garbage-bytes.pb8"),
         )?;
 
-        let buffer = Pk8Buffer::new(&bytes);
+        let buffer = Pk8Pb8Buffer::new(&bytes);
         assert_eq!(
             buffer.checksum(),
             buffer.calculate_checksum(),
-            "Pk8Buffer checksum calculation is correct"
+            "Pk8Pb8Buffer checksum calculation is correct"
         );
 
         assert_eq!(
@@ -737,31 +510,16 @@ mod tests {
     fn from_ohpkm() -> TestResult<()> {
         let mon = tests::pkm_from_file::<OhpkmV2>(&PathBuf::from("ohpkm").join("Machamp.ohpkm"))?.0;
 
-        let _ = Pk8::from_ohpkm(&mon, ConvertStrategy::default());
+        let _ = Pb8Lumi::from_ohpkm(&mon, ConvertStrategy::default());
 
         Ok(())
     }
 
     #[test]
     fn to_from_ohpkm() -> TestResult<()> {
-        tests::to_from_ohpkm_all_in_dir::<Pk8>(
-            &PathBuf::from("test-files").join("pkm-files").join("pk8"),
+        tests::to_from_ohpkm_all_in_dir::<Pb8Lumi>(
+            &PathBuf::from("test-files").join("pkm-files").join("pb8"),
         )
-    }
-
-    #[test]
-    fn to_from_ohpkm_keeps_dynamax_level() -> TestResult<()> {
-        let path = PathBuf::from("pk8").join("mienshao.pk8");
-        let mon = tests::pkm_from_file::<Pk8>(&path)?.0;
-        assert!(mon.dynamax_level > 0);
-
-        let ohpkm = mon.to_ohpkm()?;
-        assert_eq!(ohpkm.dynamax_level(), Some(mon.dynamax_level));
-
-        let roundtrip = Pk8::from_ohpkm(&ohpkm, ConvertStrategy::default())?;
-        assert_eq!(roundtrip.dynamax_level, mon.dynamax_level);
-
-        Ok(())
     }
 
     const ADAMANT: u8 = 3;
@@ -769,8 +527,8 @@ mod tests {
 
     #[test]
     fn mint_nature_hyper_train_stat_calc() -> TestResult<()> {
-        let path = PathBuf::from("pk8").join("cinderace-mint-nature.pk8");
-        let mon = tests::pkm_from_file::<Pk8>(&path)?.0;
+        let path = PathBuf::from("pb8").join("cinderace-mint-nature.pb8");
+        let mon = tests::pkm_from_file::<Pb8Lumi>(&path)?.0;
 
         assert_eq!(mon.nature, NatureIndex::new_js(RELAXED));
         assert_eq!(mon.mint_nature, NatureIndex::new_js(ADAMANT));
@@ -796,8 +554,8 @@ mod tests {
 
     #[test]
     fn encrypted_bytes_match_expected_cinderace() -> TestResult<()> {
-        let path = PathBuf::from("pk8").join("cinderace-mint-nature.pk8");
-        let mon = tests::pkm_from_file::<Pk8>(&path)?.0;
+        let path = PathBuf::from("pb8").join("cinderace-mint-nature.pb8");
+        let mon = tests::pkm_from_file::<Pb8Lumi>(&path)?.0;
 
         let encrypted_bytes = mon.to_box_bytes_encrypted();
         let encrypted_hex_str = tests::bytes_to_hex_string(&encrypted_bytes);
@@ -811,8 +569,8 @@ mod tests {
 
     #[test]
     fn encrypted_bytes_match_expected_mr_mime() -> TestResult<()> {
-        let path = PathBuf::from("pk8").join("mr-mime-galar.pk8");
-        let mon = tests::pkm_from_file::<Pk8>(&path)?.0;
+        let path = PathBuf::from("pb8").join("mr-mime-galar.pb8");
+        let mon = tests::pkm_from_file::<Pb8Lumi>(&path)?.0;
 
         let encrypted_bytes = mon.to_box_bytes_encrypted();
         let encrypted_hex_str = tests::bytes_to_hex_string(&encrypted_bytes);

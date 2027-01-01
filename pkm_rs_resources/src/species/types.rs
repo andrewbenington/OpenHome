@@ -698,7 +698,7 @@ impl SpeciesMetadata {
     }
 }
 
-#[derive(Debug, Default, PartialEq, Eq, Clone, Copy, Serialize)]
+#[derive(Debug, Default, PartialEq, Eq, Clone, Copy, Serialize, Hash)]
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
 pub struct SpeciesForm {
     national_dex: NationalDex,
@@ -812,6 +812,10 @@ impl SpeciesForm {
 
     pub const fn split(&self) -> (NationalDex, u16) {
         (self.national_dex, self.form_index)
+    }
+
+    pub const fn split_raw(&self) -> (u16, u16) {
+        (self.national_dex as u16, self.form_index)
     }
 
     pub fn get_levelup_learnset(&self, source: Option<MetadataSource>) -> Option<LearnsetReader> {

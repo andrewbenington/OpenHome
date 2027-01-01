@@ -6,13 +6,13 @@ use super::data_sections::{
 use crate::convert_strategy::{
     PidGenerationParameters, PidInitialization, PidModificationStrategy,
 };
+use crate::extra_form::ExtraFormIndex;
 use crate::gen9_lza::{LZA_BASE_TM_BYTES, LZA_DLC_TM_BYTES, PlusMoveFlags};
 use crate::ohpkm::OhpkmConvert;
 use crate::ohpkm::data_sections::UnknownHandlerSave;
 use crate::ohpkm::data_sections::pkm_bytes::{OriginalBackup, StoredPkmBytes};
 #[allow(deprecated)]
 use crate::ohpkm::deprecated::PastHandlerDataV1;
-use crate::ohpkm::extra_form::ExtraFormIndex;
 use crate::ohpkm::id::OpenHomeId;
 use crate::ohpkm::issues::OhpkmIssue;
 use crate::ohpkm::v1::OhpkmV1;

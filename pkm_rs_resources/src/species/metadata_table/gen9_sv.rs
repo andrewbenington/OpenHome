@@ -8,7 +8,7 @@ pub const SV_ENTRY_SIZE: usize = 0x50;
 type GameMetadataSv = GameMetadata<PersonalInfoSv, SV_ENTRY_SIZE>;
 
 pub static METADATA_TABLE_SV: GameMetadataSv =
-    GameMetadataSv::from_binary(SV_PERSONAL_FILE, SV_LEVELUP_PKL, "Scarlet/Violet");
+    GameMetadataSv::from_binary(SV_PERSONAL_FILE, Some(SV_LEVELUP_PKL), "Scarlet/Violet");
 
 #[derive(Clone, Copy)]
 pub struct PersonalInfoSv([u8; SV_ENTRY_SIZE]);

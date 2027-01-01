@@ -291,7 +291,17 @@ impl ExtraFormIndex {
         self.is_clone()
             || matches!(
                 self,
-                Self::EeveeBandana | Self::GengarStitched | Self::OnixCrystal
+                Self::EeveeBandana
+                    | Self::GengarStitched
+                    | Self::OnixCrystal
+                    | Self::VenusaurGiga
+                    | Self::CharizardGiga
+                    | Self::BlastoiseGiga
+                    | Self::PikachuGiga
+                    | Self::GengarGiga
+                    | Self::EeveeGiga
+                    | Self::MewtwoArmorMk1
+                    | Self::MewtwoArmorMk2
             )
     }
 
@@ -568,6 +578,12 @@ impl ExtraFormIndex {
     }
 }
 
+impl std::fmt::Display for ExtraFormIndex {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.display_name())
+    }
+}
+
 #[cfg(feature = "randomize")]
 impl ExtraFormIndex {
     pub fn randomized_for_national_dex<R: rand::Rng>(
@@ -578,6 +594,12 @@ impl ExtraFormIndex {
             .into_iter()
             .choose(rng)
     }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Hash)]
+pub enum SpeciesFormExtra {
+    Official(SpeciesForm),
+    Extra(ExtraFormIndex),
 }
 
 #[cfg(feature = "wasm")]

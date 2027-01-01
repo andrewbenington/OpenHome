@@ -9,13 +9,16 @@ const GEN4_ENTRY_SIZE: usize = 0x2C;
 type GameMetadataGen4 = GameMetadata<PersonalInfoGen4, GEN4_ENTRY_SIZE>;
 
 pub static METADATA_TABLE_DP: GameMetadataGen4 =
-    GameMetadataGen4::from_binary(DP_PERSONAL_FILE, DP_LEVELUP_PKL, "Diamond/Pearl");
+    GameMetadataGen4::from_binary(DP_PERSONAL_FILE, Some(DP_LEVELUP_PKL), "Diamond/Pearl");
 
 pub static METADATA_TABLE_PT: GameMetadataGen4 =
-    GameMetadataGen4::from_binary(PT_PERSONAL_FILE, PT_LEVELUP_PKL, "Platinum");
+    GameMetadataGen4::from_binary(PT_PERSONAL_FILE, Some(PT_LEVELUP_PKL), "Platinum");
 
-pub static METADATA_TABLE_HGSS: GameMetadataGen4 =
-    GameMetadataGen4::from_binary(HGSS_PERSONAL_FILE, HGSS_LEVELUP_PKL, "HeartGold/SoulSilver");
+pub static METADATA_TABLE_HGSS: GameMetadataGen4 = GameMetadataGen4::from_binary(
+    HGSS_PERSONAL_FILE,
+    Some(HGSS_LEVELUP_PKL),
+    "HeartGold/SoulSilver",
+);
 
 #[derive(Debug, Clone, Copy)]
 pub struct PersonalInfoGen4([u8; GEN4_ENTRY_SIZE]);
