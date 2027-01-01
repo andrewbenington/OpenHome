@@ -187,6 +187,7 @@ pub enum SignificantUpdate {
     V1_19_0,
     V1_19_1,
     V1_19_2,
+    V1_20_0,
 }
 
 impl SignificantUpdate {
@@ -230,6 +231,7 @@ impl SignificantUpdate {
             Self::V1_19_0 => Version::parse("1.19.0"),
             Self::V1_19_1 => Version::parse("1.19.1"),
             Self::V1_19_2 => Version::parse("1.19.2"),
+            Self::V1_20_0 => Version::parse("1.20.0-test.4+rc-0"),
         }
         .expect("all versions are valid semver")
     }
@@ -458,6 +460,23 @@ impl SignificantUpdate {
                 "Fixed a bug causing Gen 1/2 Pokémon from having identical generated personality values, which caused them to be incorrectly treated as clones.",
                 "Fixed an itermittent bug that would occur when saving after modifying a Gen 7 save file.",
                 "Optimizations have been made to prevent excess rerendering + lag.",
+            ]),
+            Self::V1_20_0 => Some(vec![
+                "You can now access the Bag in Sun, Moon, Ultra Sun, Ultra Moon, and Legends: Z-A, and move items between those games and the OpenHome Item Bag.",
+                "Added box sprites and data for Pokémon newly introduced in Pokémon Champions with Regulation M-D.",
+                "You can now select multiple Pokémon at once by holding shift. Hold down shift and click a boxed Pokémon to enter multi-select mode and select that mon. Like many file explorers, you can then hold down shift and click elsewhere in the same box and all mons in between will also be selected.",
+                "The macOS version now has a liquid glass icon.",
+                "Fixed a bug in Japanese Gen 1 save file parsing that caused an out-of-bounds error message.",
+                "Fixed an issue where navigating between Pokémon with the arrow keys caused the PKM dropdown to change values",
+                "Fixed the zoom hotkeys not working on Windows",
+                "Fixed GBA saves being read incorrectly the first time a new game is saved if there had already been a previous save.",
+                "Fixed Pokémon with an invalid Ball not being put in a Poke Ball when moved to a GBA game.",
+                "Fixed Pokémon and Trainer names from the Japanese Game Boy games being saved incorrectly.",
+                "Fixed a bug preventing the shiny forms of Pokémon in boxes from being registered to the Pokédex",
+                "Fixed a bug preventing markings from visually updating after being toggled",
+                "Fixed the Last Save column not rendering correctly.",
+                "Mega Rayquaza now unlocks in the Pokédex when a Rayquaza is registered knowing Dragon Ascent.",
+                "The Gen 1 (Intl/Jp), Gen 6, and Legends Z-A PKM/Save code has been ported to Rust.",
             ]),
             _ => None,
         }

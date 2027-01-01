@@ -1,6 +1,6 @@
 [package]
 name = "pkm_rs_resources"
-version = "1.20.0-test.3+gen1-rust-port-build-3"
+version = "1.20.0-test.4+rc-0"
 edition = "2024"
 description = "Resource data and associated types for the pkm_rs crate"
 repository = "https://github.com/andrewbenington/OpenHome"
