@@ -46,12 +46,13 @@ fi
 
 echo "Repo: $GITHUB_REPO"
 
-# Get the latest release
-RELEASE=$(curl -L \
+# Get the latest release (including prereleases)
+RELEASE=$(curl -sSfL \
   -H "Authorization: Bearer $GITHUB_TOKEN" \
   -H "Accept: application/vnd.github+json" \
   -H "X-GitHub-Api-Version: 2026-03-10" \
-  "https://api.github.com/repos/$GITHUB_REPO/releases/latest")
+  "https://api.github.com/repos/$GITHUB_REPO/releases?per_page=10" \
+  | jq 'map(select(.draft | not)) | max_by(.published_at)')
 
 echo "$RELEASE"
 
